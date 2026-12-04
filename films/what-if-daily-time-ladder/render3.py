@@ -54,7 +54,8 @@ HOLD_AFTER_FLASH = 3.4                        # boom + shockwave before L24
 END_HOLD = 6.0
 S = {}; E = {}
 t = 0.0
-for i in range(1, 49):
+ORDER = list(range(1, 40)) + [41, 40] + list(range(42, 49))   # sea life (2-3 yrs) before plants at full speed (4 yrs)
+for i in ORDER:
     if i == 24:
         t = S[23] + T_ONE + FLASH_AFTER_ONE + HOLD_AFTER_FLASH
     else:
@@ -72,7 +73,7 @@ STORY = [
     (w(23, T_THREE), 16.2), (w(23, T_TWO), 17.2), (w(23, T_ONE), 18.2), (FLASH, 19.2), (FLASH + 3.0, 21.0),
     (E[24], 21.6), (S[27], 21.7), (E[29], 22.1), (w(30, 5.28), 22.3), (E[35], 22.6),
     (w(36, 0.64), 22.6), (w(36, 2.6), 0.5), (S[37], 0.5),
-    (S[39] - 1.0, 24.3), (E[39], 25.0), (S[40], 25.0), (E[40], 27.0), (S[42] - 1.0, 28.5), (S[44], 30.0), (E[45], 31.5),
+    (S[39] - 1.0, 24.3), (E[39], 25.0), (S[40], 25.2), (E[40], 27.0), (S[42] - 1.0, 28.5), (S[44], 30.0), (E[45], 31.5),
     (TOTAL, 31.5)]
 def story(F):
     # piecewise linear with an instant jump where keys repeat F (rewind cut)
@@ -89,7 +90,7 @@ SHOTS = [
     (S[28] - 0.3, S[29] - 0.3, 'globe'), (S[29] - 0.3, S[32] - 0.3, 'town'), (S[32] - 0.3, S[33] - 0.3, 'plant'),
     (S[33] - 0.3, S[34] - 0.3, 'town'), (S[34] - 0.3, S[35] - 0.3, 'plant'), (S[35] - 0.3, E[35] + 0.6, 'food'),
     (E[35] + 0.6, S[37] - 0.3, 'town'), (S[37] - 0.3, S[39] - 1.0, 'space'), (S[39] - 1.0, S[41] - 0.3, 'town'),
-    (S[41] - 0.3, S[42] - 1.0, 'crater'), (S[42] - 1.0, S[46] + 0.2, 'town'), (S[46] + 0.2, TOTAL + 1, 'zoom')]
+    (S[41] - 0.3, S[40] - 0.6, 'crater'), (S[40] - 0.6, S[46] + 0.2, 'town'), (S[46] + 0.2, TOTAL + 1, 'zoom')]
 def shot_at(F):
     for (a, b, sc) in SHOTS:
         if a - 1e-9 <= F < b: return a, b, sc
@@ -116,13 +117,13 @@ COUNTER = [
     (w(29, 0.0), AFTER, ['1 DAY'], 0), (w(32, -0.2), AFTER, ['2 WEEKS'], 0), (w(33, 0.24), AFTER, ['1 YEAR'], 0),
     (w(36, 0.8), AFTER, ['1 YEAR', '6 MONTHS', '1 MONTH', '1 DAY', '1 HOUR'], 1.2),
     (w(36, 2.1), BEFORE, ['1 HOUR', '1 DAY', '30 DAYS', '1 YEAR', '3 YEARS', '6 YEARS', '10 YEARS'], 3.6),
-    (S[39] - 0.8, AFTER, ['2 YEARS'], 0), (S[40] - 0.9, AFTER, ['3 YEARS', '4 YEARS'], 0.9),
-    (S[41] - 0.3, AFTER, ['2-3 YEARS'], 0),
+    (S[39] - 0.8, AFTER, ['2 YEARS'], 0), (S[41] - 0.3, AFTER, ['2-3 YEARS'], 0),
+    (S[40] - 0.6, AFTER, ['3 YEARS', '4 YEARS'], 0.9),
     (S[42] - 1.4, AFTER, ['3 YEARS', '10 YEARS', '50 YEARS', '100 YEARS', '300 YEARS', '600 YEARS', '1,000 YEARS'], 1.4),
     (S[44] - 1.2, AFTER, ['1,000 YEARS', '3,000 YEARS', '8,000 YEARS', '15,000 YEARS', '22,000 YEARS', '30,000 YEARS'], 1.2),
 ]
 SCALE = [  # (F0, F1, text) sourced comparison line under the counter
-    (w(2, 4.16), E[2] + 1.5, 'WIDER THAN EVEREST IS TALL'), (S[16] - 0.4, E[16] + 0.5, 'MOVING 20 KM EVERY SECOND'),
+    (w(2, 4.16), E[2] + 1.5, 'WIDER THAN EVEREST IS TALL'), (w(16, 2.0), E[16] + 0.5, 'PLANES FULL. ROADS EMPTY.'),
     (S[20], E[21] + 1.0, '500x WIDER THAN THE CHELYABINSK ROCK'), (S[22] - 1.0, E[22], 'EVERYONE WHO CAN IS OUTSIDE'),
     (w(31, 1.7), E[31] + 0.6, 'SULFUR #325'), (S[33], E[33] + 0.3, 'THE SKY IS STILL DARK'),
     (S[39], E[39] + 0.4, 'THE LIGHT COMES BACK'), (S[40] + 0.2, E[40] + 0.4, 'PLANTS GROW AT FULL SPEED'), (S[45], E[45] + 0.3, '3 IN 4 SPECIES GONE. LIFE KEPT GOING.')]
@@ -512,8 +513,9 @@ def town(F, r, cam, hero, birds=None, F0=0.0, cars=1.0, all_lit=False, planes=Fa
             px_ = (1900 - 70 * (F - S[16]) * (0.8 + 0.4 * hr(pi_, 120)) - 330 * pi_) % 2400 - 200
             py_ = 330 + 70 * hr(pi_, 121)
             if px_ < 700: continue
-            d.line([(px_ - 16, py_), (px_ + 16, py_)], fill=ic(mix(top, (14, 10, 30), 0.6)), width=3)
-            d.line([(px_ - 2, py_), (px_ + 6, py_ - 8)], fill=ic(mix(top, (14, 10, 30), 0.6)), width=3)
+            d.line([(px_ - 34, py_), (px_ + 34, py_)], fill=ic(mix(top, (14, 10, 30), 0.6)), width=6)
+            d.polygon([(px_ - 6, py_), (px_ + 14, py_ - 22), (px_ + 20, py_ - 22), (px_ + 10, py_)], fill=ic(mix(top, (14, 10, 30), 0.6)))
+            d.polygon([(px_ + 24, py_), (px_ + 32, py_ - 12), (px_ + 36, py_ - 12), (px_ + 34, py_)], fill=ic(mix(top, (14, 10, 30), 0.6)))
             bl_ = 1.0 if (F * 1.5 + pi_ * 0.3) % 1.0 < 0.2 else 0.25
             d.ellipse([px_ - 3, py_ - 3, px_ + 3, py_ + 3], fill=ic(mix(top, (255, 90, 80), bl_)))
             d.ellipse([px_ + 14, py_ - 2, px_ + 18, py_ + 2], fill=ic(mix(top, OFF, bl_)))
@@ -848,7 +850,7 @@ def scene_chely(F):
 
 STRATA = [(0.0, (90, 70, 110)), (0.18, (110, 84, 120)), (0.36, (80, 64, 104)), (0.55, (66, 52, 92)), (0.75, (52, 40, 80))]
 def scene_crater(F):
-    life = F > S[40]
+    life = F > S[39]
     img, d = space_canvas(F, (40, 30, 70) if life else (30, 18, 30), (70, 56, 110) if life else (90, 40, 40), 0.3)
     base_y = 520
     # time inside the cutaway (impact mode)
@@ -903,16 +905,28 @@ def scene_crater(F):
 LAND = [(hr(i, 80) * 6.28, hr(i, 81) * 1.4 - 0.7, 0.18 + 0.3 * hr(i, 82)) for i in range(16)]
 def earth(d, cx, cy, R, F, rot=0.0, dust=0.0, dark=0.0, impact=None, home=False):
     ocean = mix((52, 96, 150), (20, 22, 36), dark); landc = mix((86, 150, 110), (28, 30, 40), dark)
-    d.ellipse([cx - R * 1.06, cy - R * 1.06, cx + R * 1.06, cy + R * 1.06], fill=ic(mix(LAV, BG0, 0.55)) + (90,))
+    for k_ in range(10):
+        sc_ = 1.10 - k_ * 0.01; al_ = int(14 + 12 * k_)
+        d.ellipse([cx - R * sc_, cy - R * sc_, cx + R * sc_, cy + R * sc_], fill=ic(mix(BG0, (120, 170, 255), al_ / 255)) + (255,))
     d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=ic(ocean))
-    for (lon, lat, sz) in LAND:
+    for li_, (lon, lat, sz) in enumerate(LAND):
         a = lon + rot
         if math.cos(a) < 0.05: continue
-        px = cx + R * math.sin(a) * math.cos(lat); py = cy + R * math.sin(lat)
-        rx = R * sz * math.cos(a) * 0.6; ry = R * sz * 0.45
-        d.ellipse([px - rx, py - ry, px + rx, py + ry], fill=ic(landc))
+        for part in range(4):
+            la2 = lat + (hr(li_, 140 + part) - 0.5) * sz * 0.9; lo2 = a + (hr(li_, 150 + part) - 0.5) * sz * 0.9
+            if math.cos(lo2) < 0.05: continue
+            px = cx + R * math.sin(lo2) * math.cos(la2); py = cy + R * math.sin(la2)
+            q = 0.55 + 0.45 * hr(li_, 160 + part)
+            rx = R * sz * q * math.cos(lo2) * 0.5; ry = R * sz * q * 0.36
+            d.ellipse([px - rx, py - ry, px + rx, py + ry], fill=ic(landc))
+    for ci_ in range(18):
+        a = hr(ci_, 170) * 6.28 + rot * 1.3; la = (hr(ci_, 171) - 0.5) * 2.4
+        if math.cos(a) < 0.1: continue
+        px = cx + R * math.sin(a) * math.cos(la); py = cy + R * math.sin(la)
+        rx = R * (0.10 + 0.12 * hr(ci_, 172)) * math.cos(a); ry = R * 0.03
+        d.ellipse([px - rx, py - ry, px + rx, py + ry], fill=ic(mix(ocean, (240, 244, 255), 0.45)) + (255,))
     if home:
-        d.ellipse([cx - R * 0.30, cy - R * 1.0 - R * 0.02, cx + R * 0.30, cy - R * 1.0 + R * 0.16], fill=ic(landc))
+        d.ellipse([cx - R * 0.12, cy - R * 1.0 - R * 0.004, cx + R * 0.12, cy - R * 1.0 + R * 0.05], fill=ic(landc))
     if dust > 0:
         n = 140
         for k in range(int(n * dust)):
@@ -924,8 +938,8 @@ def earth(d, cx, cy, R, F, rot=0.0, dust=0.0, dark=0.0, impact=None, home=False)
     if impact is not None:
         ix, iy, k = impact
         d.ellipse([ix - 18 * k, iy - 18 * k, ix + 18 * k, iy + 18 * k], fill=(255, 150, 80, int(220 * k)))
-    # night-side shade
-    d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=OUTLINE + (255,), width=3)
+    # night-side shade (sphere read)
+    if R < 900: d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=OUTLINE + (255,), width=3)
 
 def scene_globe(F):
     img, d = space_canvas(F)
@@ -950,7 +964,7 @@ def scene_plant(F):
     img, d = space_canvas(F, (24, 18, 40), (40, 34, 60), 0.0)
     lay, ld = new2x()
     if not second:
-        p = sm((F - S[32] - 0.4) / 3.2)
+        p = sm((F - S[32] - 0.2) / 1.6)
         col = mix((92, 176, 120), (78, 70, 70), p)
         leaf(ld, 1000, 640, 240, ic(col) + (255,), ic(mix((60, 120, 84), (50, 44, 48), p)) + (255,))
         sx, sy = 420, 640
@@ -969,8 +983,8 @@ def scene_plant(F):
     out = finish(img); dd = ImageDraw.Draw(out)
     if not second:
         label(dd, W - 96, 380, 'WORLDWIDE', 30, LAV, 1, 7, anchor='r')
-        label(dd, W - 96, 430, 'PLANTS STOP', 64, OFF, sm((F - w(32, 1.8)) / 0.4), 3, 'Poppins-Light.ttf', anchor='r')
-        label(dd, W - 96, 516, 'MAKING FOOD', 64, OFF, sm((F - w(32, 2.6)) / 0.4), 3, 'Poppins-Light.ttf', anchor='r')
+        label(dd, W - 96, 430, 'PLANTS STOP', 64, OFF, sm((F - S[32] - 0.1) / 0.3), 3, 'Poppins-Light.ttf', anchor='r')
+        label(dd, W - 96, 516, 'MAKING FOOD', 64, OFF, sm((F - S[32] - 0.3) / 0.3), 3, 'Poppins-Light.ttf', anchor='r')
     else:
         label(dd, 96, 92, 'NEWEST MODEL', 30, LAV, 1, 7)
         p = sm((F - w(34, 3.2)) / 1.8)
@@ -1000,7 +1014,7 @@ def icon_wolf(d, x, y, s, col):
     for lx in (-40, -22, 24, 40): d.line([(x + lx * s, y - 50 * s), (x + lx * s, y)], fill=col, width=int(8 * s))
     d.polygon([(x - 40 * s, y - 80 * s), (x - 62 * s, y - 104 * s), (x - 50 * s, y - 70 * s)], fill=col)   # neck
     d.ellipse([x - 86 * s, y - 116 * s, x - 50 * s, y - 88 * s], fill=col)                     # head
-    d.polygon([(x - 80 * s, y - 106 * s), (x - 118 * s, y - 96 * s), (x - 80 * s, y - 92 * s)], fill=col)  # long snout
+    d.polygon([(x - 82 * s, y - 108 * s), (x - 104 * s, y - 98 * s), (x - 82 * s, y - 90 * s)], fill=col)  # long snout
     for ex in (-76, -62): d.polygon([(x + (ex - 6) * s, y - 110 * s), (x + ex * s, y - 132 * s), (x + (ex + 6) * s, y - 110 * s)], fill=col)  # two ears
     d.polygon([(x + 46 * s, y - 74 * s), (x + 100 * s, y - 56 * s), (x + 92 * s, y - 44 * s), (x + 44 * s, y - 60 * s)], fill=col)  # bushy tail
 def scene_food(F):
@@ -1011,7 +1025,7 @@ def scene_food(F):
     cols = [(110, 190, 130, 255), (196, 168, 140, 255), (176, 176, 206, 255)]
     for k, (x, ht) in enumerate(zip(xs, hits)):
         dead = sm((F - ht) / 0.3)
-        col = ic(mix(cols[k][:3], (70, 64, 80), dead)) + (255,)
+        col = ic(mix(cols[k][:3], (120, 112, 140), dead)) + (255,)
         [icon_plant, icon_deer, icon_wolf][k](ld, x if k == 0 else x + 20, y, 1.4, col)
         if k < 2:
             ld.line([(x + 140, y - 80), (x + 300, y - 80)], fill=LAV + (200,), width=4)
@@ -1218,8 +1232,8 @@ def draw_hud(img, F, scene, cam):
                 label(d, (cx0 + cx1) / 2, (cy0 - 46) if F < S[20] else (cy1 + 16), txt3, 28, YEL, al, 5, anchor='c', stroke=2)
     # chapter tag
     for (c0, num, name) in CHAPTERS:
-        if c0 <= F <= c0 + 3.2:
-            al = min(sm((F - c0) / 0.35), sm((c0 + 3.2 - F) / 0.35))
+        if c0 <= F <= c0 + 4.0:
+            al = min(sm((F - c0) / 0.3), sm((c0 + 4.0 - F) / 0.4))
             f1 = font('Poppins-Bold.ttf', 26)
             x = 96; y = 980
             wname = tracked_len(name, font('Poppins-Medium.ttf', 30), 4) + 120
@@ -1233,10 +1247,11 @@ def town_cam(F, a, b):
     """Slow push-in per town shot; impact keeps the wide frame."""
     u = (F - a) / max(0.5, b - a)
     if F < w(5, 3.2):
-        keys = [(0, 1.0, 960, 560), (w(2, 6.5), 1.03, 980, 540), (w(2, 7.6), 1.18, 1380, 400), (E[2] + 0.4, 1.20, 1390, 400),
+        keys = [(0, 1.0, 960, 560), (w(2, 6.5), 1.03, 980, 540), (w(2, 7.4), 2.4, 1610, 160), (E[2] + 0.5, 2.5, 1610, 160),
                 (S[3] + 0.6, 1.03, 970, 560), (w(5, 3.2), 1.08, 1000, 580)]
         return (kf(F, [(k[0], k[1]) for k in keys]), kf(F, [(k[0], k[2]) for k in keys]), kf(F, [(k[0], k[3]) for k in keys]))
     if FLASH - 1.5 <= F <= FLASH + 4.0: return (1.0, W / 2, H / 2)
+    if S[40] - 0.6 <= F and S[42] - 1.0 > F: return (1.0 + 0.04 * sm((F - S[40] + 0.6) / 6), 960, 560)
     if S[42] - 1.0 <= F: return (kf(F, [(S[42] - 1.0, 1.0), (S[44], 1.10), (S[46] + 0.2, 1.10)]), kf(F, [(S[42] - 1.0, 960), (S[44], 1000)]), kf(F, [(S[42] - 1.0, 560), (S[44], 600)]))
     z = 1.0 + 0.06 * sm(u)
     return (z, 960 + 20 * sm(u), 560 + 30 * sm(u))
@@ -1262,7 +1277,9 @@ def render(F):
             img, cam = town(F, r, cam, hero, birds, F0=S[42] - 1.0, cars=cars, all_lit=(S[21] - 0.5 < F < FLASH),
                             planes=(w(16, 1.6) <= F <= E[16] + 0.5))
             tz = w(5, 2.16)
-            if tz <= F < tz + 0.45: img = img * (1 - 0.45 * (1 - (F - tz) / 0.45)) + 255 * 0.45 * (1 - (F - tz) / 0.45)
+            if tz <= F < tz + 0.35:
+                k_ = 0.95 if F - tz < 0.1 else 0.95 * (1 - (F - tz - 0.1) / 0.25) ** 2
+                img = img * (1 - k_) + np.array([255, 244, 225], np.float32) * k_
         if rewind:
             k = sm((F - w(36, 0.64)) / 0.3) * (1 - sm((F - (S[37] - 0.6)) / 0.3))
             img = rewind_fx(img, F, k)
