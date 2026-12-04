@@ -38,12 +38,13 @@ def hr(i, k=0): return (math.sin(i * 127.1 + k * 311.7 + 1.3) * 43758.5453) % 1.
 # =====================================================================
 # TIMELINE (voice is the clock)
 # =====================================================================
-DUR = {}
+DUR = {}; TEMPO = {}
 with open(os.path.join(HERE, 'durations.csv')) as fh:
-    for row in csv.DictReader(fh): DUR[int(row['line'][1:])] = float(row['seconds'])
+    for row in csv.DictReader(fh):
+        DUR[int(row['line'][1:])] = float(row['seconds']); TEMPO[int(row['line'][1:])] = float(row.get('tempo') or 1.0)
 # gap BEFORE each line (silent beats where the picture needs them)
 GAP = {i: 0.6 for i in range(1, 49)}
-GAP.update({1: 0.9, 2: 0.5, 3: 0.9, 4: 0.6, 5: 0.8, 6: 2.6, 7: 0.6, 8: 0.8, 9: 0.9, 10: 1.6, 11: 0.5, 12: 0.9,
+GAP.update({1: 0.5, 2: 0.35, 3: 0.6, 4: 0.45, 5: 0.6, 6: 2.4, 7: 0.6, 8: 0.8, 9: 0.9, 10: 1.6, 11: 0.5, 12: 0.9,
             13: 0.8, 14: 0.6, 15: 0.9, 16: 2.4, 17: 1.8, 18: 0.6, 19: 0.8, 20: 0.9, 21: 2.2, 22: 2.6, 23: 1.2,
             25: 1.2, 26: 0.6, 27: 0.9, 28: 0.8, 29: 0.8, 30: 0.7, 31: 2.2, 32: 0.9, 33: 0.9, 34: 0.8, 35: 0.8,
             36: 2.4, 37: 0.8, 38: 0.7, 39: 2.6, 40: 1.0, 41: 0.9, 42: 1.6, 43: 0.8, 44: 1.4, 45: 0.8, 46: 1.6,
@@ -57,14 +58,14 @@ t = 0.0
 ORDER = list(range(1, 40)) + [41, 40] + list(range(42, 49))   # sea life (2-3 yrs) before plants at full speed (4 yrs)
 for i in ORDER:
     if i == 24:
-        t = S[23] + T_ONE + FLASH_AFTER_ONE + HOLD_AFTER_FLASH
+        t = S[23] + T_ONE / TEMPO[23] + FLASH_AFTER_ONE + HOLD_AFTER_FLASH
     else:
         t += GAP[i]
     S[i] = round(t, 3); t += DUR[i]; E[i] = round(t, 3)
 TOTAL = E[48] + END_HOLD
 NF = int(math.ceil(TOTAL * FPS))
-FLASH = S[23] + T_ONE + FLASH_AFTER_ONE
-def w(i, s): return S[i] + s   # word time inside line i
+FLASH = S[23] + T_ONE / TEMPO[23] + FLASH_AFTER_ONE
+def w(i, s): return S[i] + s / TEMPO[i]   # word time inside line i (word offsets measured on the 1.0x take)
 
 # ---- story clock r (the 31.5 s test film's clock) driven by film time F
 STORY = [
