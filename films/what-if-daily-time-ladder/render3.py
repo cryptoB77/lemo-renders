@@ -768,7 +768,7 @@ def scene_dart(F):
         a12 = sm((F - S[12] - 0.2) / 0.5)
         label(dd, 96, 380, 'ORBIT CHANGED BY', 30, OFF, a12, 4)
         label(dd, 96, 420, '~33 MINUTES', 64, AMB, a12, 3, 'Poppins-Light.ttf')
-        label(dd, 96, 960, 'Diagram, not to scale', 24, LAV, 0.8, 2, 'Poppins-LightItalic.ttf')
+        label(dd, W - 96, 1000, 'Diagram, not to scale', 24, LAV, 0.8, 2, 'Poppins-LightItalic.ttf', anchor='r')
     else:
         label(dd, 520, 600, '160 M', 30, OFF, 1, 4, anchor='c')
         label(dd, 520, 640, 'THE ROCK WE HIT', 22, LAV, 1, 3, anchor='c')
@@ -1073,7 +1073,7 @@ def scene_space(F):
     a38 = sm((F - w(38, 3.36)) / 0.4)
     if a38 > 0:
         label(dd, 960, 860, 'THE DEFENSE IS TIME', 64, OFF, a38, 6, 'Poppins-Medium.ttf', anchor='c', stroke=2)
-    label(dd, 96, 960, 'Diagram, not to scale', 24, LAV, 0.8, 2, 'Poppins-LightItalic.ttf')
+    label(dd, W - 96, 1000, 'Diagram, not to scale', 24, LAV, 0.8, 2, 'Poppins-LightItalic.ttf', anchor='r')
     return out
 
 UNKNOWN = [(hr(i, 100) * W, hr(i, 101) * H, hr(i, 102)) for i in range(70)]
