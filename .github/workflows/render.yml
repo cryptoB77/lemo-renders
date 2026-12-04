@@ -1,0 +1,98 @@
+name: render
+# Renders the PICTURE of a code-drawn film in parallel slices on free standard runners, then joins the slices.
+# Sound is mixed and muxed elsewhere (never in this public repo).
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: "Film folder in films/, or demo:<slug> to render a library demo (tests)"
+        required: true
+        default: "demo:lowpoly-island"
+      start:
+        description: "Start time in seconds"
+        default: "0"
+      seconds:
+        description: "Length to render in seconds"
+        default: "4"
+      shards:
+        description: "Number of parallel slices (1-20)"
+        default: "4"
+      fps:
+        default: "24"
+      size:
+        description: "WxH (1920x1080 for longs, 1080x1920 for Shorts)"
+        default: "1920x1080"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 -c "import json;n=int('${{ inputs.shards }}');assert 1<=n<=20;print('matrix='+json.dumps({'i':list(range(n))}))" >> "$GITHUB_OUTPUT"
+
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Library (cloned at run time from its official repo)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/lemomo-ai/lemo-opuscar.git "$RUNNER_TEMP/lib"
+          cd "$RUNNER_TEMP/lib" && git sparse-checkout set --no-cone '/*' '!/docs/' '!/styleboard/' '!/styles/*/demo/' '!/styles/*/poster.jpg'
+          npm install --no-audit --no-fund --loglevel=error
+          sudo node node_modules/playwright-core/cli.js install-deps chromium-headless-shell >/dev/null
+          node node_modules/playwright-core/cli.js install chromium-headless-shell
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Film folder
+        id: film
+        run: |
+          F="${{ inputs.film }}"
+          if [ "${F#demo:}" != "$F" ]; then
+            (cd "$RUNNER_TEMP/lib" && git sparse-checkout add "/styles/${F#demo:}/demo/")
+            D="$RUNNER_TEMP/lib/styles/${F#demo:}/demo"
+            if [ -f "$D/tools/fonts.sh" ]; then sh "$D/tools/fonts.sh"; fi
+          else
+            D="$GITHUB_WORKSPACE/films/$F"
+            [ -f "$D/fetch.sh" ] && LIB="$RUNNER_TEMP/lib" sh "$D/fetch.sh" || true
+          fi
+          echo "dir=$D" >> "$GITHUB_OUTPUT"
+      - name: Render this slice
+        run: |
+          FPS=${{ inputs.fps }}; N=${{ inputs.shards }}; I=${{ matrix.i }}
+          A0=$(python3 -c "print(round(float('${{ inputs.start }}')*$FPS))")
+          T=$(python3 -c "print(round(float('${{ inputs.seconds }}')*$FPS))")
+          PER=$(( (T + N - 1) / N )); A=$(( A0 + I * PER )); B=$(( A + PER )); E=$(( A0 + T )); [ $B -gt $E ] && B=$E
+          mkdir -p out
+          node tools/shard.mjs "$RUNNER_TEMP/lib" "${{ steps.film.outputs.dir }}" $FPS $A $B "out/part_$(printf %02d $I).mp4" ${{ inputs.size }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.i }}
+          path: out/*.mp4
+          retention-days: 3
+
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: part-*, merge-multiple: true }
+      - name: Join slices (no re-encode)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls parts | sort | sed "s/^/file 'parts\//; s/$/'/" > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy picture.mp4
+          ffprobe -v error -count_frames -show_entries stream=nb_read_frames,duration,r_frame_rate -of default=nw=1 picture.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picture
+          path: picture.mp4
+          retention-days: 3
