@@ -1,0 +1,25 @@
+name: cleanup
+# Deletes a temporary render release and its tag once the picture has been downloaded.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to delete (render-<run id>), or 'all' for every render-* release"
+        required: true
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ "$TAG" = all ]; then
+            tags=$(gh release list -R "${{ github.repository }}" --limit 200 --json tagName --jq '.[].tagName' | grep '^render-' || true)
+          else
+            case "$TAG" in render-*) tags="$TAG" ;; *) echo "only render-* tags"; exit 1 ;; esac
+          fi
+          for t in $tags; do gh release delete "$t" -R "${{ github.repository }}" --yes --cleanup-tag && echo "deleted $t"; done
