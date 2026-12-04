@@ -65,7 +65,21 @@ for i in ORDER:
 TOTAL = E[48] + END_HOLD
 NF = int(math.ceil(TOTAL * FPS))
 FLASH = S[23] + T_ONE / TEMPO[23] + FLASH_AFTER_ONE
-def w(i, s): return S[i] + s / TEMPO[i]   # word time inside line i (word offsets measured on the 1.0x take)
+# word offsets in this file were measured on the first takes; wordmap.json (optional) maps them onto the
+# current takes per line: piecewise-linear knots [old_t, new_t] built from matched word starts.
+WMAP = {}
+_wm = os.path.join(HERE, 'wordmap.json')
+if os.path.exists(_wm):
+    import json as _json
+    WMAP = {int(k): v for k, v in _json.load(open(_wm)).items()}
+def _remap(i, s):
+    kn = WMAP.get(i)
+    if not kn: return s / TEMPO[i]
+    for (a0, b0), (a1, b1) in zip(kn, kn[1:]):
+        if s <= a1:
+            return b0 + (b1 - b0) * (s - a0) / max(1e-6, a1 - a0)
+    return kn[-1][1] + (s - kn[-1][0])
+def w(i, s): return S[i] + _remap(i, s)   # word time inside line i
 
 # ---- story clock r (the 31.5 s test film's clock) driven by film time F
 STORY = [
