@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Placeholder score + effects for the asteroid style test. 100% generated in code (original, no samples).
 Every hit is placed on the exact frame of the picture event it belongs to (frame-snapped at 24 fps)."""
-import numpy as np, soundfile as sf, json
+import numpy as np, soundfile as sf, json, os
+ROOT = os.environ.get('FILM_ROOT', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scipy.signal import butter, sosfilt
 
 SR = 44100; DUR = 31.5; N = int(DUR * SR); FPS = 24
@@ -115,7 +116,7 @@ VO = [('l1', 0.46), ('l2', 2.48), ('l3', 9.72), ('l4', 14.07), ('l5', 20.5), ('l
 vo = np.zeros(N)
 voice_spans = []
 for name, t0 in VO:
-    y, sr = sf.read(f'/home/claude/work/t2/vo/{name}.wav')
+    y, sr = sf.read(os.path.join(ROOT, 'vo', f'{name}.wav'))
     assert sr == SR
     y = hp(y, 70)
     act = np.abs(y) > 0.02
@@ -137,6 +138,6 @@ mix = np.stack([BL + HL + vo, BR + HR + vo], 1)
 mix = np.tanh(mix * 0.9) / np.tanh(0.9)
 fo = np.ones(N); nf = int(1.2 * SR); fo[-nf:] = np.linspace(1, 0, nf) ** 1.5
 mix *= fo[:, None]
-sf.write('/home/claude/work/t2/final/audio_raw.wav', mix.astype(np.float32), SR, subtype='FLOAT')
-json.dump(events, open('/home/claude/work/t2/final/audio_events.json', 'w'), indent=1)
+sf.write(os.path.join(ROOT, 'final', 'audio_raw.wav'), mix.astype(np.float32), SR, subtype='FLOAT')
+json.dump(events, open(os.path.join(ROOT, 'final', 'audio_events.json'), 'w'), indent=1)
 print(events)

@@ -1,0 +1,83 @@
+name: render-py
+# Renders the PICTURE of a Python-drawn film in parallel slices on free standard runners, then joins the slices.
+# Contract: films/<film>/render2.py takes "all A B" (frame range) and writes frames/fNNNN.png under $FILM_ROOT.
+# Sound is mixed and muxed elsewhere (never in this public repo).
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: "Film folder in films/ (Python film)"
+        required: true
+        default: "what-if-daily-time-ladder"
+      start_frame:
+        description: "First frame (inclusive)"
+        default: "0"
+      end_frame:
+        description: "Last frame (exclusive)"
+        default: "48"
+      shards:
+        description: "Number of parallel slices (1-20)"
+        default: "2"
+      fps:
+        default: "24"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 -c "import json;n=int('${{ inputs.shards }}');assert 1<=n<=20;print('matrix='+json.dumps({'i':list(range(n))}))" >> "$GITHUB_OUTPUT"
+
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install
+        run: |
+          pip install --quiet numpy opencv-python-headless pillow
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Render this slice
+        run: |
+          N=${{ inputs.shards }}; I=${{ matrix.i }}
+          A0=${{ inputs.start_frame }}; E=${{ inputs.end_frame }}; T=$(( E - A0 ))
+          PER=$(( (T + N - 1) / N )); A=$(( A0 + I * PER )); B=$(( A + PER )); [ $B -gt $E ] && B=$E
+          export FILM_ROOT="$RUNNER_TEMP/film"; mkdir -p "$FILM_ROOT/frames" out
+          python3 -I "films/${{ inputs.film }}/render2.py" all $A $B
+          ffmpeg -y -loglevel error -framerate ${{ inputs.fps }} -start_number $A -i "$FILM_ROOT/frames/f%04d.png" \
+            -c:v libx264 -crf 16 -preset veryfast -pix_fmt yuv420p -bf 0 -g ${{ inputs.fps }} "out/part_$(printf %02d $I).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.i }}
+          path: out/*.mp4
+          retention-days: 3
+
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: part-*, merge-multiple: true }
+      - name: Join slices (no re-encode)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls parts | sort | sed "s/^/file 'parts\//; s/$/'/" > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy picture.mp4
+          ffprobe -v error -count_frames -show_entries stream=nb_read_frames,duration,r_frame_rate -of default=nw=1 picture.mp4
+      - name: Hand over as a temporary release (deleted right after download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "render-${{ github.run_id }}" picture.mp4 -R "${{ github.repository }}" \
+            --title "render ${{ github.run_id }} (temporary)" --notes "Picture only. Deleted after download." --prerelease

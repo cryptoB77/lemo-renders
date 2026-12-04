@@ -13,8 +13,9 @@ DUR = 31.5
 NF = int(DUR * FPS)
 IMPACT = 12.5   # impact on the old 'dial' clock
 IMPACT_N = 19.2  # impact on the real clock
-OUT = '/home/claude/work/t2/frames'
-FP = '/usr/share/fonts/truetype/google-fonts/'
+ROOT = os.environ.get('FILM_ROOT', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, 'frames')
+FP = os.environ.get('FONT_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')) + '/'
 
 # palette (channel look)
 LAV = (179, 174, 245); YEL = (255, 210, 63); CORAL = (255, 107, 94)
@@ -678,10 +679,10 @@ def job(i):
 if __name__ == '__main__':
     mode = sys.argv[1]
     if mode == 'still':
-        os.makedirs('/home/claude/work/t2/stills', exist_ok=True)
+        os.makedirs(os.path.join(ROOT, 'stills'), exist_ok=True)
         for s in sys.argv[2].split(','):
             tt = float(s)
-            render(tt).save(f'/home/claude/work/t2/stills/t{tt:06.2f}.png')
+            render(tt).save(os.path.join(ROOT, 'stills', f't{tt:06.2f}.png'))
             print('saved', tt)
     else:
         a = int(sys.argv[2]) if len(sys.argv) > 2 else 0
