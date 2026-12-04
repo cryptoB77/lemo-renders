@@ -82,6 +82,8 @@ jobs:
   join:
     needs: slice
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with: { path: parts, pattern: part-*, merge-multiple: true }
@@ -91,8 +93,9 @@ jobs:
           ls parts | sort | sed "s/^/file 'parts\//; s/$/'/" > list.txt
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy picture.mp4
           ffprobe -v error -count_frames -show_entries stream=nb_read_frames,duration,r_frame_rate -of default=nw=1 picture.mp4
-      - uses: actions/upload-artifact@v4
-        with:
-          name: picture
-          path: picture.mp4
-          retention-days: 3
+      - name: Hand over as a temporary release (deleted right after download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "render-${{ github.run_id }}" picture.mp4 -R "${{ github.repository }}" \
+            --title "render ${{ github.run_id }} (temporary)" --notes "Picture only. Deleted after download." --prerelease
