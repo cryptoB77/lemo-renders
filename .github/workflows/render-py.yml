@@ -1,6 +1,6 @@
 name: render-py
 # Renders the PICTURE of a Python-drawn film in parallel slices on free standard runners, then joins the slices.
-# Contract: films/<film>/render2.py takes "all A B" (frame range) and writes frames/fNNNN.png under $FILM_ROOT.
+# Contract: films/<film>/<script> (default render2.py) takes "all A B" (frame range) and writes frames/fNNNN.png under $FILM_ROOT.
 # Sound is mixed and muxed elsewhere (never in this public repo).
 on:
   workflow_dispatch:
@@ -20,6 +20,9 @@ on:
         default: "2"
       fps:
         default: "24"
+      script:
+        description: "Renderer file inside the film folder"
+        default: "render2.py"
 
 jobs:
   plan:
@@ -52,7 +55,7 @@ jobs:
           A0=${{ inputs.start_frame }}; E=${{ inputs.end_frame }}; T=$(( E - A0 ))
           PER=$(( (T + N - 1) / N )); A=$(( A0 + I * PER )); B=$(( A + PER )); [ $B -gt $E ] && B=$E
           export FILM_ROOT="$RUNNER_TEMP/film"; mkdir -p "$FILM_ROOT/frames" out
-          python3 -I "films/${{ inputs.film }}/render2.py" all $A $B
+          python3 -I "films/${{ inputs.film }}/${{ inputs.script }}" all $A $B
           ffmpeg -y -loglevel error -framerate ${{ inputs.fps }} -start_number $A -i "$FILM_ROOT/frames/f%04d.png" \
             -c:v libx264 -crf 16 -preset veryfast -pix_fmt yuv420p -bf 0 -g ${{ inputs.fps }} "out/part_$(printf %02d $I).mp4"
       - uses: actions/upload-artifact@v4
