@@ -934,7 +934,7 @@ def earth(d, cx, cy, R, F, rot=0.0, dust=0.0, dark=0.0, impact=None, home=False)
             if math.sin(ang) < -0.15: continue          # back half hidden behind the planet
             px = cx + R * 0.96 * math.cos(ang); py = cy - R * 0.28 + R * 0.30 * math.sin(ang) + R * 0.06 * math.sin(k * 0.9)
             rr = R * (0.10 + 0.06 * hr(k, 88))
-            d.ellipse([px - rr * 1.4, py - rr * 0.7, px + rr * 1.4, py + rr * 0.7], fill=(170, 150, 140, 46))
+            d.ellipse([px - rr * 1.4, py - rr * 0.7, px + rr * 1.4, py + rr * 0.7], fill=ic(mix(ocean, (176, 150, 132), 0.55)) + (255,))
     if impact is not None:
         ix, iy, k = impact
         d.ellipse([ix - 18 * k, iy - 18 * k, ix + 18 * k, iy + 18 * k], fill=(255, 150, 80, int(220 * k)))
@@ -987,7 +987,7 @@ def scene_plant(F):
         label(dd, W - 96, 516, 'MAKING FOOD', 64, OFF, sm((F - S[32] - 0.3) / 0.3), 3, 'Poppins-Light.ttf', anchor='r')
     else:
         label(dd, 96, 92, 'NEWEST MODEL', 30, LAV, 1, 7)
-        p = sm((F - w(34, 3.2)) / 1.8)
+        p = 0.1 + 0.9 * sm((F - S[34] - 0.3) / (w(34, 4.9) - S[34] - 0.3))
         label(dd, 96, 150, f'{int(round(620 * p))} DAYS', 120, AMB, sm((F - S[34] - 0.2) / 0.4), 2, 'Poppins-Light.ttf')
         label(dd, 96, 300, 'WITHOUT PHOTOSYNTHESIS', 30, OFF, sm((F - S[34] - 0.6) / 0.4), 4)
         dd.rectangle([96, 380, 96 + 900, 404], fill=(60, 52, 90, 255))
