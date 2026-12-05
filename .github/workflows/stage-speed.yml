@@ -1,0 +1,50 @@
+name: stage-speed
+# Free speed test for private stage films: fetches the film and the stage kit from the PRIVATE repo at run time
+# (read-only token in the KIT_TOKEN secret), renders a few frames at several quality levels, reports seconds per frame.
+# Nothing from the film or the kit is stored in this public repo; the frames are uploaded as a 3-day artifact only.
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: "Scene file in the private repo (path)"
+        default: "on-purpose/engine/hotel-board.js"
+      times:
+        description: "Frame times in seconds (comma list)"
+        default: "0.5,10.5,20.5,30.5,40.5,47.5"
+      samples:
+        description: "Quality levels to test (JSON list)"
+        default: "[8,16,40]"
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        samples: ${{ fromJson(inputs.samples) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Fetch film + kit from the private repo (token, read-only)
+        env: { KIT_TOKEN: "${{ secrets.KIT_TOKEN }}" }
+        run: |
+          W="$RUNNER_TEMP/stage"; mkdir -p "$W/fonts"; cd "$W"
+          get() { curl -sfL -H "Authorization: Bearer $KIT_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/cryptoB77/automated-channels/contents/$1" -o "$2"; }
+          get on-purpose/engine/kit/stage.js stage.js
+          get on-purpose/engine/harness/page.html page.html
+          get "${{ inputs.scene }}" scene.js
+          ls -la
+          npm init -y >/dev/null && npm i three@0.187.0 >/dev/null
+          B=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -sfL -o fonts/Oswald.ttf "$B/oswald/Oswald%5Bwght%5D.ttf"; curl -sfL -o fonts/Playfair.ttf "$B/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
+          echo "W=$W" >> "$GITHUB_ENV"
+      - name: Render and time
+        run: |
+          pip install -q playwright==1.48.0
+          nproc; python3 tools/stage_frames.py "$W" scene.js "${{ inputs.times }}" ${{ matrix.samples }} "out/s${{ matrix.samples }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speed-s${{ matrix.samples }}
+          path: out/
+          retention-days: 3
