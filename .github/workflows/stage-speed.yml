@@ -41,7 +41,7 @@ jobs:
           echo "W=$W" >> "$GITHUB_ENV"
       - name: Render and time
         run: |
-          pip install -q playwright==1.48.0
+          pip install -q playwright
           nproc; python3 tools/stage_frames.py "$W" scene.js "${{ inputs.times }}" ${{ matrix.samples }} "out/s${{ matrix.samples }}"
       - uses: actions/upload-artifact@v4
         with:
