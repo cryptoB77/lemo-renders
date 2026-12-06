@@ -58,6 +58,8 @@ jobs:
           echo "W=$W" >> "$GITHUB_ENV"
       - name: Render this slice
         run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          ffmpeg -version | head -1
           pip install -q playwright
           mkdir -p out
           python3 tools/stage_slice.py "$W" scene.js "${{ inputs.start }}" "${{ inputs.seconds }}" "${{ inputs.fps }}" "${{ inputs.shards }}" "${{ matrix.i }}" "${{ inputs.samples }}" "out/slice_$(printf %02d ${{ matrix.i }}).mp4"
@@ -74,6 +76,7 @@ jobs:
         with: { path: parts, pattern: "slice-*", merge-multiple: true }
       - name: Join (no re-encode) and report
         run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
           cd parts; ls -la
           ls slice_*.mp4 | sort | sed "s/^/file '/;s/$/'/" > list.txt
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy ../picture.mp4
