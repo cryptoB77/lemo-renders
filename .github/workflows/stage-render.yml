@@ -71,6 +71,8 @@ jobs:
   join:
     needs: slice
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with: { path: parts, pattern: "slice-*", merge-multiple: true }
@@ -90,3 +92,9 @@ jobs:
             picture.mp4
             report.txt
           retention-days: 7
+      - name: Hand over as a temporary release (deleted right after download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "render-${{ github.run_id }}" picture.mp4 report.txt -R "${{ github.repository }}" \
+            --title "render ${{ github.run_id }} (temporary)" --notes "Picture only. Deleted after download." --prerelease
