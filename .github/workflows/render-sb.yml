@@ -1,0 +1,86 @@
+name: render-sb
+# Renders Shadow Box chapter openers (3D paper cut) in parallel slices, joins each opener without re-encoding, hands over as a temporary release.
+# Page, styles and kit are fetched at run time from the PRIVATE repo (KIT_TOKEN, read-only). Nothing from the film is stored in this public repo.
+on:
+  workflow_dispatch:
+    inputs:
+      dir:
+        description: "Folder in the private repo holding sb.html, styles.js and kit/stage.js, kit/sound.js"
+        default: "time-traveler-pov/ancient-daily-life/ep1/openers"
+      seconds:
+        description: "Seconds per opener, comma separated, in style order"
+        default: "6.4,7.2"
+      shards:
+        description: "Slices per opener"
+        default: "8"
+      fps:
+        default: "24"
+      samples:
+        default: "8"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          n=int("${{ inputs.shards }}"); s=len("${{ inputs.seconds }}".split(","))
+          print("matrix="+json.dumps({"include":[{"sty":a,"i":i} for a in range(s) for i in range(n)]}))
+          PY
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Fetch page, styles and kit from the private repo
+        env: { KIT_TOKEN: "${{ secrets.KIT_TOKEN }}" }
+        run: |
+          W="$RUNNER_TEMP/sb"; mkdir -p "$W"; cd "$W"
+          get() { curl -sfL -H "Authorization: Bearer $KIT_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/cryptoB77/automated-channels/contents/${{ inputs.dir }}/$1" -o "$2"; }
+          get sb.html sb.html; get styles.js styles.js; get kit/stage.js stage.js; get kit/sound.js sound.js
+          ls -la; npm init -y >/dev/null && npm i three@0.187.0 >/dev/null
+          mkdir -p ~/.fonts && curl -sfL -o ~/.fonts/Anton-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf && fc-cache -f
+          echo "W=$W" >> "$GITHUB_ENV"
+      - name: Render this slice
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          pip install -q playwright
+          SEC=$(python3 -c "print('${{ inputs.seconds }}'.split(',')[${{ matrix.sty }}])")
+          mkdir -p out
+          python3 tools/sb_slice.py "$W" ${{ matrix.sty }} "$SEC" ${{ inputs.fps }} ${{ inputs.shards }} ${{ matrix.i }} ${{ inputs.samples }} "out/s${{ matrix.sty }}_$(printf %02d ${{ matrix.i }}).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slice-${{ matrix.sty }}-${{ matrix.i }}
+          path: out/
+          retention-days: 3
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "slice-*", merge-multiple: true }
+      - name: Join each opener (no re-encode) and hand over
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          cd parts; : > ../report.txt
+          for s in $(ls s*_*.mp4 | sed 's/_.*//' | sort -u); do
+            ls ${s}_*.mp4 | sort | sed "s/^/file '/;s/$/'/" > list_$s.txt
+            ffmpeg -y -loglevel error -f concat -safe 0 -i list_$s.txt -c copy ../opener_$s.mp4
+            ffprobe -v error -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration -of default=nw=1 ../opener_$s.mp4 | tee -a ../report.txt
+          done
+          cat *.json >> ../report.txt; cd ..
+          gh release create "render-${{ github.run_id }}" opener_*.mp4 report.txt -R "${{ github.repository }}" --title "render ${{ github.run_id }} (temporary)" --notes "Openers only. Deleted after download." --prerelease
