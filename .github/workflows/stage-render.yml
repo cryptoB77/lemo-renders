@@ -1,0 +1,89 @@
+name: stage-render
+# Renders the PICTURE of a private stage film in parallel mp4 slices (-bf 0), then joins them without re-encoding.
+# The film, the stage kit and the page are fetched at run time from the PRIVATE repo (read-only token in the KIT_TOKEN secret).
+# Nothing from the film or the kit is stored in this public repo. Sound is mixed and muxed elsewhere.
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: "Scene file in the private repo"
+        default: "on-purpose/engine/hotel-film.js"
+      start:
+        description: "Start time in seconds"
+        default: "0"
+      seconds:
+        description: "Length to render in seconds"
+        default: "20"
+      shards:
+        description: "Number of slices (1-40)"
+        default: "20"
+      fps:
+        default: "24"
+      samples:
+        description: "Motion-blur samples per frame"
+        default: "4"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 -c "import json;n=int('${{ inputs.shards }}');assert 1<=n<=40;print('matrix='+json.dumps({'i':list(range(n))}))" >> "$GITHUB_OUTPUT"
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Fetch film + kit from the private repo (token, read-only)
+        env: { KIT_TOKEN: "${{ secrets.KIT_TOKEN }}" }
+        run: |
+          W="$RUNNER_TEMP/stage"; mkdir -p "$W/fonts"; cd "$W"
+          get() { curl -sfL -H "Authorization: Bearer $KIT_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/cryptoB77/automated-channels/contents/$1" -o "$2"; }
+          get on-purpose/engine/kit/stage.js stage.js
+          get on-purpose/engine/harness/page.html page.html
+          get "${{ inputs.scene }}" scene.js
+          ls -la
+          npm init -y >/dev/null && npm i three@0.187.0 >/dev/null
+          B=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -sfL -o fonts/Oswald.ttf "$B/oswald/Oswald%5Bwght%5D.ttf"; curl -sfL -o fonts/Playfair.ttf "$B/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
+          echo "W=$W" >> "$GITHUB_ENV"
+      - name: Render this slice
+        run: |
+          pip install -q playwright
+          mkdir -p out
+          python3 tools/stage_slice.py "$W" scene.js "${{ inputs.start }}" "${{ inputs.seconds }}" "${{ inputs.fps }}" "${{ inputs.shards }}" "${{ matrix.i }}" "${{ inputs.samples }}" "out/slice_$(printf %02d ${{ matrix.i }}).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slice-${{ matrix.i }}
+          path: out/
+          retention-days: 7
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "slice-*", merge-multiple: true }
+      - name: Join (no re-encode) and report
+        run: |
+          cd parts; ls -la
+          ls slice_*.mp4 | sort | sed "s/^/file '/;s/$/'/" > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy ../picture.mp4
+          cd ..
+          ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 picture.mp4 | tee report.txt
+          cat parts/*.json | tee -a report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picture
+          path: |
+            picture.mp4
+            report.txt
+          retention-days: 7
