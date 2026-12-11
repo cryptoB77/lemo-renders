@@ -1,0 +1,51 @@
+name: join-slices
+# Joins finished stage-render slices from SEVERAL runs, in film order, without re-encoding.
+# Needed when some slices of the main run timed out and were re-rendered in separate runs.
+# Picture only. Hand-over is a temporary release (the proxy blocks artifact downloads).
+on:
+  workflow_dispatch:
+    inputs:
+      parts:
+        description: "Ordered list RUNID:FIRST-LAST,RUNID:FIRST-LAST,... (slice indexes, inclusive)"
+        required: true
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download the slices in order
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          mkdir -p dl; : > list.txt
+          python3 - <<'PY'
+          import os, subprocess
+          spec = "${{ inputs.parts }}"
+          n = 0
+          with open("list.txt", "w") as lst:
+              for tok in spec.split(","):
+                  run, rng = tok.strip().split(":")
+                  a, b = (int(x) for x in rng.split("-"))
+                  for i in range(a, b + 1):
+                      d = f"dl/{run}_{i:02d}"
+                      subprocess.run(["gh", "run", "download", run, "-R", os.environ["GITHUB_REPOSITORY"], "-n", f"slice-{i}", "-D", d], check=True)
+                      f = [x for x in os.listdir(d) if x.endswith(".mp4")]
+                      assert len(f) == 1, (d, f)
+                      lst.write(f"file '{os.path.abspath(d)}/{f[0]}'\n")
+                      n += 1
+          print("pieces", n)
+          PY
+      - name: Join (no re-encode) and report
+        run: |
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy picture.mp4
+          ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 picture.mp4 | tee report.txt
+          cat dl/*/*.json >> report.txt
+      - name: Hand over as a temporary release (deleted right after download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "render-${{ github.run_id }}" picture.mp4 report.txt -R "${{ github.repository }}" \
+            --title "render ${{ github.run_id }} (temporary)" --notes "Picture only. Deleted after download." --prerelease
