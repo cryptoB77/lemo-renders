@@ -38,14 +38,20 @@ jobs:
                       n += 1
           print("pieces", n)
           PY
-      - name: Join (no re-encode) and report
+      - name: Join in two halves (no re-encode; a release file may not exceed 2 GiB)
         run: |
-          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy picture.mp4
-          ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 picture.mp4 | tee report.txt
+          N=$(wc -l < list.txt); H=$((N/2))
+          head -n $H list.txt > l1.txt; tail -n +$((H+1)) list.txt > l2.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i l1.txt -c copy picture_1.mp4
+          ffmpeg -y -loglevel error -f concat -safe 0 -i l2.txt -c copy picture_2.mp4
+          for f in picture_1.mp4 picture_2.mp4; do
+            ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 $f | tee -a report.txt
+          done
           cat dl/*/*.json >> report.txt
+          ls -la picture_*.mp4
       - name: Hand over as a temporary release (deleted right after download)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "render-${{ github.run_id }}" picture.mp4 report.txt -R "${{ github.repository }}" \
-            --title "render ${{ github.run_id }} (temporary)" --notes "Picture only. Deleted after download." --prerelease
+          gh release create "render-${{ github.run_id }}" picture_1.mp4 picture_2.mp4 report.txt -R "${{ github.repository }}" \
+            --title "render ${{ github.run_id }} (temporary)" --notes "Picture only, in two parts. Deleted after download." --prerelease
