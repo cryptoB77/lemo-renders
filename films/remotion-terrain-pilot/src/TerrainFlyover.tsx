@@ -18,7 +18,7 @@ const camPos = (f: number): [number, number] => {
   return [pathData.start[0] + (pathData.end[0] - pathData.start[0]) * p, pathData.start[1] + (pathData.end[1] - pathData.start[1]) * p];
 };
 // Looks down at the rim, levels out toward the horizon as the camera sinks into the gorge.
-const camPitch = (f: number) => 40 + 38 * progress(f / (TOTAL - 1));
+const camPitch = (f: number) => 38 + 22 * progress(f / (TOTAL - 1)); // 38 to 60 degrees: always looking at terrain, never at sky
 
 export const TerrainFlyover: React.FC<TerrainProps> = ({tileUrl, title, subtitle}) => {
   const frame = useCurrentFrame();
