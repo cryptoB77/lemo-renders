@@ -1,0 +1,2 @@
+# Canyon Short (kie.ai still + Kling clip + code counter)
+Replaces the code-drawn terrain flyover (6 failed rounds). Still: nano-banana-pro ($0.09). Clip: Kling 3.0 pro 1080p silent 5 s ($0.51; ask for ONE unbroken shot, a strong "drop down the cliff" prompt gave a fly-by, not a descent). build.py = code push-in, counter 0 to 1,411 m (real route data: rim 2,139 m, river 728 m), whoosh. Lessons: scan frame differences for hidden cuts (clip 1 had one at 2.54 s); AI picture + real-data counter must say so on screen. Spent about $1.62 in total (three clips).
