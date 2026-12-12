@@ -1,0 +1,56 @@
+name: render-remotion
+# Pilot: renders a Remotion + MapLibre terrain flyover Short (1080x1920, 30 fps, picture only, no sound).
+# Starts by hand only (Actions tab > render-remotion > Run workflow), on the branch you pick.
+# The result (mp4, three check frames, the render log) is pushed to the branch "remotion-pilot-out".
+# Public repo: no keys, no narration. Map data = public AWS Terrain Tiles (no key needed).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install
+        working-directory: films/remotion-terrain-pilot
+        run: npm ci --no-audit --no-fund --loglevel=error
+      - name: Read the real ground height along the camera path (public AWS terrain tiles)
+        working-directory: films/remotion-terrain-pilot
+        run: node scripts/elev.mjs
+      - name: Probe one frame with the real map data (tries each software-GL mode until one works)
+        working-directory: films/remotion-terrain-pilot
+        run: |
+          mkdir -p out; : > out/probe.log
+          for GL in swangle angle swiftshader angle-egl; do
+            echo "== trying --gl=$GL" | tee -a out/probe.log
+            if npx remotion still TerrainFlyover out/probe.jpg --frame=150 --browser-executable="$(which google-chrome)" --gl=$GL --timeout=120000 2>&1 | cut -c1-300 | tail -40 >> out/probe.log && [ -s out/probe.jpg ]; then echo "$GL" > out/gl_mode.txt; break; fi
+          done
+          cat out/gl_mode.txt
+      - name: Render the 10 s flyover
+        working-directory: films/remotion-terrain-pilot
+        continue-on-error: true
+        run: |
+          GL=$(cat out/gl_mode.txt)
+          npx remotion render TerrainFlyover out/terrain-flyover.mp4 --browser-executable="$(which google-chrome)" --gl=$GL --timeout=120000 --concurrency=2 --codec=h264 --crf=16 2>&1 | cut -c1-300 | tail -60 > out/render.log
+          tail -5 out/render.log
+      - name: Check frames and info
+        working-directory: films/remotion-terrain-pilot
+        continue-on-error: true
+        run: |
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of default=nw=1 out/terrain-flyover.mp4 | tee out/info.txt
+          for t in 0 5 9.9; do ffmpeg -v error -y -ss $t -i out/terrain-flyover.mp4 -frames:v 1 out/check_$t.jpg; done
+          ls -la out
+      - name: Push the result to the branch remotion-pilot-out
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/o" && mkdir -p "$RUNNER_TEMP/o" && cp -r films/remotion-terrain-pilot/out/. "$RUNNER_TEMP/o/" || true
+          cd "$RUNNER_TEMP/o" && git init -q && git checkout -q -b remotion-pilot-out
+          git config user.email "actions@github.com" && git config user.name "render-bot"
+          git add -A && git commit -q -m "remotion pilot output" 
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" remotion-pilot-out
