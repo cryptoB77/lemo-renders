@@ -1,0 +1,109 @@
+name: stage-render-916
+# Portrait 1080x1920 version of stage-render for a private stage SHORT: parallel mp4 slices (-bf 0), joined without re-encoding, plus the camera info of every frame.
+# The film, the stage kit and the page are fetched at run time from the PRIVATE repo (read-only token in the KIT_TOKEN secret).
+# Nothing from the film or the kit is stored in this public repo. Sound is mixed and muxed elsewhere.
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: "Scene file in the private repo"
+        default: "on-purpose/videos/v1-hotel-empty-room/shorts/short-01/scene/stage/short01m.js"
+      page:
+        description: "Portrait page file in the private repo"
+        default: "on-purpose/videos/v1-hotel-empty-room/shorts/short-01/scene/stage/page916.html"
+      release_picture:
+        description: "true = publish picture.mp4 in the temporary release; false = only the report and camera file (use for tests)"
+        default: "false"
+      start:
+        description: "Start time in seconds"
+        default: "0"
+      seconds:
+        description: "Length to render in seconds"
+        default: "0.1"
+      shards:
+        description: "Number of slices (1-40)"
+        default: "1"
+      fps:
+        default: "30"
+      samples:
+        description: "Motion-blur samples per frame"
+        default: "4"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 -c "import json;n=int('${{ inputs.shards }}');assert 1<=n<=40;print('matrix='+json.dumps({'i':list(range(n))}))" >> "$GITHUB_OUTPUT"
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Fetch film + kit from the private repo (token, read-only)
+        env: { KIT_TOKEN: "${{ secrets.KIT_TOKEN }}" }
+        run: |
+          W="$RUNNER_TEMP/stage"; mkdir -p "$W/fonts"; cd "$W"
+          get() { curl -sfL -H "Authorization: Bearer $KIT_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/cryptoB77/automated-channels/contents/$1" -o "$2"; }
+          get on-purpose/engine/kit/stage.js stage.js
+          get "${{ inputs.page }}" page916.html
+          get "${{ inputs.scene }}" scene.js
+          ls -la
+          npm init -y >/dev/null && npm i three@0.187.0 >/dev/null
+          B=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -sfL -o fonts/Oswald.ttf "$B/oswald/Oswald%5Bwght%5D.ttf"; curl -sfL -o fonts/Playfair.ttf "$B/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
+          echo "W=$W" >> "$GITHUB_ENV"
+      - name: Render this slice
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          ffmpeg -version | head -1
+          pip install -q playwright
+          mkdir -p out
+          python3 tools/stage_slice916.py "$W" scene.js "${{ inputs.start }}" "${{ inputs.seconds }}" "${{ inputs.fps }}" "${{ inputs.shards }}" "${{ matrix.i }}" "${{ inputs.samples }}" "out/slice_$(printf %02d ${{ matrix.i }}).mp4" page916.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slice-${{ matrix.i }}
+          path: out/
+          retention-days: 7
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "slice-*", merge-multiple: true }
+      - name: Join (no re-encode) and report
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          cd parts; ls -la
+          ls slice_*.mp4 | sort | sed "s/^/file '/;s/$/'/" > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy ../picture.mp4
+          cd ..
+          ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 picture.mp4 | tee report.txt
+          cat parts/slice_*.mp4.json | tee -a report.txt
+          python3 -c "import json,glob;a=[];[a.extend(json.load(open(f))) for f in sorted(glob.glob('parts/slice_*.cam.json'))];json.dump(a,open('cam_all.json','w'));print(len(a),'camera records')" | tee -a report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picture
+          path: |
+            picture.mp4
+            report.txt
+            cam_all.json
+          retention-days: 7
+      - name: Hand over as a temporary release (deleted right after download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILES="report.txt cam_all.json"; [ "${{ inputs.release_picture }}" = "true" ] && FILES="picture.mp4 $FILES"
+          gh release create "render-${{ github.run_id }}" $FILES -R "${{ github.repository }}" \
+            --title "render ${{ github.run_id }} (temporary)" --notes "Temporary hand-over. Deleted after download." --prerelease
