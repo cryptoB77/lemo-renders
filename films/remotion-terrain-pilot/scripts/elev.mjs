@@ -39,16 +39,26 @@ for (let lo = -112.1076; lo <= -112.0836; lo += 0.0015)
   }
 const bearing = (Math.atan2((end[0] - start[0]) * Math.cos(36.08 * Math.PI / 180), end[1] - start[1]) * 180 / Math.PI + 360) % 360;
 fs.writeFileSync(new URL('../src/path.json', import.meta.url), JSON.stringify({start, end, bearing}));
-const STEP = 5, pts = [];
+const STEP = 5, MARGIN = 150, pts = [];
 for (let f = 0; f < TOTAL + STEP; f += STEP) {
   const p = progress(Math.min(f, TOTAL - 1) / (TOTAL - 1));
   pts.push(await ground(start[0] + (end[0] - start[0]) * p, start[1] + (end[1] - start[1]) * p));
 }
-const W = 3; // smoothing window (samples each side); edges repeat the end sample so the start is not pulled down
-const sm = pts.map((_, i) => { let s = 0; for (let k = -W; k <= W; k++) s += pts[Math.min(pts.length - 1, Math.max(0, i + k))]; return s / (2 * W + 1); });
-const rim = sm[0]; // depth is measured from the smoothed height at the rim start, so frame 0 reads exactly 0
-let best = 0; const depth = sm.map((v) => (best = Math.max(best, rim - v)));
-const out = [];
-for (let f = 0; f < TOTAL; f++) { const a = Math.floor(f / STEP), b = Math.min(depth.length - 1, a + 1), w = (f % STEP) / STEP; out.push(Math.round((depth[a] * (1 - w) + depth[b] * w) * 10) / 10); }
-fs.writeFileSync(new URL('../src/elev.json', import.meta.url), JSON.stringify({raw: pts.map(Math.round), cum: out, rim: Math.round(rim), river: Math.round(low)}));
-console.log('path', JSON.stringify({start, end, bearing: bearing.toFixed(1)}), '| rim', rim.toFixed(0), 'm, river', low.toFixed(0), 'm, depth at end', out[TOTAL - 1]);
+const W = 3; // smoothing/lookahead window (samples each side)
+const at = (i) => pts[Math.min(pts.length - 1, Math.max(0, i))];
+// highest ground within the window around each sample, so the camera clears cliffs just ahead of it
+const gmax = pts.map((_, i) => { let m = -1e9; for (let k = -W; k <= W; k++) m = Math.max(m, at(i + k)); return m; });
+const rimAlt = gmax[0] + MARGIN;          // camera height at frame 0 (hovering just above the rim)
+const riverAlt = low + MARGIN;            // camera height at the end (just above the river)
+let run = 1e9; const alt = [];
+for (let i = 0; i < pts.length; i++) {
+  const u = Math.min(i * STEP, TOTAL - 1) / (TOTAL - 1), p = progress(u);
+  const sched = rimAlt + (riverAlt - rimAlt) * p;
+  run = Math.min(run, Math.max(sched, gmax[i] + MARGIN)); // never below the cliffs ahead, never rises
+  alt.push(run);
+}
+const lerp = (arr, f) => { const a = Math.floor(f / STEP), b = Math.min(arr.length - 1, a + 1), w = (f % STEP) / STEP; return arr[a] * (1 - w) + arr[b] * w; };
+const altF = [], depthF = [];
+for (let f = 0; f < TOTAL; f++) { const a = lerp(alt, f); altF.push(Math.round(a * 10) / 10); depthF.push(Math.round((rimAlt - a) * 10) / 10); }
+fs.writeFileSync(new URL('../src/elev.json', import.meta.url), JSON.stringify({alt: altF, cum: depthF, rim: Math.round(gmax[0]), river: Math.round(low)}));
+console.log('path', JSON.stringify({start, end, bearing: bearing.toFixed(1)}), '| rim', gmax[0].toFixed(0), 'm, river', low.toFixed(0), 'm, camera drop at end', depthF[TOTAL - 1], '| longest flat stretch (frames):', (() => { let m = 0, c = 0; for (let f = 1; f < TOTAL; f++) { c = depthF[f] - depthF[f - 1] < 0.3 ? c + 1 : 0; m = Math.max(m, c); } return m; })());

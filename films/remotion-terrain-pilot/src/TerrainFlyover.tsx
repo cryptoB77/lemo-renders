@@ -13,14 +13,12 @@ const TOTAL = 300;
 const EXAG = 1.7;
 
 // Camera path: rim of the South Rim down to the Colorado River (positions come from path.json, found in CI).
-const camCenter = (f: number): [number, number] => {
+const camPos = (f: number): [number, number] => {
   const p = progress(f / (TOTAL - 1));
   return [pathData.start[0] + (pathData.end[0] - pathData.start[0]) * p, pathData.start[1] + (pathData.end[1] - pathData.start[1]) * p];
 };
-const cam = (f: number) => {
-  const u = f / (TOTAL - 1), p = progress(u);
-  return {center: camCenter(f), zoom: 11.2 + 2.0 * p, pitch: 34 + 26 * p, bearing: pathData.bearing - 10 + 10 * p};
-};
+// Looks down at the rim, levels out toward the horizon as the camera sinks into the gorge.
+const camPitch = (f: number) => 40 + 38 * progress(f / (TOTAL - 1));
 
 export const TerrainFlyover: React.FC<TerrainProps> = ({tileUrl, title, subtitle}) => {
   const frame = useCurrentFrame();
@@ -31,14 +29,13 @@ export const TerrainFlyover: React.FC<TerrainProps> = ({tileUrl, title, subtitle
 
   useEffect(() => {
     if (!box.current) return;
-    const c = cam(0);
-    const map = new maplibregl.Map({
+        const map = new maplibregl.Map({
       container: box.current,
       interactive: false,
       attributionControl: false,
       fadeDuration: 0,
       canvasContextAttributes: {preserveDrawingBuffer: true, antialias: true},
-      center: c.center, zoom: c.zoom, pitch: c.pitch, bearing: c.bearing,
+      center: pathData.start as [number, number], zoom: 11, pitch: 40, bearing: pathData.bearing,
       maxPitch: 80,
       style: {
         version: 8,
@@ -79,8 +76,12 @@ export const TerrainFlyover: React.FC<TerrainProps> = ({tileUrl, title, subtitle
     const map = mapRef.current;
     if (!ready || !map) return;
     const h = delayRender(`frame ${frame}`, {timeoutInMilliseconds: 120000});
-    const c = cam(frame);
-    map.jumpTo(c);
+    const pos = camPos(frame);
+    const alt = (elevData as {alt: number[]}).alt[Math.min(TOTAL - 1, frame)];
+    const D = 2500, br = (pathData.bearing * Math.PI) / 180;
+    const down = Math.tan(((90 - camPitch(frame)) * Math.PI) / 180); // pitch 0 = straight down
+    const tgt: [number, number] = [pos[0] + (D * Math.sin(br)) / (111320 * Math.cos((pos[1] * Math.PI) / 180)), pos[1] + (D * Math.cos(br)) / 111320];
+    map.jumpTo(map.calculateCameraOptionsFromTo(new maplibregl.LngLat(pos[0], pos[1]), alt, new maplibregl.LngLat(tgt[0], tgt[1]), alt - D * down));
     map.once('idle', () => { requestAnimationFrame(() => requestAnimationFrame(() => continueRender(h))); });
     map.triggerRepaint();
   }, [frame, ready]);
@@ -100,11 +101,11 @@ export const TerrainFlyover: React.FC<TerrainProps> = ({tileUrl, title, subtitle
       <div style={{...txt, top: 236, fontSize: 86, fontWeight: 800, letterSpacing: 3, lineHeight: 1.05, whiteSpace: 'nowrap'}}>{title}</div>
       <div style={{...txt, top: 352, fontSize: 46, fontWeight: 800, letterSpacing: 2, color: '#ffb866'}}>{subtitle}</div>
       <div style={{...panel, top: 1240, height: 280}} />
-      <div style={{...txt, top: 1268, fontSize: 34, fontWeight: 700, letterSpacing: 4, color: '#ffb866'}}>DEPTH BELOW THE SOUTH RIM</div>
+      <div style={{...txt, top: 1268, fontSize: 34, fontWeight: 700, letterSpacing: 4, color: '#ffb866'}}>DESCENT, SOUTH RIM TO RIVER</div>
       <div style={{...txt, top: 1312, fontSize: 132, fontWeight: 800, transformOrigin: 'left center',
         transform: `scale(${1 + 0.07 * endPulse})`, color: interpolateColors(endPulse, [0, 1], ['#fff3d6', '#ffd27a']),
         textShadow: endPulse > 0 ? `0 0 ${40 * endPulse}px rgba(255,190,90,${0.9 * endPulse}), 0 3px 6px rgba(0,0,0,0.85)` : txt.textShadow}}>{Math.round(elev).toLocaleString('en-US')} m</div>
-      <div style={{...txt, top: 1482, fontSize: 24, letterSpacing: 2, color: '#c9b894', textShadow: 'none'}}>Real elevation data: NASA SRTM via AWS Terrain Tiles</div>
+      <div style={{...txt, top: 1482, fontSize: 24, letterSpacing: 2, color: '#c9b894', textShadow: 'none'}}>This route · NASA SRTM via AWS Terrain Tiles</div>
     </AbsoluteFill>
   );
 };

@@ -5,6 +5,8 @@ name: render-remotion
 # Public repo: no keys, no narration. Map data = public AWS Terrain Tiles (no key needed).
 on:
   workflow_dispatch:
+  push:
+    branches: [remotion-v5]
 
 permissions:
   contents: write
