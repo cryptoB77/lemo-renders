@@ -107,7 +107,7 @@ const withDetours = (base: K[]): K[] => {
   return ks;
 };
 const CAMV = withDetours(CAM);
-const VVPrints: React.FC = () => <>{VVS.map((v) => <WPrint key={v.id} src={v.src} aspect={v.a} w={v.w} t0={v.tA - 0.15} from={v.from} keys={[{ t: v.tA, x: v.x, y: v.y, s: 1, r: v.r }, { t: v.tA + 60, x: v.x, y: v.y, s: 1.04, r: v.r }] as K[]} />)}</>;
+const VVPrints: React.FC = () => <>{VVS.map((v) => <WPrint key={v.id} src={v.src} aspect={v.a} w={v.w} t0={v.tA - 0.15} from={v.from} keys={[{ t: v.tA, x: v.x, y: v.y, s: 1, r: v.r }, { t: v.tA + 60, x: v.x, y: v.y, s: 1.04, r: v.r }] as K[]}><div style={{ position: "absolute", left: v.w * T.shape.printBorder + 14, top: v.w / v.a + v.w * T.shape.printBorder - 46, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "4px 12px", whiteSpace: "pre" }}>{v.id === "chart" ? "ILLUSTRATION, NOT JANTZ'S DATA" : "ILLUSTRATION"}</div></WPrint>)}</>;
 
 // ---------- scenes ----------
 const Hook: React.FC = () => {
@@ -129,12 +129,14 @@ const Hook: React.FC = () => {
 };
 
 const PacMap: React.FC<{ M: { x: number; y: number; s: number }; second?: boolean }> = ({ M, second }) => {
+  const { s: sec } = useSec(); const showNik = second && sec >= E.t_gard.t - 0.3;
+  const LB = { fill: "rgba(239,230,210,0.95)", stroke: "rgba(0,0,0,0.6)", strokeWidth: 7, paintOrder: "stroke" } as const;
   const sv = (
     <>
       <circle cx={LAE[0]} cy={LAE[1]} r={24} fill={INK} /><circle cx={HOW[0]} cy={HOW[1]} r={24} fill={INK} />
-      <text x={LAE[0] + 30} y={LAE[1] + 52} fontFamily={T.font.serif} fontSize={72} fill="rgba(40,30,20,0.75)">Lae</text>
-      <text x={HOW[0] + 36} y={HOW[1] - 30} fontFamily={T.font.serif} fontSize={72} fill="rgba(40,30,20,0.75)">Howland</text>
-      {second && <><circle cx={NIK[0]} cy={NIK[1]} r={26} fill={T.color.red} /><text x={NIK[0] + 36} y={NIK[1] + 14} fontFamily={T.font.serif} fontSize={72} fill="rgba(40,30,20,0.85)">Nikumaroro</text></>}
+      <text x={LAE[0] + 30} y={LAE[1] + 52} fontFamily={T.font.serif} fontSize={72} {...LB}>Lae</text>
+      <text x={HOW[0] + 36} y={HOW[1] - 30} fontFamily={T.font.serif} fontSize={72} {...LB}>Howland</text>
+      {showNik && <><circle cx={NIK[0]} cy={NIK[1]} r={26} fill={T.color.red} /><text x={NIK[0] + 36} y={NIK[1] + 14} fontFamily={T.font.serif} fontSize={72} {...LB}>Nikumaroro</text></>}
       {!second && <>
         <RouteLine d={`M${LAE[0]},${LAE[1]} Q${(LAE[0] + HOW[0]) / 2},${LAE[1] - 330} ${HOW[0]},${HOW[1]}`} t={E.f_route.t} dur={E.f_route.dur} width={20} />
         <PlaneIcon a={[LAE[0], LAE[1]]} b={[HOW[0], HOW[1]]} t={E.f_route.t} t2={E.f_route.t + E.f_route.dur} size={230} />
@@ -170,11 +172,11 @@ const Itasca: React.FC = () => {
     <L id="i_job" x={8160} y={910} size={22} />
     <Until t={E.i_hold.t - 0.5}><svg width={1000} height={400} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><path d={d} fill="none" stroke={T.color.red} strokeWidth={5} /></svg></Until>
     <Until t={E.i_hold.t - 0.5}><L id="i_str" x={8300} y={1690} size={22} /><L id="i_deck" x={8300} y={1760} size={20} /></Until>
-    <St id="i_not" text="NOT THERE" x={9300} y={1600} size={60} rot={-6} />
+    <Until t={E.i_hold.t - 1}><St id="i_not" text="NOT THERE" x={9300} y={1600} size={60} rot={-6} /></Until>
     <Pr id="i_log" src="amelia/p_decklog_hi.jpg" a={1.5} w={900} x={9900} y={560} r={1.4} from={[500, -100, 9]}>
       <Ci id="i_c1" w={900} a={1.5} u={0.45} v={0.55} ru={0.28} rv={0.1} />
     </Pr>
-    <L id="i_742" x={9450} y={1030} size={34} /><L id="i_close" x={9450} y={1100} size={22} /><L id="i_gas" x={9450} y={1160} size={22} red />
+    <Until t={E.i_hold.t - 1}><L id="i_742" x={9450} y={1030} size={34} /><L id="i_close" x={9450} y={1100} size={22} /><L id="i_gas" x={9450} y={1160} size={22} red /></Until>
     <Pr id="i_radio" src="amelia/p_radio_hi.jpg" a={1.5359} w={1000} x={10150} y={1620} r={-1.2} from={[500, 150, -9]}>
       <Ci id="i_c2" w={1000} a={1.6408} u={0.55} v={0.38} ru={0.34} rv={0.07} width={7} />
     </Pr>
@@ -202,7 +204,7 @@ const Tally: React.FC = () => { const p = useProg(E.v_tally.t, E.v_tally.dur, (x
   return <svg width={700} height={260} style={{ position: "absolute", left: 23250, top: 1560, overflow: "visible" }}>{Array.from({ length: n }, (_, i) => { const g = Math.floor(i / 5), k = i % 5, x0 = g * 200; return k < 4 ? <line key={i} x1={x0 + k * 36} y1={20} x2={x0 + k * 36} y2={170} stroke={T.color.title} strokeWidth={9} strokeLinecap="round" /> : <line key={i} x1={x0 - 14} y1={150} x2={x0 + 130} y2={40} stroke={T.color.red} strokeWidth={9} strokeLinecap="round" />; })}</svg>; };
 const People: React.FC = () => { const { s } = useSec(); return <svg width={1700} height={200} style={{ position: "absolute", left: 21900, top: 330, overflow: "visible" }}>{Array.from({ length: 17 }, (_, i) => { const on = s >= E.l_17.t + i * 0.1; return on ? <g key={i} transform={`translate(${i * 96},0)`}><circle cx={30} cy={34} r={22} fill={T.color.title} /><path d="M0,100 Q30,40 60,100 Z" fill={T.color.title} /></g> : null; })}</svg>; };
 const YearBar: React.FC = () => { const { s } = useSec(); const p = interpolate(s, [E.t_77.t, E.t_jantz.t + 1], [0, 1], clamp); const on = s >= E.t_77.t - 0.2; if (!on) return null;
-  const yrs = [1940, 1960, 1980, 2000, 2018]; const X0 = 0, W = 1000;
+  const yrs = [1941, 1960, 1980, 2000, 2018]; const X0 = 0, W = 1000;
   return <svg width={1200} height={150} style={{ position: "absolute", left: 18300, top: 2800, overflow: "visible" }}>
     <line x1={X0} y1={60} x2={X0 + W} y2={60} stroke={T.color.title} strokeWidth={5} />
     {yrs.map((y, i) => { const x = X0 + (i / 4) * W; return <g key={y}><line x1={x} y1={42} x2={x} y2={78} stroke={T.color.title} strokeWidth={5} /><text x={x} y={125} textAnchor="middle" fontFamily={T.font.mono} fontWeight={700} fontSize={30} fill={T.color.title}>{y}</text></g>; })}
@@ -250,7 +252,7 @@ const Theory: React.FC = () => {
     <PacMap M={MAP2} second />
     <svg width={4000} height={2400} style={{ position: "absolute", left: MAP2.x, top: MAP2.y, overflow: "visible", transform: `scale(${MAP2.s})`, transformOrigin: "0 0" }}>{sv}</svg>
     <L id="t_line" x={16050} y={260} size={34} />
-    <Until t={E.v_line.t - 1}><Big id="t_400" x={17300} y={340} size={90} suf=" MILES" color={T.color.ink} />
+    <Until t={E.v_line.t - 1}><Big id="t_400" x={17300} y={340} size={90} suf=" MILES" color="#efe6d2" />
     <L id="t_gard" x={17700} y={900} size={22} /></Until>
     <Until t={E.v_line.t - 1}><L id="t_tighar" x={18700} y={1300} size={34} red /><L id="t_claim" x={18200} y={1440} size={22} /></Until>
     <Pr id="t_c1" src="amelia/p_navymsg_hi.jpg" a={0.7778} w={480} x={16300} y={2150} r={-2} from={[-500, 100, -10]} />
@@ -262,7 +264,7 @@ const Theory: React.FC = () => {
     <L id="t_13" x={18950} y={2400} size={30} />
     <L id="t_gal" x={18300} y={2480} size={22} /><L id="t_doc" x={18300} y={2570} size={22} />
     <Card x={19250} y={2080} w={760} h={440} t0={E.t_doc.t} r={1.5}>
-      <div style={{ position: "absolute", left: 30, top: 24, fontFamily: T.font.mono, fontWeight: 700, fontSize: 30, color: INK }}>MEDICAL REPORTS, 1941</div>
+      <div style={{ position: "absolute", left: 30, top: 24, fontFamily: T.font.mono, fontWeight: 700, fontSize: 30, color: INK }}>SUMMARY OF THE 1941 REPORTS</div>
       <TypeLabel text={E.t_m1.text} t={E.t_m1.t} cps={E.t_m1.cps} size={26} bar={false} style={{ left: 30, top: 120 }} />
       <TypeLabel text={E.t_m2.text} t={E.t_m2.t} cps={E.t_m2.cps} size={26} bar={false} style={{ left: 30, top: 200 }} />
       <TypeLabel text={E.t_m3.text} t={E.t_m3.t} cps={E.t_m3.cps} size={26} bar={false} style={{ left: 30, top: 280 }} />
@@ -342,10 +344,10 @@ const ss = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c 
 const EndCard: React.FC = () => { const { s } = useSec(); const t0 = E.e_next.t; const a = ss((s - (t0 - 1.2)) / 0.6); if (a <= 0) return null;
   const typed = (txt: string, ts: number, cps: number) => txt.slice(0, Math.max(0, Math.floor((s - ts) * cps)));
   const g1 = typed("NEXT CASE", t0, 24), g2 = typed("GULF OF TONKIN", t0 + 9 / 24 + 0.1, 24); const ot = ss((s - E.e_end.t) / 0.5);
-  const ctr: React.CSSProperties = { position: "absolute", left: 0, width: 1920, textAlign: "center", whiteSpace: "pre" };
+  const ctr: React.CSSProperties = { position: "absolute", left: 110, width: 1000, textAlign: "left", whiteSpace: "pre" };
   return <AbsoluteFill style={{ background: `rgba(21,18,15,${a})` }}>
     <div style={{ ...ctr, top: 300, fontFamily: T.font.mono, fontWeight: 700, fontSize: 46, color: "#e2ba5a", letterSpacing: 4 }}>{g1}</div>
-    <div style={{ ...ctr, top: 380, fontFamily: T.font.serif, fontWeight: 700, fontSize: 128, color: "#f0eadc" }}>{g2}</div>
+    <div style={{ ...ctr, top: 380, fontFamily: T.font.serif, fontWeight: 700, fontSize: 100, color: "#f0eadc" }}>{g2}</div>
     <div style={{ ...ctr, top: 640, fontFamily: T.font.mono, fontWeight: 700, fontSize: 40, color: "#dcd8cc", opacity: ot, letterSpacing: 6 }}>THE OPEN CASE</div>
   </AbsoluteFill>; };
 
@@ -405,7 +407,7 @@ export const AmeliaWorld: React.FC = () => {
       <Sequence from={Math.round(88.8 * 30)} durationInFrames={330}><PacFade len={330}><OffthreadVideo src={staticFile("amelia/radiolog_insert_v1.mp4")} muted /></PacFade></Sequence>
 <Sequence from={376 * 30} durationInFrames={1250}><PacFade noOut><OffthreadVideo src={staticFile("amelia/lagoon_insert_v3_a.mp4")} muted /></PacFade></Sequence>
 <Sequence from={376 * 30 + 1250} durationInFrames={895}><PacFade noIn noOut><OffthreadVideo src={staticFile("amelia/lagoon_insert_v3_b.mp4")} muted /></PacFade></Sequence>
-    <Sequence from={Math.round(447 * 30)} durationInFrames={1080}><PacFade len={1080}><OffthreadVideo src={staticFile("amelia/radar_insert_v1.mp4")} muted style={{ filter: "brightness(1.55) contrast(1.12)" }} /></PacFade></Sequence>
+    <Sequence from={Math.round(447 * 30)} durationInFrames={1080}><PacFade len={1080}><OffthreadVideo src={staticFile("amelia/radar_insert_v2.mp4")} muted style={{ filter: "brightness(1.55) contrast(1.12)" }} /></PacFade></Sequence>
     <Sequence from={Math.round(295 * 30)} durationInFrames={258}><PacFade len={258}><OffthreadVideo src={staticFile("amelia/jantz_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(308.9 * 30)} durationInFrames={183}><PacFade len={183} noOut><OffthreadVideo src={staticFile("amelia/worked_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(314.5 * 30)} durationInFrames={285}><PacFade len={285} noOut><OffthreadVideo src={staticFile("amelia/skeleton_insert_v2.mp4")} muted /></PacFade></Sequence>
@@ -414,7 +416,7 @@ export const AmeliaWorld: React.FC = () => {
     <Sequence from={Math.round(100 * 30)} durationInFrames={492}><PacFade len={492}><OffthreadVideo src={staticFile("amelia/conv_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(129 * 30)} durationInFrames={390}><PacFade len={390}><OffthreadVideo src={staticFile("amelia/two_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(205.2 * 30)} durationInFrames={345}><PacFade len={345}><OffthreadVideo src={staticFile("amelia/reef_insert_v1.mp4")} muted /></PacFade></Sequence>
-    <Sequence from={Math.round(269.2 * 30)} durationInFrames={474}><PacFade len={474}><OffthreadVideo src={staticFile("amelia/docs_insert_v1.mp4")} muted /></PacFade></Sequence>
+    <Sequence from={Math.round(269.2 * 30)} durationInFrames={474}><PacFade len={474}><OffthreadVideo src={staticFile("amelia/docs_insert_v2.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(483 * 30)} durationInFrames={450}><PacFade len={450}><OffthreadVideo src={staticFile("amelia/route_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(499 * 30)} durationInFrames={696}><PacFade len={696}><OffthreadVideo src={staticFile("amelia/compass_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(150 * 30)} durationInFrames={360}><PacFade len={360}><OffthreadVideo src={staticFile("amelia/fuel_insert_v2.mp4")} muted /></PacFade></Sequence>
