@@ -264,6 +264,7 @@ const Theory: React.FC = () => {
     <L id="t_c3" x={17200} y={2300} size={26} />
     <L id="t_c4" x={18800} y={2150} size={44} ctr red />
     <Big id="t_1940" x={18800} y={2250} size={120} />
+    <Signals /><BoneIcons />
     <L id="t_13" x={18950} y={2400} size={30} />
     <L id="t_gal" x={18300} y={2480} size={22} /><L id="t_doc" x={18300} y={2570} size={22} />
     <Card x={19250} y={2080} w={760} h={440} t0={E.t_doc.t} r={1.5}>
@@ -313,6 +314,31 @@ const Lagoon2: React.FC = () => {
     <L id="l_trees" x={19900} y={1640} size={22} red />
   </>;
 };
+
+
+// ---- 4:08-4:29 fill (owner OK 2026-12-16): code-drawn signal rings (radio reports) and a skull + 13 bone icons (illustrations, not evidence) ----
+const SIG_X = 17700, SIG_Y = 2630;
+const Signals: React.FC = () => { const { s } = useSec(); const t0 = 247.66; if (s < t0 - 0.1) return null;
+  const rings = [0, 1, 2].map((k) => { const ph = (((s - t0) / 1.8) + k / 3) % 1; return <circle key={k} cx={0} cy={0} r={40 + ph * 260} fill="none" stroke="rgba(239,230,210,0.85)" strokeWidth={4} opacity={(1 - ph) * interpolate(s, [t0 - 0.1, t0 + 0.3], [0, 1], clamp)} />; });
+  const dots = Array.from({ length: 12 }, (_, i) => { const a = i * 2.4, r = 90 + (i % 4) * 50; const on = interpolate(s, [248.4 + i * 0.22, 248.6 + i * 0.22], [0, 1], clamp); const real = (i === 2 || i === 6 || i === 9) ? interpolate(s, [253.3, 253.8], [0, 1], clamp) : 0;
+    return <circle key={i} cx={Math.cos(a) * r} cy={Math.sin(a) * r} r={12} fill={real > 0.5 ? T.color.red : "#efe6d2"} opacity={on} />; });
+  return <FadeAfter t={255.7} len={0.5}>
+    <svg width={1} height={1} style={{ position: "absolute", left: SIG_X, top: SIG_Y, overflow: "visible" }}><circle cx={0} cy={0} r={16} fill={T.color.red} />{rings}{dots}</svg>
+    <TypeLabel text="DOZENS OF REPORTS" t={250.5} cps={24} size={30} bar style={{ left: SIG_X + 320, top: SIG_Y - 70 }} />
+    <TypeLabel text="SKEPTICS: NOT CONVINCED" t={254.1} cps={26} size={30} bar style={{ left: SIG_X + 320, top: SIG_Y + 10 }} />
+  </FadeAfter>; };
+const BoneIcons: React.FC = () => { const { s } = useSec(); if (s < 260.6) return null;
+  const sk = interpolate(s, [260.78, 261.1], [0, 1], clamp);
+  const bones = Array.from({ length: 13 }, (_, i) => { const row = i < 7 ? 0 : 1, col = row ? i - 7 : i; const on = interpolate(s, [263.45 + i * 0.2, 263.6 + i * 0.2], [0, 1], clamp); const rot = ((i * 37) % 40) - 20;
+    return <g key={i} transform={`translate(${col * 118 + (row ? 59 : 0)},${row * 95}) rotate(${rot} 45 15)`} opacity={on}><line x1={15} y1={15} x2={75} y2={15} stroke="#efe6d2" strokeWidth={10} strokeLinecap="round" />{[[12, 8], [12, 22], [78, 8], [78, 22]].map(([x, y], j) => <circle key={j} cx={x} cy={y} r={8} fill="#efe6d2" />)}</g>; });
+  return <FadeAfter t={269.4} len={0.5}>
+    <svg width={1} height={1} style={{ position: "absolute", left: 19420, top: 2080, overflow: "visible", transform: "scale(1.5)", transformOrigin: "0 0" }} opacity={sk}>
+      <circle cx={60} cy={55} r={52} fill="rgba(239,230,210,0.14)" stroke="#efe6d2" strokeWidth={5} /><rect x={32} y={88} width={56} height={42} rx={8} fill="rgba(239,230,210,0.14)" stroke="#efe6d2" strokeWidth={5} />
+      <circle cx={42} cy={58} r={13} fill="#120e0c" stroke="#efe6d2" strokeWidth={3} /><circle cx={78} cy={58} r={13} fill="#120e0c" stroke="#efe6d2" strokeWidth={3} /><path d="M60,74 L53,90 L67,90 Z" fill="#120e0c" /><line x1={46} y1={106} x2={46} y2={128} stroke="#efe6d2" strokeWidth={3} /><line x1={60} y1={106} x2={60} y2={128} stroke="#efe6d2" strokeWidth={3} /><line x1={74} y1={106} x2={74} y2={128} stroke="#efe6d2" strokeWidth={3} />
+    </svg>
+    <svg width={1} height={1} style={{ position: "absolute", left: 18950, top: 2490, overflow: "visible", transform: "scale(1.2)", transformOrigin: "0 0" }}>{bones}</svg>
+    <div style={{ position: "absolute", left: 18990, top: 2760, whiteSpace: "nowrap", fontFamily: T.font.mono, fontWeight: 700, fontSize: 22, letterSpacing: 2, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "4px 12px", opacity: interpolate(s, [263.6, 264.0], [0, 1], clamp) }}>ICONS: ONE PER BONE, NOT THE REAL BONES</div>
+  </FadeAfter>; };
 
 const Verdict: React.FC = () => {
   const a2 = ln(1000); const p = useProg(E.v_nw.t, 2.4);
