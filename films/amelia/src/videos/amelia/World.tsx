@@ -256,7 +256,7 @@ const Theory: React.FC = () => {
     <L id="t_gard" x={17700} y={900} size={22} /></Until>
     <Until t={E.v_line.t - 1}><L id="t_tighar" x={18700} y={1300} size={34} red /><L id="t_claim" x={18200} y={1440} size={22} /></Until>
     <Pr id="t_c1" src="amelia/p_navymsg_hi.jpg" a={0.7778} w={480} x={16300} y={2150} r={-2} from={[-500, 100, -10]} />
-    <L id="t_c1" x={16000} y={2490} size={22} /><L id="t_c1b" x={16000} y={2560} size={20} red /><St id="t_c1n" text="NO PEOPLE FOUND" x={16700} y={2000} size={38} rot={-8} />
+    <L id="t_c1" x={16000} y={2490} size={22} /><L id="t_c1b" x={16000} y={2560} size={20} red /><St id="t_c1n" text="NO PEOPLE FOUND" x={16790} y={2400} size={38} rot={-8} /><TypeLabel text="ON SCREEN:" t={E.t_c1.t + 1.0} cps={26} size={31} bar style={{ left: 16560, top: 1930 }} /><TypeLabel text="NAVY MESSAGE," t={E.t_c1.t + 2.6} cps={26} size={31} bar style={{ left: 16560, top: 1986 }} /><TypeLabel text="12 JULY 1937, ON" t={E.t_c1.t + 4.2} cps={26} size={31} bar style={{ left: 16560, top: 2042 }} /><TypeLabel text="SEARCHING GILBERT" t={E.t_c1.t + 5.800000000000001} cps={26} size={31} bar style={{ left: 16560, top: 2098 }} /><TypeLabel text="ISLAND BY AIRCRAFT." t={E.t_c1.t + 7.4} cps={26} size={31} bar style={{ left: 16560, top: 2154 }} /><TypeLabel text="NOT THE FLIGHT REPORT." t={E.t_c1.t + 9.0} cps={26} size={31} bar style={{ left: 16560, top: 2210 }} />
     <L id="t_c2" x={17200} y={2150} size={26} />
     <L id="t_c3" x={17200} y={2300} size={26} />
     <L id="t_c4" x={18100} y={2150} size={44} ctr red />
@@ -389,6 +389,7 @@ const FlipIntro: React.FC = () => {
     <div style={{ transform: `scale(${sc * (s > 0.95 ? land : 1)})`, display: "flex", flexDirection: "column", alignItems: "center", filter: "drop-shadow(0 24px 40px rgba(0,0,0,0.7))" }}>
       <div style={{ display: "flex" }}>{FLAP_FROM.map((f, i) => <FlapCell key={i} from={f} to={FLAP_TO[i]} t0={0.05 + (i === 2 ? 0 : i === 3 ? 0.35 : 0.1)} per={i === 2 ? 0.085 : i === 3 ? 0.14 : 0.2} />)}</div>
       <div style={{ marginTop: 28, fontFamily: T.font.mono, fontWeight: 700, fontSize: 34, letterSpacing: 6, color: "#efe6d2", background: "rgba(0,0,0,0.82)", padding: "6px 18px", opacity: interpolate(s, [0.9, 1.2], [0, 1], clamp) }}>A SATELLITE PASSES OVER NIKUMARORO</div>
+      <div style={{ marginTop: 14, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, letterSpacing: 4, color: "#efe6d2", background: "rgba(0,0,0,0.82)", padding: "5px 16px", opacity: interpolate(s, [1.1, 1.4], [0, 1], clamp) }}>IMAGERY SHOWN: SENTINEL-2, NOV 2025</div>
     </div>
   </AbsoluteFill>;
 };
@@ -410,7 +411,7 @@ export const AmeliaWorld: React.FC = () => {
     <Sequence from={Math.round(385.2 * 30)} durationInFrames={195}><PacFade len={195}><div style={{ position: "absolute", left: 96, top: 925, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "5px 14px", letterSpacing: 2 }}>ILLUSTRATIVE, NOT THE 2020 FRAME</div></PacFade></Sequence>
     <Sequence from={Math.round(405.0 * 30)} durationInFrames={165}><PacFade len={165}><div style={{ position: "absolute", left: 96, top: 925, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "5px 14px", letterSpacing: 2 }}>5.7 KM: MEASURED ON THE SENTINEL-2 PLATE</div></PacFade></Sequence>
     <Sequence from={Math.round(425.0 * 30)} durationInFrames={225}><PacFade len={225}><div style={{ position: "absolute", left: 96, top: 925, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "5px 14px", letterSpacing: 2 }}>SCHEMATIC SWEEP, NOT SURVEY TRACKS</div></PacFade></Sequence>
-    <Sequence from={Math.round(447 * 30)} durationInFrames={1080}><PacFade len={1080}><OffthreadVideo src={staticFile("amelia/radar_insert_v2.mp4")} muted style={{ filter: "brightness(1.55) contrast(1.12)" }} /></PacFade></Sequence>
+    <Sequence from={Math.round(447 * 30)} durationInFrames={1080}><PacFade len={1080}><OffthreadVideo src={staticFile("amelia/radar_insert_v2.mp4")} muted style={{ filter: "brightness(2.1) contrast(1.1)" }} /></PacFade></Sequence>
     <Sequence from={Math.round(295 * 30)} durationInFrames={258}><PacFade len={258}><OffthreadVideo src={staticFile("amelia/jantz_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(308.9 * 30)} durationInFrames={183}><PacFade len={183} noOut><OffthreadVideo src={staticFile("amelia/worked_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(314.5 * 30)} durationInFrames={285}><PacFade len={285} noOut><OffthreadVideo src={staticFile("amelia/skeleton_insert_v2.mp4")} muted /></PacFade></Sequence>
