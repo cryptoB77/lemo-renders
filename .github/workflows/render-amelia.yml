@@ -1,0 +1,81 @@
+name: render-amelia
+# Renders the PICTURE of the Amelia Earhart long (Remotion, 30 fps) in parallel slices, then joins them without re-encoding.
+# Picture only: no narration, no audio, no keys. Hand-over is a temporary release (deleted after download).
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "Number of slices (1-40)"
+        default: "20"
+      scale:
+        description: "1 = 1080p preview, 2 = 4K (3840x2160)"
+        default: "1"
+      crf:
+        default: "16"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 -c "import json;n=int('${{ inputs.shards }}');assert 1<=n<=40;print('matrix='+json.dumps({'i':list(range(n))}))" >> "$GITHUB_OUTPUT"
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install
+        working-directory: films/amelia
+        run: npm ci --no-audit --no-fund --loglevel=error
+      - name: Render this slice (then re-encode without B-frames so slices join cleanly)
+        working-directory: films/amelia
+        run: |
+          python3 - <<'PY' > range.txt
+          import math
+          total = 16856; n = int("${{ inputs.shards }}"); i = int("${{ matrix.i }}")
+          per = math.ceil(total / n); a = i * per; b = min(total - 1, a + per - 1)
+          print(f"{a}-{b}")
+          PY
+          R=$(cat range.txt); echo "frames $R"
+          mkdir -p out
+          npx remotion render src/index.ts Amelia out/raw.mp4 --frames=$R --codec=h264 --crf=12 --scale=${{ inputs.scale }} --concurrency=4 --browser-executable="$(which google-chrome)" --timeout=120000 2>&1 | tail -5
+          ffmpeg -v error -y -i out/raw.mp4 -an -c:v libx264 -preset medium -crf ${{ inputs.crf }} -bf 0 -pix_fmt yuv420p out/slice_$(printf %02d ${{ matrix.i }}).mp4
+          rm out/raw.mp4
+          ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,nb_read_packets -of csv=p=0 out/slice_$(printf %02d ${{ matrix.i }}).mp4 | sed "s/^/slice ${{ matrix.i }} $R: /" | tee out/info_$(printf %02d ${{ matrix.i }}).txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slice-${{ matrix.i }}
+          path: films/amelia/out/
+          retention-days: 7
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "slice-*", merge-multiple: true }
+      - name: Join (no re-encode) and report
+        run: |
+          cd parts; ls -la
+          ls slice_*.mp4 | sort | sed "s/^/file '/;s/$/'/" > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy ../picture.mp4
+          cd ..
+          ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 picture.mp4 | tee report.txt
+          cat parts/info_*.txt | tee -a report.txt
+          ls -la picture.mp4
+      - name: Hand over as a temporary release (deleted right after download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "render-${{ github.run_id }}" picture.mp4 report.txt -R "${{ github.repository }}" \
+            --title "render ${{ github.run_id }} (temporary)" --notes "Picture only. Deleted after download." --prerelease
