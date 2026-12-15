@@ -121,7 +121,7 @@ const Hook: React.FC = () => {
       <L id="h_lab" x={-30} y={-52} size={26} />
       <L id="h_ear" x={-30} y={w / a + 120} size={26} />
     </Pr>
-    <Big id="h_17" x={2500} y={330} size={120} suf=" SEARCHERS" />
+    <Big id="h_17" x={2500} y={420} size={120} suf=" SEARCHERS" />
     <St id="h_nothing" text="NOTHING FOUND" x={2500} y={640} size={64} />
     <L id="h_bel" x={2000} y={820} size={30} />
     <L id="h_how" x={2000} y={960} size={26} red />
@@ -168,9 +168,9 @@ const Itasca: React.FC = () => {
   const { s } = useSec(); const wv = useProg(E.i_wave.t, E.i_wave.dur);
   let d = ""; for (let i = 0; i <= 120; i++) { const u = i / 120; if (u > wv) break; const amp = 12 + 170 * u * u; d += (i ? "L" : "M") + (8300 + u * 800) + "," + (1450 + Math.sin(u * 60) * amp).toFixed(1); }
   return <>
-    <Pr id="i_ship" src="amelia/p_ship_hi.jpg" a={1.0774} w={620} x={8500} y={520} r={-2} from={[-500, 100, -10]} />
+    <FadeAfter t={E.i_log.t}><Pr id="i_ship" src="amelia/p_ship_hi.jpg" a={1.0774} w={620} x={8500} y={520} r={-2} from={[-500, 100, -10]} />
     <L id="i_shipL" x={8190} y={830} size={24} />
-    <L id="i_job" x={8160} y={910} size={22} />
+    <L id="i_job" x={8160} y={910} size={22} /></FadeAfter>
     <Until t={E.i_hold.t - 0.5}><svg width={1000} height={400} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><path d={d} fill="none" stroke={T.color.red} strokeWidth={5} /></svg></Until>
     <Until t={E.i_hold.t - 0.5}><L id="i_str" x={8300} y={1690} size={22} /><L id="i_deck" x={8300} y={1760} size={20} /></Until>
     <Until t={E.i_hold.t - 1}><St id="i_not" text="NOT THERE" x={9300} y={1600} size={60} rot={-6} /></Until>
@@ -194,10 +194,10 @@ const Official: React.FC = () => <>
   <L id="o_L" x={12350} y={1000} size={24} red />
   <L id="o_1" x={13050} y={320} size={30} /><L id="o_2" x={13050} y={440} size={30} /><L id="o_3" x={13050} y={560} size={30} /><L id="o_4" x={13050} y={680} size={30} />
   <St id="o_lost" text="PRESUMED LOST" x={13700} y={960} size={52} rot={-6} />
-  <Pr id="o_log" src="amelia/p_itascacover_hi.jpg" a={0.6857} w={520} x={14400} y={780} r={2} from={[500, 100, 9]} />
+  <FadeAfter t={E.o_q.t - 1.0} len={0.6}><Pr id="o_log" src="amelia/p_itascacover_hi.jpg" a={0.6857} w={520} x={14400} y={780} r={2} from={[500, 100, 9]} />
   <L id="o_logL" x={14130} y={1160} size={24} red />
   <Big id="o_20" x={15050} y={420} size={100} suf=" HOURS" />
-  <L id="o_ar" x={14800} y={1000} size={24} />
+  <L id="o_ar" x={14800} y={1000} size={24} /></FadeAfter>
 </>;
 
 const PigBar: React.FC = () => { const p = useProg(E.t_pigbar.t, E.t_pigbar.dur); return <div style={{ position: "absolute", left: 16900, top: 3830, width: 800, height: 44, border: `4px solid ${T.color.title}`, boxSizing: "content-box" }}><div style={{ width: 800 * (1 - p), height: 44, background: T.color.red }} /><div style={{ position: "absolute", top: 56, left: 0, fontFamily: T.font.mono, fontWeight: 700, fontSize: 30, color: T.color.title }}>DAY 0</div><div style={{ position: "absolute", top: 56, right: 0, fontFamily: T.font.mono, fontWeight: 700, fontSize: 30, color: T.color.title }}>14</div></div>; };
@@ -229,7 +229,7 @@ const Brackets: React.FC = () => { const { s } = useSec(); const p = useProg(E.v
     </svg>
     <div style={{ position: "absolute", left: x0 + 20, top: y0 + Hh - 60, fontFamily: T.font.mono, fontWeight: 700, fontSize: 34, color: "#efe6d2", background: "rgba(0,0,0,0.6)", padding: "4px 12px" }}>{lat}°S  {lon}°W  SENTINEL-2</div>
   </div>; };
-const Checklist: React.FC = () => { const { s } = useSec(); const items = ["BONES", "JAR", "RADIO", "NAV FLIGHT"]; if (s < E.v_un.t) return null;
+const Checklist: React.FC = () => { const { s } = useSec(); const items = ["BONES", "JAR", "RADIO", "NAV FLIGHT"]; if (s < E.v_un.t || s > E.v_coch.t + 1.0) return null;
   return <div style={{ position: "absolute", left: 21600, top: 700 }}>{items.map((w, i) => { const t0 = E.v_un.t + 1.0 + i * 1.6; const p = interpolate(s, [t0, t0 + 0.3], [0, 1], clamp); return <div key={w} style={{ display: "flex", alignItems: "center", gap: 24, margin: "0 0 18px", opacity: p, fontFamily: T.font.mono, fontWeight: 700, fontSize: 60, color: "#efe6d2" }}><div style={{ width: 56, height: 56, border: `6px solid ${T.color.red}`, boxSizing: "border-box" }} />{w}<span style={{ color: T.color.red, fontSize: 38 }}>NOT TESTED</span></div>; })}</div>; };
 const Dots: React.FC = () => {
   const { s } = useSec();
@@ -317,10 +317,10 @@ const Lagoon2: React.FC = () => {
 const Verdict: React.FC = () => {
   const a2 = ln(1000); const p = useProg(E.v_nw.t, 2.4);
   return <>
-    <L id="v_q" x={19850} y={1790} size={34} red />
-    <L id="v_rem" x={19850} y={1900} size={34} /><L id="v_un" x={19850} y={2010} size={30} />
+    <FadeAfter t={E.v_coch.t + 0.5}><L id="v_q" x={19850} y={1790} size={34} red />
+    <L id="v_rem" x={19850} y={1900} size={34} /><L id="v_un" x={19850} y={2010} size={30} /></FadeAfter>
     <L id="v_coch" x={22300} y={1500} size={24} />
-    <Big id="v_15" x={22600} y={1600} size={100} suf="+ SEARCHES" />
+    <Big id="v_15" x={22600} y={1600} size={100} suf="+" />
     <L id="v_srch" x={22300} y={1790} size={22} /><L id="v_route" x={22300} y={1900} size={24} red /><L id="v_400" x={22300} y={1990} size={22} />
     <L id="v_line" x={17000} y={340} size={50} ctr red />
     
