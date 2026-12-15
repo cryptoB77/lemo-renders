@@ -47,7 +47,9 @@ jobs:
           PY
           R=$(cat range.txt); echo "frames $R"
           mkdir -p out
-          npx remotion render src/index.ts Amelia out/raw.mp4 --frames=$R --codec=h264 --crf=12 --scale=${{ inputs.scale }} --concurrency=4 --browser-executable="$(which google-chrome)" --timeout=120000 2>&1 | tail -5
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          npx remotion render src/index.ts Amelia out/raw.mp4 --frames=$R --codec=h264 --crf=12 --scale=${{ inputs.scale }} --concurrency=4 --browser-executable="$(which google-chrome)" --timeout=120000 > out/render.log 2>&1 || { grep -v "^Rendered\|^Encoded" out/render.log | tail -40; exit 1; }
+          tail -2 out/render.log
           ffmpeg -v error -y -i out/raw.mp4 -an -c:v libx264 -preset medium -crf ${{ inputs.crf }} -bf 0 -pix_fmt yuv420p out/slice_$(printf %02d ${{ matrix.i }}).mp4
           rm out/raw.mp4
           ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,nb_read_packets -of csv=p=0 out/slice_$(printf %02d ${{ matrix.i }}).mp4 | sed "s/^/slice ${{ matrix.i }} $R: /" | tee out/info_$(printf %02d ${{ matrix.i }}).txt
