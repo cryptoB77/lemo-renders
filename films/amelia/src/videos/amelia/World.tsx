@@ -403,7 +403,8 @@ export const AmeliaWorld: React.FC = () => {
     <BurnFlash t={E.f_date.t - 0.3} dur={0.5} /><BurnFlash t={E.o_nav.t - 0.3} dur={0.5} /><BurnFlash t={E.t_line.t - 0.3} dur={0.5} /><BurnFlash t={E.e_a.t - 0.3} dur={0.5} />
     <Sequence from={Math.round(37.8 * 30)} durationInFrames={510}><PacFade><OffthreadVideo src={staticFile("amelia/pacific_insert_v1.mp4")} muted /></PacFade></Sequence>
       <Sequence from={Math.round(88.8 * 30)} durationInFrames={330}><PacFade len={330}><OffthreadVideo src={staticFile("amelia/radiolog_insert_v1.mp4")} muted /></PacFade></Sequence>
-<Sequence from={376 * 30} durationInFrames={71 * 30 + 15}><PacFade noOut><OffthreadVideo src={staticFile("amelia/lagoon_insert_v3.mp4")} muted /></PacFade></Sequence>
+<Sequence from={376 * 30} durationInFrames={1250}><PacFade noOut><OffthreadVideo src={staticFile("amelia/lagoon_insert_v3_a.mp4")} muted /></PacFade></Sequence>
+<Sequence from={376 * 30 + 1250} durationInFrames={895}><PacFade noIn noOut><OffthreadVideo src={staticFile("amelia/lagoon_insert_v3_b.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(447 * 30)} durationInFrames={1080}><PacFade len={1080}><OffthreadVideo src={staticFile("amelia/radar_insert_v1.mp4")} muted style={{ filter: "brightness(1.55) contrast(1.12)" }} /></PacFade></Sequence>
     <Sequence from={Math.round(295 * 30)} durationInFrames={258}><PacFade len={258}><OffthreadVideo src={staticFile("amelia/jantz_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(308.9 * 30)} durationInFrames={183}><PacFade len={183} noOut><OffthreadVideo src={staticFile("amelia/worked_insert_v1.mp4")} muted /></PacFade></Sequence>
