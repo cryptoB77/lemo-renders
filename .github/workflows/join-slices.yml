@@ -8,6 +8,9 @@ on:
       parts:
         description: "Ordered list RUNID:FIRST-LAST,RUNID:FIRST-LAST,... (slice indexes, inclusive)"
         required: true
+      pieces:
+        description: "Number of output parts (each must stay under 2 GiB)"
+        default: "2"
 jobs:
   join:
     runs-on: ubuntu-latest
@@ -38,14 +41,18 @@ jobs:
                       n += 1
           print("pieces", n)
           PY
-      - name: Join in two halves (no re-encode; a release file may not exceed 2 GiB)
+      - name: Join in parts (no re-encode; a release file may not exceed 2 GiB)
         run: |
-          N=$(wc -l < list.txt); H=$((N/2))
-          head -n $H list.txt > l1.txt; tail -n +$((H+1)) list.txt > l2.txt
-          ffmpeg -y -loglevel error -f concat -safe 0 -i l1.txt -c copy picture_1.mp4
-          ffmpeg -y -loglevel error -f concat -safe 0 -i l2.txt -c copy picture_2.mp4
-          for f in picture_1.mp4 picture_2.mp4; do
-            ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 $f | tee -a report.txt
+          N=$(wc -l < list.txt); P=${{ inputs.pieces || 2 }}
+          python3 - <<PY
+          n=$N; p=$P; per=-(-n//p)
+          L=open("list.txt").read().splitlines()
+          for k in range(p):
+              open(f"l{k+1}.txt","w").write("\n".join(L[k*per:(k+1)*per])+"\n")
+          PY
+          for k in $(seq 1 $P); do
+            ffmpeg -y -loglevel error -f concat -safe 0 -i l$k.txt -c copy picture_$k.mp4
+            ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 picture_$k.mp4 | tee -a report.txt
           done
           cat dl/*/*.json dl/*/*.txt >> report.txt 2>/dev/null || true
           ls -la picture_*.mp4
@@ -53,5 +60,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "render-${{ github.run_id }}" picture_1.mp4 picture_2.mp4 report.txt -R "${{ github.repository }}" \
+          gh release create "render-${{ github.run_id }}" picture_*.mp4 report.txt -R "${{ github.repository }}" \
             --title "render ${{ github.run_id }} (temporary)" --notes "Picture only, in two parts. Deleted after download." --prerelease
