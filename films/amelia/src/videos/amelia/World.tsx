@@ -34,6 +34,7 @@ const St: React.FC<{ id: string; text: string; x: number; y: number; size?: numb
 const mp = (lon: number, lat: number): [number, number] => mapXY(MAP as any, lon, lat);
 
 
+const FadeAfter: React.FC<{ t: number; len?: number; children: React.ReactNode }> = ({ t: tt, len = 0.5, children }) => { const { s } = useSec(); if (s >= tt + len) return null; return <div style={{ opacity: s < tt ? 1 : 1 - (s - tt) / len }}>{children}</div>; };
 const Until: React.FC<{ t: number; children: React.ReactNode }> = ({ t: tt, children }) => { const { s } = useSec(); return s < tt ? <>{children}</> : null; };
 const Card: React.FC<{ x: number; y: number; w: number; h: number; t0: number; r?: number; dim?: number; children?: React.ReactNode }> = ({ x, y, w, h, t0, r = 0, dim, children }) => {
   const { s } = useSec(); if (s < t0) return null; const p = interpolate(s, [t0, t0 + 0.35], [0, 1], clamp) * (dim ? interpolate(s, [dim, dim + 0.4], [1, 0.45], clamp) : 1);
@@ -90,7 +91,7 @@ const VVS: VVd[] = [
   { id: "boat", src: "amelia/vv_boat.jpg", a: 1.7778, w: 700, x: 3350, y: 1500, r: -1.6, tA: 11.5, tB: 14.6, from: [500, 150, 9] },
   { id: "shallows", src: "amelia/vv_shallows.jpg", a: 1.7778, w: 640, x: 2640, y: 1580, r: 1.4, tA: 16.6, tB: 19.8, from: [-500, 200, -9] },
   { id: "radio", src: "amelia/vv_radio.jpg", a: 1.7778, w: 560, x: 3560, y: 760, r: 1.2, tA: 25.9, tB: 29.0, from: [500, -150, 9] },
-  { id: "radiohand", src: "amelia/vv_radiohand.jpg", a: 3.0, w: 900, x: 19000, y: 1800, r: -1.0, tA: 243.0, tB: 247.8, from: [-500, 100, -9] },
+  { id: "radiohand", src: "amelia/vv_radiohand.jpg", a: 3.0, w: 900, x: 19000, y: 1800, r: -1.0, tA: 243.0, tB: 247.8, from: [-500, 100, -9], hide: 248.6 },
   { id: "chart", src: "amelia/vv_chart.jpg", a: 1.7778, w: 640, x: 20700, y: 3150, r: 1.5, tA: 304.0, tB: 308.8, from: [500, 100, 9] },
   { id: "scatter", src: "amelia/vv_scatter.jpg", a: 1.7778, w: 640, x: 20900, y: 3800, r: -1.3, tA: 326.2, tB: 331.4, from: [500, 100, 9] },
 ];
@@ -107,7 +108,7 @@ const withDetours = (base: K[]): K[] => {
   return ks;
 };
 const CAMV = withDetours(CAM);
-const VVPrints: React.FC = () => <>{VVS.map((v) => <WPrint key={v.id} src={v.src} aspect={v.a} w={v.w} t0={v.tA - 0.15} from={v.from} keys={[{ t: v.tA, x: v.x, y: v.y, s: 1, r: v.r }, { t: v.tA + 60, x: v.x, y: v.y, s: 1.04, r: v.r }] as K[]}><div style={{ position: "absolute", left: v.w * T.shape.printBorder + 14, top: v.w / v.a + v.w * T.shape.printBorder - 46, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "4px 12px", whiteSpace: "pre" }}>{v.id === "chart" ? "ILLUSTRATION, NOT JANTZ'S DATA" : "ILLUSTRATION"}</div></WPrint>)}</>;
+const VVPrints: React.FC = () => <>{VVS.map((v) => <FadeAfter key={v.id} t={(v as { hide?: number }).hide ?? 1e9}><WPrint key={v.id} src={v.src} aspect={v.a} w={v.w} t0={v.tA - 0.15} from={v.from} keys={[{ t: v.tA, x: v.x, y: v.y, s: 1, r: v.r }, { t: v.tA + 60, x: v.x, y: v.y, s: 1.04, r: v.r }] as K[]}><div style={{ position: "absolute", left: v.w * T.shape.printBorder + 14, top: v.w / v.a + v.w * T.shape.printBorder - 46, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "4px 12px", whiteSpace: "pre" }}>{v.id === "chart" ? "ILLUSTRATION, NOT JANTZ'S DATA" : "ILLUSTRATION"}</div></WPrint></FadeAfter>)}</>;
 
 // ---------- scenes ----------
 const Hook: React.FC = () => {
@@ -253,13 +254,15 @@ const Theory: React.FC = () => {
     <svg width={4000} height={2400} style={{ position: "absolute", left: MAP2.x, top: MAP2.y, overflow: "visible", transform: `scale(${MAP2.s})`, transformOrigin: "0 0" }}>{sv}</svg>
     <L id="t_line" x={16050} y={260} size={34} />
     <Until t={E.v_line.t - 1}><Big id="t_400" x={17300} y={340} size={90} suf=" MILES" color="#efe6d2" />
-    <L id="t_gard" x={17700} y={900} size={22} /></Until>
+    <L id="t_gard" x={17250} y={760} size={22} /></Until>
     <Until t={E.v_line.t - 1}><L id="t_tighar" x={18700} y={1300} size={34} red /><L id="t_claim" x={18200} y={1440} size={22} /></Until>
+    <FadeAfter t={E.t_c2.t + 0.6}>
     <Pr id="t_c1" src="amelia/p_navymsg_hi.jpg" a={0.7778} w={480} x={16300} y={2150} r={-2} from={[-500, 100, -10]} />
     <L id="t_c1" x={16000} y={2490} size={22} /><L id="t_c1b" x={16000} y={2560} size={20} red /><St id="t_c1n" text="NO PEOPLE FOUND" x={16790} y={2400} size={38} rot={-8} /><TypeLabel text="ON SCREEN:" t={E.t_c1.t + 1.0} cps={26} size={31} bar style={{ left: 16560, top: 1930 }} /><TypeLabel text="NAVY MESSAGE," t={E.t_c1.t + 2.6} cps={26} size={31} bar style={{ left: 16560, top: 1986 }} /><TypeLabel text="12 JULY 1937, ON" t={E.t_c1.t + 4.2} cps={26} size={31} bar style={{ left: 16560, top: 2042 }} /><TypeLabel text="SEARCHING GILBERT" t={E.t_c1.t + 5.800000000000001} cps={26} size={31} bar style={{ left: 16560, top: 2098 }} /><TypeLabel text="ISLAND BY AIRCRAFT." t={E.t_c1.t + 7.4} cps={26} size={31} bar style={{ left: 16560, top: 2154 }} /><TypeLabel text="NOT THE FLIGHT REPORT." t={E.t_c1.t + 9.0} cps={26} size={31} bar style={{ left: 16560, top: 2210 }} />
+    </FadeAfter>
     <L id="t_c2" x={17200} y={2150} size={26} />
     <L id="t_c3" x={17200} y={2300} size={26} />
-    <L id="t_c4" x={18100} y={2150} size={44} ctr red />
+    <L id="t_c4" x={18800} y={2150} size={44} ctr red />
     <Big id="t_1940" x={18800} y={2250} size={120} />
     <L id="t_13" x={18950} y={2400} size={30} />
     <L id="t_gal" x={18300} y={2480} size={22} /><L id="t_doc" x={18300} y={2570} size={22} />
@@ -317,10 +320,10 @@ const Verdict: React.FC = () => {
     <L id="v_q" x={19850} y={1790} size={34} red />
     <L id="v_rem" x={19850} y={1900} size={34} /><L id="v_un" x={19850} y={2010} size={30} />
     <L id="v_coch" x={22300} y={1500} size={24} />
-    <Big id="v_15" x={22600} y={1600} size={100} suf=" SEARCHES" />
+    <Big id="v_15" x={22600} y={1600} size={100} suf="+ SEARCHES" />
     <L id="v_srch" x={22300} y={1790} size={22} /><L id="v_route" x={22300} y={1900} size={24} red /><L id="v_400" x={22300} y={1990} size={22} />
     <L id="v_line" x={17000} y={340} size={50} ctr red />
-    <L id="v_nw" x={16750} y={620} size={20} /><L id="v_se" x={17800} y={1650} size={20} />
+    
     <L id="v_off" x={16090} y={1180} size={24} /><L id="v_isl" x={16900} y={1300} size={24} />
     <L id="v_two" x={17200} y={1420} size={34} ctr red />
     <svg width={4000} height={2400} style={{ position: "absolute", left: MAP2.x, top: MAP2.y, overflow: "visible", transform: `scale(${MAP2.s})`, transformOrigin: "0 0" }}>
@@ -408,9 +411,9 @@ export const AmeliaWorld: React.FC = () => {
       <Sequence from={Math.round(88.8 * 30)} durationInFrames={330}><PacFade len={330}><OffthreadVideo src={staticFile("amelia/radiolog_insert_v1.mp4")} muted /></PacFade></Sequence>
 <Sequence from={376 * 30} durationInFrames={1250}><PacFade noOut><OffthreadVideo src={staticFile("amelia/lagoon_insert_v3_a.mp4")} muted /></PacFade></Sequence>
 <Sequence from={376 * 30 + 1250} durationInFrames={895}><PacFade noIn noOut><OffthreadVideo src={staticFile("amelia/lagoon_insert_v3_b.mp4")} muted /></PacFade></Sequence>
-    <Sequence from={Math.round(385.2 * 30)} durationInFrames={195}><PacFade len={195}><div style={{ position: "absolute", left: 96, top: 925, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "5px 14px", letterSpacing: 2 }}>ILLUSTRATIVE, NOT THE 2020 FRAME</div></PacFade></Sequence>
-    <Sequence from={Math.round(405.0 * 30)} durationInFrames={165}><PacFade len={165}><div style={{ position: "absolute", left: 96, top: 925, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "5px 14px", letterSpacing: 2 }}>5.7 KM: MEASURED ON THE SENTINEL-2 PLATE</div></PacFade></Sequence>
-    <Sequence from={Math.round(425.0 * 30)} durationInFrames={225}><PacFade len={225}><div style={{ position: "absolute", left: 96, top: 925, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "5px 14px", letterSpacing: 2 }}>SCHEMATIC SWEEP, NOT SURVEY TRACKS</div></PacFade></Sequence>
+    <Sequence from={Math.round(385.2 * 30)} durationInFrames={195}><PacFade len={195}><div style={{ position: "absolute", left: 96, top: 868, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "5px 14px", letterSpacing: 2 }}>ILLUSTRATIVE, NOT THE 2020 FRAME</div></PacFade></Sequence>
+    <Sequence from={Math.round(405.0 * 30)} durationInFrames={165}><PacFade len={165}><div style={{ position: "absolute", left: 96, top: 868, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "5px 14px", letterSpacing: 2 }}>5.7 KM: MEASURED ON THE SENTINEL-2 PLATE</div></PacFade></Sequence>
+    <Sequence from={Math.round(425.0 * 30)} durationInFrames={225}><PacFade len={225}><div style={{ position: "absolute", left: 96, top: 868, fontFamily: T.font.mono, fontWeight: 700, fontSize: 24, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "5px 14px", letterSpacing: 2 }}>SCHEMATIC SWEEP, NOT SURVEY TRACKS</div></PacFade></Sequence>
     <Sequence from={Math.round(447 * 30)} durationInFrames={1080}><PacFade len={1080}><OffthreadVideo src={staticFile("amelia/radar_insert_v2.mp4")} muted style={{ filter: "brightness(2.1) contrast(1.1)" }} /></PacFade></Sequence>
     <Sequence from={Math.round(295 * 30)} durationInFrames={258}><PacFade len={258}><OffthreadVideo src={staticFile("amelia/jantz_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(308.9 * 30)} durationInFrames={183}><PacFade len={183} noOut><OffthreadVideo src={staticFile("amelia/worked_insert_v1.mp4")} muted /></PacFade></Sequence>
