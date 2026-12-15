@@ -47,7 +47,7 @@ jobs:
           for f in picture_1.mp4 picture_2.mp4; do
             ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 $f | tee -a report.txt
           done
-          cat dl/*/*.json >> report.txt
+          cat dl/*/*.json dl/*/*.txt >> report.txt 2>/dev/null || true
           ls -la picture_*.mp4
       - name: Hand over as a temporary release (deleted right after download)
         env:
