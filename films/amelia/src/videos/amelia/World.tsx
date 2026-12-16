@@ -253,8 +253,8 @@ const Theory: React.FC = () => {
     <PacMap M={MAP2} second />
     <svg width={4000} height={2400} style={{ position: "absolute", left: MAP2.x, top: MAP2.y, overflow: "visible", transform: `scale(${MAP2.s})`, transformOrigin: "0 0" }}>{sv}</svg>
     <L id="t_line" x={16050} y={260} size={34} />
-    <Until t={E.v_line.t - 1}><Big id="t_400" x={17300} y={340} size={90} suf=" MILES" color="#efe6d2" />
-    <L id="t_gard" x={17250} y={760} size={22} /></Until>
+    <Until t={E.v_line.t - 1}><Big id="t_400" x={17130} y={340} size={90} suf=" MILES" color="#efe6d2" />
+    <L id="t_gard" x={16930} y={949} size={22} /></Until>
     <Until t={E.v_line.t - 1}><L id="t_tighar" x={18700} y={1300} size={34} red /><L id="t_claim" x={18200} y={1440} size={22} /></Until>
     <FadeAfter t={E.t_c2.t + 0.6}>
     <Pr id="t_c1" src="amelia/p_navymsg_hi.jpg" a={0.7778} w={480} x={16300} y={2150} r={-2} from={[-500, 100, -10]} />
@@ -264,7 +264,7 @@ const Theory: React.FC = () => {
     <L id="t_c3" x={17200} y={2300} size={26} />
     <L id="t_c4" x={18800} y={2150} size={44} ctr red />
     <Big id="t_1940" x={18800} y={2250} size={120} />
-    <Signals /><BoneIcons />
+    <Signals /><BoneIcons /><Atoll />
     <L id="t_13" x={18950} y={2400} size={30} />
     <L id="t_gal" x={18300} y={2480} size={22} /><L id="t_doc" x={18300} y={2570} size={22} />
     <Card x={19250} y={2080} w={760} h={440} t0={E.t_doc.t} r={1.5}>
@@ -338,6 +338,25 @@ const BoneIcons: React.FC = () => { const { s } = useSec(); if (s < 260.6) retur
     </svg>
     <svg width={1} height={1} style={{ position: "absolute", left: 18950, top: 2620, overflow: "visible", transform: "scale(1.2)", transformOrigin: "0 0" }}>{bones}</svg>
     <div style={{ position: "absolute", left: 18990, top: 2900, whiteSpace: "nowrap", fontFamily: T.font.mono, fontWeight: 700, fontSize: 30, letterSpacing: 2, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "4px 12px", opacity: interpolate(s, [263.6, 264.0], [0, 1], clamp) }}>ICONS: ONE PER BONE, NOT THE REAL BONES</div>
+  </FadeAfter>; };
+
+// ---- v5 fills (owner OK 2026-12-16): Nikumaroro atoll schematic 4:17-4:29, "second problem" beat 8:04-8:08 ----
+const Atoll: React.FC = () => { const { s } = useSec(); if (s < 257.3) return null;
+  const d = interpolate(s, [257.5, 258.6], [0, 1], clamp); const pin = interpolate(s, [258.7, 259.0], [0, 1], clamp);
+  return <FadeAfter t={269.4} len={0.5}>
+    <svg width={1} height={1} style={{ position: "absolute", left: 20000, top: 2270, overflow: "visible" }}>
+      <ellipse cx={0} cy={0} rx={150} ry={92} fill="none" stroke="#efe6d2" strokeWidth={9} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} transform="rotate(-18)" />
+      <ellipse cx={0} cy={0} rx={96} ry={50} fill="rgba(239,230,210,0.10)" stroke="rgba(239,230,210,0.55)" strokeWidth={3} strokeDasharray="10 8" opacity={d} transform="rotate(-18)" />
+      <circle cx={-118} cy={-62} r={15} fill={T.color.red} opacity={pin} />
+    </svg>
+    <TypeLabel text="NIKUMARORO, SCHEMATIC" t={258.6} cps={24} size={26} bar style={{ left: 19830, top: 2400 }} />
+  </FadeAfter>; };
+const Second: React.FC = () => { const { s } = useSec(); if (s < 485.2 || s > 489.2) return null;
+  const pop = interpolate(s, [485.27, 485.5], [0, 1], clamp);
+  return <FadeAfter t={488.6} len={0.5}>
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <div style={{ position: "absolute", left: 880, top: 330, fontFamily: T.font.mono, fontWeight: 700, fontSize: 84, letterSpacing: 5, color: T.color.red, border: `9px solid ${T.color.red}`, padding: "8px 30px", background: "rgba(21,18,15,0.55)", transform: `rotate(-4deg) scale(${0.7 + 0.3 * pop})`, opacity: pop, transformOrigin: "0 0", whiteSpace: "nowrap" }}>SECOND PROBLEM</div>
+    </AbsoluteFill>
   </FadeAfter>; };
 
 const Verdict: React.FC = () => {
@@ -443,7 +462,7 @@ export const AmeliaWorld: React.FC = () => {
     <Sequence from={Math.round(447 * 30)} durationInFrames={1080}><PacFade len={1080}><OffthreadVideo src={staticFile("amelia/radar_insert_v2.mp4")} muted style={{ filter: "brightness(2.1) contrast(1.1)" }} /></PacFade></Sequence>
     <Sequence from={Math.round(295 * 30)} durationInFrames={258}><PacFade len={258}><OffthreadVideo src={staticFile("amelia/jantz_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(308.9 * 30)} durationInFrames={183}><PacFade len={183} noOut><OffthreadVideo src={staticFile("amelia/worked_insert_v1.mp4")} muted /></PacFade></Sequence>
-    <Sequence from={Math.round(314.5 * 30)} durationInFrames={285}><PacFade len={285} noOut><OffthreadVideo src={staticFile("amelia/skeleton_insert_v2.mp4")} muted /></PacFade></Sequence>
+    <Sequence from={Math.round(314.5 * 30)} durationInFrames={285}><PacFade len={285} noOut><OffthreadVideo src={staticFile("amelia/skeleton_insert_v3.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(233.3 * 30)} durationInFrames={249}><PacFade len={249}><OffthreadVideo src={staticFile("amelia/jar_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(66 * 30)} durationInFrames={420}><PacFade len={420}><OffthreadVideo src={staticFile("amelia/sig_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(100 * 30)} durationInFrames={492}><PacFade len={492}><OffthreadVideo src={staticFile("amelia/conv_insert_v1.mp4")} muted /></PacFade></Sequence>
@@ -457,6 +476,7 @@ export const AmeliaWorld: React.FC = () => {
     <Sequence from={Math.round(324 * 30)} durationInFrames={231}><PacFade len={231} noIn><OffthreadVideo src={staticFile("amelia/skeleton_tail_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(331.2 * 30)} durationInFrames={429}><PacFade len={429} noOut><OffthreadVideo src={staticFile("amelia/crit_insert_v1.mp4")} muted /></PacFade></Sequence>
     <Sequence from={Math.round(345 * 30)} durationInFrames={945}><PacFade len={945}><OffthreadVideo src={staticFile("amelia/pig_insert_v1.mp4")} muted /></PacFade></Sequence>
+    <Second />
     <EndCard />
     <FilmLayer vignette={0.88} />
     <AbsoluteFill style={{ background: "#000", opacity: end }} />
