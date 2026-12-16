@@ -336,8 +336,8 @@ const BoneIcons: React.FC = () => { const { s } = useSec(); if (s < 260.6) retur
       <circle cx={60} cy={55} r={52} fill="rgba(239,230,210,0.14)" stroke="#efe6d2" strokeWidth={5} /><rect x={32} y={88} width={56} height={42} rx={8} fill="rgba(239,230,210,0.14)" stroke="#efe6d2" strokeWidth={5} />
       <circle cx={42} cy={58} r={13} fill="#120e0c" stroke="#efe6d2" strokeWidth={3} /><circle cx={78} cy={58} r={13} fill="#120e0c" stroke="#efe6d2" strokeWidth={3} /><path d="M60,74 L53,90 L67,90 Z" fill="#120e0c" /><line x1={46} y1={106} x2={46} y2={128} stroke="#efe6d2" strokeWidth={3} /><line x1={60} y1={106} x2={60} y2={128} stroke="#efe6d2" strokeWidth={3} /><line x1={74} y1={106} x2={74} y2={128} stroke="#efe6d2" strokeWidth={3} />
     </svg>
-    <svg width={1} height={1} style={{ position: "absolute", left: 18950, top: 2490, overflow: "visible", transform: "scale(1.2)", transformOrigin: "0 0" }}>{bones}</svg>
-    <div style={{ position: "absolute", left: 18990, top: 2760, whiteSpace: "nowrap", fontFamily: T.font.mono, fontWeight: 700, fontSize: 22, letterSpacing: 2, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "4px 12px", opacity: interpolate(s, [263.6, 264.0], [0, 1], clamp) }}>ICONS: ONE PER BONE, NOT THE REAL BONES</div>
+    <svg width={1} height={1} style={{ position: "absolute", left: 18950, top: 2620, overflow: "visible", transform: "scale(1.2)", transformOrigin: "0 0" }}>{bones}</svg>
+    <div style={{ position: "absolute", left: 18990, top: 2900, whiteSpace: "nowrap", fontFamily: T.font.mono, fontWeight: 700, fontSize: 30, letterSpacing: 2, color: "#efe6d2", background: "rgba(0,0,0,0.72)", padding: "4px 12px", opacity: interpolate(s, [263.6, 264.0], [0, 1], clamp) }}>ICONS: ONE PER BONE, NOT THE REAL BONES</div>
   </FadeAfter>; };
 
 const Verdict: React.FC = () => {
