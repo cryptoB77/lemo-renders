@@ -1,0 +1,116 @@
+name: render-stickman
+# Renders the PICTURE of a private stickman-story-studio film (three.js toon engine) in parallel mp4 slices (-bf 0), joins them without re-encoding.
+# The film folder (render.mjs, web/, story.js, cast.json) is fetched at run time from the PRIVATE repo with a read-only token (KIT_TOKEN).
+# Nothing from the film is stored in this public repo. No audio: sound is mixed and muxed elsewhere (finish.py on the owner's Mac).
+on:
+  workflow_dispatch:
+    inputs:
+      film_dir:
+        description: "Folder in the private repo that holds render.mjs and web/ (the film's work folder)"
+        default: "oddly-true-stories/cadaver-synod"
+      story:
+        description: "Story module for render.mjs --story, relative to web/ (blank = default web/story.js)"
+        default: ""
+      first:
+        description: "First frame (0-based)"
+        default: "0"
+      frames:
+        description: "Number of frames to render"
+        default: "15216"
+      shards:
+        description: "Number of slices (1-40)"
+        default: "40"
+      width:
+        default: "1920"
+      height:
+        default: "1080"
+      fps:
+        default: "30"
+      workers:
+        description: "Chromium workers per slice (runner has 4 cores / 16 GB)"
+        default: "2"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 -c "import json;n=int('${{ inputs.shards }}');assert 1<=n<=40;print('matrix='+json.dumps({'i':list(range(n))}))" >> "$GITHUB_OUTPUT"
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Fetch the film folder from the private repo (sparse, read-only token)
+        env: { KIT_TOKEN: "${{ secrets.KIT_TOKEN }}" }
+        run: |
+          set -e
+          git clone --depth 1 --filter=blob:none --sparse "https://x-access-token:${KIT_TOKEN}@github.com/cryptoB77/automated-channels.git" "$RUNNER_TEMP/priv" 2>&1 | sed "s/${KIT_TOKEN}/***/g"
+          git -C "$RUNNER_TEMP/priv" sparse-checkout set "${{ inputs.film_dir }}"
+          F="$RUNNER_TEMP/priv/${{ inputs.film_dir }}"
+          test -f "$F/render.mjs" || { echo "render.mjs not found in ${{ inputs.film_dir }}"; ls -la "$F"; exit 1; }
+          echo "F=$F" >> "$GITHUB_ENV"
+          ls -la "$F"
+      - name: Install Playwright Chromium
+        run: |
+          cd "$F"
+          npm ls playwright >/dev/null 2>&1 || npm i playwright >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          ffmpeg -version | head -1
+      - name: Render this slice
+        run: |
+          set -e
+          cd "$F"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          first=int("${{ inputs.first }}"); total=int("${{ inputs.frames }}"); n=int("${{ inputs.shards }}"); i=int("${{ matrix.i }}")
+          a=first+i*total//n; b=first+(i+1)*total//n-1
+          print(f"A={a}\nB={b}")
+          PY
+          A=$(grep '^A=' "$GITHUB_ENV" | tail -1 | cut -d= -f2); B=$(grep '^B=' "$GITHUB_ENV" | tail -1 | cut -d= -f2)
+          echo "slice ${{ matrix.i }}: frames $A..$B"
+          STORY=""; [ -n "${{ inputs.story }}" ] && STORY="--story ${{ inputs.story }}"
+          mkdir -p out/frames
+          S=$(date +%s)
+          node render.mjs out/frames "$A-$B" --w ${{ inputs.width }} --h ${{ inputs.height }} $STORY --workers ${{ inputs.workers }}
+          E=$(date +%s); echo "rendered $((B-A+1)) frames in $((E-S)) s = $(python3 -c "print(round(($E-$S)/($B-$A+1),2))") s/frame"
+          COUNT=$(ls out/frames | wc -l); test "$COUNT" -eq $((B-A+1)) || { echo "frame count $COUNT, expected $((B-A+1))"; exit 1; }
+          ffmpeg -y -loglevel error -framerate ${{ inputs.fps }} -start_number "$A" -i out/frames/f_%05d.jpg -c:v libx264 -preset veryfast -crf 14 -bf 0 -pix_fmt yuv420p -an -movflags +faststart "$RUNNER_TEMP/slice_$(printf %02d ${{ matrix.i }}).mp4"
+          echo "{\"index\":${{ matrix.i }},\"a\":$A,\"b\":$B,\"seconds\":$((E-S))}" > "$RUNNER_TEMP/slice_$(printf %02d ${{ matrix.i }}).json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slice-${{ matrix.i }}
+          path: |
+            ${{ runner.temp }}/slice_*.mp4
+            ${{ runner.temp }}/slice_*.json
+          retention-days: 7
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "slice-*", merge-multiple: true }
+      - name: Join (no re-encode) and report
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          cd parts; ls -la
+          ls slice_*.mp4 | sort | sed "s/^/file '/;s/$/'/" > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy ../picture.mp4
+          cd ..
+          ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=width,height,r_frame_rate,nb_read_packets,duration,codec_name,has_b_frames -of default=nw=1 picture.mp4 | tee report.txt
+          cat parts/*.json | tee -a report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picture
+          path: |
+            picture.mp4
+            report.txt
+          retention-days: 7
