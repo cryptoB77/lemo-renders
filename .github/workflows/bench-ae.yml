@@ -1,0 +1,42 @@
+name: bench-ae
+# One-off speed test: can the NoCodeHack animation engine (ModernGL) render on a free runner with software OpenGL (Mesa)?
+# No secrets, read-only token. Third-party code is pinned to one commit and run in this throwaway job only.
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Machine
+        run: nproc; free -g | head -2
+      - name: Install system packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 ffmpeg >/dev/null
+      - name: Get the engine (pinned commit)
+        run: |
+          git clone -q https://github.com/nocodehack/animation-engine ae
+          cd ae && git checkout -q 6f317821e63c1afcaac873d3973aebe5cab3b87d && git rev-parse HEAD
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install python packages
+        run: |
+          cd ae && pip install --quiet -r requirements.txt "moderngl<6"
+      - name: Doctor
+        run: cd ae && xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" python -m engine doctor || true
+      - name: Render quick-test draft (180 frames)
+        run: |
+          cd ae && /usr/bin/time -v xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" python -m engine render examples/quick-test --quality draft 2>&1 | grep -E "Elapsed|frames|fps|Error|Traceback" | head
+      - name: Render avalanche flight draft (261 frames)
+        run: |
+          cd ae && /usr/bin/time -v xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" python -m engine render examples/avalanche --quality draft --shot flight 2>&1 | grep -E "Elapsed|frames|fps|Error|Traceback" | head
+      - name: Render 1080p preview of quick-test (cost at full size)
+        run: |
+          cd ae && /usr/bin/time -v xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" python -m engine render examples/quick-test --quality preview 2>&1 | grep -E "Elapsed|frames|fps|Error|Traceback" | head
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ae-bench
+          path: |
+            ae/examples/quick-test/out/*.mp4
+            ae/examples/avalanche/out/*.mp4
+          retention-days: 2
