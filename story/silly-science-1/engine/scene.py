@@ -222,7 +222,7 @@ def dry_sledge_x(t):
 
 
 def crew_x(i):
-    return 9.0 + 1.55 * i
+    return 5.0 + 1.25 * i
 
 
 def draw_crew(m, t, sx, n, specs, fall_t0=None, phase_speed=1.7, back=-0.42, thin=False, z_wob=0.5):
@@ -391,7 +391,7 @@ def animate(m, t):
         if r > 0.02:
             m.ball(mound_c + V(0, 0.05, 0), (1.35 * r, 0.8 * r, 1.15 * r), 24, 0, eye3_(), 14, 8)
         snap_t = T_SNAP if t < T_SNAP + 4 else None
-        n = 11
+        n = 6
         hook, h0, hl = draw_crew(m, t, 0.0, n, CROWD, fall_t0=T_SNAP)
         if t < T_SNAP:  # taut rope from the statue to the last hand
             rope(m, hook, V(crew_x(n - 1) - 0.85, 1.2, 0.0), 0.1)
@@ -400,8 +400,8 @@ def animate(m, t):
             rope(m, hook, V(hook[0] + 1.6, 0.4 + 2.0 * (1 - drop), 0.0), 0.06)
             rope(m, V(crew_x(n - 1) - 0.85 + 2.5 * drop, 1.4 + 0.8 * sin(pi * drop), 0.0),
                  V(crew_x(0) - 0.85 + 6.0 * drop, 0.2 + 1.0 * (1 - drop), 0.0), 0.1)
-        man(m, t, haru, V(12.5, 0, 6.2), pi + 0.4 if False else -2.8, nod=0.1,
-            hands=[V(11.8, 2.9 + 0.3 * sin(t * 9), 6.0), V(13.2, 2.9 + 0.3 * sin(t * 9 + 1), 6.0)],
+        man(m, t, haru, V(10.5, 0, 5.4), pi + 0.4 if False else -2.8, nod=0.1,
+            hands=[V(9.8, 2.9 + 0.3 * sin(t * 9), 5.2), V(11.2, 2.9 + 0.3 * sin(t * 9 + 1), 5.2)],
             expression="determined" if t < T_SNAP else "surprised")
         # donkey
         if t < 34.4:
@@ -422,17 +422,17 @@ def animate(m, t):
         sx = -40.0 + 22.0 * go
         sledge(m, sx)
         wet(m, s=(-48.0, 10.0, 3.2))
-        n = 9
+        n = 6
         hook = V(sx + 1.6, 3.0, 0.0)
-        last = sx + 8.0 + 1.35 * (n - 1)
+        last = sx + 5.0 + 1.25 * (n - 1)
         for i in range(n):
-            x = sx + 8.0 + 1.35 * i
+            x = sx + 5.0 + 1.25 * i
             z = 0.45 * (1 if i % 2 else -1)
             hy = lerp(2.5, 1.3, (x - hook[0]) / max(1.0, last - hook[0]))
             spec = tamu if i == 0 else CROWD[i % 3]
             hauler(m, t, spec, x, z, hy, -0.2, t * 2.1 * go + hash01(i), 0.0, "determined" if i else "smile")
         rope(m, hook, V(last - 0.85, 1.3, 0.0), 0.045)
-        crowd(m, t, 10, sx + 18, sx + 30, -2, 3, -pi / 2, 0, 15)
+        crowd(m, t, 8, sx + 13, sx + 22, -2, 3, -pi / 2, 0, 15)
         man(m, t, bek, V(sx + 3.0, 0, 6.0), -1.8 if False else -2.4, nod=0.1, expression="surprised")
 
     # ---------------- 6. macro: dry wave, wet bridges, lab, soup
@@ -515,7 +515,7 @@ def glide_keys():
     for t in (T_GLIDE, 45.5, 47.0, 48.6):
         go = ease(44.6, 49.0, t)
         sx = -40.0 + 22.0 * go
-        out.append((t, (sx + 10.5, 3.6, 13.5), (sx + 5.5, 2.3, 0.0), 44))
+        out.append((t, (sx + 15.0, 3.4, 12.5), (sx + 4.5, 2.0, 0.0), 46))
     return out
 
 
@@ -537,12 +537,12 @@ SHOTS = [
                           (T_FLEX, (0.0, 2.6, 10.0), (0.4, 3.0, 4.0), 36)], where=((0, 0, 0), 24)),
     shot("flex", T_FLEX, [(T_FLEX, (1.5, 3.2, 13.8), (2.6, 2.6, 3.4), 42),
                           (T_PULL, (2.4, 3.0, 12.0), (2.8, 2.6, 3.4), 40)], where=((2, 0, 2), 22)),
-    shot("pull", T_PULL, [(T_PULL, (16.0, 4.6, 17.5), (7.0, 1.8, 0.0), 48),
-                          (T_FLAG, (9.0, 3.6, 14.0), (5.0, 1.5, 0.0), 44)], where=((8, 0, 2), 26)),
-    shot("flag", T_FLAG, [(T_FLAG, (7.0, 2.6, 10.0), (4.8, 1.8, 0.2), 34),
-                          (T_SNAP, (6.2, 2.4, 9.0), (4.8, 1.9, 0.3), 30)], where=((6, 0, 2), 18)),
-    shot("snap", T_SNAP, [(T_SNAP, (13.0, 5.0, 19.0), (13.0, 1.5, 0.0), 52),
-                          (T_STUCK, (15.0, 5.5, 20.0), (14.0, 1.3, 0.0), 54)], where=((10, 0, 2), 30)),
+    shot("pull", T_PULL, [(T_PULL, (17.5, 3.4, 8.0), (4.5, 1.8, 0.0), 44),
+                          (T_FLAG, (14.0, 3.2, 9.5), (4.0, 1.8, 0.0), 42)], where=((8, 0, 2), 26)),
+    shot("flag", T_FLAG, [(T_FLAG, (11.5, 3.6, 12.5), (4.8, 2.0, 0.3), 38),
+                          (T_SNAP, (10.5, 3.4, 12.0), (4.8, 2.0, 0.3), 36)], where=((6, 0, 2), 18)),
+    shot("snap", T_SNAP, [(T_SNAP, (15.5, 4.6, 17.0), (8.0, 1.5, 0.0), 50),
+                          (T_STUCK, (15.5, 4.8, 17.5), (7.0, 1.3, 0.0), 52)], where=((10, 0, 2), 30)),
     shot("stuck", T_STUCK, [(T_STUCK, (4.5, 2.2, 8.6), (1.4, 2.4, 0.0), 40),
                             (T_GLIDE, (3.6, 2.4, 8.0), (1.4, 2.5, 0.0), 36)], where=((4, 0, 2), 20)),
     shot("glide", T_GLIDE, glide_keys(), where=((-30, 0, 2), 34)),
