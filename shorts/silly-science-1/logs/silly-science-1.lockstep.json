@@ -4,7 +4,8 @@
   "C2": "RULES.md",
   "C3": "logs/c3_words.txt; voice_deviation.md: owner said \"1\" (keep the take as is); cloud rerun logs/c3_rulecheck_voice_cloud.txt",
   "C4": "logs/c4_review_round2.md",
-  "C5": "stills/c5_set_1080x1920.png (sha256 b52e97c1..., re-render byte-identical, logs/c5_verify.txt); owner: \"I approve the C5 set still stills/c5_set_1080x1920.png.\" and \"I approve the key light colour change #ffd9a0 -> #fff6e4 (D4 #5).\" (2026-12-20)"
+  "C5": "stills/c5_set_1080x1920.png (sha256 b52e97c1..., re-render byte-identical, logs/c5_verify.txt); owner: \"I approve the C5 set still stills/c5_set_1080x1920.png.\" and \"I approve the key light colour change #ffd9a0 -> #fff6e4 (D4 #5).\" (2026-12-20)",
+  "C6": "logs/c6_review_round2.md"
  },
  "waived": {
   "W1": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",

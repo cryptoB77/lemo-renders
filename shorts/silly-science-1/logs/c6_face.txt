@@ -4,4 +4,5 @@ round 1 (no light cheat, skin #FFF3E3):        face L* 61.7                     
 round 2, CHAR_FRONT 0.7, skin #FFF3E3:         face L* 91.1 p90 92.8, ratio 1.08  -> L* short, ratio PASS
 trial    CHAR_FRONT 1.0, skin #FFF3E3:         face L* 92.2,          ratio 1.09  (full front gains only +1.1: rejected, flattens the cards)
 round 2 KEPT, CHAR_FRONT 0.7, skin #FFFBF5:    face L* 93.4 p90 95.1, ratio 1.11  -> L* 2.6 under 96, ratio PASS
-The last 2.6 L* needs a stronger character key, which is a D3 light-strength value: NOT changed (owner rule: ask first). OWNER QUESTION.
+CORRECTION after the round-2 reviewer: the face pixels are RGB 254/237/212, so red is already at the top. The gap is the warm TINT of the
+character light, not its strength (a stronger key would only clip). Closing it needs a whiter character-light colour (a D3/D4 value): NOT changed. OWNER QUESTION.

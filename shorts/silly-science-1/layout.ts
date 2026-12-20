@@ -148,7 +148,7 @@ export const WATER = { at: [-2.91, -2.33] as [number, number], size: [0.8, 1.05]
 /** C6 round 2: the sledge's own water load (frame 1000 looks at the sledge front): on the front cross beams, sledge-local x (beams at
  *  -1.88 and -1.25, top y = runner + deck = 0.44): a folded blue blanket laid across both front beams (x -2.0..-1.16, 6 cm clear of the
  *  plinth at -1.10), two jars standing on it. Moves with the sledge (C7). */
-export const SLEDGE_LOAD = { cloth: { x: [-2.0, -1.16] as [number, number], z: [-0.7, 0.4] as [number, number], h: 0.07 }, jars: [[-1.74, -0.36], [-1.42, 0.14]] as [number, number][] };
+export const SLEDGE_LOAD = { cloth: { x: [-2.0, -1.16] as [number, number], z: [-0.7, 0.4] as [number, number], h: 0.07 }, jars: [[-1.74, -0.36], [-1.62, 0.14]] as [number, number][] };   // C6 round 2 N1: the rear jar was at -1.42, its lip 1.9 cm into the statue's feet
 /** C6 crew marks: three haulers on each rope, 0.30 m OUTSIDE the rope V (body edge 6.5 cm off the rope) (so the mound between the ropes never covers a foot),
  *  every mark on the road top (|z| <= ROAD.width/2). design = index into cast.ts CREW (six designs, one each). +z row clears the rope coil at (-5.2, 1.1). */
 export const ropeZ = (x: number, side: number) => {

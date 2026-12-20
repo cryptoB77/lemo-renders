@@ -27,13 +27,13 @@ Round 1 review: logs/c6_review_round1.md (FAIL, 5 must-fix). This file describes
 | donkey | (3.3, -3.6) | off the road; each hoof on the drawn sand (2 mm air) |
 
 ## Changes beyond pure addition (please confirm at the C6 stop)
-1. **CS2 tufts:** in the film world, FOUR seeded reed tufts are pushed straight away from the nearest basket or rope coil until their blades clear it by 4 cm. The approved still keeps them as approved.
+1. **CS2 tufts:** in the film world, FIVE seeded reed tufts (round-2 reviewer count; earlier notes said four) are pushed straight away from the nearest basket or rope coil until their blades clear it by 4 cm. The approved still keeps them as approved.
 2. **Set dressing (owner: "fixed with set dressing and not the grade"):**
    - Leeks (the crew's rations) sit on top of four baskets.
    - A folded blue cloth covers basket 2 (its leeks had hidden the jug).
    - Papyrus bundles lie at (-0.1,-2.3), (1.9,-2.4) and (0.0,2.7).
    - **NEW in round 2, the water station:** a blue linen cloth 0.8 x 1.05 m at (-2.91, -2.33), off the road, laid 4 cm over the drawn sand, with two blue-glazed water jars.
-   - **NEW in round 2, the sledge's water load:** a folded blue blanket across the two front cross beams, with a flap over the front beam's face and two more jars on it. It moves with the sledge at C7.
+   - **NEW in round 2, the sledge's water load:** a folded blue blanket across the two front cross beams, with a flap over the front beam's face and two more jars on it. Reviewer N1: the rear jar moved from x -1.42 to -1.62 (its lip was 1.9 cm into the statue's feet); CHECK-DRESS sledge load: 7.0 cm clear. It moves with the sledge at C7.
    - Both are story props: the water that gets poured.
 3. **Boss Haru:** the kit's furCollar drew a spiky gold star at size 1.3, so his collar is a painted gold band.
 4. **Character paint-light cheat:** the characters' paint light keeps the real key's height but swings 70 % of the way round towards the camera (CHAR_FRONT 0.7). The contact shadow under each body stays on the real sun. Without it, the faces in the loop framing were in their own shade (L* 61.7). The set keeps the real sun.
@@ -41,7 +41,7 @@ Round 1 review: logs/c6_review_round1.md (FAIL, 5 must-fix). This file describes
 ## Measurements
 - **C6 colour, gated metric of record** (look_and_light section 1; C* > 12; orange-brown 30-110 deg, green 110-200 deg).
   - Target: lower 60 % at most 80 % orange-brown and at least 8 % green.
-  - The 7 scored frames (0, 250, 500, 750, 1000, 2000, 2029) PASS. The worst is f1000 at 78.7 % orange-brown; the lowest green is f0 at 8.8 %.
+  - The 7 scored frames (0, 250, 500, 750, 1000, 2000, 2029) PASS. After the reviewer fixes, the worst is f1000 at 78.2 % orange-brown; the lowest green is 8.8 % (f0, f2029). The margins are thin: 0.8 points of green, 1.8 points of orange-brown.
   - Before the round-2 dressing, the same metric gave f0 86.6 %, f1000 84.6 % and f2029 86.7 %.
   - Excluded: frames 1250 and 1500 (84.6 / 86.3 %), because the placeholder camera there stands under 1 m from a hauler; C8 replaces it. Frame 1750 is 36.1 % orange-brown.
   - Evidence: logs/c6_colour_540.txt.
@@ -61,7 +61,8 @@ Round 1 review: logs/c6_review_round1.md (FAIL, 5 must-fix). This file describes
 | CS7 | Tamu's mark falls inside the full mound footprint (frames 780+), and the mound is still full at the loop frame | C7/C8 |
 | C8-cam | the placeholder orbit comes under 1 m from a mark on frames 1120-1839 (closest 0.09 m from a hauler at frame 1663). The C8 camera must keep at least 0.8 m from every mark | C8 |
 | C7-rope | the haulers' hands are at rest; at C7 the hands must hold the rope, so the rope's shape follows the hands. That changes the approved rope: owner's word needed then | C7 |
+| N2 (fixed) | donkey tail tuft was 8.4 cm under the uphill sand and its flat shadow plane 5-6 cm under at the corners: tail held 1.5 cm over the sand, shadow is now a grid draped on the floor (CHECK-CAST donkey tail+shadow) | C6 |
 | C7-donkey | donkey sit pose: legs ignore the body pitch. Unused at C6 (sit = 0, checked) | C7 |
 | CS3 | statue arm/torso gap of 0.01 m. Fixing it changes the approved still, so it is not done. Owner's word needed | owner |
-| face | face L* 93.4 vs 96-99 (above) | owner |
+| face | face L* 93.4 (reviewer 94.2) vs 96-99. Reviewer: the skin red channel is already at 254; the gap comes from the warm TINT of the character light, not its strength. Closing it needs a whiter character-light colour (D3/D4) or an accepted deviation | owner |
 | edge | frame 0 shows a hauler's head cut by the right frame edge (placeholder camera) | C8 |

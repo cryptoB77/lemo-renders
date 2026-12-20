@@ -1,13 +1,13 @@
-# C6 round 2 colour, gated metric of record (look_and_light s1: C*>12; OB 30-110, G 110-200, BV 200-320, PR 320-30), DesertCast at 540x960, 2026-12-20
-# SCORED frames: 0 250 500 750 1000 2000 2029. EXCLUDED (placeholder orbit camera 0.09-0.5 m from a hauler, replaced at C8; reviewer round 1 accepted): 1250 1500 1750
-f0000.png                    lower60 (C*>12) OB  77.8% G   8.8% BV  11.2% PR  2.3% coloured 75.1% | info hue-only OB  72.6% G   6.7% | full frame OB  44.5% BV  49.5% L50 61.5 C90 31.2 -> PASS
-f0250.png                    lower60 (C*>12) OB  76.1% G  15.4% BV   7.3% PR  1.2% coloured 73.3% | info hue-only OB  68.3% G  14.2% | full frame OB  42.7% BV  48.4% L50 58.2 C90 34.1 -> PASS
-f0500.png                    lower60 (C*>12) OB  73.2% G  21.1% BV   4.8% PR  0.8% coloured 69.8% | info hue-only OB  62.5% G  22.5% | full frame OB  40.8% BV  47.7% L50 55.2 C90 33.0 -> PASS
-f0750.png                    lower60 (C*>12) OB  67.0% G  25.8% BV   5.0% PR  2.2% coloured 72.5% | info hue-only OB  66.2% G  19.0% | full frame OB  40.3% BV  44.7% L50 58.2 C90 36.4 -> PASS
-f1000.png                    lower60 (C*>12) OB  78.7% G   9.6% BV   8.6% PR  3.2% coloured 78.7% | info hue-only OB  75.4% G   8.0% | full frame OB  51.8% BV  41.1% L50 57.4 C90 30.8 -> PASS
-f1250.png                    lower60 (C*>12) OB  84.6% G   2.4% BV   9.7% PR  3.3% coloured 69.8% | info hue-only OB  82.5% G   1.8% | full frame OB  54.6% BV  42.5% L50 57.8 C90 27.3 -> FAIL
-f1500.png                    lower60 (C*>12) OB  86.3% G   1.8% BV   7.5% PR  4.5% coloured 48.5% | info hue-only OB  85.7% G   0.9% | full frame OB  52.6% BV  42.7% L50 43.1 C90 22.7 -> FAIL
-f1750.png                    lower60 (C*>12) OB  36.1% G  13.9% BV  25.5% PR 24.5% coloured 83.5% | info hue-only OB  45.8% G  11.4% | full frame OB  26.6% BV  48.0% L50 53.7 C90 32.0 -> PASS
-f2000.png                    lower60 (C*>12) OB  74.3% G   9.2% BV  13.1% PR  3.5% coloured 68.4% | info hue-only OB  72.1% G   6.4% | full frame OB  41.2% BV  52.3% L50 59.7 C90 30.8 -> PASS
-f2029.png                    lower60 (C*>12) OB  77.2% G   8.9% BV  11.9% PR  2.0% coloured 68.4% | info hue-only OB  73.8% G   6.2% | full frame OB  42.6% BV  51.8% L50 59.9 C90 30.9 -> PASS
-C6 COLOUR on the 7 scored frames: PASS (worst OB 78.7 % f1000, worst G 8.8 % f0)
+# C6 round 2 (after reviewer N1/N2), gated metric of record (look_and_light s1: C*>12; OB 30-110, G 110-200, BV 200-320, PR 320-30), DesertCast 540x960
+# SCORED: 0 250 500 750 1000 2000 2029. EXCLUDED (placeholder orbit camera < 1 m from a hauler, replaced at C8): 1250 1500 1750
+f0000.png                    lower60 (C*>12) OB  77.5% G   8.8% BV  11.4% PR  2.3% coloured 75.0% | info hue-only OB  72.4% G   6.7% | full frame OB  44.4% BV  49.7% L50 61.5 C90 31.1 -> PASS
+f0250.png                    lower60 (C*>12) OB  76.0% G  15.4% BV   7.4% PR  1.2% coloured 73.2% | info hue-only OB  68.1% G  14.2% | full frame OB  42.6% BV  48.6% L50 58.2 C90 34.1 -> PASS
+f0500.png                    lower60 (C*>12) OB  73.3% G  21.2% BV   4.7% PR  0.8% coloured 69.7% | info hue-only OB  62.7% G  22.5% | full frame OB  40.9% BV  47.6% L50 55.2 C90 33.0 -> PASS
+f0750.png                    lower60 (C*>12) OB  66.9% G  25.9% BV   4.9% PR  2.2% coloured 72.3% | info hue-only OB  66.2% G  19.0% | full frame OB  40.3% BV  44.7% L50 58.2 C90 36.4 -> PASS
+f1000.png                    lower60 (C*>12) OB  78.2% G   9.4% BV   9.2% PR  3.2% coloured 78.6% | info hue-only OB  75.0% G   7.8% | full frame OB  51.5% BV  41.5% L50 57.4 C90 30.7 -> PASS
+f1250.png                    lower60 (C*>12) OB  84.5% G   2.4% BV   9.9% PR  3.3% coloured 69.7% | info hue-only OB  82.3% G   1.8% | full frame OB  54.5% BV  42.6% L50 57.8 C90 27.2 -> FAIL
+f1500.png                    lower60 (C*>12) OB  86.4% G   1.8% BV   7.4% PR  4.5% coloured 48.4% | info hue-only OB  85.7% G   0.9% | full frame OB  52.6% BV  42.7% L50 43.1 C90 22.6 -> FAIL
+f1750.png                    lower60 (C*>12) OB  35.2% G  14.0% BV  26.1% PR 24.7% coloured 82.9% | info hue-only OB  45.3% G  11.4% | full frame OB  25.5% BV  49.5% L50 53.7 C90 32.0 -> PASS
+f2000.png                    lower60 (C*>12) OB  74.0% G   9.2% BV  13.4% PR  3.5% coloured 68.3% | info hue-only OB  71.9% G   6.3% | full frame OB  41.0% BV  52.5% L50 59.8 C90 30.7 -> PASS
+f2029.png                    lower60 (C*>12) OB  77.0% G   8.8% BV  12.1% PR  2.0% coloured 68.4% | info hue-only OB  73.7% G   6.2% | full frame OB  42.4% BV  52.0% L50 59.9 C90 30.9 -> PASS
+C6 COLOUR on the 7 scored frames: PASS (worst OB 78.2 % f1000, lowest G 8.8 % f0/f2029)

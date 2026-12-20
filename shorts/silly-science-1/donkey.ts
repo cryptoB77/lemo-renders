@@ -77,6 +77,18 @@ export function donkeyHooves(p: DonkeyPose, floor?: (x: number, z: number) => nu
   });
 }
 
+/** the donkey's contact shadow: every vertex this far (D) over the floor under it */
+export const DONKEY_SHADOW_AIR = 0.008;
+/** the tail's three points in body space. Round 2 N2: the tuft hung 8.4 cm under the uphill sand; now its lowest point (tuft bottom =
+ *  t2.y - 0.21) is held >= 0.03 D over the floor under it. Pure, so checks.ts measures the same numbers. */
+export function donkeyTail(p: DonkeyPose, floor?: (x: number, z: number) => number) {
+  const D = DONKEY_DIM, tw = p.tail ?? 0, c = Math.cos(p.heading), s = Math.sin(p.heading);
+  const t0 = new THREE.Vector3(0, D.hip + 0.12, -D.len / 2 + 0.02), t1 = new THREE.Vector3(0.25 * Math.sin(tw), D.hip - 0.35, -D.len / 2 - 0.22), t2 = new THREE.Vector3(0.45 * Math.sin(tw), D.hip - 0.75, -D.len / 2 - 0.2);
+  const gx = p.at[0] + t2.x * c + t2.z * s, gz = p.at[2] - t2.x * s + t2.z * c, fy = (floor ? floor(gx, gz) : p.at[1]) - p.at[1];
+  const lowest = fy + 0.03 + 0.21; if (t2.y < lowest) { const d = lowest - t2.y; t2.y += d; t1.y += d * 0.5; }
+  return { t0, t1, t2, tuftBottom: t2.y - 0.21, floorY: fy };
+}
+
 export function buildDonkey(p: DonkeyPose, env: { cam: V3; light: V3; floor?: (x: number, z: number) => number;
   /** the REAL key (towards the sun) for the contact shadow, and its colour / strength (the kit's character shadow) */
   shadowFrom?: V3; shadow?: string; shadowStrength?: number }): THREE.Group {
@@ -117,15 +129,16 @@ export function buildDonkey(p: DonkeyPose, env: { cam: V3; light: V3; floor?: (x
     const toLocal = (gx: number, gz: number) => { const dx = gx - p.at[0], dz = gz - p.at[2]; return [dx * c - dz * s0, dx * s0 + dz * c]; };   // group -> root
     const fl = (lx2: number, lz2: number) => { const gx = p.at[0] + lx2 * c + lz2 * s0, gz = p.at[2] - lx2 * s0 + lz2 * c; return (env.floor ? env.floor(gx, gz) : p.at[1]) - p.at[1]; };
     const [ox, oz] = toLocal(p.at[0] + (lx / ll) * 0.35, p.at[2] + (lz / ll) * 0.35);
-    const b = new THREE.Mesh(sh, sm); b.position.set(ox, fl(ox, oz) + 0.008, oz); b.scale.set(1.3, 1, D.len * 1.05); b.renderOrder = -1;
-    // laid ON the slope: tilted to the floor's gradient under it (the hooves stand on a slope here)
-    const gz = (fl(ox, oz + 1) - fl(ox, oz - 1)) / 2, gx = (fl(ox + 1, oz) - fl(ox - 1, oz)) / 2;
-    b.rotation.set(-Math.atan(gz), 0, Math.atan(gx)); root.add(b);
+    // round 2 N2: a flat tilted plane sank 5-6 cm under the curved sand at its corners; now a grid whose every vertex sits on the floor under it
+    const bg = new THREE.PlaneGeometry(1.3, D.len * 1.05, 10, 16).rotateX(-Math.PI / 2), BP = bg.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < BP.count; i++) { const x = BP.getX(i) + ox, z = BP.getZ(i) + oz; BP.setXYZ(i, x, fl(x, z) + DONKEY_SHADOW_AIR, z); }
+    bg.computeVertexNormals(); disposers.push(() => bg.dispose());
+    const b = new THREE.Mesh(bg, sm); b.renderOrder = -1; root.add(b);
     donkeyHooves(p, env.floor).forEach((h) => { const m = new THREE.Mesh(sh, sm); m.position.set(h.foot[0], h.foot[1] - HOOF_H + 0.008, h.foot[2]); m.scale.set(0.34, 1, 0.4); m.renderOrder = 0; root.add(m); });
     disposers.push(() => { tex.dispose(); sm.dispose(); });
   }
   // tail: an ink stroke from the rump with a dark tuft
-  const tw = p.tail ?? 0, t0 = new THREE.Vector3(0, D.hip + 0.12, -D.len / 2 + 0.02), t1 = new THREE.Vector3(0.25 * Math.sin(tw), D.hip - 0.35, -D.len / 2 - 0.22), t2 = new THREE.Vector3(0.45 * Math.sin(tw), D.hip - 0.75, -D.len / 2 - 0.2);
+  const { t0, t1, t2 } = donkeyTail(p, env.floor);
   stroke(body, [t0, t1, t2], DIM.stroke, ink);
   blob(body, S.mane, env.light, [t2.x, t2.y - 0.06, t2.z], [0.09, 0.15, 0.09], 0.02);
   // neck: a short bean up and forward; mane along its top

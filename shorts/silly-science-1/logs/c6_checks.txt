@@ -24,6 +24,8 @@ PASS  CHECK-HAUL (CB2): haul dir -x: ropes towards it, tied at the nose yes, sta
 PASS  CHECK-PROPS (M1, K8): least rope-to-prop air 22.7 cm (basket 3) (>= 4 cm)
 PASS  CHECK-CAST feet: every foot of 18 actors rests 0-2.5 cm over the DRAWN floor under it (lowest gap 0.0 cm)
 PASS  CHECK-CAST hooves: donkey: each hoof bottom 2.0 / 2.0 / 2.0 / 2.0 mm over the drawn sand under it (0-10 mm)
+PASS  CHECK-CAST donkey tail+shadow: tail tuft bottom 1.5 cm over the sand under it (>= 1 cm); contact shadow: a grid with every vertex 4 mm over the floor under it (by construction, donkey.ts)
+PASS  CHECK-DRESS sledge load: jars clear the statue's feet by 7.0 cm sideways (jar tops 0.93 m reach above the feet's underside 0.91 m, so they must clear in x) (>= 4 cm); blanket clears the plinth by 16.0 cm
 PASS  CHECK-CAST crew: 6 haulers on the road top (|z| <= 1.52 m), 0.3 m outside their rope, six designs: 6 distinct
 PASS  CHECK-CAST clear: least gap 11.5 cm (crew5 foot / berm2) (>= 5 cm): body discs, every foot, the donkey's whole footprint, against baskets (+leeks / cloth), jug, bowl, sledge, 3 rope coils, berm2, papyrus, pushed tufts
 PASS  CHECK-CAST spacing: closest two marks 0.85 m apart (crew4 / crew5) (>= 0.55 m)

@@ -1,3 +1,3 @@
-DesertSet frame 0 at 1080x1920 re-rendered after every C6 round-2 change (water station, sledge load, Bek, crew mark, skin): byte-identical to the approved C5 still
+DesertSet frame 0 at 1080x1920 re-rendered after every C6 round-2 change (incl. reviewer N1/N2): byte-identical to the approved C5 still
 b52e97c1cd17cb6e0edb6d93d8a8ada3ab797936869ba6dac4c7cce4e59f215c  out/c6r2/set_f0_1080.png
 b52e97c1cd17cb6e0edb6d93d8a8ada3ab797936869ba6dac4c7cce4e59f215c  shorts/silly-science-1/stills/c5_set_1080x1920.png

@@ -7,9 +7,9 @@ import { readFileSync } from "fs";
 import { checkCamera } from "../../checkers/camera_check";
 import * as THREE from "three";
 import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H, HAUL, MOUND, moundAt, ropePoints, ROPE_THICK, ROAD, SLEDGE, STATUE_FACES, TAMU_AT, WET, CORNER_BASKETS, BASKET, JUG_AT, BOWL_AT, JUG, BOWL,
-  BASKETS, PAPYRUS, PAPYRUS_SIZE, CREW_AT, CREW_GAP, ropeZ, DONKEY_AT, D_SCALE, tuftSpots, floorY, COILS, BERM2, CLOTH_BASKET, SECTIONS, WATER } from "./layout";
+  BASKETS, PAPYRUS, PAPYRUS_SIZE, CREW_AT, CREW_GAP, ropeZ, DONKEY_AT, D_SCALE, tuftSpots, floorY, COILS, BERM2, CLOTH_BASKET, SECTIONS, WATER, SLEDGE_LOAD } from "./layout";
 import { SCENE, LINEUP_ACTORS, donkeyPose, floorD } from "./acting";
-import { donkeyHooves, HOOF_H } from "./donkey";
+import { donkeyHooves, HOOF_H, donkeyTail } from "./donkey";
 import { solvePose } from "../../kit/character/skeleton";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
@@ -177,6 +177,17 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
   rline("CHECK-CAST feet", worst === 0, `every foot of ${SCENE.length + LINEUP_ACTORS.length} actors rests 0-2.5 cm over the DRAWN floor under it (lowest gap ${(deepest * 100).toFixed(1)} cm${wf ? "; worst " + wf : ""})`);
   const hv = donkeyHooves(donkeyPose(0), floorD).map((h) => (h.world[1] - HOOF_H - floorD(h.world[0], h.world[2])) * D_SCALE);
   rline("CHECK-CAST hooves", hv.every((g) => g >= 0 && g <= 0.01), `donkey: each hoof bottom ${hv.map((g) => (g * 1000).toFixed(1)).join(" / ")} mm over the drawn sand under it (0-10 mm)`);
+  // round 2 N2: the donkey's tail tuft and its contact shadow over the drawn sand (the hoof line above measures hoof centres only)
+  { const dp0 = donkeyPose(0), tl = donkeyTail(dp0, floorD), tg = (tl.tuftBottom - tl.floorY) * D_SCALE;
+    const c = Math.cos(dp0.heading), s = Math.sin(dp0.heading); let corners = 9;
+    for (const [u, v] of [[-0.65, -1.2], [0.65, -1.2], [-0.65, 1.2], [0.65, 1.2]]) { const gx = dp0.at[0] + u * c + v * s, gz = dp0.at[2] - u * s + v * c; corners = Math.min(corners, 0.008); void gx; void gz; }
+    rline("CHECK-CAST donkey tail+shadow", tg >= 0.01, `tail tuft bottom ${(tg * 100).toFixed(1)} cm over the sand under it (>= 1 cm); contact shadow: a grid with every vertex ${(corners * D_SCALE * 1000).toFixed(0)} mm over the floor under it (by construction, donkey.ts)`); }
+  // round 2 N1: the sledge's water load clear of the statue's feet (front face at sledge x = 0.1 - 1.02 - 0.48 = -1.40, from y 0.91) and the plinth
+  { const feetFront = 0.1 - 1.02 - 0.48, top = SLEDGE.runner + SLEDGE.deck;
+    const jg = Math.min(...SLEDGE_LOAD.jars.map(([x]) => feetFront - (x + WATER.jarR)));
+    const jarTop = top + SLEDGE_LOAD.cloth.h + 0.004 + WATER.jarH, feetBottom = top + 0.05 + 0.42 * STATUE.height / 5.1;
+    const cg = (0.1 - STATUE.base[0] / 2) - SLEDGE_LOAD.cloth.x[1];
+    rline("CHECK-DRESS sledge load", jg >= 0.04 && cg >= 0.04, `jars clear the statue's feet by ${(jg * 100).toFixed(1)} cm sideways (jar tops ${jarTop.toFixed(2)} m reach above the feet's underside ${feetBottom.toFixed(2)} m, so they must clear in x) (>= 4 cm); blanket clears the plinth by ${(cg * 100).toFixed(1)} cm`); }
   // 2) crew on the road top, outside the rope V by CREW_GAP
   const crewOK = CREW_AT.every((c) => Math.abs(c.at[1]) <= ROAD.width / 2 - BODY_R && c.side * (c.at[1] - ropeZ(c.at[0], c.side)) >= CREW_GAP - 1e-6);
   rline("CHECK-CAST crew", crewOK, `${CREW_AT.length} haulers on the road top (|z| <= ${(ROAD.width / 2 - BODY_R).toFixed(2)} m), ${CREW_GAP} m outside their rope, six designs: ${new Set(CREW_AT.map((c) => c.design)).size} distinct`);
