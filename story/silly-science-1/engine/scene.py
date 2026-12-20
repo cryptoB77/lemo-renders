@@ -48,7 +48,7 @@ uniform vec3 wetA;
 uniform vec3 wetS;
 uniform float wetG;
 float wetness(vec3 P){
-    float c=1.-smoothstep(wetA.z*.7,wetA.z+.001,length(P.xz-wetA.xy));
+    float c=1.-smoothstep(wetA.z*.93,wetA.z+.001,length(P.xz-wetA.xy));
     float s=(1.-smoothstep(wetS.z*.6,wetS.z+.001,abs(P.z)))
         *smoothstep(wetS.x-.6,wetS.x+.6,P.x)*(1.-smoothstep(wetS.y-.6,wetS.y+.6,P.x));
     return max(c,s);
@@ -59,7 +59,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         vec3 lo=vec3(.70,.47,.24),hi=vec3(1.20,.93,.55);
         col=mix(lo,hi,clamp(.18+.82*nl,0.,1.));
         col*=.94+.06*sin(P.x*.95+2.*sin(P.z*.45));
-        if(k==20){float w=wetness(P);col=mix(col,col*vec3(.40,.50,.56),w);}
+        if(k==20){float w=wetness(P);col=mix(col,col*.5+vec3(.02,.09,.12),w);}
         if(k==24)col*=mix(1.,.62,wetG);
     }
     if(k==25)col=vec3(.86,.78,.64)*(.60+.46*clamp(nl,0.,1.));
@@ -116,13 +116,16 @@ def braid(m, a, b, r=0.22, n=14, sag=0.0):
     u = u / max(1e-6, np.linalg.norm(u))
     v = np.cross(d, u)
     N = max(3, int(L / 0.26))
-    for i in range(N + 1):
-        f = i / N
-        c = a + d * (L * f) - up * sag * sin(pi * f)
-        for j, k in ((0, 31), (1, 44)):
+    for j, k in ((0, 31), (1, 44)):
+        prev = None
+        for i in range(N + 1):
+            f = i / N
             ph = i * 0.95 + j * pi
             off = (u * cos(ph) + v * sin(ph)) * r * 0.55
-            m.ball(c + off, r * 0.62, k, 0, eye3_(), 8, 6)
+            c = a + d * (L * f) - up * sag * sin(pi * f) + off
+            if prev is not None:
+                m.rod(prev, c, r * 0.62, k, 0, 6)
+            prev = c
 
 
 def frays(m, tip, direction, t, n=4, length=0.9):
@@ -565,9 +568,9 @@ def animate(m, t):
         sx = -0.6 + 1.4 * g
         nose = small_sledge(m, sx)
         px_ = nose[0] + 0.6 + 0.5 * g
-        for dx_, hh_, rr_ in ((0.9, 0.3, 0.55), (0.8, 0.75, 0.5), (0.7, 1.3, 0.48), (0.55, 1.85, 0.46), (0.2, 2.3, 0.5), (-0.2, 2.45, 0.42)):
-            gg_ = 0.35 + 0.65 * g  # the wave of dry sand piles up and curls over the front of the sledge
-            m.ball(V(px_ + dx_ * gg_ + 0.3, hh_ * gg_ + 0.1, 0.0), (rr_ * gg_ + 0.12, rr_ * gg_ + 0.1, 2.1), 24, 0, eye3_(), 12, 8)
+        gg_ = 0.35 + 0.65 * g  # dry sand piles up into a leaning wall that curls over the sledge's nose
+        m.box(V(px_ + 0.9 * gg_ + 0.5, 1.15 * gg_ + 0.1, 0.0), V(0.9, 2.3 * gg_ + 0.3, 4.0), 24, 0, roll(0.28 * gg_))
+        m.ball(V(px_ + 0.55 * gg_ + 0.5, 2.35 * gg_ + 0.25, 0.0), (0.7 * gg_ + 0.2, 0.45 * gg_ + 0.15, 2.0), 24, 0, roll(0.5 * gg_), 12, 8)
         m.ball(V(px_ + 2.0, 0.3, 0.0), (0.6 + 0.9 * g, 0.3, 2.3), 24, 0, eye3_(), 12, 6)
         for j in range(7):
             jx = px_ + 0.3 + 0.35 * j + 0.1 * g
@@ -658,8 +661,8 @@ def glide_keys():
 
 
 SHOTS = [
-    shot("pour", 0.0, [(0.0, (2.8, 3.0, 10.6), (1.0, 1.5, 4.9), 42),
-                       (2.0, (2.6, 2.9, 9.8), (0.8, 1.3, 4.8), 38),
+    shot("pour", 0.0, [(0.0, (3.0, 3.4, 13.5), (0.9, 1.3, 4.9), 42),
+                       (2.0, (2.8, 3.2, 12.5), (0.8, 1.2, 4.8), 40),
                        (2.9, (3.4, 3.2, 13.0), (0.6, 1.8, 2.0), 44),
                        (4.6, (4.0, 4.4, 16.0), (0.0, 2.2, -1.0), 46)], where=((0, 0, 0), 22)),
     shot("drink", T_DRINK, [(T_DRINK, (3.4, 3.8, 12.5), (0.9, 0.8, 5.0), 40),
@@ -701,12 +704,12 @@ SHOTS = [
                           (T_BOWL, (8.6, 3.6, 21.0), (8.6, 1.7, 0.0), 44)], where=((8, 0, 0), 18)),
     shot("bowl", T_BOWL, [(T_BOWL, (0.0, 2.5, 11.5), (0.0, 2.2, 5.0), 40),
                           (T_END, (0.0, 2.4, 10.0), (0.0, 2.2, 5.0), 38)], where=((0, 0, 4), 18)),
-    shot("end", T_END, [(T_END, (2.2, 2.7, 21.0), (2.2, 2.1, 4.0), 46),
-                        (T_DRINK2, (2.4, 2.8, 22.0), (2.4, 2.1, 4.0), 46)], light="dusk", where=((0, 0, 4), 24)),
-    shot("drink2", T_DRINK2, [(T_DRINK2, (2.4, 3.0, 24.0), (2.4, 1.8, 4.4), 46),
-                              (67.4, (2.4, 3.0, 23.0), (2.4, 1.8, 4.4), 44)], light="dusk", where=((0, 0, 4), 24)),
-    shot("loop", 67.4, [(67.4, (2.8, 3.0, 10.6), (1.0, 1.5, 4.9), 42),
-                        (LENGTH, (2.79, 3.02, 10.58), (1.0, 1.5, 4.9), 42)], where=((0, 0, 0), 22)),
+    shot("end", T_END, [(T_END, (1.4, 2.7, 23.0), (1.4, 2.1, 4.0), 50),
+                        (T_DRINK2, (1.6, 2.8, 24.0), (1.6, 2.1, 4.0), 50)], light="dusk", where=((0, 0, 4), 24)),
+    shot("drink2", T_DRINK2, [(T_DRINK2, (1.6, 3.0, 25.0), (1.6, 1.8, 4.4), 48),
+                              (67.4, (1.6, 3.0, 24.0), (1.6, 1.8, 4.4), 46)], light="dusk", where=((0, 0, 4), 24)),
+    shot("loop", 67.4, [(67.4, (3.0, 3.4, 13.5), (0.9, 1.3, 4.9), 42),
+                        (LENGTH, (3.0, 3.4, 13.5), (0.9, 1.3, 4.9), 42)], where=((0, 0, 0), 22)),
 ]
 
 CUES = [
