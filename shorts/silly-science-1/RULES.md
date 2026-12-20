@@ -51,6 +51,12 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | O27 | (C6) no character cut by a frame edge unless the shot is a deliberate close-up | yes | C8 checks (character bbox inside frame) |
 | O28 | (C6) readability wins over the colour metric: if moving a prop out of view misses the 80 % orange-brown limit by a little, show the owner the number and ASK; never add clutter to pass | process | C8 |
 | O29 | (C6) statue arm gap CS3: "leave as is" | note | closed |
+| O30 | (C7, 2026-12-20) "I approve production_sheet.md with four changes, plus the crowd (N-crowd), the rope change (N-rope), the new props and the new faces." | process | C7 |
+| O31 | (C7 change 1) row 6: the haulers and Bek visibly LAUGH (point at Tamu, mouths open, shaking) before any glare; Tamu deadpan centre | yes | C7 check: laugh faces/mouths active on f400-428 |
+| O32 | (C7 change 2) row 5: the statue is in frame on the word "statue" (f268) | yes | C8 check: statue on screen at f268 |
+| O33 | (C7 change 3) row 23: the statue glides >= 5 m, speed readable (things pass the camera), haulers relaxed vs row 15 | yes | C7 check: haul travel >= 5 m over rows 23-27; hauler lean |
+| O34 | (C7 change 4) row 24: the sand wave piles against the FRONT of the moving runner and grows, readable at phone size | yes | C7 check: wave at the runner front, height grows |
+| O35 | (C7) row 20: the lying hold is <= 20 f and never frozen (breathing or a twitch) | yes | C7 check: max still run of any character <= 20 f |
 
 ## CHECK LEDGER (rule -> check -> status)
 | Check | Rule(s) | Added | Status now |

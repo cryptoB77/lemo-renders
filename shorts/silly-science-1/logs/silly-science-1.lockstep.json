@@ -16,5 +16,8 @@
     "W6": "\"W1 to W8 were done in the web chat on 2026-12-20\"; W6 owner said \"yes\" (production sheet and style pick), 2026-12-20",
     "W7": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
     "W8": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20"
+  },
+  "notes": {
+    "C7-sheet": "owner (2026-12-20): \"I approve production_sheet.md with four changes, plus the crowd (N-crowd), the rope change (N-rope), the new props and the new faces.\" Changes in production_sheet.md rows 5, 6, 20, 23, 24; RULES O30-O35."
   }
 }
