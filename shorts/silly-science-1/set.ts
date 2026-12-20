@@ -4,26 +4,14 @@
 import * as THREE from "three";
 import { Builder } from "../../kit/builder";
 import { paintedWood, paintedStone, paintedMetal, flatPaint } from "../../kit/painted_wood";
-import { SAND, ROAD, STATUE, SLEDGE, BOARD, PALMS, TUFTS, BASKETS, JUG, BOWL, REED, COLLAR, SEED } from "./layout";
+import { SAND, ROAD, STATUE, SLEDGE, BOARD, PALMS, TUFTS, BASKETS, JUG, BOWL, REED, COLLAR, SEED, PAPYRUS, PAPYRUS_SIZE } from "./layout";
 
 const rnd = (s: number) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
 // ---------------- P2 dune ground ----------------
-/** ridge noise: layered sine dunes, deterministic from SEED. Metres in, metres up. */
-export const duneHeight = (x: number, z: number) => {
-  const r = 0.0;
-  return r
-    + 5.40 * Math.sin(x * 0.0135 + 0.7) * Math.cos(z * 0.0102 - 0.3)
-    + 2.70 * Math.sin(x * 0.0268 - 1.4) * Math.cos(z * 0.0231 + 1.1)
-    + 1.25 * Math.sin(x * 0.0515 + 2.2) * Math.cos(z * 0.0442 - 0.8)
-    + 0.52 * Math.sin(x * 0.1021 - 0.2) * Math.cos(z * 0.0913 + 0.4)
-    + 0.21 * Math.sin(x * 0.2013 + 1.7) * Math.cos(z * 0.1807 - 1.9);
-};
-/** the road corridor is flattened so the sledge and the crew stand on a level surface */
-const corridor = (x: number, z: number) =>
-  // flat only across the road itself; the dunes rise again within 9 m of the verge so they read in frame
-  THREE.MathUtils.smoothstep(Math.abs(z), ROAD.width * 0.5 + 0.8, ROAD.width * 0.5 + 9.0);
-export const groundHeight = (x: number, z: number) => duneHeight(x, z) * corridor(x, z);
+// duneHeight / groundHeight moved to layout.ts at C6 (the cast stands on the same numbers; checks.ts reads them). Same formulas.
+import { groundHeight } from "./layout";
+export { duneHeight, groundHeight } from "./layout";
 
 /** sand texture: clean base + wind ripples, one repeat = 4 m (ripple wavelength 0.42 m) */
 const sandTex = (base: string, ripple: string, lines = Math.round(4 / SAND.ripple)) => {
@@ -213,4 +201,29 @@ export const buildCollar = () => {
   const gold = paintedMetal("#d8a93a", { metal: 0.55, rough: 0.34 }); const B = new Builder();
   for (let i = 0; i < COLLAR.rings; i++) B.cyl(COLLAR.radius - i * 0.03, 0.022, gold, 0, i * 0.028, 0, [0, 0, 0], 22, COLLAR.radius - i * 0.03 - 0.012);
   const g = B.done(); g.name = "collar"; return g;
+};
+
+// ---------- C6 set dressing (anti-sepia, additive) ----------
+/** leek bunch for a basket: long green leaves (0.6-0.9 m, real leeks) fanning up out of the rim (y = 0 is the basket's floor) */
+export const buildLeeks = (seed: number) => {
+  const R = rnd(seed), B = new Builder(), dark = flatPaint("#3f8f3a", 0.8), light = flatPaint("#7dbb55", 0.8);
+  for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2 + R() * 0.3, r = 0.04 + R() * 0.12, h = 0.6 + R() * 0.3, t = 0.12 + R() * 0.22;
+    B.box(0.055, h, 0.014, i % 3 ? dark : light, Math.cos(a) * r, 0.06 + h / 2, Math.sin(a) * r, 0, [t * Math.sin(a), R() * 3, -t * Math.cos(a)]); }
+  const g = B.done(); g.name = "leeks"; return g;
+};
+/** papyrus bundles lying on the sand: a sheaf of stalks tied twice, the umbels splayed at one end. Bottom exactly on the ground. */
+export const buildPapyrus = () => {
+  const G = new THREE.Group(); G.name = "papyrus"; const R = rnd(SEED + 31);
+  const stalk = flatPaint("#5e9a3e", 0.8), head = flatPaint("#8fbf4c", 0.75), tie = flatPaint("#b08850", 0.85);
+  const { length: Lp, radius: Rp } = PAPYRUS_SIZE;
+  for (const [x, z, ry] of PAPYRUS) {
+    const B = new Builder();
+    for (let i = 0; i < 19; i++) { const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (Rp - 0.03), y = Rp + Math.sin(a) * r * 0.75;
+      B.cyl(0.028, Lp * (0.92 + R() * 0.08), stalk, 0, y, Math.cos(a) * r, [0, 0, Math.PI / 2], 6);
+      for (let k = 0; k < 3; k++) { const s = (k - 1) * 0.5 + (R() - 0.5) * 0.3;   // umbel: three short blades fanned at the +x end
+        B.box(0.22, 0.012, 0.05, head, Lp / 2 + 0.1, y + s * 0.08, Math.cos(a) * r + s * 0.1, 0, [0, s * 0.6, s * 0.4]); } }
+    for (const u of [-0.32, 0.3]) B.cyl(Rp * 0.86, 0.06, tie, u * Lp, Rp * 0.9, 0, [0, 0, Math.PI / 2], 14);
+    const g = B.done(); g.position.set(x, groundHeight(x, z) + 0.005, z); g.rotation.y = ry; G.add(g);
+  }
+  return G;
 };

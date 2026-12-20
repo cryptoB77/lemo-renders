@@ -1,0 +1,1 @@
+b52e97c1cd17cb6e0edb6d93d8a8ada3ab797936869ba6dac4c7cce4e59f215c  out/c6/set_f0_1080.png

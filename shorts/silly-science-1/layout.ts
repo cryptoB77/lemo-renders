@@ -75,11 +75,70 @@ export const ropePoints = (side: number): [number, number, number][] => {
 /** P18 the wet patch Tamu pours: AHEAD of the runner noses (CB2), its back edge 0.05 m in front of the nose */
 export const WET = { size: [1.8, 2.4] as [number, number], at: [-SLEDGE.length / 2 - 0.05 - 0.9, 0.4] as [number, number] };
 
+// ---------- the ground (moved here from set.ts at C6, same formulas) ----------
+/** THREE.MathUtils.smoothstep, written out so this file stays free of three.js */
+const smoothstep = (x: number, min: number, max: number) => { if (x <= min) return 0; if (x >= max) return 1; const t = (x - min) / (max - min); return t * t * (3 - 2 * t); };
+/** ridge noise: layered sine dunes, deterministic from SEED. Metres in, metres up. */
+export const duneHeight = (x: number, z: number) => {
+  const r = 0.0;
+  return r
+    + 5.40 * Math.sin(x * 0.0135 + 0.7) * Math.cos(z * 0.0102 - 0.3)
+    + 2.70 * Math.sin(x * 0.0268 - 1.4) * Math.cos(z * 0.0231 + 1.1)
+    + 1.25 * Math.sin(x * 0.0515 + 2.2) * Math.cos(z * 0.0442 - 0.8)
+    + 0.52 * Math.sin(x * 0.1021 - 0.2) * Math.cos(z * 0.0913 + 0.4)
+    + 0.21 * Math.sin(x * 0.2013 + 1.7) * Math.cos(z * 0.1807 - 1.9);
+};
+/** the road corridor is flattened so the sledge and the crew stand on a level surface */
+const corridor = (x: number, z: number) =>
+  // flat only across the road itself; the dunes rise again within 9 m of the verge so they read in frame
+  smoothstep(Math.abs(z), ROAD.width * 0.5 + 0.8, ROAD.width * 0.5 + 9.0);
+export const groundHeight = (x: number, z: number) => duneHeight(x, z) * corridor(x, z);
+/** the height a foot stands on at (x, z): the road top on the road, the dunes off it (metres) */
+export const floorY = (x: number, z: number) => Math.abs(z) <= ROAD.width / 2 && Math.abs(x) <= ROAD.length / 2 ? ROAD.rise : groundHeight(x, z);
+
 // ---------- cast marks (m) ----------
 export const TAMU_AT: [number, number] = [-2.9, 0.5];
 export const HARU_AT: [number, number] = [3.1, 2.3];
-export const BEK_AT: [number, number] = [-1.4, -2.1];
-export const DONKEY_AT: [number, number] = [4.4, -2.9];
+export const BEK_AT: [number, number] = [-1.3, -1.95];   // C6: 0.18 m clear of reed tuft 8 and the papyrus bundle
+export const DONKEY_AT: [number, number] = [3.3, -3.6];   // C6: clear of basket 3 and of reed tufts 5 and 10 (the donkey first stood in tuft 10)
+/** C6: where the seeded reed tufts stand (set.ts buildTufts draws them; this replays the SAME random stream, call for call,
+ *  so the checks can measure them without a browser). reach = the blades' horizontal reach in metres. */
+export const tuftSpots = () => {
+  let sd = SEED + 11; const R = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+  const out: { x: number; z: number; reach: number }[] = [];
+  for (let i = 0; i < TUFTS; i++) {
+    R(); R(); const h = 0.3 + R() * 0.4, blades = 6 + Math.floor(R() * 4); let tmax = 0;
+    for (let b = 0; b < blades; b++) tmax = Math.max(tmax, 0.22 + 0.3 * R());
+    const side = R() < 0.5 ? -1 : 1; let x: number, z: number;
+    if (i < 3) { x = -2.98 + R() * 0.9; z = -4.41 + R() * 0.9; }
+    else if (i < 5) { x = -4.52 + R() * 0.8; z = -2.25 + R() * 0.35; }
+    else { x = -7 + R() * 16; z = side * (ROAD.width * 0.5 + 0.5 + R() * 2.4); }
+    R(); const sc = 1.25 + R() * 0.45;
+    out.push({ x, z, reach: (0.05 + h * Math.sin(tmax) + 0.02) * sc });
+  }
+  return out;
+};
+/** C6 set dressing for the anti-sepia target (lower 60 %: orange-brown <= 80 %, green >= 8 %), additive only, nothing approved moves:
+ *  papyrus bundles lying on the sand (fresh-cut, green) and leek bunches in every basket (the crew's rations). [x, z, rotY] */
+export const PAPYRUS: [number, number, number][] = [[-0.1, -2.3, 0], [1.9, -2.4, -0.18], [0.0, 2.7, 0.1]];   // C6 trials: bundles at (-2.75, -2.6) and (-1.05, -3.45) lay on reed tufts 3 and 9 (CHECK-DRESS): removed; the corner is full
+export const PAPYRUS_SIZE = { length: 1.6, radius: 0.18 };
+/** C6 crew marks: three haulers on each rope, 0.30 m OUTSIDE the rope V (body edge 6.5 cm off the rope) (so the mound between the ropes never covers a foot),
+ *  every mark on the road top (|z| <= ROAD.width/2). design = index into cast.ts CREW; a repeated design stands on the other rope. */
+export const ropeZ = (x: number, side: number) => {
+  const [a, , , b] = ropePoints(side), t = (x - a[0]) / (b[0] - a[0]);
+  return a[2] + (b[2] - a[2]) * t;
+};
+export const CREW_GAP = 0.30;
+export const CREW_AT: { design: number; at: [number, number]; side: 1 | -1 }[] =
+  ([[0, -4.6, 1], [1, -5.8, 1], [2, -7.0, 1], [3, -4.6, -1], [0, -5.8, -1], [1, -7.0, -1]] as [number, number, 1 | -1][])
+    .map(([design, x, side]) => ({ design, side, at: [x, ropeZ(x, side) + side * CREW_GAP] as [number, number] }));
+/** C6 sections (start frames from words_en.json sentence starts): who is on screen is decided at C8 with the real cuts;
+ *  at C6 every character keeps its mark in EVERY section (nothing vanishes; C7 moves them). */
+export const SECTIONS = [[0, 137], [138, 249], [250, 446], [447, 584], [585, 832], [833, 1128], [1129, 1312], [1313, 1828], [1829, 1909], [1910, 2029]] as const;
+/** C6 line-up (character stills only, composition CastLineup): a row on the road on the far side of the statue, the camera square on */
+export const LINEUP = { x0: 24.0, dx: -1.15, z: 0, cam: [19.4, 1.6, -8.2] as [number, number, number], target: [19.4, 0.7, 0] as [number, number, number], fov: 40 };
+/** C6 placement still (composition CastMarks): a high three-quarter view over every mark, the sledge and the rope V */
+export const MARKS_VIEW = { cam: [-1.5, 13.5, -13.5] as [number, number, number], target: [-2.2, 0, 0.2] as [number, number, number], fov: 42 };
 
 // ---------- camera (set_spec.md section 4) ----------
 export const FOV_BASE = 87.7, FOV_TIGHT = 74;

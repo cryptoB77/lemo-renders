@@ -1,0 +1,4 @@
+cb1f0 sand+road (lower 60 %)   lit b* +20.3  shadow b*  +9.9  lit-shadow +10.4 (band +2..+12) shadow a* +7.0 (>= +3)  shade px over +12:  1.8 %  -> PASS
+cb1f0 statue                   lit b* +18.5  shadow b*  +7.0  lit-shadow +11.5 (band +2..+12) shadow a* +9.6 (>= +3)  shade px over +12: 34.4 %  -> PASS
+cb1f500 sand+road (lower 60 %)   lit b* +20.3  shadow b*  +9.4  lit-shadow +10.9 (band +2..+12) shadow a* +7.2 (>= +3)  shade px over +12:  0.4 %  -> PASS
+cb1f500 statue                   lit b* +18.3  shadow b*  +7.0  lit-shadow +11.3 (band +2..+12) shadow a* +9.5 (>= +3)  shade px over +12: 35.0 %  -> PASS

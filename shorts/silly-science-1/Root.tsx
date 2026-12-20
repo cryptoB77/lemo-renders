@@ -1,4 +1,4 @@
-// silly-science-1 · the compositions Remotion can see. C4: the set only.
+// silly-science-1 · the compositions Remotion can see. C4: the set only; C6: the cast and the line-up.
 import React from "react";
 import { Composition } from "remotion";
 import { Desert } from "./Desert";
@@ -7,5 +7,9 @@ import { FRAMES, FPS, WIDTH, HEIGHT } from "./layout";
 export const Root: React.FC = () => (
   <>
     <Composition id="DesertSet" component={Desert} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: false }} />
+    {/* C6: the cast on their marks in the set (C7 animates them) and the line-up for the character stills */}
+    <Composition id="DesertCast" component={Desert} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: false, cast: true }} />
+    <Composition id="CastLineup" component={Desert} durationInFrames={FRAMES} fps={FPS} width={1920} height={1080} defaultProps={{ captions: false, cast: true, lineup: true }} />
+    <Composition id="CastMarks" component={Desert} durationInFrames={FRAMES} fps={FPS} width={1920} height={1080} defaultProps={{ captions: false, cast: true, marks: true }} />
   </>
 );

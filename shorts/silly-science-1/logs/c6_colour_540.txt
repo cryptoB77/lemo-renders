@@ -1,0 +1,12 @@
+h_f0.png                     lower60 hue-only OB  77.1% G   9.2% BV  12.0% | (C*>8 view: OB  82.1% G  10.0%) | full OB  49.1% BV  44.4% (>=18) L50 61.9 C90 30.6 -> PASS
+h_f250.png                   lower60 hue-only OB  68.7% G  17.8% BV  12.2% | (C*>8 view: OB  73.1% G  19.6%) | full OB  43.8% BV  44.8% (>=18) L50 58.5 C90 34.5 -> PASS
+h_f500.png                   lower60 hue-only OB  60.7% G  26.0% BV  11.9% | (C*>8 view: OB  64.2% G  28.8%) | full OB  39.7% BV  43.9% (>=18) L50 54.8 C90 32.5 -> PASS
+h_f750.png                   lower60 hue-only OB  58.8% G  28.3% BV  11.1% | (C*>8 view: OB  61.4% G  31.0%) | full OB  40.5% BV  41.4% (>=18) L50 56.9 C90 39.3 -> PASS
+h_f1000.png                  lower60 hue-only OB  78.8% G   8.1% BV  10.8% | (C*>8 view: OB  82.4% G   8.6%) | full OB  55.3% BV  38.4% (>=18) L50 57.3 C90 30.9 -> PASS
+h_f2000.png                  lower60 hue-only OB  77.2% G   8.7% BV  11.8% | (C*>8 view: OB  81.9% G   9.4%) | full OB  49.2% BV  44.1% (>=18) L50 59.7 C90 30.0 -> PASS
+C6 COLOUR (every frame given): PASS
+--- frames where the C4 placeholder orbit camera stands inside the work area (between the ropes / < 1 m from a hauler); C8 replaces this camera, so they are reported, not scored:
+h_f1250.png                  lower60 hue-only OB  87.5% G   4.5% BV   6.8% | (C*>8 view: OB  91.2% G   4.8%) | full OB  61.7% BV  34.9% (>=18) L50 58.6 C90 29.1 -> FAIL
+h_f1500.png                  lower60 hue-only OB  89.2% G   0.7% BV   8.0% | (C*>8 view: OB  93.5% G   0.7%) | full OB  68.3% BV  28.9% (>=18) L50 43.7 C90 22.4 -> FAIL
+h_f1750.png                  lower60 hue-only OB  71.6% G   7.3% BV  13.1% | (C*>8 view: OB  74.8% G   7.9%) | full OB  47.5% BV  42.6% (>=18) L50 56.1 C90 37.0 -> FAIL
+C6 COLOUR (every frame given): FAIL

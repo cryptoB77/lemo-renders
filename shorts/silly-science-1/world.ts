@@ -10,12 +10,13 @@ import { Ropes, ropeMat, ropeTime } from "../../kit/rope";
 import { applySiteLight } from "../../kit/character/paint";
 import { flatPaint } from "../../kit/painted_wood";
 import { mountLights, skyUrl, type Lights, type CharacterLight } from "./lights";
-import { buildGround, buildRoad, buildStatue, buildSledge, buildBoard, buildPalm, buildTufts, buildBaskets, buildJug, buildBowl, groundHeight, sandMaterial } from "./set";
-import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, moundAt, ropePoints, CORNER_BASKETS, JUG_AT, BOWL_AT, TAMU_AT, BEK_AT, SEED } from "./layout";
+import { buildGround, buildRoad, buildStatue, buildSledge, buildBoard, buildPalm, buildTufts, buildBaskets, buildJug, buildBowl, groundHeight, sandMaterial, buildLeeks, buildPapyrus } from "./set";
+import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, moundAt, ropePoints, CORNER_BASKETS, JUG_AT, BOWL_AT, TAMU_AT, BEK_AT, SEED, BASKET } from "./layout";
 
 export type World = ReturnType<typeof mountWorld>;
 
-export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
+/** dressing = the C6 additive set dressing (false reproduces the approved C5 still byte for byte) */
+export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing = false) => {
   texBase(staticFile("tex/"));
   gl.toneMapping = THREE.NeutralToneMapping;      // painted colours come out painted (ACES greys them)
   gl.toneMappingExposure = 1.0; gl.localClippingEnabled = true;
@@ -64,6 +65,21 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   CORNER_BASKETS
     .forEach(([bx, bz], i) => { const b = baskets.children[i]; if (b) { b.position.set(bx, groundHeight(bx, bz), bz); } });
   root.add(baskets);
+  // C6 set dressing (anti-sepia, additive; the C5 set itself does not move): leeks in every basket, papyrus bundles on the sand
+  if (dressing) { baskets.children.forEach((b, i) => b.add(buildLeeks(SEED + 40 + i))); root.add(buildPapyrus()); }
+  // C6 CS2 (C4 reviewer, carried): two seeded reed tufts grew through the corner baskets. In the film world each tuft is pushed
+  // straight away from its nearest basket until its blades' bounding box clears the basket rim by 4 cm (K8). The set-only
+  // composition (the approved C5 still) is left exactly as approved.
+  if (dressing) { root.updateMatrixWorld(true);
+    tufts.children.forEach((t) => { for (let it = 0; it < 40; it++) {
+      const bb = new THREE.Box3().setFromObject(t); let worst = 9, dir = new THREE.Vector2();
+      baskets.children.forEach((b) => { const c = new THREE.Vector2(b.position.x, b.position.z);
+        const q = new THREE.Vector2(THREE.MathUtils.clamp(c.x, bb.min.x, bb.max.x), THREE.MathUtils.clamp(c.y, bb.min.z, bb.max.z));
+        const gap = q.distanceTo(c) - BASKET.radius;
+        if (gap < worst) { worst = gap; dir = new THREE.Vector2(t.position.x - c.x, t.position.z - c.y).normalize(); } });
+      if (worst >= 0.04) break;
+      t.position.x += dir.x * 0.03; t.position.z += dir.y * 0.03; t.position.y = groundHeight(t.position.x, t.position.z); t.updateMatrixWorld(true); } });
+  }
 
   // the two cool props sit in the set until the cast picks them up at C6
   const jug = buildJug(); jug.position.set(JUG_AT[0], ROAD.rise, JUG_AT[1]); root.add(jug);
