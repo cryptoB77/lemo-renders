@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p ae/film && cp -r ${{ inputs.film }}/. ae/film/
           cd ae
-          xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" python3 -I -m engine still film --at ${{ inputs.times }} 2>&1 | tail -40
+          xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" python3 -m engine still film --at ${{ inputs.times }} 2>&1 | tail -40
           ls film/out
       - uses: actions/upload-artifact@v4
         with:
