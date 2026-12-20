@@ -1,0 +1,117 @@
+// silly-science-1 · C7 THE PROPS IN MOTION: built every frame from the pure states (acting7.ts, story.ts, ropes7.ts), world metres.
+//   const g = buildProps7(F, camD); W.root.add(g); ... disposeProps7(g)
+import * as THREE from "three";
+import { ropeMat } from "../../kit/rope";
+import { flatPaint } from "../../kit/painted_wood";
+import { paintedMetal } from "../../kit/painted_wood";
+import { buildJug, buildBowl, sandMaterial } from "./set";
+import { ROAD, REED, JUG, floorY } from "./layout";
+import * as S from "./story";
+import { jug, jugLip, jugBase, bowl, reed, scroll, collar, flag, sweat, soupAt } from "./acting7";
+import { thickRope, thinRope } from "./ropes7";
+import type { V3 } from "../../kit/character/skeleton";
+
+type M3 = [number, number, number];
+const v = (p: M3) => new THREE.Vector3(...p);
+let MATS: Record<string, THREE.Material> | null = null;
+const mats = () => MATS ??= {
+  thick: ropeMat("#c9a46a", { pitch: 0.9 }), thin: ropeMat("#d8b878", { pitch: 0.9 }),
+  water: new THREE.MeshStandardMaterial({ color: "#7fc4dc", roughness: 0.15, transparent: true, opacity: 0.8 }),
+  reed: flatPaint("#8fae55", 0.8), reedWet: flatPaint("#6b5534", 0.6), rod: flatPaint("#7a5232", 0.8),
+  paper: new THREE.MeshStandardMaterial({ color: "#efe2c2", roughness: 0.9, side: THREE.DoubleSide }), ink: new THREE.MeshBasicMaterial({ color: "#4a293b" }),
+  gold: paintedMetal("#d8a93a", { metal: 0.55, rough: 0.34 }), stick: flatPaint("#6b4a2e", 0.8),
+  pennant: new THREE.MeshStandardMaterial({ color: "#d8452c", roughness: 0.8, side: THREE.DoubleSide }),
+  wetSand: new THREE.MeshStandardMaterial({ color: "#8a6a3e", roughness: 0.5 }), sand: sandMaterial(),
+  soup: new THREE.MeshStandardMaterial({ color: "#7a5a34", roughness: 0.18, metalness: 0.05 }),
+  strip: new THREE.MeshStandardMaterial({ color: "#8a6a3e", roughness: 0.42, transparent: true, opacity: 0.55, depthWrite: false }),
+  sweat: new THREE.MeshStandardMaterial({ color: "#8fd3f0", roughness: 0.1, transparent: true, opacity: 0.9 }),
+  puff: new THREE.MeshBasicMaterial({ color: "#f0d9ab", transparent: true, opacity: 0.5, depthWrite: false }),
+};
+/** the jug and bowl meshes are expensive (painted stone): built once, re-placed every frame */
+let JUG_MESH: THREE.Group | null = null, BOWL_MESH: THREE.Group | null = null;
+
+const tube = (pts: M3[], r: number, m: THREE.Material, seg = 6) => {
+  if (pts.length < 2) return null;
+  const c = new THREE.CatmullRomCurve3(pts.map(v), false, "centripetal");
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(c, Math.max(8, pts.length), r, seg, false), m); mesh.castShadow = true; mesh.userData.own = true; return mesh;
+};
+const orient = (o: THREE.Object3D, base: M3, up: M3) => { o.position.set(...base); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v(up).normalize()); };
+const own = <T extends THREE.Object3D>(o: T) => { o.traverse((c) => { c.userData.own = true; }); return o; };
+
+export function buildProps7(F: number, camD: V3): THREE.Group {
+  const g = new THREE.Group(), M = mats(); g.name = "props7";
+  // ---- ropes ----
+  for (const side of [-1, 1]) thickRope(side, F).forEach((pts) => { const t = tube(pts, S.ROPE_R, M.thick, 7); if (t) g.add(t); });
+  const thin = thinRope(F); if (thin) { const t = tube(thin, S.THIN_R, M.thin, 6); if (t) g.add(t); }
+  // ---- the jug and its stream ----
+  const J = jug(F, camD);
+  JUG_MESH ??= buildJug(); orient(JUG_MESH, jugBase(J), J.up); g.add(JUG_MESH);
+  if (J.stream > 0) {
+    const lip = jugLip(J), r = F > 1700 ? 0.03 : 0.012, gy = ROAD.rise + 0.005;
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.6, Math.max(0.01, lip[1] - gy), 8), M.water); s.userData.own = true;
+    s.position.set(lip[0] + J.up[0] * 0.03, (lip[1] + gy) / 2, lip[2] + J.up[2] * 0.03); g.add(s);
+  }
+  if (F >= 50 && F < 62) {                                             // row 1: the last drop falls from the lip
+    const lip = jugLip(J), t = (F - 50) / 12, d = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), M.water); d.userData.own = true;
+    d.position.set(lip[0], lip[1] - (lip[1] - ROAD.rise) * t * t, lip[2]); d.scale.set(1, 1.4, 1); g.add(d);
+  }
+  // ---- the bowl ----
+  const b = bowl(F); BOWL_MESH ??= buildBowl(); BOWL_MESH.position.set(b.C[0], b.C[1] - 0.045, b.C[2]); BOWL_MESH.quaternion.identity(); g.add(BOWL_MESH);
+  if (b.holder !== "ground") { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.012, 18), M.soup); sp.userData.own = true; sp.position.set(b.C[0], b.C[1] + 0.03, b.C[2]); g.add(sp); }   // soup in the bowl
+  // ---- the reed ----
+  { const r = reed(F), a = v(r.a), bb = v(r.b), L = a.distanceTo(bb);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(REED.radius, REED.radius, L, 6), F >= 1784 ? M.reedWet : M.reed); m.userData.own = true;
+    orient(m, [(r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2, (r.a[2] + r.b[2]) / 2], [r.b[0] - r.a[0], r.b[1] - r.a[1], r.b[2] - r.a[2]]); g.add(m);
+    if (F >= 1784) { const tip = new THREE.Mesh(new THREE.CylinderGeometry(REED.radius * 1.3, REED.radius * 1.3, 0.18, 6), M.reedWet); tip.userData.own = true;
+      orient(tip, [r.a[0] + (r.b[0] - r.a[0]) * 0.07, r.a[1] + (r.b[1] - r.a[1]) * 0.07, r.a[2] + (r.b[2] - r.a[2]) * 0.07], [r.b[0] - r.a[0], r.b[1] - r.a[1], r.b[2] - r.a[2]]); g.add(tip); } }
+  // ---- Haru's scroll (no writing: D2; an ink sun and a statue outline) ----
+  { const sc = scroll(F), a = v(sc.a), bb = v(sc.b), mid = a.clone().add(bb).multiplyScalar(0.5), w = a.distanceTo(bb);
+    for (const p of [a, bb]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 8), M.rod); r.userData.own = true; r.position.copy(p); g.add(r); }
+    if (sc.open > 0.05) {
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.3), M.paper); sh.userData.own = true; sh.position.copy(mid);
+      const cam = new THREE.Vector3(camD[0] * 0.5, camD[1] * 0.5 + ROAD.rise, camD[2] * 0.5); sh.lookAt(new THREE.Vector3(cam.x, mid.y, cam.z)); g.add(sh);
+      const sun = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.04, 16), M.ink); sun.userData.own = true; sun.position.set(0.06 * w, 0.06, 0.003); sh.add(sun);
+      const tri = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.06, 3), M.ink); tri.userData.own = true; tri.position.set(-0.08 * w, -0.04, 0.003); sh.add(tri);
+    } }
+  // ---- the collar (after it flies) ----
+  { const c = collar(F, camD); if (c) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 8, 24), M.gold); t.userData.own = true;
+    t.position.set(...c.C); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), v(c.up).normalize()); t.castShadow = true; g.add(t); } }
+  // ---- the tiny flag ----
+  { const f = flag(F, camD); if (f) { const fl = new THREE.Group(); own(fl);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.32, 6), M.stick); st.position.y = 0.16; fl.add(st);
+    const pn = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.32, 0), new THREE.Vector3(0.14, 0.27, 0), new THREE.Vector3(0, 0.22, 0)]), M.pennant);
+    pn.geometry.computeVertexNormals(); fl.add(pn); orient(fl, f.base, f.up); own(fl); g.add(fl); } }
+  // ---- the ground events ----
+  const strips = S.stripOpacity(F); if (strips > 0) S.STRIPS.forEach((st) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(st.x[1] - st.x[0], st.z * 2), M.strip); m.userData.own = true; m.rotation.x = -Math.PI / 2;
+    m.position.set((st.x[0] + st.x[1]) / 2, ROAD.rise + 0.011, 0); m.renderOrder = 1; m.receiveShadow = true; g.add(m); });
+  const w = S.wave(F); if (w.visible) {                                 // OWNER CHANGE 4: piled against the runner front, growing
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.sand); m.userData.own = true;
+    m.scale.set(w.depth, w.h, S.WAVE.width / 2); m.position.set(w.back - 0.18, ROAD.rise, 0); m.castShadow = true; m.receiveShadow = true; g.add(m);
+    const lip = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), M.sand); lip.userData.own = true;   // the curling crest
+    lip.scale.set(w.depth * 0.35, w.h * 0.28, S.WAVE.width / 2 * 0.9); lip.position.set(w.back - 0.18 - w.depth * 0.42, ROAD.rise + w.h * 0.82, 0); g.add(lip);
+  }
+  const ca = S.castle(F); if (ca.visible) {                              // row 25: Bek's wet-sand castle
+    const c = S.CASTLE, y0 = floorY(c.at[0], c.at[1]), h = c.h * ca.k, cg = new THREE.Group(); own(cg);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(c.r * 0.85, c.r, Math.max(0.01, h * 0.7), 14), M.wetSand); body.position.y = h * 0.35; cg.add(body);
+    for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.05, Math.max(0.005, h * 0.18), 0.05), M.wetSand); const a = i * Math.PI / 2;
+      t.position.set(Math.cos(a) * c.r * 0.7, h * 0.79, Math.sin(a) * c.r * 0.7); cg.add(t); }
+    cg.position.set(c.at[0], y0, c.at[1]); own(cg); g.add(cg);
+  }
+  const so = S.soup(F); if (so.r > 0.01) {                               // row 27: too much water
+    const m = new THREE.Mesh(new THREE.CircleGeometry(so.r, 28), M.soup); m.userData.own = true; m.rotation.x = -Math.PI / 2;
+    const sa = soupAt(); m.position.set(sa[0], ROAD.rise + 0.013, sa[1]); m.renderOrder = 2; g.add(m);
+    if (so.bubbles > 0) for (let i = 0; i < 5; i++) { const ph = ((F * 0.06 + i * 0.37) % 1), bb = new THREE.Mesh(new THREE.SphereGeometry(0.025 * Math.sin(Math.PI * ph) + 0.004, 8, 6), M.soup); bb.userData.own = true;
+      bb.position.set(sa[0] + 0.25 * Math.cos(i * 2.4) * so.r / S.SOUP.r, ROAD.rise + 0.015, sa[1] + 0.25 * Math.sin(i * 2.4) * so.r / S.SOUP.r); g.add(bb); }
+  }
+  const sw = sweat(F); if (sw) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), M.sweat); d.userData.own = true; d.position.set(...sw.pos); d.scale.set(sw.k, 1.5 * sw.k, sw.k); g.add(d); }
+  S.PUFFS.forEach(([x, z, f0]) => { const t = (F - f0) / 14; if (t < 0 || t > 1) return;
+    for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.12 + 0.18 * t, 10, 8), M.puff); p.userData.own = true;
+      p.position.set(x + 0.3 * Math.cos(i * 1.7) * t, ROAD.rise + 0.1 + 0.25 * t, z + 0.3 * Math.sin(i * 1.7) * t); (p.material as THREE.MeshBasicMaterial).opacity = 0.5 * (1 - t); g.add(p); } });
+  void JUG;
+  return g;
+}
+export function disposeProps7(g: THREE.Object3D) {
+  g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.own && m.geometry) m.geometry.dispose(); });
+  if (JUG_MESH) g.remove(JUG_MESH); if (BOWL_MESH) g.remove(BOWL_MESH);
+}

@@ -66,15 +66,36 @@ export const HOOF_H = 0.09;
 /** the four legs in ROOT space (D): top under the body, foot = hoof centre exactly HOOF_H + 2 mm over the floor under it.
  *  floor(xD, zD) is the floor height in the characters' group space (D). Pure: the checks call it too. Order: FL, FR, HL, HR. */
 export function donkeyHooves(p: DonkeyPose, floor?: (x: number, z: number) => number) {
-  const D = DONKEY_DIM, c = Math.cos(p.heading), s = Math.sin(p.heading);
+  const D = DONKEY_DIM, c = Math.cos(p.heading), s = Math.sin(p.heading), sit = p.sit ?? 0;
   // a little stagger front/back and near/far, so in profile four legs read (round 1: the pairs coincided and it read two-legged)
   const legs: [number, number, number][] = [[0.26, D.len / 2 - 0.3, 0], [-0.22, D.len / 2 - 0.46, Math.PI], [0.24, -D.len / 2 + 0.38, Math.PI], [-0.2, -D.len / 2 + 0.24, 0]];
-  return legs.map(([x, z, ph]) => {
+  return legs.map(([x, z, ph], i) => {
+    const hind = i >= 2, top = sitXf(sit, [x, D.hip - 0.2, z]);   // C7: the leg tops ride with the sitting body (they ignored it at C6)
+    // sitting: the front hooves step back under the raised chest, the hind hooves tuck forward under the haunch
+    const zs = mix0(z, top[2] + (hind ? 0.42 : 0.18), sit);
     const sw = p.gait === undefined ? 0 : 0.28 * Math.sin(p.gait + ph), lift = p.gait === undefined ? 0 : 0.12 * Math.max(0, Math.sin(p.gait + ph));
-    const fx = x * 1.1, fz = z + sw, gx = p.at[0] + fx * c + fz * s, gz = p.at[2] - fx * s + fz * c;   // root -> group (rotation.y = heading)
+    const fx = x * 1.1, fz = zs + sw, gx = p.at[0] + fx * c + fz * s, gz = p.at[2] - fx * s + fz * c;   // root -> group (rotation.y = heading)
     const fy = (floor ? floor(gx, gz) : p.at[1]) - p.at[1] + HOOF_H + 0.004 + lift;   // 0.004 D = 2 mm air under the hoof
-    return { top: [x, D.hip - 0.2, z] as V3, foot: [fx, fy, fz] as V3, world: [gx, fy + p.at[1], gz] as V3 };
+    return { top, foot: [fx, fy, fz] as V3, world: [gx, fy + p.at[1], gz] as V3, hind };
   });
+}
+const mix0 = (a: number, b: number, t: number) => a + (b - a) * t;
+/** C7: the sit transform of the body (the same as buildDonkey: pitch back about the hind hip, then drop), body -> root space (D) */
+export const SIT_PITCH = 0.62, SIT_DROP = 0.42;
+export function sitXf(sit: number, v: V3): V3 {
+  const hipZ = -DONKEY_DIM.len / 2 + 0.25, a = -SIT_PITCH * sit, y = v[1], z = v[2] - hipZ;
+  return [v[0], y * Math.cos(a) - z * Math.sin(a) - SIT_DROP * sit, y * Math.sin(a) + z * Math.cos(a) + hipZ];
+}
+/** C7: the head centre and the muzzle tip in the characters' group space (D). The head always faces the camera (camD, group space),
+ *  so the muzzle tip is the head centre + 0.3 D down + 0.36 D towards the camera (buildDonkey: muzzle blob at (0, -0.3, 0.12) r 0.34). */
+export function donkeyHead(p: DonkeyPose, camD?: V3) {
+  const D = DONKEY_DIM, c = Math.cos(p.heading), s = Math.sin(p.heading);
+  const hc = sitXf(p.sit ?? 0, [0, D.hip + 0.78 - 0.15 * Math.sin(p.head?.nod ?? 0), D.len / 2 + 0.38]);
+  const head: V3 = [p.at[0] + hc[0] * c + hc[2] * s, p.at[1] + hc[1], p.at[2] - hc[0] * s + hc[2] * c];
+  let tc: V3 = [0, 0, 1];
+  if (camD) { const dx = camD[0] - head[0], dz = camD[2] - head[2], n = Math.hypot(dx, dz) || 1; tc = [dx / n, 0, dz / n]; }
+  const muzzle: V3 = [head[0] + tc[0] * 0.36, head[1] - 0.3, head[2] + tc[2] * 0.36];
+  return { head, muzzle };
 }
 
 /** the donkey's contact shadow: every vertex this far (D) over the floor under it */
@@ -84,9 +105,10 @@ export const DONKEY_SHADOW_AIR = 0.008;
 export function donkeyTail(p: DonkeyPose, floor?: (x: number, z: number) => number) {
   const D = DONKEY_DIM, tw = p.tail ?? 0, c = Math.cos(p.heading), s = Math.sin(p.heading);
   const t0 = new THREE.Vector3(0, D.hip + 0.12, -D.len / 2 + 0.02), t1 = new THREE.Vector3(0.25 * Math.sin(tw), D.hip - 0.35, -D.len / 2 - 0.22), t2 = new THREE.Vector3(0.45 * Math.sin(tw), D.hip - 0.75, -D.len / 2 - 0.2);
-  const gx = p.at[0] + t2.x * c + t2.z * s, gz = p.at[2] - t2.x * s + t2.z * c, fy = (floor ? floor(gx, gz) : p.at[1]) - p.at[1];
-  const lowest = fy + 0.03 + 0.21; if (t2.y < lowest) { const d = lowest - t2.y; t2.y += d; t1.y += d * 0.5; }
-  return { t0, t1, t2, tuftBottom: t2.y - 0.21, floorY: fy };
+  const sit = p.sit ?? 0, r2 = sitXf(sit, [t2.x, t2.y, t2.z]);   // C7: the tail rides with the sitting body
+  const gx = p.at[0] + r2[0] * c + r2[2] * s, gz = p.at[2] - r2[0] * s + r2[2] * c, fy = (floor ? floor(gx, gz) : p.at[1]) - p.at[1];
+  const lowest = fy + 0.03 + 0.21; if (r2[1] < lowest) { const d = (lowest - r2[1]) / Math.max(0.5, Math.cos(SIT_PITCH * sit)); t2.y += d; t1.y += d * 0.5; }
+  return { t0, t1, t2, tuftBottom: sitXf(sit, [t2.x, t2.y, t2.z])[1] - 0.21, floorY: fy };
 }
 
 export function buildDonkey(p: DonkeyPose, env: { cam: V3; light: V3; floor?: (x: number, z: number) => number;
@@ -97,7 +119,7 @@ export function buildDonkey(p: DonkeyPose, env: { cam: V3; light: V3; floor?: (x
   const body = new THREE.Group(); root.add(body);
   // sitting: the body pitches back about its hind hip (rump down, chest up)
   const hipZ = -D.len / 2 + 0.25;
-  body.position.set(0, 0, hipZ); body.rotation.x = -0.62 * sit; body.translateZ(-hipZ); body.position.y -= 0.55 * sit;
+  body.position.set(0, 0, hipZ); body.rotation.x = -SIT_PITCH * sit; body.translateZ(-hipZ); body.position.y -= SIT_DROP * sit;   // C7: drop 0.55 -> 0.42 (the rump sank 7 cm into the sand)
   const ink = mat("ink", () => inkMat(INK)), hoof = mat("hoof", () => inkMat(HAND_INK));
   // torso: a long bean; belly lighter (a second, lower blob); the striped blanket on the back
   blob(body, S.body, env.light, [0, D.hip + 0.05, 0], [D.r, D.r * 1.08, D.len / 2]);
@@ -115,7 +137,7 @@ export function buildDonkey(p: DonkeyPose, env: { cam: V3; light: V3; floor?: (x
   // single floor put the hind hooves 13.5 cm under the sand). Legs live in ROOT space (they do not pitch with the body).
   donkeyHooves(p, env.floor).forEach((h, i) => {
     const hind = i >= 2, top = new THREE.Vector3(h.top[0], h.top[1], h.top[2]), foot = new THREE.Vector3(h.foot[0], h.foot[1], h.foot[2]);
-    const knee = top.clone().lerp(foot, 0.5).add(new THREE.Vector3(0, 0, hind ? -0.1 : 0.08));
+    const knee = top.clone().lerp(foot, 0.5).add(new THREE.Vector3(0, 0, hind ? -0.1 + 0.45 * sit : 0.08));   // C7: a sitting hind leg folds
     const L = new THREE.Group(); root.add(L);
     stroke(L, [top, knee, foot], DIM.stroke * 1.9, ink);
     const hm = new THREE.Mesh(once("ball", () => new THREE.SphereGeometry(1, 12, 8)), hoof); hm.position.copy(foot); hm.scale.set(0.12, HOOF_H, 0.15); L.add(hm);

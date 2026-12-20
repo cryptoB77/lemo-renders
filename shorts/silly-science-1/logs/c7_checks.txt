@@ -1,0 +1,48 @@
+CAMERA
+NaN: none → PASS
+CUTS: 0 jumps measured (-); declared 0 (-); limit 12 → PASS
+STILL: 3.8 % of frames < 0.5 px/f (limit 8 %); median 1.7 px/f, p90 2.3 → PASS
+   longest still run: 78 f (ends at f503)
+ROLL: max 0.6° (≤ 18) · fastest change 0.00°/f at f1016 (≤ 2) → PASS
+FIELD: 87.7°-87.7° vertical (limit 112) → PASS
+PACE (median px/f per shot): f0-2030: 1.7
+
+RULES
+PASS  CHECK-PYRAMID (O18): 0 occurrences of "pyramid" in script.txt
+PASS  CHECK-WORDING (O17): "scientists found" present; "the Egyptians did..." absent
+PASS  CHECK-WORDCOUNT: 211 words (205-235 allowed)
+PASS  CHECK-CUTGAP (K11): 0 cuts declared, nothing to space yet
+PASS  CHECK-DUR (O8): 67.67 s from 2030 frames at 30 fps (55-70 s)
+PASS  CHECK-WORDTIMES: 211 words, last ends 67.36 s <= 67.67 s
+PASS  CHECK-NOTEXT (D2, K5): no text drawn anywhere in the set
+PASS  CHECK-LOOP (O6): frame 0 vs 2029: camera moved 0.01 m (<= 0.60), target 0.00 m (<= 0.25), fov delta 0.00
+PASS  CHECK-CAMHEIGHT: 1.08-1.22 m (band 0.99-1.24 m for a 1.65 m character)
+PASS  CHECK-FOV: base fov 87.7 deg (never < 70)
+PASS  CHECK-FRAMING (O6): statue covers 40.4 % of frame height at the loop mark (spec 42 % +- 10)
+PASS  CHECK-HERO: statue 5.1 m = 3.09 x a 1.65 m character (2-4 x)
+PASS  CHECK-HAUL (CB2): haul dir -x: ropes towards it, tied at the nose yes, statue faces it yes, pour + wet patch ahead of the nose yes; mound ahead of the nose by 0.05 m (>= 0), tallest 1.35 m (<= 1.35), least rope-to-mound air 20.1 cm at f1140 (>= 4 cm)
+PASS  CHECK-PROPS (M1, K8): least rope-to-prop air 22.7 cm (basket 3) (>= 4 cm)
+PASS  CHECK-CAST feet: every foot of 18 actors rests 0-2.5 cm over the DRAWN floor under it (lowest gap 0.0 cm)
+PASS  CHECK-CAST hooves: donkey: each hoof bottom 2.0 / 2.0 / 2.0 / 2.0 mm over the drawn sand under it (0-10 mm)
+PASS  CHECK-CAST donkey tail+shadow: tail tuft bottom 1.5 cm over the sand under it (>= 1 cm); contact shadow: a grid with every vertex 4 mm over the floor under it (by construction, donkey.ts)
+PASS  CHECK-DRESS sledge load: jars clear the statue's feet by 7.0 cm sideways (jar tops 0.93 m reach above the feet's underside 0.91 m, so they must clear in x) (>= 4 cm); blanket clears the plinth by 16.0 cm
+PASS  CHECK-CAST crew: 6 haulers on the road top (|z| <= 1.52 m), 0.3 m outside their rope, six designs: 6 distinct
+PASS  CHECK-CAST clear: least gap 11.5 cm (crew5 foot / berm2) (>= 5 cm): body discs, every foot, the donkey's whole footprint, against baskets (+leeks / cloth), jug, bowl, sledge, 3 rope coils, berm2, papyrus, pushed tufts
+PASS  CHECK-CAST spacing: closest two marks 0.85 m apart (crew4 / crew5) (>= 0.55 m)
+PASS  CHECK-K1 cards: largest torso sway 0.060 rad (<= 0.08), donkey sit 0; faces: kit face layer and donkey head built towards the camera
+PASS  CHECK-CAST sections: 9 people + donkey on their marks at the start and end of all 10 sections (0 misses)
+PASS  CHECK-DRESS: least papyrus gap 9.4 cm (papyrus1 / papyrus0) (>= 5 cm, umbels included); leeks counted as a 0.42 m disc in CHECK-CAST clear
+PASS  CHECK-DRESS water: water station cloth outline: least gap 5.7 cm (tuft3) (>= 5 cm), off the road, laid 4 cm over the drawn sand (K8)
+OPEN  C7 CS7 marks inside the full mound footprint: tamu
+OPEN  C8 placeholder orbit camera: closest pass 0.09 m from crew5 at frame 1663; under 1 m from a mark on 714 frames (the C8 camera must keep >= 0.8 m)
+PASS  CHECK-C7 laugh (O31): f400-428: Bek + 5 haulers in the laugh face on every frame (0 misses; crew6 smirks by design), least laugh shake 5.2 cm (>= 1.5), Tamu laughing on 0 frames (0 = deadpan)
+PASS  CHECK-C7 glide (O33): sledge travels 8.30 m during row 23 (f1403-1520) (>= 5 m; 5.06 m already by f1457); hauler lean+bend 0.000 rad in the glide vs 0.175 in the row-15 pull (<= 50 %)
+PASS  CHECK-C7 wave (O34): f1460-1528: the wave's back edge rides the runner nose (+6 cm, error 0.00 mm), its body is ahead of the nose, height never drops; peak 56 cm = 2.2 x the 26 cm runner (>= 2 x)
+PASS  CHECK-C7 still (O35): longest frozen run (every joint within 2 mm of where the run began) of any of 29 characters 20 f (tamu ending f169) (<= 20 f; the row-20 lying hold included)
+PASS  CHECK-C7 hands: 16432 hand-on-object frames: the drawn hand reaches its contact point within 1.4 cm (worst bek f1495) (<= 3 cm)
+PASS  CHECK-C7 feet: deepest foot 0.0 cm into the floor (-) (<= 0.5 cm); highest LOWER foot 1.8 cm over it (bek f414) (<= 3 cm)
+PASS  CHECK-C7 falls + K1: lying heads at f1230: closest pair 1.25 m (crew4/crew5) (>= 0.30 m); largest torso lean 0.29 rad (crew1 f1047) (<= 0.30; the falls are the approved rotation, K1 exception)
+
+CONTACTS: hands on ropes, jug and hips, and air in motion, are measured at C7 (C6 has resting stances only)
+
+RESULT: PASS

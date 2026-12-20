@@ -57,6 +57,9 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | O33 | (C7 change 3) row 23: the statue glides >= 5 m, speed readable (things pass the camera), haulers relaxed vs row 15 | yes | C7 check: haul travel >= 5 m over rows 23-27; hauler lean |
 | O34 | (C7 change 4) row 24: the sand wave piles against the FRONT of the moving runner and grows, readable at phone size | yes | C7 check: wave at the runner front, height grows |
 | O35 | (C7) row 20: the lying hold is <= 20 f and never frozen (breathing or a twitch) | yes | C7 check: max still run of any character <= 20 f |
+| O36 | (process, web chat 2026-12-20, owner-approved, applies from C9 on) STILLS-FIRST REVIEW before C9's test render: 540x960 stills at every shot start, ~every 3 s and on each anchor word of production_sheet.md, tiled into contact sheets, given to a FRESH independent reviewer (Fable 5.2) with the narration words and times: "where does the picture stop matching the words?" Each fault: time (m:ss above 60 s), what to change, what stays fixed, frames to compare. Fix, re-render the SAME frames, compare. Known traps: picture not showing the spoken noun; a payoff that barely moves; a science beat too small at phone size; faceless/back-turned extras in a crowd beat; props larger than a head in the lower-centre foreground | process | C9 (before the test render) |
+| O37 | (process) every fault the O36 review finds twice becomes a numbered rule here and, if measurable, a check in checks.ts; NO full render while an O36 fault is open | process | C9-C11 |
+| O38 | (process) FULL RENDER ROUTE: full-length renders (with and without captions) run on free GitHub runners: push the Short folder to ricks-cloud-c4fix, dispatch ricks-shards.yml on main (inputs ref=ricks-cloud-c4fix, short=silly-science-1, comp=<id>, frames=2030, shards=20, check_frame=1015, voice empty), poll, fetch ricks-film-out latest; accept ONLY if latest/report.txt shows exactly 2030 frames and ONE unique check-frame hash. Sound is mixed afterwards (C11) on the joined picture, never in the slices. Two workflow failures -> render here and say so | yes (report.txt) | C9/C11 |
 
 ## CHECK LEDGER (rule -> check -> status)
 | Check | Rule(s) | Added | Status now |
@@ -81,6 +84,14 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | C6 COLOUR (logs/c6_colour.py) | C4 round-2 condition, set_spec 6 | C6 | PASS (round 2, GATED metric of record = look_and_light s1, C* > 12): f0/250/500/750/1000/2000/2029 lower 60 % orange-brown <= 78.7 %, green >= 8.8 %; f1250/1500 excluded (placeholder camera < 1 m from a hauler, C8) |
 | C6 FACE | look_and_light (face L* 96-99, face/L90 1.06-1.17) | C6 | ratio 1.11 PASS; face L* 93.4 SHORT (needs a D3 light strength: owner question, logs/c6_face.txt) |
 | CHECK-SHADOW-B on cast frames (logs/c6_cb1_share.py) | CB1 | C6 | PASS f0 + f500: sand +10.4/+10.9, statue +11.5/+11.3; statue shade px over +12: 34-35 % (thin margin) |
+| CHECK-C7 laugh | O31 | C7 | PASS: f400-428 Bek + 5 haulers in the laugh face every frame, shake >= 5.2 cm; Tamu laughs on 0 frames (crew6 smirks: the row-2 joke carried) |
+| CHECK-C7 glide | O33 | C7 | PASS: 8.30 m of travel in row 23 (f1403-1520), 5.06 m by f1457; hauler lean+bend 0.000 vs 0.175 rad in row 15 |
+| CHECK-C7 wave | O34 | C7 | PASS: back edge on the runner nose (+6 cm) every frame f1460-1528, body ahead of the nose, never shrinks, peak 56 cm = 2.2 x runner |
+| CHECK-C7 still | O35, K "nobody freezes" | C7 | PASS: longest frozen run 20 f (every joint within 2 mm), hidden windows W1/W2 excluded |
+| CHECK-C7 hands | K7 (contacts from numbers) | C7 | PASS: 16,432 hand-on-object frames, drawn hand within 1.4 cm of its contact point (jug, bowl, ropes, reed, scroll, castle) |
+| CHECK-C7 feet | K7, K8 | C7 | PASS: no foot sinks (0.0 cm); the lower foot at most 1.9 cm over the drawn floor while standing or walking (falls excluded) |
+| CHECK-C7 falls + K1 | K1 (exception: the approved falls) | C7 | PASS: lying heads >= 1.25 m apart at f1230; torso lean <= 0.29 rad (<= 0.30) outside the falls |
+| NOT YET CHECKED at C7 | K7/K8 | C7 -> C8 | bodies against the sledge, mound, wave and each other in motion; the donkey's sit hooves/tail; the camera (C8) |
 
 ## DEVIATIONS (owner-accepted)
 | # | Rule | Deviation | Owner's words | File |
@@ -116,3 +127,16 @@ REVIEWER'S CONDITION on the lower-frame colour (accepted as deferred, measured a
 Note on O7/O1: pause trimming was disabled (--cut 999) so the approved 67.76 s timing is
 preserved. Default prep cut 29 pauses down to 59.75 s, which would have changed the audio
 shared with the other engine (O2). Trimmed variant kept as voice_en_pausetrimmed.wav.
+
+## C7 DEVIATIONS and decisions (builder's, for the C7 reviewer and the owner; none changes an approved still)
+| # | What | Why | File |
+|---|---|---|---|
+| C7-1 | Two hidden windows W1 f1290-1312 and W2 f1810-1827: marks and props reset there (ropes relaid, finale marks) | the story needs the scene re-dressed between rows 21/22 and 27/28; C8 must cut away (never show these frames) | story.ts, logs/c7_notes.md |
+| C7-2 | Card faces cheated towards the loop camera's side (-z) where two characters face each other (finale, Haru's speech, Bek at the castle) | the kit draws no face from behind (build.ts 312); preview stills at f1757-2015 showed faceless heads | acting7.ts cheat() |
+| C7-3 | A body-to-object reach rule in handsTo: hips move (<= 0.85 D) or crouch (<= 1.1 D) towards an object beyond the arm; planted feet kept | measured misses up to 69 cm (thin-rope grab from the sand, Haru's jug at the donkey) | acting7.ts handsTo |
+| C7-4 | Row 27 staged on the camera side: Tamu turns to camera and over-pours in front of him; the soup sits where the stream lands | at his +z side the jug and stream were hidden from every -z camera | acting7.ts jug(), soupAt() |
+| C7-5 | Extras stand INSIDE their thick rope, on the road (0.30 m) | outside, xp1 stood astride the road edge with one foot 6 cm in | story.ts THICK_SLOTS |
+| C7-6 | Haru's finale mark on the camera side of the donkey (TS.x-0.25, -1.4) | on the donkey's line he stood inside its head (still f1945) | story.ts HARU_FROM/HARU_TO |
+| C7-7 | Wave peak 0.62 m (was 0.55) | O34 check: 2 x the runner | story.ts WAVE |
+| C7-8 | Ring eyes stand in for X eyes (DIZZY); the wink uses happy closed eyes | the kit has no X-eye shape | acting7.ts faces |
+| C7-9 | The falls rotate the whole card about the foot pivot (K1 exception for the falls only) | row 19-20 "fell flat" needs bodies lying; owner approved the crowd and falls with the sheet (O30) | Desert.tsx, acting7.ts fallOf |

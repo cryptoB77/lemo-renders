@@ -12,6 +12,11 @@ import { mountWorld } from "./world";
 import { desertCam, LINEUP, MARKS_VIEW, D_SCALE } from "./layout";
 import { SCENE, LINEUP_ACTORS, DONKEY_SCENE, LINEUP_DONKEY, donkeyPose, floorD, type Actor } from "./acting";
 import { buildDonkey, disposeDonkey } from "./donkey";
+import { ACTORS7, donkeyPose7, type Actor7 } from "./acting7";
+import { buildProps7, disposeProps7 } from "./props7";
+import { storyF } from "./story";
+import { previewCam } from "./preview";
+import { groundD } from "./acting";
 
 /** the kit shifts the body's contact blob away from env.light; with the paint-light cheat it must follow the REAL key instead.
  *  Same numbers as kit/character/build.ts (0.22 D, or 0.36 D x shadowLength turned away from the light when the light is low). */
@@ -25,19 +30,20 @@ const fixBodyShadow = (g: THREE.Object3D, cheat: Env, real: Env) => {
 export type DesertProps = { captions?: boolean; debug?: "none" | "keyoff" | "mask";
   /** C6: false = the set only (the approved C5 still, byte-identical); true = the cast on their marks */ cast?: boolean;
   /** C6 character stills: the line-up row and its own square-on camera */ lineup?: boolean; skeleton?: boolean;
-  /** C6 placement still: the scene cast seen from high above every mark */ marks?: boolean };
+  /** C6 placement still: the scene cast seen from high above every mark */ marks?: boolean;
+  /** C7: the animated film world (story clock, acting, props); preview = the C7 still camera (NOT the C8 camera) */ c7?: boolean; preview?: boolean };
 // debug is a MEASUREMENT aid only (CB1): "keyoff" = sun off, every surface as it looks in shadow; "mask" = flat ids (sand red, statue green)
 
-type InnerProps = { debug: NonNullable<DesertProps["debug"]>; cast: boolean; lineup: boolean; skeleton: boolean; marks: boolean };
-const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks }) => {
-  const F = useCurrentFrame();
+type InnerProps = { debug: NonNullable<DesertProps["debug"]>; cast: boolean; lineup: boolean; skeleton: boolean; marks: boolean; c7: boolean; preview: boolean };
+const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks, c7, preview }) => {
+  const F = useCurrentFrame(), Fs = c7 ? storyF(F) : F;
   const { camera, scene, gl, advance } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const W = useMemo(() => mountWorld(scene, gl, cast), [scene, gl, cast]);
   const [handle] = useState(() => delayRender("sky and textures"));
   useEffect(() => { (async () => { try { await W.load(); } catch (e) { console.error(e); }
     advance(performance.now()); requestAnimationFrame(() => { advance(performance.now()); continueRender(handle); }); })(); }, [W, handle, advance]);
 
-  const s = lineup ? { pos: LINEUP.cam, target: LINEUP.target, fov: LINEUP.fov, roll: 0 }
+  const s = preview ? previewCam(Fs) : lineup ? { pos: LINEUP.cam, target: LINEUP.target, fov: LINEUP.fov, roll: 0 }
     : marks ? { pos: MARKS_VIEW.cam, target: MARKS_VIEW.target, fov: MARKS_VIEW.fov, roll: 0 } : desertCam(F);
   const cp = new THREE.Vector3(...s.pos), tp = new THREE.Vector3(...s.target);
   const fwd = tp.clone().sub(cp).normalize();
@@ -46,6 +52,7 @@ const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks }) =
   cam.fov = s.fov; cam.near = 0.05; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 
   const e = W.update(F, cam);
+  if (c7) W.story7(Fs);
   if (debug !== "none") W.debugMode(debug);
 
   // C6 the characters: camera and key light in the group's space (D), one build per frame (pure function of the frame)
@@ -69,6 +76,29 @@ const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks }) =
   };
   useLayoutEffect(() => {
     if (!cast) return;
+    if (c7) {   // C7: the animated cast (story frame Fs), the props in motion, the falls rotated about their pivots
+      const camV = new THREE.Vector3(camD.x, camD.y, camD.z), cD: [number, number, number] = [camD.x, camD.y, camD.z];
+      const built: THREE.Object3D[] = [], chars: THREE.Object3D[] = [];
+      ACTORS7.forEach((a: Actor7) => {
+        const at = a.at(Fs), base = { at, ground: groundD(at) }, ce = charEnv(base), pose = a.pose(Fs, cD), st = a.style(Fs), fl = a.fall?.(Fs);
+        if (fl && fl.ang > 0.001) {
+          const Dv = new THREE.Vector3(fl.dir[0], 0, fl.dir[1]), n = new THREE.Vector3(Dv.z, 0, -Dv.x).normalize();
+          const q = new THREE.Quaternion().setFromAxisAngle(n, fl.ang), qi = q.clone().invert(), P = new THREE.Vector3(...fl.pivot);
+          const cl = camV.clone().sub(P).applyQuaternion(qi).add(P), ll = new THREE.Vector3(...ce.light).applyQuaternion(qi);
+          const g = buildCharacter(pose, st, { ...ce, cam: [cl.x, cl.y, cl.z], light: [ll.x, ll.y, ll.z] });
+          if (fl.ang > 0.25) g.children.forEach((o) => { if (o.renderOrder === -1) o.visible = false; });
+          const wrap = new THREE.Group(), mid = new THREE.Group(); wrap.position.copy(P); wrap.quaternion.copy(q); mid.position.copy(P).negate();
+          mid.add(g); wrap.add(mid); wrap.userData.char = g; chars.push(wrap);
+        } else { const g = buildCharacter(pose, st, ce); fixBodyShadow(g, ce, env(base.ground)); g.userData.char = g; chars.push(g); }
+      });
+      const dp = donkeyPose7(Fs), dAt: [number, number] = [dp.at[0] * D_SCALE, dp.at[2] * D_SCALE];
+      const d = buildDonkey(dp, { ...charEnv({ at: dAt, ground: 0 }), floor: floorD, shadowFrom: env(0).light });
+      chars.forEach((g) => W.chars.add(g)); W.chars.add(d);
+      const pr = buildProps7(Fs, cD); W.root.add(pr); built.push(pr);
+      W.siteLight(W.chars, e);
+      return () => { chars.forEach((g) => { W.chars.remove(g); disposeCharacter(g.userData.char as THREE.Object3D); }); W.chars.remove(d); disposeDonkey(d);
+        built.forEach((b) => { W.root.remove(b); disposeProps7(b); }); };
+    }
     const gs = actors.map((a) => { const g = buildCharacter(a.pose(F), a.style, charEnv(a)); fixBodyShadow(g, charEnv(a), env(a.ground)); if (skeleton) addSkeletonOverlay(g); return g; });
     const d = don ? buildDonkey(donkeyPose(F, don.at, don.heading), { ...charEnv({ at: don.at, ground: 0 }), floor: floorD, shadowFrom: env(0).light }) : null;
     gs.forEach((g) => W.chars.add(g)); if (d) W.chars.add(d);
@@ -78,12 +108,12 @@ const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks }) =
   return null;
 };
 
-export const Desert: React.FC<DesertProps> = ({ debug = "none", cast = false, lineup = false, skeleton = false, marks = false }) => {
+export const Desert: React.FC<DesertProps> = ({ debug = "none", cast = false, lineup = false, skeleton = false, marks = false, c7 = false, preview = false }) => {
   const { width, height } = useVideoConfig();
   return (
   <AbsoluteFill style={{ backgroundColor: "#cfe3f2" }}>
     <ThreeCanvas width={width} height={height} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 50, near: 0.05, far: 2500 }}>
-      <Inner debug={debug} cast={cast} lineup={lineup} skeleton={skeleton} marks={marks} />
+      <Inner debug={debug} cast={cast} lineup={lineup} skeleton={skeleton} marks={marks} c7={c7} preview={preview} />
     </ThreeCanvas>
     {/* very soft vignette, corner/centre ~0.95 (look_and_light 4) */}
     {debug === "none" &&

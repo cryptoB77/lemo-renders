@@ -1,0 +1,577 @@
+// silly-science-1 · C7 THE ACTING: every character and every hand-held prop, as PURE functions of the (story) frame.
+// Units: D in the characters' group (world.ts `chars`, y = 0 on the road top); props in world metres.
+// Hand contacts are computed from the OBJECT (jug, bowl, reed, scroll, rope): the object is placed first, the hands go on it,
+// converted through the kit's size scaling (build.ts scales a character by k about (hips.x, ys, hips.z)).
+import * as THREE from "three";
+import { local, DIM, solvePose, type Pose3, type V3, type Face, type Foot } from "../../kit/character/skeleton";
+import { blinkAt, talk, swingFoot, stepWalk, type Word, type StepPlan } from "../../kit/character/motion";
+import type { Style3 } from "../../kit/character/build";
+import { TAMU, HARU, BEK, CREW, type CastMember } from "./cast";
+import { stance, CAM_FIX, groundD, floorD } from "./acting";
+import { TAMU_AT, HARU_AT, BEK_AT, HAUL, ROAD, D_SCALE, m2D, JUG, BOWL, BOWL_AT, REED, floorY, CREW_AT } from "./layout";
+import type { DonkeyPose } from "./donkey";
+import { donkeyHead } from "./donkey";
+import * as S from "./story";
+
+const { ramp, mix } = S;
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+type XZ = [number, number];
+type M3 = [number, number, number];
+const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const sc = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
+const lerp3 = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const norm = (a: V3): V3 => { const n = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
+const towards = (p: XZ, q: XZ) => Math.atan2(q[0] - p[0], q[1] - p[1]);
+/** K1 card rule: the kit draws NO face from behind, so a turn towards a partner is cheated towards the loop camera's side (-z, CAM_T)
+ *  by w along the shortest arc. Used where two characters face each other (finale) so both faces stay readable. */
+const CAM_T = Math.PI + 0.2;
+const cheat = (t: number, w = 0.6) => { const d = Math.atan2(Math.sin(CAM_T - t), Math.cos(CAM_T - t)); return t + d * w; };
+const dl = (turn: number, right: number, up: number, front: number): V3 => local([0, 0, 0], turn, right, up, front);
+/** world metres -> the characters' group (D) and back */
+export const toD = (m: M3): V3 => [m[0] / D_SCALE, (m[1] - ROAD.rise) / D_SCALE, m[2] / D_SCALE];
+export const toM = (d: V3): M3 => [d[0] * D_SCALE, d[1] * D_SCALE + ROAD.rise, d[2] * D_SCALE];
+const CAMD = toD(CAM_FIX as M3);
+const TOCAM = new THREE.Vector3(0, 0, 1);
+const HAUL_TURN = Math.atan2(HAUL.dir, 0);     // facing -x (the temple)
+const BACK_TURN = Math.atan2(1, 0);            // facing +x (the sledge)
+
+// ---------- size scaling (the kit scales the built character by k about (hips.x, ys, hips.z)) ----------
+export const pivotOf = (p: Pose3, k: number): V3 => {
+  if (k === 1) return p.hips;
+  const jt = solvePose(p, TOCAM), ys = Math.min(jt.ankleR.y, jt.ankleL.y, jt.toeR.y, jt.toeL.y) - DIM.stroke * 1.1;
+  return [p.hips[0], ys, p.hips[2]];
+};
+/** a point the DRAWN character must reach (D, group space) -> the pose-space target that the scaling carries there */
+const unscale = (w: V3, pv: V3, k: number): V3 => (k === 1 ? w : add(pv, sc(sub(w, pv), 1 / k)));
+/** hands on world targets (metres): converted for the size scaling */
+/** checks.ts reads the last contact points handsTo was given (reset it before a pose call); the render ignores it */
+export const HAND_TARGETS: { R: M3 | null; L: M3 | null } = { R: null, L: null };
+function handsTo(p: Pose3, k: number, R?: M3 | null, L?: M3 | null) {
+  if (!R && !L) return p; const pv = pivotOf(p, k);
+  if (R && L) { const rt = [-Math.cos(p.turn), Math.sin(p.turn)]; if ((L[0] - R[0]) * rt[0] + (L[2] - R[2]) * rt[1] > 0) { const t = R; R = L; L = t; } }   // each hand takes the point on its own side
+  HAND_TARGETS.R = R ?? null; HAND_TARGETS.L = L ?? null;
+  // C7 checks round 1: a target beyond the arm (1.12 D) left the hand up to 69 cm short. The body now goes to the object:
+  // the hips move towards it (crouch for a low one), at most 0.55 D sideways and 0.95 D down; the planted feet stay where they are drawn.
+  const h0 = p.hips, ARM = (DIM.upperArm + DIM.forearm) * 0.97;
+  for (let it = 0; it < 10; it++) {
+    const pv2 = pivotOf(p, k), tR = R ? unscale(toD(R), pv2, k) : null, tL = L ? unscale(toD(L), pv2, k) : null;
+    if (tR) p.handR = tR; if (tL) p.handL = tL;
+    const jt = solvePose(p, TOCAM); let mv: V3 = [0, 0, 0], ex = 0;
+    for (const [sh, t] of [[jt.shoulderR, tR], [jt.shoulderL, tL]] as [THREE.Vector3, V3 | null][]) {
+      if (!t) continue; const d: V3 = [t[0] - sh.x, t[1] - sh.y, t[2] - sh.z], len = Math.hypot(...d), e = len - ARM;
+      if (e > ex) { ex = e; mv = sc(d, e / len); } }
+    if (ex <= 0.004) break;
+    const nh: V3 = [p.hips[0] + mv[0], p.hips[1] + Math.min(0, mv[1]), p.hips[2] + mv[2]];
+    const dx = nh[0] - h0[0], dz = nh[2] - h0[2], dh = Math.hypot(dx, dz), cap = dh > 0.85 ? 0.85 / dh : 1;
+    const hips: V3 = [h0[0] + dx * cap, Math.max(h0[1] - 1.1, nh[1]), h0[2] + dz * cap];
+    if (k !== 1) { const keep = (ft: Foot): Foot => ({ ...ft, p: [hips[0] + (p.hips[0] + (ft.p[0] - p.hips[0]) * k - hips[0]) / k, ft.p[1], hips[2] + (p.hips[2] + (ft.p[2] - p.hips[2]) * k - hips[2]) / k] }); p.footR = keep(p.footR); p.footL = keep(p.footL); }
+    p.hips = hips;
+  }
+  return p;
+}
+/** planted feet that must stay where they are put while the hips move (walks): their x/z undone for the scaling */
+function feetTo(p: Pose3, k: number) {
+  if (k === 1) return p; const h = p.hips, f = (ft: Foot): Foot => ({ ...ft, p: [h[0] + (ft.p[0] - h[0]) / k, ft.p[1], h[2] + (ft.p[2] - h[2]) / k] });
+  p.footR = f(p.footR); p.footL = f(p.footL); return p;
+}
+/** the drawn (scaled) position of a pose-space point, metres */
+export const drawnM = (p: Pose3, k: number, v: V3): M3 => toM(k === 1 ? v : add(pivotOf(p, k), sc(sub(v, pivotOf(p, k)), k)));
+/** the drawn head centre (metres) */
+export const headM = (p: Pose3, k: number): M3 => { const jt = solvePose(p, TOCAM); return drawnM(p, k, [jt.head.x, jt.head.y, jt.head.z]); };
+
+// ---------- faces ----------
+const W = (t: string, f0: number, f1: number): Word => ({ t, f0, f1 });
+const BEK_WORDS: Word[] = [W("water", 508, 512), W("in", 512, 518), W("the", 518, 522), W("desert", 522, 530), W("are", 542, 545), W("we", 545, 548), W("making", 548, 556), W("soup", 556, 566)];
+const HARU_WORDS: Word[] = [W("more", 626, 632), W("men", 632, 641), W("and", 655, 659), W("then", 659, 668), W("even", 668, 681), W("more", 681, 691), W("men", 691, 699), W("thats", 709, 720), W("engineering", 720, 729)];
+const speak = (face: Face, f: number, words: Word[]): Face => { const t = talk(f, words); return t.talking ? { ...face, mouth: "talk", talk: t.mouth } : face; };
+const blinks = (seed: number) => Array.from({ length: 26 }, (_, i) => Math.round(-20 + i * 82 + ((seed * 37 + i * 53) % 41)));
+const TONGUE: Face["talk"] = { w: 0.17, h: 0.13, tongue: 1 };
+const LAUGH = (f: Face): Face => ({ ...f, eyes: "arc", mouth: "laugh", mouthOpen: 1, brows: { ang: 0.2, height: 0.06 } });
+const GASP = (f: Face): Face => ({ ...f, eyes: "O", mouth: "o", mouthOpen: 1, lid: 0 });
+const STRAIN = (f: Face): Face => ({ ...f, eyes: "line", mouth: "teeth", mouthTilt: 0, brows: { ang: -0.32, height: -0.04 } });   // chevron eyes read as laughing (C7 test still)
+const DIZZY = (f: Face): Face => ({ ...f, eyes: "ring", mouth: "wavy", brows: null });   // the sheet's "X eyes": the kit has no X, ring = dizzy (C7 note)
+const DEAD = (f: Face): Face => ({ ...f, eyes: "line", mouth: "line", brows: { ang: 0, height: 0 } });
+const HAPPY = (f: Face): Face => ({ ...f, eyes: "arc", mouth: "smile" });
+
+export interface Fall { ang: number; dir: XZ; pivot: V3 }
+export interface Actor7 { id: string; k: number; style: (F: number) => Style3; pose: (F: number, camD?: V3) => Pose3; at: (F: number) => XZ; fall?: (F: number) => Fall | null }
+
+// ================= the jug (Tamu's, then Haru's) =================
+/** jug state: belly centre C (m), axis up (unit, the spout end), who holds it. JUG.height 0.34: base = C - up*0.15, lip = C + up*0.19 */
+export interface JugState { C: M3; up: M3; holder: "tamu" | "haru"; stream: number }
+const tilt = (th: number, dir: XZ): M3 => [dir[0] * Math.sin(th), Math.cos(th), dir[1] * Math.sin(th)];
+export const jugLip = (j: JugState): M3 => add(j.C, sc(j.up, 0.19)) as M3;
+export const jugBase = (j: JugState): M3 => sub(j.C, sc(j.up, 0.15)) as M3;
+/** the two hand points on the jug's belly: on either side, across the axis and the holder's facing */
+const jugHands = (j: JugState, facing: XZ): [M3, M3] => {
+  const side = norm([-facing[1], 0, facing[0]]), r = JUG.belly + 0.03;
+  return [add(j.C, sc(side, -r)) as M3, add(j.C, sc(side, r)) as M3];
+};
+const TAMU_IN = TAMU_AT;    // Tamu's opening mark
+const POUR_DIR: XZ = [-1, 0];
+export function jug(F: number, camD: V3 = CAMD): JugState {
+  // rows 1-4 at the opening mark (pre-roll F < 0 = the 8 frames before frame 0: lifting it to pour)
+  if (F < S.W1[0]) {
+    const chest: M3 = [TAMU_IN[0] - 0.22, 0.86, TAMU_IN[1]], pour: M3 = [TAMU_IN[0] - 0.42, 0.8, TAMU_IN[1] - 0.05];
+    if (F < 176) {
+      const tip = ramp(F, -8, 6), shake = F > 50 && F < 62 ? 0.14 * Math.sin((F - 50) * 1.6) : 0;
+      const th = mix(0.25, 1.75, tip) - 0.15 * ramp(F, 62, 80) + shake;
+      return { C: lerp3(chest, pour, tip) as M3, up: tilt(th, POUR_DIR), holder: "tamu", stream: F >= 6 && F < 50 ? 1 - ramp(F, 40, 50) : 0 };
+    }
+    // row 4: down to the belly, up to the mouth (lip AT the mouth, 0 gap), lick, down; then at his right hip
+    const belly: M3 = [TAMU_IN[0] - 0.2, 0.6, TAMU_IN[1] + 0.05];
+    if (F < 250) {
+      const toMouth = ramp(F, 194, 205) * (1 - ramp(F, 226, 240));
+      const mouth = tamuMouth(F, camD), up = norm([0.35, -0.75, 0.15]) as M3;   // spout towards the face, from below
+      const atMouth: M3 = sub(mouth, sc(up, 0.19)) as M3;
+      const C = lerp3(belly, atMouth, toMouth) as M3, th = mix(0.25, 0, toMouth);
+      const u0 = tilt(th, POUR_DIR), U = norm(lerp3(u0, up, toMouth)) as M3;
+      return { C: lerp3(lerp3(pour, belly, ramp(F, 176, 192)) as M3, C, ramp(F, 190, 196)) as M3, up: F < 190 ? tilt(mix(1.6, 0.25, ramp(F, 176, 192)), POUR_DIR) : U, holder: "tamu", stream: 0 };
+    }
+    return { C: hipJug(F), up: [0, 1, 0], holder: "tamu", stream: 0 };
+  }
+  // W1 .. W2: in Tamu's LEFT hand (the right takes the rope); row 27: both hands, over-poured at his side (+z)
+  if (F < S.W2[0]) {
+    const t = tamuSpot(F);
+    if (F < 1352) { const hm = toM(stepWalk(TAMU_WALK, F).hips); return { C: [hm[0] + 0.05, 0.5, hm[2] + 0.27], up: [0, 1, 0], holder: "tamu", stream: 0 }; }   // C7 checks: follows the walk (it waited at the end mark: 29 cm miss)
+    // C7 stills: from F 1352 the jug follows Tamu's real hips (the line gait), not the moving mark
+    const hm = F >= 1384 ? toM(linePose(0, F, TAMU.size, TAMU.face, t).hips) : ([t[0], 0, t[1]] as M3), bx = hm[0], bz = hm[2];
+    if (F < 1752) return { C: [bx + 0.05, 0.5, bz + 0.27], up: [0, 1, 0], holder: "tamu", stream: 0 };
+    // row 27 (C7 stills): staged on the CAMERA side. He turns to the camera (tamuPose), swings the jug round his -x side
+    // (an arc, never through his body) to his front and over-pours there: the stream and the soup are in view from -z.
+    const lift = ramp(F, 1752, 1762) * (1 - ramp(F, 1798, 1808)), side: XZ = [0, -1];
+    const C0: M3 = [bx + 0.05, 0.5, bz + 0.27], C1: M3 = [bx - 0.3, 0.78, bz - 0.35], arcX = -0.3 * Math.sin(Math.PI * lift);
+    const C = lerp3(C0, C1, lift) as M3;
+    return { C: [C[0] + arcX, C[1], C[2]], up: tilt(mix(0, 1.9, lift), side), holder: "tamu", stream: F >= 1762 && F < 1798 ? 1 : 0 };
+  }
+  // after W2: Haru carries it in both hands (row 30), offers it, tips it for the donkey (row 31)
+  const h = haruSpot(F), d = donkeyPose7(F), mz = donkeyHead(d, camD).muzzle, mzM = toM(mz);
+  const carry: M3 = [h[0] + 0.32, 0.72, h[1]];
+  const offer = ramp(F, 1952, 1972), drink = ramp(F, 1995, 2005);
+  const lipAt: M3 = [mzM[0] - 0.04, mzM[1] - 0.02, mzM[2]], up = tilt(mix(0.3, 1.05, drink), [1, 0]);
+  const Coffer = sub(lipAt, sc(up, 0.19)) as M3;
+  return { C: lerp3(carry, Coffer, offer) as M3, up: offer > 0 ? norm(lerp3([0, 1, 0], up, offer)) as M3 : [0, 1, 0], holder: "haru", stream: 0 };
+}
+/** at his right hip: the right hand round the jug's neck (0.1 m over the belly centre) */
+const hipJug = (F: number): M3 => { const p = tamuBase(F), h = drawnM(p, TAMU.size, local(p.hips, TAMU_TURN, 0.46, -0.2 + 0.02 * Math.sin(F * 0.09), 0.14)); return [h[0], h[1] - 0.1, h[2]]; };
+
+// ================= TAMU =================
+const TAMU_TURN = towards(TAMU_AT, [CAM_FIX[0], CAM_FIX[2]]) + 0.15;
+const TAMU_W1: XZ = [-6.55, 1.0];
+const TAMU_WALK: StepPlan = (() => {
+  const a: XZ = [m2D(TAMU_W1[0]), m2D(TAMU_W1[1])], b = S.lineSpot(0).map(m2D) as XZ, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return { f0: 1313, origin: a, heading: Math.atan2(b[0] - a[0], b[1] - a[1]), L: (L - 0.14) / 2, width: 0.17, steps: 3, height: 1.21, drop: 0.08 };
+})();
+/** Tamu's place (m) at story frame F */
+export function tamuSpot(F: number): XZ {
+  if (F < S.W1[0]) return TAMU_IN;
+  if (F < S.W2[0]) { const l = S.lineSpot(0); return F < 1313 ? TAMU_W1 : [l[0] + S.haulX(F), l[1]]; }
+  return S.TAMU_FINAL;
+}
+const tamuMouth = (F: number, camD: V3): M3 => {
+  const p = tamuBase(F), h = headM(p, TAMU.size), tc = norm([camD[0] * D_SCALE - h[0], 0, camD[2] * D_SCALE - h[2]]);
+  return [h[0] + tc[0] * 0.2, h[1] - 0.12, h[2] + tc[2] * 0.2];
+};
+function tamuBase(F: number): Pose3 {
+  const face = { ...TAMU.face, blink: blinkAt(F, blinks(3)) };
+  return stance({ at: TAMU_IN, turn: TAMU_TURN, weight: 1, open: 0.08, handR: [0.36, 0.55, 0.3], handL: [-0.42, 0.3, 0.12],
+    elbowR: dl(TAMU_TURN, 1, -0.2, -0.3), elbowL: dl(TAMU_TURN, -1, -0.2, -0.3), face });
+}
+const tamuFace = (F: number): Face => {
+  let f: Face = { ...TAMU.face, blink: blinkAt(F, blinks(3)) };
+  if (F < 80) f = { ...f, eyes: "moon", lid: 0.5 };                                    // row 1: calm, eyes half shut
+  if (F >= 166 && F < 192) f = { ...f, eyes: "ring", mouth: "o", blink: 0 };            // row 3: ring eyes at the patch
+  if (F >= 207 && F < 217) f = { ...f, mouth: "talk", talk: TONGUE, blink: 0 };         // row 4: the tongue face, a 10 f hold
+  if (F >= 380 && F < 448) f = DEAD(f);                                                  // row 6: deadpan in the middle
+  if (F >= 1190 && F < 1290) f = DEAD(f);                                                // row 20: deadpan at the fall
+  if (F >= 1405 && F < 1415) f = { ...f, eyes: "arc", mouth: "smile", blink: 0 };       // row 23: the wink (the kit has no one-eye wink: happy-shut, C7 note)
+  if (F >= 1790 && F < 1812) f = GASP(f);                                                // row 27: too much
+  return f;
+}
+export const TAMU7: Actor7 = { id: "tamu", k: TAMU.size, style: () => TAMU.style, at: tamuSpot, pose: tamuPose };
+function tamuPose(F: number, camD: V3 = CAMD): Pose3 {
+  const k = TAMU.size, face = tamuFace(F), J = jug(F, camD);
+  if (F < S.W1[0]) {
+    const p = tamuBase(F); p.face = face;
+    const look = F >= 140 && F < 200 ? 0.2 : 0;                                         // row 3: stares down at the patch
+    p.head = { tilt: look, dy: 0.01 * Math.sin(F * 0.07) };
+    p.hips = add(p.hips, [0, 0.02 * Math.sin(F * 0.09), 0]);                            // breathing
+    const fac: XZ = [Math.sin(TAMU_TURN), Math.cos(TAMU_TURN)];
+    if (F < 250) { const [hr, hl] = jugHands(J, [-1, 0]); return handsTo(p, k, hr, hl); }
+    p.handL = local(p.hips, TAMU_TURN, -0.42, 0.3 + 0.02 * Math.sin(F * 0.06), 0.12);
+    void fac; return handsTo(p, k, add(J.C, [0, 0.1, 0]) as M3, null);                  // right hand round the neck of the jug at his hip
+  }
+  if (F < S.W2[0]) {
+    let p: Pose3; const t = tamuSpot(F);
+    if (F < 1352) {                                                                       // row 22: walk 2 of 3 to the rope, then turn to the temple
+      const w = stepWalk(TAMU_WALK, F), turn = mix(TAMU_WALK.heading, HAUL_TURN, ramp(F, 1343, 1352));
+      p = { hips: w.hips, turn, footR: w.footR, footL: w.footL, handR: local(w.hips, turn, 0.45, 0.32, 0.12 - 0.25 * w.forwardR), handL: local(w.hips, turn, -0.45, 0.32, 0.12),
+        elbowPoleR: dl(turn, 1, -0.3, -0.4), elbowPoleL: dl(turn, -1, -0.3, -0.4), kneePoleR: dl(turn, 0.2, 0, 1), kneePoleL: dl(turn, -0.2, 0, 1), face, lean: [0, 0] };
+      feetTo(p, k);
+    } else {
+      p = linePose(0, F, k, face, t);
+      const tp = ramp(F, 1744, 1752) * (1 - ramp(F, 1808, 1816));                       // row 27: turns to the camera for the over-pour
+      if (tp > 0) p.turn = cheat(p.turn, 0.85 * tp);
+    }
+    return handsTo(p, k, F >= S.thinGrab(0) && F < S.STOP + 2 ? thinHand(0, F) : F < 1752 ? null : jugHands(J, [0, 1])[1], jugHands(J, [0, 1])[0]);
+  }
+  // after W2: the bowl (row 28: Tamu's hands -> Bek's hands at f1842), then easy
+  const p = stance({ at: S.TAMU_FINAL, turn: cheat(towards(S.TAMU_FINAL, S.BEK_SPOT)), weight: 1, open: 0.08, handR: [0.42, 0.3, 0.12], handL: [-0.42, 0.3, 0.12], face });
+  p.hips = add(p.hips, [0, 0.02 * Math.sin(F * 0.09), 0]);
+  const b = bowl(F); if (b.holder === "tamu") return handsTo(p, k, ...bowlHands(b, p.turn));
+  return p;
+}
+
+// ================= the bowl (row 28) =================
+export interface BowlState { C: M3; holder: "ground" | "tamu" | "bek" }
+export function bowl(F: number): BowlState {
+  if (F < S.W2[0]) return { C: [BOWL_AT[0], ROAD.rise + BOWL.height / 2, BOWL_AT[1]], holder: "ground" };
+  const mid: M3 = [(S.TAMU_FINAL[0] + S.BEK_SPOT[0]) / 2, 0.74, (S.TAMU_FINAL[1] + S.BEK_SPOT[1]) / 2];
+  const tam: M3 = [S.TAMU_FINAL[0] + 0.22, 0.7, S.TAMU_FINAL[1] + 0.3], bek: M3 = [S.BEK_SPOT[0] - 0.05, 0.68, S.BEK_SPOT[1] - 0.32];
+  if (F < 1842) return { C: lerp3(tam, mid, ramp(F, 1830, 1842)) as M3, holder: "tamu" };
+  return { C: lerp3(mid, bek, ramp(F, 1844, 1856)) as M3, holder: "bek" };
+}
+const bowlHands = (b: BowlState, turn: number): [M3, M3] => {
+  const side: M3 = [-Math.cos(turn), 0, Math.sin(turn)], r = BOWL.radius + 0.015;
+  return [add(b.C, sc(side, -r)) as M3, add(b.C, sc(side, r)) as M3];
+};
+
+// ================= the thin rope line (rows 22-27) =================
+/** where hauler i's rope hand holds the thin rope (m): on the rope line z = 0, 0.25 m ahead of his hips, at THIN_H */
+export const thinHand = (i: number, F: number): M3 => {
+  const l = S.lineSpot(i), g0 = S.thinGrab(i), rel = S.STOP + (i === 0 ? 2 : 12), gY = ROAD.rise + S.THIN_R;
+  return [l[0] + S.haulX(F) - 0.25, S.mix(gY, S.THIN_H, S.ramp(F, g0, g0 + 6) * (1 - S.ramp(F, rel, rel + 6))), 0];
+};
+/** is hauler i holding the thin rope at F */
+export const thinHeld = (i: number, F: number) => S.inW1(F) && !S.inW2(F) && F >= S.thinGrab(i) && F < S.STOP + (i === 0 ? 2 : 12);
+const STRIDE = 1.1;   // D per step of the gliding walkers
+/** planted-foot gait by DISTANCE (the walkers keep pace with the sledge, feet never slide): pure in the frame */
+function glideFeet(spot0: XZ, F: number): { hips: V3; footR: Foot; footL: Foot; swing: number } {
+  // step k moves the right foot when k is even (from (k-1) strides to k+1), the left when k is odd; the other foot is planted at k strides
+  const d = m2D(S.travelled(F) - S.travelled(1384)), t = Math.max(0, d) / STRIDE, kq = Math.floor(t);
+  let q = t - kq; if (F >= S.STOP) q = q + (1 - q) * ramp(F, S.STOP, S.STOP + 6);   // the last step lands after the stop: no foot left in the air
+  const o: XZ = [m2D(spot0[0]), m2D(spot0[1])];
+  const at = (s: number, side: number): XZ => [o[0] - s, o[1] - side * 0.17];        // heading -x: the character's right is -z
+  const moving = kq % 2 === 0 ? 1 : -1;
+  const footOf = (side: number): Foot => side === moving
+    ? swingFoot(q, at(Math.max(0, kq - 1) * STRIDE, side), at((kq + 1) * STRIDE, side), HAUL_TURN, HAUL_TURN, 0.3)
+    : swingFoot(0, at(kq * STRIDE, side), at(kq * STRIDE, side), HAUL_TURN, HAUL_TURN, 0);
+  const walking = F >= 1384 && F < S.STOP + 6 ? 1 : 0;
+  // C7 checks: the hips ran a full stride ahead of the planted foot and the leg could not reach the floor (lower foot 4-9 cm up).
+  // Now the hips pass OVER the planted foot mid-step (lead 0.5 stride, eased in over the first step) and sit a little lower.
+  const lead = 0.5 * Math.min(1, t), low = F >= 1384 ? 1 : 0, hips: V3 = [o[0] - (kq + q - lead) * STRIDE, 1.21 - 0.09 * low - walking * 0.04 * Math.pow(Math.cos(Math.PI * q), 2), o[1]];
+  return { hips, footR: footOf(1), footL: footOf(-1), swing: walking * Math.sin(Math.PI * (kq + q)) };
+}
+/** a hauler on the thin rope (after W1): stands, takes the rope, walks with the glide, stands easy after the stop */
+function linePose(i: number, F: number, k: number, face: Face, _t: XZ): Pose3 {
+  const spot = S.lineSpot(i), spot0: XZ = [spot[0] + S.haulX(1384), spot[1]];
+  if (F < 1384) {
+    const p = stance({ at: spot0, turn: HAUL_TURN, weight: 1, open: 0.08, handR: [0.42, 0.3, 0.12], handL: [-0.42, 0.3, 0.12], face });
+    p.hips = add(p.hips, [0, 0.02 * Math.sin(F * 0.09 + i), 0.035 * Math.sin(F * 0.07 + i)]); return p;   // breathing + a weight shift while they wait (O35)
+  }
+  const g = glideFeet(spot0, F), turn = HAUL_TURN, sw = 0.25 * g.swing;
+  const p: Pose3 = { hips: g.hips, turn, footR: g.footR, footL: g.footL, lean: [0, 0], head: { tilt: 0.05 * Math.sin(F * 0.11 + i) },
+    handR: local(g.hips, turn, 0.45, 0.32, 0.12 - sw), handL: local(g.hips, turn, -0.45, 0.32, 0.12 + sw),
+    elbowPoleR: dl(turn, 1, -0.3, -0.4), elbowPoleL: dl(turn, -1, -0.3, -0.4), kneePoleR: dl(turn, 0.2, 0, 1), kneePoleL: dl(turn, -0.2, 0, 1), face };
+  return feetTo(p, k);
+}
+
+// ================= the crowd on the thick ropes (rows 1-21), then the thin-rope line =================
+/** the thick rope's pull line height (m) at x for side s: from the runner-nose tie up to the hands, along the haulers */
+export const firstHandX = (side: number) => Math.max(...S.THICK_SLOTS.filter((s) => s.side === side).map((s) => s.at[0])) - 0.35;
+export const lastHandX = (side: number) => Math.min(...S.THICK_SLOTS.filter((s) => s.side === side).map((s) => s.at[0])) - 0.35;
+export const pullY = (side: number, x: number) => {
+  const { a } = S.ropeEnds(side), x1 = firstHandX(side), x2 = lastHandX(side);
+  if (x >= x1) return mix(a[1], S.PULL_H, clamp((a[0] - x) / (a[0] - x1)));
+  if (x >= x2) return S.PULL_H - 0.015 * Math.sin(Math.PI * clamp((x1 - x) / 1.6 % 1));   // a little sag between holders
+  return mix(S.PULL_H, ROAD.rise + S.ROPE_R, clamp((x2 - x) / 0.9));
+};
+/** how far the haulers' hips rock back (D) when they heave (in phase, row 15-16) */
+const heave = (F: number) => (F < S.B.pulled ? 0 : (F < S.B.mountain ? 0.05 : 0.08) * Math.sin(2 * Math.PI * (F - S.B.pulled) / 24) * (1 - ramp(F, 1132, 1134)));
+const grabK = (F: number) => ramp(F, 858, 872) * (F < S.B.snapped ? 1 : 0);
+const pullK = (F: number) => ramp(F, 872, S.B.pulled + 4);
+/** the two hands' points on the thick rope for slot s (m): front hand 0.35 m ahead of the hips, back hand 0.12 m */
+export const ropeHands = (slot: S.Slot, F: number): [M3, M3] => {
+  const rock = -m2D(0) + heave(F) * D_SCALE, x0 = slot.at[0] + 0.07 * pullK(F) + rock;
+  const P = (x: number): M3 => [x, pullY(slot.side, x), S.lineZ(x, slot.side)];
+  return [P(x0 - 0.12), P(x0 - 0.35)];
+};
+/** fall timing: a wave, the named six first (order by x), the twenty after */
+const fallStart = (slot: S.Slot) => S.B.fell + (slot.extra ? 2 + Math.round(slot.j * 1.3) : Math.round((-4.2 - slot.at[0]) * 1.2));
+/** the fall direction: straight back (+x), the middle and back haulers a little outward so nobody lands on anybody */
+const FALL_YAW: Record<string, number> = { crew1: 0, crew2: 0.55, crew3: 1.0, crew4: 0, crew5: 0.6, crew6: 1.05 };
+export function fallOf(slot: S.Slot, F: number, k: number): Fall | null {
+  if (F < S.B.snapped || S.inW1(F)) return null;
+  const ph = slot.j * 0.9 + slot.side, t0 = fallStart(slot);
+  const teeter = (f: number) => 0.2 + 0.1 * Math.sin((f - S.B.snapped) * 0.42 + ph);
+  let ang: number;
+  if (F < t0) ang = teeter(F) * ramp(F, S.B.snapped, S.B.snapped + 5);
+  else if (F < t0 + 4) ang = mix(teeter(t0), 1.48, (F - t0) / 4);   // 4 frames, 17-20 deg a frame (sheet row 20)
+  else ang = 1.48 + 0.03 * Math.sin((F - t0) * 0.5) * Math.exp(-(F - t0 - 4) / 6);
+  const yaw = slot.extra ? 0.25 : FALL_YAW[slot.id] ?? 0, dir: XZ = [Math.cos(yaw), slot.side * Math.sin(yaw)];
+  const bounce = F >= t0 + 4 ? 0.05 * Math.abs(Math.sin((F - t0 - 4) * 0.6)) * Math.exp(-(F - t0 - 4) / 5) : 0;
+  const g = groundD(slot.at), P = [m2D(slot.at[0]), m2D(slot.at[1])];
+  return { ang, dir, pivot: [P[0], g + 0.4 * k + bounce, P[1]] };
+}
+function crowdStyle(slot: S.Slot): Style3 { return slot.extra ? EXTRA_STYLES[slot.design] : CREW[slot.design].style; }
+/** the twenty background haulers: three designs reused at a distance (sheet N-crowd), cool tunics */
+const EXTRA_STYLES: Style3[] = [
+  { ...CREW[0].style, size: 0.98, clothes: [{ t: "plain", color: "#2F7FA8" }, { t: "band", s0: 0, s1: 0.3, color: "#F3EBDD" }] },
+  { ...CREW[3].style, size: 1.0, clothes: [{ t: "plain", color: "#3E8E5A" }, { t: "band", s0: 0, s1: 0.3, color: "#F3EBDD" }] },
+  { ...CREW[1].style, size: 1.02, clothes: [{ t: "plain", color: "#5B5FB0" }, { t: "band", s0: 0, s1: 0.3, color: "#F3EBDD" }] },
+];
+const EXTRA_FACES: Face[] = [{ eyes: "moon", lid: 0.45, mouth: "smile", eyesY: 0.02 }, { eyes: "O", mouth: "line", eyesY: 0.02 }, { eyes: "arc", mouth: "smirk", eyesY: 0.02 }];
+function crowdActor(slot: S.Slot, order: number): Actor7 {
+  const st = crowdStyle(slot), k = st.size ?? 1, base = slot.extra ? EXTRA_FACES[slot.design] : CREW[slot.design].face, li = S.lineIndex(slot.id);
+  const toCam = towards(slot.at, [CAM_FIX[0], CAM_FIX[2]]);
+  let dd = toCam - HAUL_TURN; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI;
+  const turn0 = HAUL_TURN + dd * 0.5, seed = order + 5, notGasp = slot.id === "crew6";
+  const face = (F: number): Face => {
+    let f: Face = { ...base, blink: blinkAt(F, blinks(seed)) };
+    const g0 = S.B.gasped - 3 + 2.5 * order;
+    if (!notGasp && F >= g0 && F < g0 + 34) f = GASP(f);                                // row 2: a chain reaction; crew6 does not react (the joke)
+    if (notGasp && F >= 104 && F < 150) f = { ...f, eyes: "moon", lid: 0.6, mouth: "smirk" };
+    if (F >= 386 && F < 446) f = LAUGH(f);                                               // row 6: they LAUGH (O31)
+    if (F >= 798 && F < 833) f = GASP(f);
+    if (F >= 872 && F < S.B.snapped) f = STRAIN(f);                                      // rows 15-16
+    if (F >= S.B.snapped && !S.inW1(F)) f = F < fallStart(slot) + 4 ? { ...GASP(f), eyes: "ring" } : DIZZY(f);
+    if (S.inW1(F)) f = F >= 1384 && F < S.STOP ? HAPPY(f) : { ...base, blink: blinkAt(F, blinks(seed)) };   // row 23: relaxed against row 15's strain
+    return f;
+  };
+  const at = (F: number): XZ => (S.inW1(F) ? [S.lineSpot(li)[0] + S.haulX(F), S.lineSpot(li)[1]] : slot.at);
+  const pose = (F: number): Pose3 => {
+    const fc = face(F);
+    if (S.inW1(F)) {
+      const p = linePose(li, F, k, fc, at(F));
+      if (thinHeld(li, F)) return handsTo(p, k, null, thinHand(li, F));                  // one hand on the rope, relaxed (rows 23, 26)
+      if (slot.id === "crew3" && F >= 1680 && F < 1722) { p.handR = local(p.hips, p.turn, 0.55, 1.75 + 0.12 * Math.sin(F * 0.6), 0.3); }   // row 26: one waves at the camera
+      return p;
+    }
+    const gas = !notGasp ? ramp(F, S.B.gasped - 3 + 2.5 * order, S.B.gasped + 2.5 * order) * (1 - ramp(F, S.B.gasped + 22 + 2.5 * order, S.B.gasped + 36 + 2.5 * order)) : 0;
+    const laugh = ramp(F, 384, 392) * (1 - ramp(F, 438, 448)), ph = order * 1.7;
+    const pk = pullK(F) * (F < S.B.snapped ? 1 : 0), rockD = heave(F);
+    const p = stance({ at: slot.at, turn: turn0, weight: 1, open: 0.08, lean: [HAUL.dir * 0.06 * (1 - pk) + 0.17 * pk + 0.12 * gas + rockD * 1.5, 0],
+      handR: [0.4, 0.42, 0.25], handL: [-0.4, 0.42, 0.25], elbowR: dl(turn0, 1, -0.2, -0.3), elbowL: dl(turn0, -1, -0.2, -0.3), face: fc });
+    const shuffle = F >= 655 && F < 705 ? 0.05 * Math.sin((F - 655) * 0.35 + ph) * ramp(F, 655, 662) * (1 - ramp(F, 695, 705)) : 0;
+    p.hips = add(p.hips, [0.14 * pk + rockD + 0.08 * gas, -0.08 * pk + 0.05 * laugh * Math.sin(F * 1.1 + ph) + 0.02 * Math.sin(F * 0.09 + ph), shuffle]);
+    p.head = { tilt: 0.12 * laugh * Math.sin(F * 1.1 + ph + 0.5), dy: 0 };
+    p.handR = local(p.hips, turn0, 0.4, 0.42, 0.25); p.handL = local(p.hips, turn0, -0.4, 0.42, 0.25);
+    if (gas > 0) { p.handR = lerp3(p.handR, local(p.hips, turn0, 0.16, 0.95, 0.3), gas); p.handL = lerp3(p.handL, local(p.hips, turn0, -0.16, 0.95, 0.3), gas); }
+    if (laugh > 0) {                                                                       // point at Tamu with the right hand
+      const tm = toD([TAMU_AT[0], 1.0, TAMU_AT[1]]), dir = norm([tm[0] - p.hips[0], 0, tm[2] - p.hips[2]]);
+      p.handR = lerp3(p.handR, add(add(p.hips, sc(dir, 0.95)), [0, 0.85, 0]), laugh); p.handL = lerp3(p.handL, local(p.hips, turn0, -0.2, 0.7, 0.25), laugh);
+    }
+    if (F >= S.B.snapped) {                                                                // the windmill: hands let go and circle
+      const w = (F - S.B.snapped) * 0.62 + ph, e = 1 - ramp(F, fallStart(slot) + 4, fallStart(slot) + 12);
+      p.handR = local(p.hips, turn0, 0.55, mix(0.6, 1.25 + 0.55 * Math.sin(w), e), 0.45 * Math.cos(w) * e);
+      p.handL = local(p.hips, turn0, -0.55, mix(0.6, 1.25 + 0.55 * Math.sin(w + Math.PI), e), 0.45 * Math.cos(w + Math.PI) * e);
+      const lie = ramp(F, fallStart(slot) + 4, fallStart(slot) + 8);                       // lying: breathing + a twitch (never frozen, O35)
+      p.head = { tilt: 0.06 * Math.sin(F * 0.21 + ph) * lie, dy: 0 };
+      if (lie > 0) { p.footR = { ...p.footR, heading: p.footR.heading + 0.25 * Math.sin(F * 0.33 + ph) * lie }; p.hips = add(p.hips, [0, 0.025 * Math.sin(F * 0.17 + ph) * lie, 0]); }
+      return p;
+    }
+    const g = grabK(F);
+    if (g > 0) { const [r, l] = ropeHands(slot, F), pv = pivotOf(p, k); p.handR = lerp3(p.handR, unscale(toD(r), pv, k), g); p.handL = lerp3(p.handL, unscale(toD(l), pv, k), g); }
+    return p;
+  };
+  return { id: slot.id, k, style: () => st, at, pose, fall: (F) => fallOf(slot, F, k) };
+}
+export const CROWD7: Actor7[] = S.THICK_SLOTS.map((s, i) => crowdActor(s, i));
+
+// ================= BOSS HARU =================
+const HARU_TURN = Math.PI + 0.05;   // C7: faces -z (the loop camera's side) so his speech reads from both the -z and the +x side of the statue
+const HARU_NOCOLLAR: Style3 = { ...HARU.style, clothes: (HARU.style.clothes ?? []).filter((c) => !(c.t === "band" && (c as { color?: string }).color === "#F2B92E")) };
+const D2 = (p: XZ): XZ => [m2D(p[0]), m2D(p[1])];
+const stepPlan = (from: XZ, to: XZ, f0: number, steps: number): StepPlan => {
+  const a = D2(from), b = D2(to), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return { f0, origin: a, heading: Math.atan2(b[0] - a[0], b[1] - a[1]), L: (L - 0.14) / Math.max(1, steps - 1), width: 0.17, steps, height: 1.21, drop: 0.06 };
+};
+const HARU_W10 = stepPlan(S.HARU_STEP.from, S.HARU_STEP.to, S.HARU_STEP.f0, 2);
+const HARU_W30 = stepPlan(S.HARU_FROM, S.HARU_TO, 1910, 3);
+export function haruSpot(F: number): XZ {
+  if (F < S.W2[0]) return F < S.HARU_STEP.f0 + 22 ? (F < S.HARU_STEP.f0 ? S.HARU_STEP.from : lerpXZ(S.HARU_STEP.from, S.HARU_STEP.to, ramp(F, S.HARU_STEP.f0, S.HARU_STEP.f0 + 22))) : S.HARU_STEP.to;
+  return F < 1910 ? S.HARU_FROM : lerpXZ(S.HARU_FROM, S.HARU_TO, ramp(F, 1910, 1944));
+}
+const lerpXZ = (a: XZ, b: XZ, t: number): XZ => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+/** the scroll Haru holds (rows 5): two rods (m) and how far it is open */
+export interface ScrollState { a: M3; b: M3; open: number }
+export function scroll(F: number): ScrollState {
+  const h = F < S.HARU_STEP.f0 ? S.HARU_STEP.from : haruSpot(F), open = ramp(F, 280, 292) * (1 - ramp(F, 368, 380));
+  const c: M3 = [h[0] - 0.42, 0.98 + 0.03 * Math.sin(Math.PI * ramp(F, 309, 315)), h[1] - 0.16], half = mix(0.03, 0.26, open);
+  const hip: M3 = [h[0] - 0.05, 0.62, h[1] + 0.33];                                       // rolled: held at his left hip
+  const k = ramp(F, 272, 282) * (1 - ramp(F, 378, 390));
+  const ca = lerp3(hip, c, k) as M3;
+  return { a: [ca[0], ca[1], ca[2] - half], b: [ca[0], ca[1], ca[2] + half], open };
+}
+const haruFace = (F: number): Face => {
+  let f: Face = { ...HARU.face, blink: blinkAt(F, blinks(11)) };
+  if (F >= 430 && F < 447) f = { ...f, lid: 0.7, brows: { ang: -0.3, height: -0.03 } };   // row 6: the glare, AFTER the laugh
+  if (F >= 585 && F < 745) f = { ...f, eyes: "moon", lid: 0.35, mouth: "smile" };        // proud
+  f = speak(f, F, HARU_WORDS);
+  if (F >= 751 && F < 797) f = STRAIN(f);
+  if (F >= 797 && F < 835) f = GASP(f);                                                    // "O O"
+  if (F >= 1240 && F < 1290) f = DEAD(f);                                                  // row 21 blank
+  if (F >= 1910) f = { ...f, eyes: "moon", lid: 0.55, mouth: "wavy", brows: { ang: 0.15, height: 0.02 } };   // sheepish
+  return f;
+};
+export const HARU7: Actor7 = { id: "haru", k: HARU.size, style: (F) => (F >= S.B.flew ? HARU_NOCOLLAR : HARU.style), at: haruSpot, pose: haruPose };
+function haruPose(F: number, camD: V3 = CAMD): Pose3 {
+  const k = HARU.size, face = haruFace(F);
+  if (F >= S.W2[0]) {                                                                       // row 30-31
+    const walking = F >= 1910 && F < 1946, w = stepWalk(HARU_W30, F), turn = cheat(HARU_W30.heading, 0.4);   // half towards the camera, half towards the donkey he serves
+    const p: Pose3 = F < 1910 ? stance({ at: S.HARU_FROM, turn, weight: 1, open: 0.08, handR: [0.4, 0.5, 0.3], handL: [-0.4, 0.5, 0.3], face })
+      : { hips: w.hips, turn, footR: w.footR, footL: w.footL, lean: [0, 0.04 * w.env], handR: [0, 0, 0], handL: [0, 0, 0], face,
+        elbowPoleR: dl(turn, 1, -0.3, -0.4), elbowPoleL: dl(turn, -1, -0.3, -0.4), kneePoleR: dl(turn, 0.2, 0, 1), kneePoleL: dl(turn, -0.2, 0, 1) };
+    if (F >= 1910) { feetTo(p, k); void walking; } else p.hips = add(p.hips, [0.03 * Math.sin(F * 0.06), 0.02 * Math.sin(F * 0.09), 0]);   // breathing + a weight shift while he waits (O35)
+    const J = jug(F, camD); return handsTo(p, k, ...jugHands(J, [1, 0]));
+  }
+  let p: Pose3, turn = HARU_TURN;
+  if (F >= S.HARU_STEP.f0 && F < S.HARU_STEP.f0 + 22) {                                     // row 10: one step forward (walk 1 of 3)
+    const w = stepWalk(HARU_W10, F); turn = mix(HARU_W10.heading, HARU_TURN, ramp(F, S.HARU_STEP.f0 + 12, S.HARU_STEP.f0 + 22));
+    p = { hips: w.hips, turn, footR: w.footR, footL: w.footL, lean: [0, 0], handR: [0, 0, 0], handL: [0, 0, 0], face,
+      elbowPoleR: dl(turn, 1, -0.2, -0.3), elbowPoleL: dl(turn, -1, -0.2, -0.3), kneePoleR: dl(turn, 0.2, 0, 1), kneePoleL: dl(turn, -0.2, 0, 1) };
+    feetTo(p, k);
+  } else { p = stance({ at: haruSpot(F), turn, weight: 1, open: 0.14, handR: [0.5, 0.55, 0.05], handL: [-0.5, 0.55, 0.05], face,
+    elbowR: dl(turn, 1, -0.2, -0.3), elbowL: dl(turn, -1, -0.2, -0.3) }); p.hips = add(p.hips, [0.03 * Math.sin(F * 0.05), 0.02 * Math.sin(F * 0.09 + 1), 0]); }   // breathing + weight shift (O35)
+  p.face = face;
+  const breathe = 0.012 * Math.sin(F * 0.05);
+  const flex = ramp(F, 751, 756) * (1 - ramp(F, 799, 812)), shake = F >= 764 && F < 797 ? 0.03 * Math.sin(F * 2.1) : 0;
+  p.hips = add(p.hips, [0, breathe - 0.08 * flex + shake, 0]);
+  p.lean = [0, -0.05 * ramp(F, 700, 712) * (1 - ramp(F, 729, 740))];
+  p.head = { tilt: -0.18 * ramp(F, 709, 716) * (1 - ramp(F, 729, 740)), dy: 0 };
+  let hR = local(p.hips, turn, 0.5, 0.55, 0.05), hL = local(p.hips, turn, -0.5, 0.55, 0.05);          // hands on hips
+  const fin = ramp(F, 624, 630) * (1 - ramp(F, 644, 652)), wide = ramp(F, 655, 664) * (1 - ramp(F, 700, 708)), sky = ramp(F, 706, 714) * (1 - ramp(F, 733, 742));
+  hR = lerp3(hR, local(p.hips, turn, 0.35, 1.85, 0.3), fin);
+  hR = lerp3(hR, local(p.hips, turn, 0.95, 1.55, 0.2), wide); hL = lerp3(hL, local(p.hips, turn, -0.95, 1.55, 0.2), wide);
+  hR = lerp3(hR, local(p.hips, turn, 0.28, 2.3, 0.15), sky);
+  // row 14: the double-biceps flex (wind-up 5 f, hold 8 f, flex); the collar pops at "flew"
+  hR = lerp3(hR, local(p.hips, turn, 0.62, 1.55, -0.05), flex); hL = lerp3(hL, local(p.hips, turn, -0.62, 1.55, -0.05), flex);
+  p.handR = hR; p.handL = hL;
+  if (flex > 0) { p.elbowPoleR = dl(turn, 1, 0.2, -0.2); p.elbowPoleL = dl(turn, -1, 0.2, -0.2); }
+  // row 5: the scroll in both hands (rolled at his left hip before and after)
+  const sc0 = scroll(F), k5 = ramp(F, 272, 282) * (1 - ramp(F, 378, 390));
+  if (k5 > 0) return handsTo(p, k, sc0.b, sc0.a);
+  return handsTo(p, k, null, sc0.a);
+}
+/** the sweat drop (row 21): slides down Haru's temple */
+export function sweat(F: number): { pos: M3; k: number } | null {
+  if (F < 1244 || F >= 1290) return null;
+  const p = haruPose(F), h = headM(p, HARU.size), t = ramp(F, 1252, 1288);
+  return { pos: [h[0] + 0.02, h[1] + 0.2 - 0.22 * t, h[2] + 0.27], k: ramp(F, 1244, 1252) };
+}
+
+// ================= BEK =================
+const BEK_TURN = towards(BEK_AT, [CAM_FIX[0], CAM_FIX[2]]) + 0.25;
+export function bekSpot(F: number): XZ { return S.inW1(F) ? S.BEK_SPOT : BEK_AT; }
+/** the reed (m): a = the tip (lower end), b = the top end; he holds it 0.25 m from the top */
+export interface ReedState { a: M3; b: M3 }
+const reedFrom = (tip: M3, dir: M3): ReedState => ({ a: tip, b: add(tip, sc(norm(dir), REED.length)) as M3 });
+export function reed(F: number): ReedState {
+  const at = bekSpot(F), fy = floorY(at[0], at[1]);
+  if (!S.inW1(F)) {
+    // a staff: tip on the sand at his right, leaning in
+    const staffTip: M3 = [at[0] + 0.05, fy, at[1] + 0.32], staff = reedFrom(staffTip, [0.02, 1, -0.08]);
+    const stir = ramp(F, 446, 452) * (1 - ramp(F, 492, 500));                              // row 7: big circular stirs, tip IN the sand (0 gap)
+    if (stir > 0) { const w = (F - 446) * 0.42, tip: M3 = [at[0] - 0.5 + 0.13 * Math.cos(w), floorY(at[0] - 0.5, at[1]), at[1] + 0.12 * Math.sin(w)];
+      const r = reedFrom(tip, [0.34 - 0.1 * Math.cos(w), 0.92, -0.1 * Math.sin(w)]); return lerpReed(staff, r, stir); }
+    const pt = ramp(F, 506, 512) * (1 - ramp(F, 532, 540));                                // row 8: points it at Tamu
+    if (pt > 0) { const d = norm([TAMU_AT[0] - at[0], 0.15, TAMU_AT[1] - at[1]]); const hand: M3 = [at[0] - 0.05, 0.78, at[1] + 0.25]; return lerpReed(staff, { a: add(hand, sc(d, REED.length - 0.25)) as M3, b: sub(hand, sc(d, 0.25)) as M3 }, pt); }
+    const taste = ramp(F, 540, 548) * (1 - ramp(F, 566, 574));                             // row 9: tastes the tip
+    if (taste > 0) { const m = bekMouth(F); const d = norm([0.25, -0.55, 0.1]); return lerpReed(staff, { a: add(m, [0, 0, 0]) as M3, b: add(m, sc(d, REED.length)) as M3 }, taste); }
+    return staff;
+  }
+  const staffTip: M3 = [at[0] + 0.32, fy, at[1] + 0.05], staff = reedFrom(staffTip, [-0.08, 1, 0.02]);
+  const dip = ramp(F, 1770, 1784) * (S.inW2(F) ? 0 : 1);                                    // row 27: into the soup (0 gap at the puddle)
+  if (dip > 0) {                                                                           // the tip on the puddle's edge nearest Bek, the reed leaning back to his hands
+    const so = soupAt(), dx = at[0] - so[0], dz = at[1] - so[1], dd = Math.hypot(dx, dz), tip: M3 = [so[0] + dx / dd * 0.3, ROAD.rise + 0.014, so[1] + dz / dd * 0.3];
+    return lerpReed(staff, reedFrom(tip, [dx / dd * 0.9, 0.42, dz / dd * 0.9]), dip); }
+  if (S.inW2(F)) { const g: M3 = [at[0] + 0.15, ROAD.rise + REED.radius + 0.004, at[1] + 0.25]; return { a: g, b: add(g, [REED.length * 0.98, 0, -0.2]) as M3 }; }   // laid on the road for the bowl
+  return staff;
+}
+const lerpReed = (a: ReedState, b: ReedState, t: number): ReedState => ({ a: lerp3(a.a, b.a, t) as M3, b: lerp3(a.b, b.b, t) as M3 });
+const reedGrip = (r: ReedState): M3 => add(r.b, sc(norm(sub(r.a, r.b)), 0.25)) as M3;
+const bekMouth = (F: number): M3 => { const p = bekBase(F), h = headM(p, BEK.size), tc = norm([CAM_FIX[0] - h[0], 0, CAM_FIX[2] - h[2]]); return [h[0] + tc[0] * 0.2, h[1] - 0.13, h[2] + tc[2] * 0.2]; };
+function bekBase(F: number): Pose3 {
+  const at = bekSpot(F), turn = S.inW1(F) ? cheat(towards(at, S.CASTLE.at), 0.6) : BEK_TURN;
+  return stance({ at, turn, weight: 1, open: 0.16, lean: [0, -0.04], handR: [0.42, 0.3, 0.12], handL: [-0.42, 0.3, 0.12],
+    elbowR: dl(turn, 1, -0.2, -0.3), elbowL: dl(turn, -1, -0.2, -0.3), face: { ...BEK.face, blink: blinkAt(F, blinks(17)) } });
+}
+const bekFace = (F: number): Face => {
+  let f: Face = { ...BEK.face, blink: blinkAt(F, blinks(17)) };
+  if (F >= S.B.gasped && F < 150) f = GASP(f);
+  if (F >= 345 && F < 372) f = { ...f, eyes: "moon", lid: 0.3, mouth: "wavy" };            // hungry
+  if (F >= 386 && F < 446) f = LAUGH(f);
+  f = speak(f, F, BEK_WORDS);
+  if (F >= 1395 && F < 1445) f = GASP(f);                                                    // the glide
+  if (F >= 1596 && F < 1612) f = GASP(f);                                                    // row 25 surprised
+  if (F >= 1796 && F < 1812) f = GASP(f);                                                    // row 27 "O O"
+  if (F >= S.W2[0]) f = { ...BEK.face, eyes: "moon", lid: 0.6, mouth: "line", blink: Math.max(blinkAt(F, blinks(17)), F >= 1868 && F < 1884 ? Math.sin(Math.PI * (F - 1868) / 16) : 0) };   // rows 28-29: deadpan, one slow blink
+  return f;
+};
+export const BEK7: Actor7 = { id: "bek", k: BEK.size, style: () => BEK.style, at: bekSpot, pose: bekPose };
+function bekPose(F: number): Pose3 {
+  const k = BEK.size, p = bekBase(F); p.face = bekFace(F);
+  const laugh = ramp(F, 384, 392) * (1 - ramp(F, 438, 448));
+  p.hips = add(p.hips, [0.03 * Math.sin(F * 0.055 + 1), 0.02 * Math.sin(F * 0.09 + 2) + 0.05 * laugh * Math.sin(F * 1.05), 0.025 * Math.sin(F * 0.08)]);   // breathing + weight shift (O35)
+  const pat = S.inW1(F) && !S.inW2(F) ? ramp(F, 1552, 1560) * (1 - ramp(F, 1600, 1610)) : 0;
+  if (pat > 0) { p.hips = add(p.hips, [0, -0.18 * pat, 0]); p.bend = [0.12 * pat * Math.sin(p.turn), 0.12 * pat * Math.cos(p.turn)]; }
+  p.handR = local(p.hips, p.turn, 0.42, 0.3, 0.12); p.handL = local(p.hips, p.turn, -0.42, 0.3, 0.12);
+  const belly = ramp(F, 345, 352) * (1 - ramp(F, 368, 376));
+  if (belly > 0) p.handL = lerp3(p.handL, local(p.hips, p.turn, -0.1 + 0.1 * Math.cos(F * 0.5), 0.55 + 0.08 * Math.sin(F * 0.5), 0.42), belly);
+  if (laugh > 0) { const tm = toD([TAMU_AT[0], 1.0, TAMU_AT[1]]), dir = norm([tm[0] - p.hips[0], 0, tm[2] - p.hips[2]]); p.handL = lerp3(p.handL, add(add(p.hips, sc(dir, 0.9)), [0, 0.8, 0]), laugh); }
+  const b = bowl(F);
+  if (b.holder === "bek") return handsTo(p, k, ...bowlHands(b, p.turn));
+  const r = reed(F);
+  if (pat > 0) {                                                                             // row 25: the left hand pats the castle top, the right keeps the reed
+    const c = S.CASTLE, top: M3 = [c.at[0], floorY(c.at[0], c.at[1]) + c.h * S.castle(F).k + 0.03 * Math.abs(Math.sin(F * 0.5)), c.at[1]];
+    return handsTo(p, k, reedGrip(r), F >= 1558 ? top : null);
+  }
+  if (S.inW2(F)) { p.handR = local(p.hips, p.turn, 0.3, 0.55, 0.3); p.handL = local(p.hips, p.turn, -0.3, 0.55, 0.3); return p; }   // ready for the bowl
+  return handsTo(p, k, reedGrip(r), null);
+}
+
+// ================= the donkey =================
+const DK_HEAD_C7 = Math.PI;               // rows 1-30: faces -z (towards the road and the mound)
+export function donkeyPose7(F: number): DonkeyPose {
+  const fin = S.inW2(F), at = fin ? S.DONKEY_FINAL : S.DONKEY_C7, heading = fin ? -Math.PI / 2 : DK_HEAD_C7, y0 = groundD(at);
+  const hit = F >= S.B.hit && F < 870, sit = fin ? 0 : ramp(F, 1099, 1112);
+  const ears: [number, number] = hit ? [-0.7, -0.75] : [0.12 + 0.08 * Math.sin(F * 0.05), -0.18 + 0.1 * Math.sin(F * 0.037 + 1)];
+  const jolt = F >= S.B.hit && F < S.B.hit + 8 ? -0.25 * Math.sin(Math.PI * (F - S.B.hit) / 8) : 0;
+  const drink = fin ? ramp(F, 1996, 2006) : 0;
+  const roll = F >= 525 && F < 547 ? Math.sin(Math.PI * (F - 525) / 22) : 0;                // row 8: rolls its eyes (+3 f)
+  let blink = blinkAt(F, blinks(7)); if (F >= 818 && F < 828) blink = 0.45;                  // the flat stare
+  if (sit > 0.5 && !fin) blink = Math.max(blink, 0.35); if (drink > 0.5) blink = 0.6;
+  return { at: [m2D(at[0]), y0, m2D(at[1])], heading, sit, ears, tail: 0.25 * Math.sin(F * 0.09), roll,
+    head: { turn: 0.2 * Math.sin(F * 0.013), nod: 0.04 * Math.sin(F * 0.07) + jolt + 0.55 * drink + 0.02 * Math.sin(F * 0.4) * drink }, blink };
+}
+/** the collar: on Haru's shoulders (part of his style) until "flew", an arc to the donkey's head ("hit" +-1 f), then round its neck */
+export function collar(F: number, camD: V3 = CAMD): { C: M3; up: M3 } | null {
+  if (F < S.B.flew || S.inW2(F)) return null;
+  const d = donkeyPose7(F), hd = toM(donkeyHead(d, camD).head);
+  const neck: M3 = [hd[0], hd[1] - 0.24, hd[2] + 0.18];
+  if (F < S.B.hit) { const hp = haruPose(S.B.flew), sh = headM(hp, HARU.size), a: M3 = [sh[0], sh[1] - 0.45, sh[2]];
+    const t = (F - S.B.flew) / (S.B.hit - S.B.flew); return { C: S.arc(a, [hd[0], hd[1] + 0.22, hd[2]], t, 1.4), up: norm([Math.sin(t * 9), 1, Math.cos(t * 7)]) as M3 }; }
+  if (F < S.B.hit + 6) { const t = (F - S.B.hit) / 6; return { C: lerp3([hd[0], hd[1] + 0.22, hd[2]], neck, t) as M3, up: [0, 1, 0] }; }
+  return { C: neck, up: [0.15, 1, 0] };
+}
+/** the tiny plain flag (no emblem): in the donkey's mouth, tossed onto the mound top ("top" +-1 f), knocked off by the glide */
+export function flag(F: number, camD: V3 = CAMD): { base: M3; up: M3 } | null {
+  if (S.inW2(F)) return null;
+  const d = donkeyPose7(F), mz = toM(donkeyHead(d, camD).muzzle);
+  const mAt = S.mound(S.B.top), top: M3 = [mAt.x, ROAD.rise + mAt.ry, 0];
+  if (F < 1062) return { base: [mz[0], mz[1] - 0.03, mz[2]], up: norm([0.4, 0.5, -0.3]) as M3 };
+  if (F < S.B.top) { const t = (F - 1062) / (S.B.top - 1062); return { base: S.arc([mz[0], mz[1], mz[2]], top, t, 0.8), up: norm([Math.sin(t * 6), 1, 0]) as M3 }; }
+  const knock = 1409, mm = S.mound(F);
+  if (F < knock) return { base: [top[0], ROAD.rise + mm.ry - 0.02, 0], up: [0, 1, 0] };
+  const land: M3 = [-4.6, ROAD.rise + 0.012, 2.05];
+  if (F < knock + 14) { const t = (F - knock) / 14; return { base: S.arc([top[0], ROAD.rise + 0.05, 0], land, t, 0.9), up: norm([Math.cos(t * 5), Math.sin(t * 5), 0.3]) as M3 }; }
+  return { base: land, up: [0.99, 0.0, 0.12] };   // lying flat on the sand
+}
+
+export const ACTORS7: Actor7[] = [TAMU7, HARU7, BEK7, ...CROWD7];
+void CREW_AT; void floorD; void BACK_TURN;
+
+/** row 27: the soup puddle sits where the over-poured stream lands (the jug lip at f1790), so the stream always hits it */
+let _soup: XZ | null = null;
+export const soupAt = (): XZ => { if (!_soup) { const l = jugLip(jug(1790)); _soup = [l[0], l[2] - 0.04]; } return _soup; };

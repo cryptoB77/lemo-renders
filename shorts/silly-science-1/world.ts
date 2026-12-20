@@ -9,6 +9,7 @@ import { texBase, texturesReady } from "../../kit/materials";
 import { Ropes, ropeMat, ropeTime } from "../../kit/rope";
 import { applySiteLight } from "../../kit/character/paint";
 import { flatPaint } from "../../kit/painted_wood";
+import * as S7 from "./story";
 import { mountLights, skyUrl, type Lights, type CharacterLight } from "./lights";
 import { buildGround, buildRoad, buildStatue, buildSledge, buildBoard, buildPalm, buildTufts, buildBaskets, buildJug, buildBowl, groundHeight, sandMaterial, buildLeeks, buildPapyrus, buildCloth, buildWater, buildSledgeLoad } from "./set";
 import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, moundAt, ropePoints, CORNER_BASKETS, JUG_AT, BOWL_AT, TAMU_AT, BEK_AT, SEED, BASKET, COILS, CLOTH_BASKET } from "./layout";
@@ -98,6 +99,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
     sandMaterial());                                // the dunes' own sand (reviewer S1: a flat #dcb678 broke the b* band at f1522)
   mound.scale.set(MOUND.rx[0], 0.001, MOUND.rz[0]); mound.position.set(moundAt(0).x, ROAD.rise, 0); mound.castShadow = true; mound.receiveShadow = true; mound.name = "mound"; root.add(mound);
 
+  let berm2Ref: THREE.Object3D | null = null;
   // ---- L0 FOREGROUND (set_spec depth layer L0, 0.6-2.5 m): a dune shoulder and a dense corner,
   //      placed on the sight line of the loop-mark camera so they are CUT BY THE FRAME EDGE. ----
   {
@@ -108,7 +110,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
     const berm2 = new THREE.Mesh(new THREE.SphereGeometry(1.0, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), sandMaterial());
     berm2.scale.set(1.5, 0.48, 1.0); berm2.position.set(-6.07, ROAD.rise - 0.38, -0.60);
     berm2.rotation.y = -0.7; berm2.receiveShadow = true; berm2.castShadow = true; berm2.name = "berm2";
-    root.add(berm2);
+    root.add(berm2); berm2Ref = berm2;
     // a dense corner: coiled rope + baskets + reeds, all within 2-3 m of the lens
     const C = new Ropes();
     C.coil([COILS[1][0], ROAD.rise + 0.02, COILS[1][1]], COILS[1][2], 8, 0.024);
@@ -137,7 +139,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
   const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); chars.position.y = ROAD.rise; root.add(chars);
 
   return {
-    root, L, chars, haul, statue, sledge, mound, wet, caravan,
+    root, L, chars, haul, statue, sledge, mound, wet, caravan, ropeGeo, ropes, jug, bowl,
     load: async () => { await L.load(skyUrl(staticFile)); await texturesReady(); },
     /** everything that depends on the camera or the frame. Returns what the characters read. */
     update: (F: number, cam: THREE.PerspectiveCamera) => {
@@ -167,6 +169,15 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
       scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return;
         m.material = inStatue(m) ? green : ["dunes", "road", "berm", "berm2", "mound"].includes(m.name) ? red : black; });
       scene.background = new THREE.Color("#000000"); scene.environment = null; scene.fog = null;
+    },
+    /** C7 (cast on, film world only): the story's world motion at STORY frame Fs (story.ts). Never called for the set-only still. */
+    story7: (Fs: number) => {
+      haul.position.x = STATUE.at[0] + S7.haulX(Fs);
+      const md = S7.mound(Fs); mound.visible = md.visible; mound.scale.set(md.rx, Math.max(0.02, md.ry), md.rz); mound.position.set(md.x, ROAD.rise, md.z);
+      const wp = S7.wetPatch(Fs); (wet.material as THREE.MeshStandardMaterial).opacity = wp.opacity; wet.scale.set(wp.scale, wp.scale, 1); wet.visible = wp.opacity > 0.005;
+      ropeGeo.children.forEach((c, i) => { c.visible = i === 2 && !S7.inW1(Fs); });   // the C6 thick ropes: drawn per frame by props7; the thin one lies in the set until W1
+      ropes.visible = !S7.roadCleared(Fs); if (berm2Ref) berm2Ref.visible = !S7.roadCleared(Fs);
+      jug.visible = false; bowl.visible = false;                             // carried: props7 draws them where the hands are
     },
     siteLight: (group: THREE.Object3D, e: { character: CharacterLight }) => {
       applySiteLight(group, { color: e.character.color, ambient: e.character.ambient, lamps: [] });

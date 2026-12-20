@@ -1,0 +1,4 @@
+b52e97c1cd17cb6e0edb6d93d8a8ada3ab797936869ba6dac4c7cce4e59f215c  out/c7/set_f0_verify.png
+approved: b52e97c1cd17cb6e0edb6d93d8a8ada3ab797936869ba6dac4c7cce4e59f215c (stills/c5_set_1080x1920.png, C5)
+cef6d7cdce5f7dc54350622f7f99818238174b2fc13d3f15bf95a138828219ae  out/c7/cast_f0_verify.png
+cef6d7cdce5f7dc54350622f7f99818238174b2fc13d3f15bf95a138828219ae  shorts/silly-science-1/stills/c6_cast_f0_1080x1920.png
