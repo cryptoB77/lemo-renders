@@ -1,0 +1,6 @@
+10:import { ShortA, DUR_A } from "./videos/shorts-ai-bubble/ShortA";
+11:import { ShortB, DUR_B } from "./videos/shorts-ai-bubble/ShortB";
+12:import { ShortC, DUR_C } from "./videos/shorts-ai-bubble/ShortC";
+28:  <Composition id="ShortA" component={ShortA} width={1080} height={1920} fps={30} durationInFrames={Math.round(DUR_A * 30)} />
+29:  <Composition id="ShortB" component={ShortB} width={1080} height={1920} fps={30} durationInFrames={Math.round(DUR_B * 30)} />
+30:  <Composition id="ShortC" component={ShortC} width={1080} height={1920} fps={30} durationInFrames={Math.round(DUR_C * 30)} />

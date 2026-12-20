@@ -1,0 +1,57 @@
+{
+ "skill": "geoglobetales-map-shorts",
+ "files": [
+  {
+   "path": "SKILL.md",
+   "bytes": 15974
+  },
+  {
+   "path": "channels/_TEMPLATE.md",
+   "bytes": 712
+  },
+  {
+   "path": "lockstep/geoglobetales-map-shorts.steps.json",
+   "bytes": 7547
+  },
+  {
+   "path": "references/comparison.md",
+   "bytes": 4919
+  },
+  {
+   "path": "references/mixamo-and-assets.md",
+   "bytes": 2409
+  },
+  {
+   "path": "references/reas-prompt.md",
+   "bytes": 6649
+  },
+  {
+   "path": "references/style-guide.md",
+   "bytes": 5757
+  },
+  {
+   "path": "references/test-findings.md",
+   "bytes": 4954
+  },
+  {
+   "path": "tools/handoff.py",
+   "bytes": 8058
+  },
+  {
+   "path": "tools/lockstep.py",
+   "bytes": 7146
+  },
+  {
+   "path": "tools/rulecheck.py",
+   "bytes": 7332
+  },
+  {
+   "path": "tools/setup_env.sh",
+   "bytes": 2491
+  },
+  {
+   "path": "tools/style.json",
+   "bytes": 400
+  }
+ ]
+}

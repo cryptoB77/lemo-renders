@@ -1,0 +1,116 @@
+---
+name: zack-d-films-photoreal-3d-explainer
+description: "Use when the owner asks for a video in the Photoreal 3D Explainer look or names the zack-d-films-photoreal-3d-explainer skill, or pastes a zack-d-films-photoreal-3d-explainer handoff or handback prompt (the look of Zack D. Films) (for ordinary work in a similar look prefer advanced-explainer). Web chat does the gates before and after; Claude Code makes only the video."
+---
+
+# Photoreal 3D Explainer (zack-d-films-photoreal-3d-explainer)
+
+**Look:** Human-scale physical process, then the camera goes inside; calm friend-explaining voice (2.6-2.75 words/s, 78-95 words, 30-35 s).
+**Format:** 9:16, Short, 1080x1920, 28-38 s. **Script:** 75-100 words at 2.5-2.8 words/s (provisional: measured on the library's reference videos; the generated voice is the real clock).
+**Reference channel:** Zack D. Films (youtube.com/@zackdfilms). Study by measuring, never copy.
+**Source:** Video Style Library "05-photoreal-3d-explainer" from the Goretska AI video (https://youtu.be/LM-RnOFuB8Y, 2026-12-17). The guide is a set of measurements and a brief, not an engine. This skill adds our process around it.
+**Overlap with skills we already own:** Closest: advanced-explainer (3D machine explainers) and blender-3d. Keep this one for human-scale-to-micro stories.
+
+## How this skill works (same split as ricks-clips and nvidia-3d-animation)
+1. **Web chat, before (W1-W8):** idea, script, reviewer, production sheet, claims, voice plan, asset list and budget, then ONE paste prompt for Claude Code, built and linted.
+2. **Claude Code, video only (C1-C13):** voice, assets, tests, render, checks, independent reviewer, then `HANDBACK.md`.
+   **Cloud-first (2026-12-20):** run this part in a Claude Code cloud session on the public repo `cryptoB77/lemo-renders` (Opus 5.5; Fable 5.2 only for the set or still, animation and independent reviews); the Mac is the fallback. Follow the skill `cloud-code-handoff`: cloud preflight first, `NODE_USE_ENV_PROXY=1` before Node downloads, state pushed after every gate, an automatic HANDOFF block after every step. Voice, music and images come from the web chat, committed with their sha256. This repo copy has no `refs/` folder (third-party frames): the handoff inlines what the build needs.
+3. **Web chat, after (A1-A7):** QC, cover, package, schedule, upload (only on the owner's go), registers, upgrade review.
+One stage per reply. After each stage show the lockstep table (done / waiting, evidence). Never skip ahead: `python3 -I tools/lockstep.py check RUN GATE` refuses.
+
+## Owner rules (all channels; they beat the guide)
+1. **Nothing attached.** The hand-off prompt has the script, production sheet, claims and style pick inline. Files travel only as the owner drags them in.
+2. **Research yourself**, list sources in the description; never copy another channel's story, characters, frames, voice, sound or title. The guide's study notes mention specific third-party videos: study by measuring, never reproduce. No named third-party channel in our titles.
+3. **Script gate first:** finish the script reviewer (W3R) before any style pick, visual plan or spend. Always wait for each independent reviewer's report before the next stage.
+4. **Style pick per section** through lemo-opuscar (real clips; load the Style and Spine Browser artifact 76a8de10-bdb8-4a0d-9dc2-39f8a0a96cd0; best style per section wins; the spine wins ties). Update the Channel looks register when a look is set.
+5. **Voice:** ElevenLabs `eleven_v4` only. Every generated audio is downloaded and sent to the owner as audio at once.
+6. **Sound:** about -14 LUFS, true peak -1 dBTP. Beat sync on the music's real hits (music-beat-sync, listen). Music as several short cues (music-cue-design), never one long bed. Descriptions say the music is original, made with Suno, when used. Never write "AI voice" in a description.
+7. **Vertical Shorts:** 1080x1920 only; text and key subjects inside 8-80 % of the height; backgrounds may bleed. **Longs:** 4K master allowed; thumbnail text 3 words or fewer; packaging before narration.
+8. **Series from the start** (no one-off videos). Shorts of a long are trailers, with the question title (broad-specific-titles).
+9. **Price every spend in dollars first** and wait for the yes. This style's route is free (code plus ffmpeg). Any optional paid step is priced first and waits for the owner's yes.
+10. **Never publish or upload** without the owner's go. Upload only through YouTube Studio in Claude in Chrome (a new tab, video muted), after the package is complete.
+11. **Whole video watched** before anything is sent; no file goes to the owner before the independent reviewer has finished (unless he asks).
+12. **Handover discipline:** long chats get a handoff; files used more than once are pushed to the repo the same turn (never to a public repo, except cryptoB77/lemo-renders for code renders, which holds no keys and no unreleased narration).
+13. Timestamps above 60 s are written as minutes:seconds.
+
+## Build route
+**Route: Blender (Cycles or Eevee) for the photoreal scenes, three.js only for simple parts.** Workspace CPU is slow: a render over a few minutes goes through cloud-gpu-blender-render (priced first). People can be Mixamo humanoids; materials, HDRIs and props come from Poly Haven (CC0).
+**Mixamo is a first-choice free source for figures in this style** (see `references/mixamo-and-assets.md`).
+
+**Deeper material from the 3D Styles Pack (written for Google Antigravity / Gemini; its tool names are not ours, ignore them):**
+- `references/deep-prompt.md`
+
+## The gates (lockstep/zack-d-films-photoreal-3d-explainer.steps.json)
+| Gate | Where | What |
+|---|---|---|
+| W1 | web | Channel slot, ideal viewer, one-line promise; topic passes the owner's 4-point topic test and the originality/monetization check (originality-opinion-procedure, topic-selection-rules). New series from the start: name, part number, next part. |
+| W2 | web | Style confirmed: read references/style-guide.md and look at refs/; lemo-opuscar style pick per section (real clips, owner votes); write what is measured from the guide and what is NOT copied. |
+| W3 | web | Script written (hook, open loops, payoff; a keyword CTA only if the format has one: loops have none); channel name at the end only; sources for every claim. |
+| W3R | web | Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). (reviewer report file) |
+| W4 | web | Production sheet: shots with time, subject action, camera, on-screen words, audio; text and key subjects inside 8-80 % of the height for vertical; model sheet and palette. |
+| W5 | web | Claims and sources list (fact-checked, weak sources fixed BEFORE the package); copyright and monetization-safety check (music licence, no third-party characters/songs, repetitive-content rule). |
+| W6 | web | Voice (ElevenLabs eleven_v4) and music-cue plan (as many short cues as the story needs, beat sync on the music's real hits); written, nothing generated yet. |
+| W7 | web | ASSET LIST with source and licence (Mixamo, Poly Haven, kie.ai, own) and APPROVED BUDGET in dollars with caps; the owner's yes in his own words. (owner's own words) |
+| W8 | web | Hand-off prompt built with everything inline and linted (tools/handoff.py lint = PASS); owner says go. (owner's own words) |
+| C1 | code | Environment check passed (tools/setup_env.sh prints ENV OK), disk checked before any large render (df). |
+| C2 | code | Hand-off read in full; script measured (rulecheck script); lockstep run initialised. |
+| C3 | code | Voice generated (eleven_v4), downloaded and sent to the owner as audio; real duration measured; script/shot sheet re-timed to the voice. |
+| C4 | code | Assets collected: licences recorded in ASSETS.md; Mixamo files are the owner's downloads (never fetched by an agent); paid calls only after priced and approved. |
+| C5 | code | First-frame test rendered and looked at full size. |
+| C6 | code | Hardest-action test rendered and looked at (the guide's most difficult shot). |
+| C7 | code | Last-frame test rendered and looked at; loop or end card checked if the format needs one. |
+| C8 | code | Full render done in resumable pieces (tracked or foreground, never a detached background job). |
+| C9 | code | tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame). |
+| C10 | code | Sound: music cues on the beat (hook cut, counters, text pops), voice-over-music balance, SFX hit the contact frame. |
+| C11 | code | Whole video watched end to end (frames every 3 s plus the last 12) and a contact sheet viewed; notes written with mm:ss timestamps. |
+| C12 | code | Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. (reviewer report file) |
+| C13 | code | HANDBACK.md written by tools/handoff.py back; video, .srt and cover candidates ready; nothing published. |
+| A1 | web | QC in the new web chat: whole video watched, owner's notes by mm:ss fixed (video-qc-before-send). |
+| A2 | web | Cover or thumbnail made (9:16 cover with crest top centre and text 8-80 %; long thumbnail with 3 words or fewer). |
+| A3 | web | Package: main title + 2-3 fallbacks (broad-specific question title), whole description as one copy block, hashtags, tags, .srt, series, playlist, pinned comment, community post. |
+| A4 | web | Schedule at the middle hour of vidIQ's recommended window (Cairo time); no Short on a long's day. |
+| A5 | web | Upload through YouTube Studio in Claude in Chrome ONLY after the owner's go. (owner's own words) |
+| A6 | web | Registers updated: Channel looks register, style used, assets and costs. |
+| A7 | web | Upgrade review: what failed or surprised, fixed as a class in this skill (propose_skills card). |
+
+Web chat after the render: `init RUN`, then `carry RUN C13 HANDBACK.md` (only with the real HANDBACK.md), then A1-A7. Run: `python3 -I tools/lockstep.py init RUN`, then `check`, `mark RUN GATE --evidence FILE_OR_TEXT`, `preflight`, `table`. `waive` is only for the owner's own words in quotes. Evidence that looks like a file name must be a real, non-empty file.
+
+## Hand-off prompt (gate W8): paste into Claude Code
+Build it with everything inline, then `python3 -I tools/handoff.py lint prompt.txt`. It must contain these blocks:
+```
+Use the zack-d-films-photoreal-3d-explainer skill, CLAUDE CODE part. Your job is ONLY the video: never publish, upload or post anything.
+Nothing is attached. Everything is below.
+Slug: <slug>   Working title: "<title>"   Channel: <channel>   Series: <name, part N, next part>
+Format: 9:16, Short, 1080x1920, 28-38 s
+Voice: <ElevenLabs eleven_v4 voice, id, pace>
+APPROVED BUDGET: <dollar caps per paid step; Claude Code stops at the cap and asks>
+STYLE PICK: <lemo-opuscar pick per section, with the library style names>
+ASSET LIST: <each asset: source, licence, who downloads it (Mixamo files = owner)>
+OWNER GO: "<the owner's own words approving this build, in quotes>"
+LOCKSTEP: first `python3 -I tools/lockstep.py init RUN` then `carry RUN W8 "<the OWNER GO words>"`, then gates C1-C13 in order; show the table after each; the independent reviewer at C12 is a separate agent.
+=== SCRIPT
+<the whole script, one sentence per line>
+=== PRODUCTION SHEET
+<shots with time, action, camera, words on screen, audio>
+=== CLAIMS AND SOURCES
+<claim, source URL, checked>
+```
+No `<placeholders>`, TODO, TBD or [link] may remain. At the end, Claude Code runs `python3 -I tools/handoff.py back ...` and gives the owner the `HANDBACK.md` paste prompt for a NEW web chat.
+
+## Honest limits (read before promising anything)
+- The library guide is a brief plus measurements from a few reference videos. It ships no engine, no assets and no selftest. Quality comes from our tests (C5-C7), not from the guide.
+- Word counts and durations in `tools/style.json` are starting ranges. If the voice or the reference says otherwise, record the owner-approved change in the production sheet.
+- Seedance, Veo and kie.ai results vary: keep takes, price retakes, never promise a result.
+- Anything the guide says about Antigravity, Gemini or its own folders does not apply here.
+- Copyright: original characters, original music, no third-party songs or mascots; film clips are flagged, not dropped (owner rule); real logos are fine.
+
+## Files
+- `references/style-guide.md`: the library guide, verbatim. `refs/`: a sample of study stills (8 per style, resized; the guide may mention more: the full set is in the original zip; mascot-explainer has no stills).
+- `references/mixamo-and-assets.md`: Mixamo, Poly Haven and other free sources, with licence rules.
+- `references/comparison.md`: how this style compares with the skills we already own (read before choosing between them).
+- `lockstep/zack-d-films-photoreal-3d-explainer.steps.json`, `tools/lockstep.py`, `tools/handoff.py`, `tools/rulecheck.py`, `tools/setup_env.sh`, `tools/style.json`.
+- `channels/_TEMPLATE.md`: copy to `channels/<channel>.md` at gate W1.
+- `MANIFEST.json`: file list with sizes.
+
+## Lessons log
+(empty: every mistake class found while using this skill is added here and fixed in the tools, per the upgrade review A7)

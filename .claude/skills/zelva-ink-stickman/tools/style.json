@@ -1,0 +1,34 @@
+{
+ "skill": "zelva-ink-stickman",
+ "display": "Ink Stickman",
+ "kind": "short",
+ "ratio": "9:16",
+ "size": [
+  1080,
+  1920
+ ],
+ "seconds": [
+  15,
+  110
+ ],
+ "words": [
+  0,
+  300
+ ],
+ "wps": [
+  2.0,
+  3.6
+ ],
+ "reference_names": [
+  "Rick's Clips",
+  "Zelva",
+  "Magnates Media",
+  "DoomPerk",
+  "Doom Perk",
+  "Zack D",
+  "Lopia",
+  "GeoGlobeTales",
+  "Miko",
+  "Goretska"
+ ]
+}

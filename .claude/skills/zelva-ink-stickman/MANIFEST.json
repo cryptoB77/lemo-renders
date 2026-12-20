@@ -1,0 +1,77 @@
+{
+ "skill": "zelva-ink-stickman",
+ "files": [
+  {
+   "path": "SKILL.md",
+   "bytes": 13282
+  },
+  {
+   "path": "channels/_TEMPLATE.md",
+   "bytes": 712
+  },
+  {
+   "path": "lockstep/zelva-ink-stickman.steps.json",
+   "bytes": 5391
+  },
+  {
+   "path": "references/approved-example-seedance-prompt.txt",
+   "bytes": 3526
+  },
+  {
+   "path": "references/comparison.md",
+   "bytes": 4919
+  },
+  {
+   "path": "references/deep-guide.md",
+   "bytes": 44497
+  },
+  {
+   "path": "references/deep-pipeline.md",
+   "bytes": 58466
+  },
+  {
+   "path": "references/mixamo-and-assets.md",
+   "bytes": 2409
+  },
+  {
+   "path": "references/prompt-block-crowd.txt",
+   "bytes": 686
+  },
+  {
+   "path": "references/prompt-block-head.txt",
+   "bytes": 1015
+  },
+  {
+   "path": "references/prompt-block-style.txt",
+   "bytes": 1635
+  },
+  {
+   "path": "references/prompt-block-tail.txt",
+   "bytes": 429
+  },
+  {
+   "path": "references/style-guide.md",
+   "bytes": 4535
+  },
+  {
+   "path": "tools/handoff.py",
+   "bytes": 8058
+  },
+  {
+   "path": "tools/lockstep.py",
+   "bytes": 7146
+  },
+  {
+   "path": "tools/rulecheck.py",
+   "bytes": 7332
+  },
+  {
+   "path": "tools/setup_env.sh",
+   "bytes": 2491
+  },
+  {
+   "path": "tools/style.json",
+   "bytes": 381
+  }
+ ]
+}

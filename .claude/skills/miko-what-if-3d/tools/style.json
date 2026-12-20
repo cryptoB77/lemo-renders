@@ -1,0 +1,34 @@
+{
+ "skill": "miko-what-if-3d",
+ "display": "Miko What-If",
+ "kind": "long",
+ "ratio": "16:9",
+ "size": [
+  1920,
+  1080
+ ],
+ "seconds": [
+  480,
+  1100
+ ],
+ "words": [
+  1100,
+  2900
+ ],
+ "wps": [
+  2.4,
+  3.0
+ ],
+ "reference_names": [
+  "Rick's Clips",
+  "Zelva",
+  "Magnates Media",
+  "DoomPerk",
+  "Doom Perk",
+  "Zack D",
+  "Lopia",
+  "GeoGlobeTales",
+  "Miko",
+  "Goretska"
+ ]
+}

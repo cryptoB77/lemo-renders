@@ -1,0 +1,34 @@
+{
+ "skill": "geoglobetales-map-shorts",
+ "display": "GeoGlobeTales Map Shorts",
+ "kind": "short",
+ "ratio": "9:16",
+ "size": [
+  1080,
+  1920
+ ],
+ "seconds": [
+  45,
+  62
+ ],
+ "words": [
+  120,
+  190
+ ],
+ "wps": [
+  2.6,
+  3.2
+ ],
+ "reference_names": [
+  "Rick's Clips",
+  "Zelva",
+  "Magnates Media",
+  "DoomPerk",
+  "Doom Perk",
+  "Zack D",
+  "Lopia",
+  "GeoGlobeTales",
+  "Miko",
+  "Goretska"
+ ]
+}

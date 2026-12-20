@@ -1,0 +1,53 @@
+{
+ "skill": "zack-d-films-photoreal-3d-explainer",
+ "files": [
+  {
+   "path": "SKILL.md",
+   "bytes": 12666
+  },
+  {
+   "path": "channels/_TEMPLATE.md",
+   "bytes": 712
+  },
+  {
+   "path": "lockstep/zack-d-films-photoreal-3d-explainer.steps.json",
+   "bytes": 5408
+  },
+  {
+   "path": "references/comparison.md",
+   "bytes": 4919
+  },
+  {
+   "path": "references/deep-prompt.md",
+   "bytes": 31611
+  },
+  {
+   "path": "references/mixamo-and-assets.md",
+   "bytes": 2409
+  },
+  {
+   "path": "references/style-guide.md",
+   "bytes": 23549
+  },
+  {
+   "path": "tools/handoff.py",
+   "bytes": 8058
+  },
+  {
+   "path": "tools/lockstep.py",
+   "bytes": 7146
+  },
+  {
+   "path": "tools/rulecheck.py",
+   "bytes": 7332
+  },
+  {
+   "path": "tools/setup_env.sh",
+   "bytes": 2491
+  },
+  {
+   "path": "tools/style.json",
+   "bytes": 409
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "skill": "lockopia-painted-3d",
+ "display": "Lockopia Ink-Toon Heists",
+ "kind": "short",
+ "ratio": "9:16",
+ "size": [
+  1080,
+  1920
+ ],
+ "seconds": [
+  50,
+  65
+ ],
+ "words": [
+  130,
+  210
+ ],
+ "wps": [
+  2.8,
+  3.4
+ ],
+ "reference_names": [
+  "Rick's Clips",
+  "Zelva",
+  "Magnates Media",
+  "DoomPerk",
+  "Doom Perk",
+  "Zack D",
+  "Lopia",
+  "GeoGlobeTales",
+  "Miko",
+  "Goretska"
+ ]
+}

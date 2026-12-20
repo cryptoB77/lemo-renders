@@ -1,0 +1,171 @@
+{
+ "skill": "miko-what-if-3d",
+ "gates": [
+  {
+   "id": "W1",
+   "place": "web",
+   "what": "Channel slot, ideal viewer, one-line promise; topic passes the owner's 4-point topic test and the originality/monetization check (originality-opinion-procedure, topic-selection-rules). New series from the start: name, part number, next part."
+  },
+  {
+   "id": "W2",
+   "place": "web",
+   "what": "Style confirmed: read references/style-guide.md and look at refs/; lemo-opuscar style pick per section (real clips, owner votes); write what is measured from the guide and what is NOT copied."
+  },
+  {
+   "id": "W3",
+   "place": "web",
+   "what": "Script written (hook, open loops, payoff; a keyword CTA only if the format has one: loops have none); channel name at the end only; sources for every claim."
+  },
+  {
+   "id": "W3R",
+   "place": "web",
+   "what": "Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan).",
+   "reviewer": true
+  },
+  {
+   "id": "W4",
+   "place": "web",
+   "what": "Production sheet: shots with time, subject action, camera, on-screen words, audio; text and key subjects inside 8-80 % of the height for vertical; model sheet and palette."
+  },
+  {
+   "id": "W5",
+   "place": "web",
+   "what": "Claims and sources list (fact-checked, weak sources fixed BEFORE the package); copyright and monetization-safety check (music licence, no third-party characters/songs, repetitive-content rule)."
+  },
+  {
+   "id": "W6",
+   "place": "web",
+   "what": "Voice (ElevenLabs eleven_v4) and music-cue plan (as many short cues as the story needs, beat sync on the music's real hits); written, nothing generated yet."
+  },
+  {
+   "id": "W7",
+   "place": "web",
+   "what": "ASSET LIST with source and licence (Mixamo, Poly Haven, kie.ai, own) and APPROVED BUDGET in dollars with caps; the owner's yes in his own words. Prices come from references/test-findings.md (measured on the owner's account, never from third-party pages). Quote each spend in dollars as an estimate range; check the balance before and after each paid call and report the real cost.",
+   "owner": true
+  },
+  {
+   "id": "W8",
+   "place": "web",
+   "what": "Hand-off prompt built with everything inline and linted (tools/handoff.py lint = PASS); owner says go.",
+   "owner": true
+  },
+  {
+   "id": "C1",
+   "place": "code",
+   "what": "Environment check passed (tools/setup_env.sh prints ENV OK), disk checked before any large render (df)."
+  },
+  {
+   "id": "C2",
+   "place": "code",
+   "what": "Hand-off read in full; script measured (rulecheck script); lockstep run initialised."
+  },
+  {
+   "id": "C3",
+   "place": "code",
+   "what": "Voice generated (eleven_v4), downloaded and sent to the owner as audio; real duration measured; script/shot sheet re-timed to the voice."
+  },
+  {
+   "id": "C4",
+   "place": "code",
+   "what": "Assets collected: licences recorded in ASSETS.md; Mixamo files are the owner's downloads (never fetched by an agent); paid calls only after priced and approved."
+  },
+  {
+   "id": "C4S",
+   "place": "code",
+   "what": "LOCK: look at the character and set stills (or the first-frame render) on a contact sheet next to the reference still BEFORE any video call. Evidence = the saved sheet file (stills-sheet.jpg). Known faults from references/test-findings.md (stray text, primitive people, cropped heads) fixed or redrawn first."
+  },
+  {
+   "id": "C5",
+   "place": "code",
+   "what": "First-frame test rendered and looked at full size. BLOCK: put the first-frame test next to the reference still. If people are primitive shapes without faces, or a fault listed in references/test-findings.md shows, STOP: no more paid calls and no full render until the owner has seen the frame and said go in his own words. Paid routes: look at the stills BEFORE any video spend."
+  },
+  {
+   "id": "C5G",
+   "place": "code",
+   "what": "LOCK, owner gate: the owner has SEEN the first-frame test and the real cost so far and says go. Evidence = his words in quotes. No further paid call and no full render before this.",
+   "owner": true
+  },
+  {
+   "id": "C6",
+   "place": "code",
+   "what": "Hardest-action test rendered and looked at (the guide's most difficult shot). BLOCK: the hardest-action test must change shot at least every 1.5 s, every character exit and entrance must be visible, no text may be garbled, and the last frame must match the first frame's room. Any fault from references/test-findings.md that reappears stops the run until fixed."
+  },
+  {
+   "id": "C7",
+   "place": "code",
+   "what": "Last-frame test rendered and looked at; loop or end card checked if the format needs one."
+  },
+  {
+   "id": "C8",
+   "place": "code",
+   "what": "Full render done in resumable pieces (tracked or foreground, never a detached background job)."
+  },
+  {
+   "id": "C8S",
+   "place": "code",
+   "what": "LOCK: spend log written (SPEND.md: each paid call, balance before and after, real dollars) and compared with the approved budget from W7. Evidence = the SPEND.md file. Over budget = stop and ask."
+  },
+  {
+   "id": "C9",
+   "place": "code",
+   "what": "tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame)."
+  },
+  {
+   "id": "C10",
+   "place": "code",
+   "what": "Sound: music cues on the beat (hook cut, counters, text pops), voice-over-music balance, SFX hit the contact frame."
+  },
+  {
+   "id": "C11",
+   "place": "code",
+   "what": "Whole video watched end to end (frames every 3 s plus the last 12) and a contact sheet viewed; notes written with mm:ss timestamps."
+  },
+  {
+   "id": "C12",
+   "place": "code",
+   "what": "Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The reviewer scores every checklist item 0-10 against the reference with evidence, lists MUST-FIX defects apart from known limits, and says whether the clip is fit to show as a labelled rough test. The video file goes to the owner only after this report (owner rule), with an honest label.",
+   "reviewer": true
+  },
+  {
+   "id": "C13",
+   "place": "code",
+   "what": "HANDBACK.md written by tools/handoff.py back; video, .srt and cover candidates ready; nothing published."
+  },
+  {
+   "id": "A1",
+   "place": "web",
+   "what": "QC in the new web chat: whole video watched, owner's notes by mm:ss fixed (video-qc-before-send)."
+  },
+  {
+   "id": "A2",
+   "place": "web",
+   "what": "Cover or thumbnail made (9:16 cover with crest top centre and text 8-80 %; long thumbnail with 3 words or fewer)."
+  },
+  {
+   "id": "A3",
+   "place": "web",
+   "what": "Package: main title + 2-3 fallbacks (broad-specific question title), whole description as one copy block, hashtags, tags, .srt, series, playlist, pinned comment, community post."
+  },
+  {
+   "id": "A4",
+   "place": "web",
+   "what": "Schedule at the middle hour of vidIQ's recommended window (Cairo time); no Short on a long's day."
+  },
+  {
+   "id": "A5",
+   "place": "web",
+   "what": "Upload through YouTube Studio in Claude in Chrome ONLY after the owner's go.",
+   "owner": true
+  },
+  {
+   "id": "A6",
+   "place": "web",
+   "what": "Registers updated: Channel looks register, style used, assets and costs."
+  },
+  {
+   "id": "A7",
+   "place": "web",
+   "what": "Upgrade review: what failed or surprised, fixed as a class in this skill (propose_skills card)."
+  }
+ ]
+}

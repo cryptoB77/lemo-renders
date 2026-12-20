@@ -1,0 +1,57 @@
+{
+ "skill": "doomperk-infinite-iq",
+ "files": [
+  {
+   "path": "SKILL.md",
+   "bytes": 15562
+  },
+  {
+   "path": "channels/_TEMPLATE.md",
+   "bytes": 712
+  },
+  {
+   "path": "lockstep/doomperk-infinite-iq.steps.json",
+   "bytes": 7409
+  },
+  {
+   "path": "references/comparison.md",
+   "bytes": 4919
+  },
+  {
+   "path": "references/mixamo-and-assets.md",
+   "bytes": 2409
+  },
+  {
+   "path": "references/reas-prompt.md",
+   "bytes": 6649
+  },
+  {
+   "path": "references/style-guide.md",
+   "bytes": 5786
+  },
+  {
+   "path": "references/test-findings.md",
+   "bytes": 4618
+  },
+  {
+   "path": "tools/handoff.py",
+   "bytes": 8058
+  },
+  {
+   "path": "tools/lockstep.py",
+   "bytes": 7146
+  },
+  {
+   "path": "tools/rulecheck.py",
+   "bytes": 7332
+  },
+  {
+   "path": "tools/setup_env.sh",
+   "bytes": 2491
+  },
+  {
+   "path": "tools/style.json",
+   "bytes": 402
+  }
+ ]
+}
