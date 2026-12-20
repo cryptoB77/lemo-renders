@@ -58,7 +58,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         vec3 lo=vec3(.70,.47,.24),hi=vec3(1.20,.93,.55);
         col=mix(lo,hi,clamp(.18+.82*nl,0.,1.));
         col*=.94+.06*sin(P.x*.95+2.*sin(P.z*.45));
-        if(k==20)col*=mix(1.,.40,wetness(P));
+        if(k==20)col*=mix(1.,.46,wetness(P));
         if(k==24)col*=mix(1.,.62,wetG);
     }
     if(k==25)col=vec3(.86,.78,.64)*(.60+.46*clamp(nl,0.,1.));
@@ -400,6 +400,7 @@ def animate(m, t):
             rope(m, hook, V(hook[0] + 1.6, 0.4 + 2.0 * (1 - drop), 0.0), 0.06)
             rope(m, V(crew_x(n - 1) - 0.85 + 2.5 * drop, 1.4 + 0.8 * sin(pi * drop), 0.0),
                  V(crew_x(0) - 0.85 + 6.0 * drop, 0.2 + 1.0 * (1 - drop), 0.0), 0.1)
+        crowd(m, t, 60, 3.0, 19.0, -3.5, -12.0, -pi / 2, 1 if t >= T_SNAP else 0, 21)
         man(m, t, haru, V(12.5, 0, -4.8), 2.4, nod=0.1,
             hands=[V(11.8, 2.9 + 0.3 * sin(t * 9), -4.6), V(13.2, 2.9 + 0.3 * sin(t * 9 + 1), -4.6)],
             expression="determined" if t < T_SNAP else "surprised")
@@ -411,6 +412,8 @@ def animate(m, t):
             top = 0.8 * r + 0.0
             p = lerp(V(8.5, 0, -7.5), V(mound_c[0] + 0.3, top, 0.2), u)
             plant = sm(35.5, 35.9, t)
+            leave = sm(T_SNAP + 0.3, T_SNAP + 3.0, t)
+            p = lerp(p, V(16.0, 0.0, -9.0), leave)
             donkey(m, t, V(p[0], 0, p[2]), -2.3 + 0.9 * u, head=0.7 * (1 - sm(35.9, 36.4, t)) + 0.2,
                    ears=sm(36.4, 37.0, t), y0=p[1])
             flag(m, V(mound_c[0] + 0.0, top + 0.1 - 0.05 * (1 - plant), 0.5), 1.5 - 0.4 * (1 - plant),
@@ -432,7 +435,7 @@ def animate(m, t):
             spec = tamu if i == 0 else CROWD[i % 3]
             hauler(m, t, spec, x, z, hy, -0.2, t * 2.1 * go + hash01(i), 0.0, "determined" if i else "smile")
         rope(m, hook, V(last - 0.85, 1.3, 0.0), 0.045)
-        crowd(m, t, 8, sx + 13, sx + 22, -2, 3, -pi / 2, 0, 15)
+        crowd(m, t, 45, sx + 12, sx + 26, -9, 3, -pi / 2, 0, 15)
         man(m, t, bek, V(sx + 3.0, 0, 6.0), -1.8 if False else -2.4, nod=0.1, expression="surprised")
 
     # ---------------- 6. macro: dry wave, wet bridges, lab, soup
