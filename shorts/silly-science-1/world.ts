@@ -1,0 +1,147 @@
+// silly-science-1 · THE WORLD: dune ground + haul road + the statue on its sledge + dressing + one light preset + living elements.
+//   const W = mountWorld(scene, gl);  await W.load();   (inside delayRender: the sky HDRI)
+//   every frame:  place the camera;  const e = W.update(F, cam);  W.siteLight(W.chars, e);
+// W.chars is a group on the road, scaled to D_SCALE: the characters (in D) go there at C6.
+import * as THREE from "three";
+import { staticFile } from "remotion";
+import { inkOutline, INK } from "../../kit/ink";
+import { texBase, texturesReady } from "../../kit/materials";
+import { Ropes, ropeMat, ropeTime } from "../../kit/rope";
+import { applySiteLight } from "../../kit/character/paint";
+import { flatPaint } from "../../kit/painted_wood";
+import { mountLights, skyUrl, type Lights, type CharacterLight } from "./lights";
+import { buildGround, buildRoad, buildStatue, buildSledge, buildBoard, buildPalm, buildTufts, buildBaskets, buildJug, buildBowl, groundHeight, sandMaterial } from "./set";
+import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, TAMU_AT, BEK_AT, SEED } from "./layout";
+
+export type World = ReturnType<typeof mountWorld>;
+
+export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
+  texBase(staticFile("tex/"));
+  gl.toneMapping = THREE.NeutralToneMapping;      // painted colours come out painted (ACES greys them)
+  gl.toneMappingExposure = 1.0; gl.localClippingEnabled = true;
+
+  const root = new THREE.Group();
+  const L: Lights = mountLights(scene, gl);
+
+  // ---- L1/L2 ground and road ----
+  root.add(buildGround());
+  root.add(buildRoad());
+
+  // ---- P3/P4 hero: the statue on its sledge, standing on the road ----
+  const haul = new THREE.Group();                       // the sledge + statue move together later (C7)
+  const sledge = buildSledge(); haul.add(sledge);
+  const statue = buildStatue();
+  statue.position.set(0.1, SLEDGE.runner + SLEDGE.deck + 0.10, 0);
+  haul.add(statue);
+  haul.position.set(STATUE.at[0], ROAD.rise, STATUE.at[1]);
+  root.add(haul);
+
+  // ---- P5/P6 the two haul ropes, from the sledge nose forward down the road ----
+  const R = new Ropes();
+  R.coil([-5.2, ROAD.rise + 0.02, 1.1], 0.44, 7, 0.022);                 // L0 foreground coil, cut by the frame edge
+  const ropes = R.mesh(ropeMat("#c9a46a", { pitch: 0.9 }));
+  root.add(ropes);
+  const ropeGeo = new THREE.Group(); ropeGeo.name = "haul-ropes";
+  for (const [dz, rad] of [[-0.62, ROPE_THICK.radius], [0.62, ROPE_THICK.radius]] as [number, number][]) {
+    const a = new THREE.Vector3(-SLEDGE.length / 2 + 0.1, ROAD.rise + SLEDGE.runner * 0.7, dz);
+    const b = new THREE.Vector3(-ROPE_THICK.length * 0.62, ROAD.rise + 0.86, dz * 2.1);
+    const curve = new THREE.CatmullRomCurve3([a, a.clone().lerp(b, 0.33).setY(ROAD.rise + 0.30), a.clone().lerp(b, 0.66).setY(ROAD.rise + 0.26), b]);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, rad, 7, false), ropeMat("#c9a46a", { pitch: 0.9 }));
+    m.castShadow = true; ropeGeo.add(m);
+  }
+  { // P6 the thin rope, lying slack beside the road ready for the second haul
+    const a = new THREE.Vector3(-6.6, ROAD.rise + 0.03, -1.9), b = new THREE.Vector3(-13.2, ROAD.rise + 0.03, -2.6);
+    const curve = new THREE.CatmullRomCurve3([a, a.clone().lerp(b, 0.5).setZ(-2.0), b]);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 30, ROPE_THIN.radius, 6, false), ropeMat("#d8b878", { pitch: 0.9 }));
+    m.castShadow = true; ropeGeo.add(m);
+  }
+  root.add(ropeGeo);
+
+  // ---- L0/L2 dressing ----
+  const board = buildBoard(); board.position.set(BOARD.at[0], groundHeight(BOARD.at[0], BOARD.at[1]), BOARD.at[1]); root.add(board);
+  PALMS.forEach((p, i) => { const g = buildPalm(p.height, p.fronds, SEED + 20 + i); g.position.set(p.at[0], groundHeight(p.at[0], p.at[1]), p.at[1]); root.add(g); });
+  const tufts = buildTufts(); root.add(tufts);
+  const baskets = buildBaskets();
+  // three of the five baskets belong in the foreground dense corner, not scattered down the road
+  [[-3.03, -3.37], [-2.36, -3.42], [-3.81, -1.06]]
+    .forEach(([bx, bz], i) => { const b = baskets.children[i]; if (b) { b.position.set(bx, groundHeight(bx, bz), bz); } });
+  root.add(baskets);
+
+  // the two cool props sit in the set until the cast picks them up at C6
+  const jug = buildJug(); jug.position.set(TAMU_AT[0] + 0.42, ROAD.rise, TAMU_AT[1] - 0.3); root.add(jug);
+  const bowl = buildBowl(); bowl.position.set(BEK_AT[0] - 0.5, ROAD.rise, BEK_AT[1] + 0.25); root.add(bowl);
+
+  // ---- P18 the wet patch Tamu pours (darker, slight sheen) ----
+  const wet = new THREE.Mesh(new THREE.PlaneGeometry(WET.size[0], WET.size[1]),
+    new THREE.MeshStandardMaterial({ color: "#8a6a3e", roughness: 0.42, metalness: 0, transparent: true, opacity: 0.0 }));
+  wet.rotation.x = -Math.PI / 2; wet.position.set(WET.at[0], ROAD.rise + 0.012, WET.at[1]); wet.name = "wet"; root.add(wet);
+
+  // ---- P17 the sand mountain in front of the sledge (grows f780-1140) ----
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: "#dcb678", roughness: 0.95 }));
+  mound.scale.set(1.5, 0.001, 1.0); mound.position.set(MOUND.at[0], ROAD.rise, MOUND.at[1]); mound.castShadow = true; mound.receiveShadow = true; mound.name = "mound"; root.add(mound);
+
+  // ---- L0 FOREGROUND (set_spec depth layer L0, 0.6-2.5 m): a dune shoulder and a dense corner,
+  //      placed on the sight line of the loop-mark camera so they are CUT BY THE FRAME EDGE. ----
+  {
+    const berm = new THREE.Mesh(new THREE.SphereGeometry(1.15, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), sandMaterial());
+    berm.scale.set(1.7, 0.55, 1.05); berm.position.set(-2.56, ROAD.rise - 0.42, -5.60);
+    berm.rotation.y = 0.5; berm.receiveShadow = true; berm.castShadow = true; berm.name = "berm";
+    root.add(berm);
+    const berm2 = new THREE.Mesh(new THREE.SphereGeometry(1.0, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), sandMaterial());
+    berm2.scale.set(1.5, 0.48, 1.0); berm2.position.set(-6.07, ROAD.rise - 0.38, -0.60);
+    berm2.rotation.y = -0.7; berm2.receiveShadow = true; berm2.castShadow = true; berm2.name = "berm2";
+    root.add(berm2);
+    // a dense corner: coiled rope + baskets + reeds, all within 2-3 m of the lens
+    const C = new Ropes();
+    C.coil([-3.22, ROAD.rise + 0.02, -3.77], 0.46, 8, 0.024);
+    C.coil([-2.52, ROAD.rise + 0.02, -3.27], 0.32, 6, 0.020);
+    root.add(C.mesh(ropeMat("#c9a46a", { pitch: 0.9 })));
+  }
+
+  // ---- living world: blown sand streamers off the crests + a far caravan (set_spec 5) ----
+  const streamers: THREE.Mesh[] = [];
+  for (let i = 0; i < 2; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(90, 2.6, 24, 1), new THREE.MeshBasicMaterial({ color: "#f0d9ab", transparent: true, opacity: 0.16 - i * 0.05, depthWrite: false, fog: true }));
+    m.position.set(10, 3.4 + i * 1.6, -46 - i * 22); m.name = "streamer"; streamers.push(m); root.add(m);
+  }
+  const caravan = new THREE.Group(); caravan.name = "caravan";
+  { const dark = flatPaint("#9a7b55", 0.9);
+    for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 0.5), dark); b.position.set(i * 2.1, 0.75, 0); caravan.add(b); } }
+  caravan.position.set(-40, groundHeight(-40, -120) + 0.4, -120); caravan.scale.setScalar(1.6); root.add(caravan);
+
+  // the world has almost no ink lines (look_and_light 5); only the statue silhouette gets a thin far line
+  // NO ink outline on the statue: it drew every internal box edge and made the carving read as stacked crates.
+
+  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.name !== "streamer") m.receiveShadow = true; });
+  scene.add(root);
+
+  // the characters' group: on the road, 1 unit = 1 D
+  const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); chars.position.y = ROAD.rise; root.add(chars);
+
+  return {
+    root, L, chars, haul, statue, sledge, mound, wet, caravan,
+    load: async () => { await L.load(skyUrl(staticFile)); await texturesReady(); },
+    /** everything that depends on the camera or the frame. Returns what the characters read. */
+    update: (F: number, cam: THREE.PerspectiveCamera) => {
+      const t = F / 30;
+      const e = L.frame();
+      L.light.fit(cam, 30, 16); scene.userData.camera = cam;
+      ropeTime.value = t;
+      // living elements
+      streamers.forEach((m, i) => { m.position.x = 10 + ((t * (5.5 + i * 2.5)) % 120) - 60; (m.material as THREE.MeshBasicMaterial).opacity = (0.16 - i * 0.05) * (0.75 + 0.25 * Math.sin(t * 0.7 + i)); });
+      caravan.position.x = -40 + ((t * 1.25) % 150);
+      // the sand mountain grows across its frame window
+      const k = THREE.MathUtils.clamp((F - MOUND.from) / (MOUND.to - MOUND.from), 0, 1);
+      mound.visible = k > 0.01;                      // a zero-height sphere drew a hard crescent on the sand at f0
+      mound.scale.set(1.5 + k * 0.6, Math.max(0.02, k * MOUND.height), 1.0 + k * 0.35);
+      // the wet patch appears when Tamu pours (the first beat)
+      (wet.material as THREE.MeshStandardMaterial).opacity = THREE.MathUtils.clamp((F - 8) / 36, 0, 1) * 0.72;
+      INK.color.set("#4a293b");
+      return { ...e, night: 0 };
+    },
+    siteLight: (group: THREE.Object3D, e: { character: CharacterLight }) => {
+      applySiteLight(group, { color: e.character.color, ambient: e.character.ambient, lamps: [] });
+    },
+  };
+};

@@ -1,0 +1,10 @@
+
+> cartoon-shorts-kit@1.0.0 fetch-assets
+> node scripts/fetch_assets.mjs
+
+ok (already there)  tex/rough_linen_col_1k.jpg
+ok (already there)  tex/rough_linen_nor_1k.jpg
+ok (already there)  tex/rough_linen_rough_1k.jpg
+ok (already there)  sky/kloppenheim_06_puresky_2k.hdr
+ok (already there)  sky/rogland_moonlit_night_2k.hdr
+ok (already there)  sky/spruit_sunrise_2k.hdr

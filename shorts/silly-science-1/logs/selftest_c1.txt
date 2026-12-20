@@ -1,0 +1,13 @@
+| Check | Result | Note |
+|---|---|---|
+| node 18 or newer | PASS | v22.24.0 |
+| npm | PASS | 10.9.9 |
+| ffmpeg | PASS | ffmpeg version 6.1.1-tessus  https://evermeet.cx/ffmpeg/  Co |
+| python module numpy | PASS |  |
+| python module scipy | PASS |  |
+| python module PIL | PASS |  |
+| free disk 5 GB or more | PASS | 35.1 GB free |
+| platform | PASS | Darwin x86_64, 4 cores |
+| skill files match MANIFEST.json | PASS |  |
+| still render | PASS | 60 s with --gl=angle --browser-executable=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome (saved to render.env) |
+VERDICT: OK

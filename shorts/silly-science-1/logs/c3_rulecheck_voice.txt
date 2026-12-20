@@ -1,0 +1,4 @@
+PASS voice length 67.7 s (55-70)
+FAIL words per second 3.12 (3.4-4.0), 211 words
+PASS voice loudness -70.0 LUFS (voice_prep targets -18)
+RESULT: FAIL (1 FAIL, 0 WARN)

@@ -1,0 +1,93 @@
+# RULES - silly-science-1
+Authority order: owner > channel profile > kit. Every note from the owner is a numbered rule.
+Each rule that can be measured becomes a PASS/FAIL check. "Where" says which checker owns it.
+
+## KIT HARD RULES (copied into every RULES.md)
+| # | Rule | Measurable | Where |
+|---|---|---|---|
+| K1 | Characters are 2D cards: face always to camera, body turns only round the vertical axis, never a 3D volume puppet | yes | checks.ts (card/billboard assert, C6) |
+| K2 | Everything sharp; blur only towards the edges and only sometimes | partly | eye, contact sheet C12 |
+| K3 | Varied colour; no sepia cast, no purple or dirty-pink cast on walls and skies | yes | flaw_scan.py colour cast, C9 |
+| K4 | Word-by-word subtitles always on: one white word, black outline, centred at y = 1344 | yes | CHECK-CAP (captions y), C11/C12 |
+| K5 | No on-screen text except signs that belong to the world | yes | TIGHTENED by owner to ZERO on-screen text (D2); CHECK-NOTEXT at C12 |
+| K6 | Music very low; no sound effect that sounds like a voice | n/a this film | music = none (owner rule O16) |
+| K7 | Nothing placed 'in the air' by eye: contacts come from numbers | yes | checks.ts checkContacts (C7) |
+| K8 | Anything laid over a surface sits at least 4 cm above it | yes | checks.ts clear/air (C7) |
+| K9 | Something new at least every 2.5 s (1 fps alike-frame test) | yes | flaw_scan.py alike frames, C9 |
+| K10 | A frame with over 35 % near-white pixels fails | yes | flaw_scan.py near-white, C9 |
+| K11 | At most 10-12 cuts; framings at least 16 frames apart; roll at most 2 deg/frame; still frames at most 8 % | yes | checks.ts checkCamera (C8) |
+| K12 | Study a style by measuring; never copy another channel's script, character, shot, frame, voice or sound | no | originality check (W3, waived to web chat) |
+| K13 | Every mistake becomes a check | process | this file |
+
+## OWNER'S RULES (this handoff, 2026-12-20)
+| # | Rule | Measurable | Where |
+|---|---|---|---|
+| O1 | The voice is ALREADY made and ALREADY sped up 1.2x. Never generate a new take. Never apply atempo again. Run voice_prep.py with speed 1.0 | yes | CHECK-VOICE-SHA (sha256 must equal 528774d9...040be), C3 |
+| O2 | The same audio is used by the other engine in the comparison: it must not change | yes | CHECK-VOICE-SHA re-checked at C11 mux |
+| O3 | Budget cap $0. Voice $0 (already made), Suno 0, Kie 0. ANY spend needs a new yes | yes | spend ledger, every gate |
+| O4 | Insert: animated-svg grains-and-water-bridges cutaway, re-skinned to the desert palette, 4 s MAXIMUM, at about 0:45-0:50 on the words "like a sandcastle", then back to the picture | yes | CHECK-INSERT (<= 4.0 s, anchored on those words), C10 |
+| O5 | The insert is built as a STANDALONE clip and looked at BEFORE it is cut into the film | yes | C10 evidence = standalone clip path |
+| O6 | The last row is the loop: it ends on Tamu pouring again, same subject, centre, size and camera speed as frame 0 | yes | CHECK-LOOP (loop strip: last 12 frames + first 6), C12 |
+| O7 | The production sheet is expanded to ONE ROW PER SENTENCE with anchor words and frames from the REAL word times (voice_prep.py), and shown to the owner BEFORE building | yes | expanded sheet shown after C3 |
+| O8 | Target length 1:08; the voice decides | yes | CHECK-DUR (55-70 s), C3 and C12 |
+| O9 | At C5 STOP and show the set still; wait for the owner's words before animating | process | C5 gate |
+| O10 | If the C5 set still fails the independent reviewer TWICE, stop and tell the owner so he can decide | process | C4/C5 |
+| O11 | At C9 report render cost and measured minutes in ONE LINE before the full render, and note how long the whole build took | process | C9 |
+| O12 | Everything runs in the FOREGROUND; nothing detached | process | every command |
+| O13 | Job is ONLY the video: no title, description, tags, thumbnail text or schedule. Never publish or upload | process | C13 |
+| O14 | Music: none (test film) | yes | CHECK-NOMUSIC (no music track in the mix), C11 |
+| O15 | Channel undecided: this is a test film for an engine comparison, so no channel profile | note | - |
+| O16 | Never show whips, slavery imagery, religious symbols or a real tomb painting | yes | asset/prop review, C4 and C12 |
+| O17 | The narration says "scientists found", never "the Egyptians did this" | yes | CHECK-WORDING (grep script.txt), C2 |
+| O18 | The word "pyramid" does not appear in the film | yes | CHECK-PYRAMID (grep script.txt + any on-screen text), C2 |
+| O19 | A giant STONE STATUE on a wooden sledge, never pyramid stones | yes | set spec review, C4 |
+| O20 | Invented characters only: no real names, no real person, no third-party character | yes | cast.ts review, C6 |
+| O21 | If raw.githubusercontent.com is refused, name the exact host; never a workaround host | process | C3 |
+| O22 | Opus 5 is the model for this build (5.5 not available); say so if the C5 set fails the reviewer twice | note | C5 |
+
+## CHECK LEDGER (rule -> check -> status)
+| Check | Rule(s) | Added | Status now |
+|---|---|---|---|
+| CHECK-PYRAMID | O18 | C2 | PASS (0 occurrences in script.txt) |
+| CHECK-WORDING | O17 | C2 | PASS ("scientists found" present; "the Egyptians did" absent) |
+| CHECK-WORDCOUNT | - | C2 | PASS (211 words, matches handoff) |
+| CHECK-VOICE-SHA | O1, O2 | C3 | PASS (sha256 528774d9...040be matches; mp3 untouched) |
+| CHECK-DUR | O8 | C3 | PASS (67.67 s = 2030 f, inside 55-70) |
+| CHECK-CAMERA (K11) | K11 | C2 (limits wired) | runs on the template shot until C8 |
+| CHECK-CONTACTS (K7,K8) | K7, K8 | C7 | template geometry until C7 |
+| CHECK-INSERT | O4, O5 | C10 | not yet built |
+| CHECK-LOOP | O6 | C12 | not yet built |
+| CHECK-NOMUSIC | O14 | C11 | not yet run |
+| CHECK-NOTEXT | D2, K5 | C12 | not yet run (no signs built, captions only) |
+
+## DEVIATIONS (owner-accepted)
+| # | Rule | Deviation | Owner's words | File |
+|---|---|---|---|---|
+| D1 | words/s band 3.4-4.0 | 3.12 words/s (211 words over 67.67 s); his 55-65 s target also exceeded | "1" (keep the take as is), web chat 2026-12-20 | voice_deviation.md |
+| D2 | kit signage rule (look_and_light 6: 4-8 readable signs) and kit hard rule K5 | NO signs built: zero on-screen text except the word-by-word captions. Spec parts S1-S5 struck; P11 board left blank | "no on-screen text beyond the captions", decided 2026-12-19 | set_spec.md section 2 |
+
+| D3 | set_spec.md section 3 numbers ("every number here goes into layout.ts as a plain number") | Light and material numbers changed during the C4 look pass without a deviation row: statue stone #d9c08a -> #e0cba4 and cracks 0.35 -> 5; fog 22/165 -> 38/210; key strength x4.5, fill x2.45; groundCol #c79a5e -> #6e4a62 (plum bounce); painted sky top #3f93e0 -> #7fb2dc; sand albedo raised to #f4e0b8; road cooled to #cfc0a6 | NOT yet shown to the owner - raised by the C4 round-2 reviewer (fault N4). Flagged to him at C5 | c4_review_round2.md |
+
+## CARRIED WORK from the C4 reviews (round 2 passed with conditions)
+BLOCKING - must close before the full render at C9:
+| # | Item | Why | Owner gate |
+|---|---|---|---|
+| CB1 | Shadow colour. Lit-minus-shadow b* must land inside +2..+12 on BOTH sand and statue (measured +17..+27.7 and +33.8) and a* must be clearly positive in shade (measured ~0 and -1.2). look_and_light 4 "coloured shadows, never grey" | The plum #4a293b is still not on screen; the fix moved the number across the band, not into it | before C9 |
+| CB2 | Haul direction. The ropes leave the sledge toward -x; layout.ts defines +x as "towards the temple" and MOUND.at is [2.8, 0], so the sand mountain grows ahead while the ropes haul backwards | Contradiction must be settled before C7 rigs the haul | before C7 |
+
+SHOULD-FIX (not blocking):
+| CS1 | Rope sag that reads, varying diameter, terminated near end, and the specced lashed sledge corners (P4) | C7 |
+| CS2 | The teal jug sits on the rope line (visual tangent); a reed tuft grows through the right-hand basket | C6/C7 |
+| CS3 | Open a real arm/torso gap on the statue (currently 0.01 m) and restore the specced 14 deg lean (built at 7.7 deg) | C6 |
+| CS4 | Fog to the specced 22/165; the right-hand dune bank is still L* 47 against foreground L* 79 | C8 |
+| CS5 | Palms into shot; add footprints and sledge ruts; more dense corners (2 of the 4-6 built) | C8 |
+| CS6 | Write D3's changed numbers into the spec, or restore them | C5 |
+
+REVIEWER'S CONDITION on the lower-frame colour (accepted as deferred, measured and owned):
+- at C6, after the cast is in, re-measure the lower-60 % crop: require <= 80 % orange-brown and >= 8 % green (it is 91.5 % / 3.0 % now)
+- at C8, measure EACH close-shot framing (the two 74 deg shots) as its own full frame against spec section 6
+- a miss is a set-dressing problem, not a grade problem
+
+Note on O7/O1: pause trimming was disabled (--cut 999) so the approved 67.76 s timing is
+preserved. Default prep cut 29 pauses down to 59.75 s, which would have changed the audio
+shared with the other engine (O2). Trimmed variant kept as voice_en_pausetrimmed.wav.

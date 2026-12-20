@@ -1,0 +1,43 @@
+C3 WORD TIMES - silly-science-1 (route B, owner-supplied)   2026-12-20
+
+SOURCE
+  https://raw.githubusercontent.com/cryptoB77/lemo-renders/main/story/silly-science-1/words_en.json
+  8552 bytes
+  sha256 wanted 5075c2c9afaedf4d938e49ecd62f99009a05e27b5f11864baa8d06b1651d5e9a
+  sha256 got    5075c2c9afaedf4d938e49ecd62f99009a05e27b5f11864baa8d06b1651d5e9a   MATCH
+  format [{"w","a","b"}], 211 entries, all keys present, seconds on the ORIGINAL 67.7333 s voice
+
+OFFSET USED
+  head trim = 0.0600 s   <-- subtracted from every a and b, clamped at 0
+  tail trim = 0.0000 s
+  total trimmed by prep = 0.0600 s (raw 67.7333 s -> fit 67.6733 s)
+  Measured by replaying voice_prep.py's own code path (read_audio -> -18 LUFS gain ->
+  trim_pauses with --sil-db -38 --cut 999). voice_prep.py prints only raw and fit totals,
+  not the head trim on its own, so it was recomputed from the same functions.
+
+  NOTE: the owner's handoff estimated "about 0.09 s in total". The measured figure is
+  0.0600 s, all of it at the head, none at the tail. His instruction was to use "whatever
+  voice_prep.py reports", so 0.0600 s was used. Both of his verification checks still pass.
+
+VERIFICATION AFTER THE SHIFT
+  entries                    211 (expected 211)                        PASS
+  word 1                     'Tamu'   a = 0.0000 s (expect about 0.0)   PASS
+  last word                  'first.' b = 67.3600 s (expect about 67.3) PASS
+  last word inside file      67.3600 <= 67.6733                         PASS
+  monotonic a<=b, b ordered  True                                       PASS
+  order and spelling         unchanged vs the download                  PASS
+  last word frame            2021 of 2030 at 30 fps
+
+  script.txt token comparison: 211 vs 211, 13 positions differ in PUNCTUATION / CASE only
+  (gasped! vs gasped. | "Water vs Water | soup?" vs soup? | plan: vs plan. | more vs More |
+  "And vs And | then, vs then | engineering!" vs engineering! | sunset, in, together, water,
+  lose a comma). No word order or word identity differs. Left as downloaded per the owner's
+  "do not change the order or the spelling". Captions render from this file.
+
+RULECHECK VOICE (unchanged - the audio was not touched by this step)
+  PASS voice length 67.7 s (55-70)
+  FAIL words per second 3.12 (3.4-4.0), 211 words   <-- owner-accepted deviation D1
+  PASS voice loudness -70.0 LUFS (rulecheck bug: reports first ebur128 frame, see A7 note)
+  RESULT: FAIL (1 FAIL, 0 WARN)
+  The single FAIL is covered by deviation D1 (voice_deviation.md): owner said "1" (keep the
+  take as is), web chat 2026-12-20, and instructed that C3 be closed on that basis.
