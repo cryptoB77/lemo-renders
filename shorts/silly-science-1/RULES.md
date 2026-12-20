@@ -59,6 +59,7 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | CHECK-LOOP | O6 | C12 | not yet built |
 | CHECK-NOMUSIC | O14 | C11 | not yet run |
 | CHECK-NOTEXT | D2, K5 | C12 | not yet run (no signs built, captions only) |
+| CHECK-HAUL | CB2, K8 | CB2 (cloud) | PASS: one haul direction (-x); mound 5 cm ahead of the nose, <= 1.35 m; rope-to-mound air >= 20 cm (>= 4) |
 
 ## DEVIATIONS (owner-accepted)
 | # | Rule | Deviation | Owner's words | File |
@@ -66,14 +67,14 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | D1 | words/s band 3.4-4.0 | 3.12 words/s (211 words over 67.67 s); his 55-65 s target also exceeded | "1" (keep the take as is), web chat 2026-12-20 | voice_deviation.md |
 | D2 | kit signage rule (look_and_light 6: 4-8 readable signs) and kit hard rule K5 | NO signs built: zero on-screen text except the word-by-word captions. Spec parts S1-S5 struck; P11 board left blank | "no on-screen text beyond the captions", decided 2026-12-19 | set_spec.md section 2 |
 
-| D3 | set_spec.md section 3 numbers ("every number here goes into layout.ts as a plain number") | Light and material numbers changed during the C4 look pass without a deviation row: statue stone #d9c08a -> #e0cba4 and cracks 0.35 -> 5; fog 22/165 -> 38/210; key strength x4.5, fill x2.45; groundCol #c79a5e -> #6e4a62 (plum bounce); painted sky top #3f93e0 -> #7fb2dc; sand albedo raised to #f4e0b8; road cooled to #cfc0a6 | NOT yet shown to the owner - raised by the C4 round-2 reviewer (fault N4). Flagged to him at C5 | c4_review_round2.md |
+| D3 (owner: KEEP, 2026-12-20, "choose what right based on what you said"; only ground-bounce and shadow colour may be re-tuned for CB1) | set_spec.md section 3 numbers ("every number here goes into layout.ts as a plain number") | Light and material numbers changed during the C4 look pass without a deviation row: statue stone #d9c08a -> #e0cba4 and cracks 0.35 -> 5; fog 22/165 -> 38/210; key strength x4.5, fill x2.45; groundCol #c79a5e -> #6e4a62 (plum bounce); painted sky top #3f93e0 -> #7fb2dc; sand albedo raised to #f4e0b8; road cooled to #cfc0a6 | NOT yet shown to the owner - raised by the C4 round-2 reviewer (fault N4). Flagged to him at C5 | c4_review_round2.md |
 
 ## CARRIED WORK from the C4 reviews (round 2 passed with conditions)
 BLOCKING - must close before the full render at C9:
 | # | Item | Why | Owner gate |
 |---|---|---|---|
 | CB1 | Shadow colour. Lit-minus-shadow b* must land inside +2..+12 on BOTH sand and statue (measured +17..+27.7 and +33.8) and a* must be clearly positive in shade (measured ~0 and -1.2). look_and_light 4 "coloured shadows, never grey" | The plum #4a293b is still not on screen; the fix moved the number across the band, not into it | before C9 |
-| CB2 | Haul direction. The ropes leave the sledge toward -x; layout.ts defines +x as "towards the temple" and MOUND.at is [2.8, 0], so the sand mountain grows ahead while the ropes haul backwards | Contradiction must be settled before C7 rigs the haul | before C7 |
+| CB2 | **CLOSED 2026-12-20 (cloud)**: the temple is at -x. Ropes (already -x), statue face (-x), Tamu (-2.9) and the wet patch (moved to x -3.25, ahead of the nose) and the mound (moved ahead of the nose at -x; now a unit hemisphere scaled to max 1.35 m - it grew to 2.0 m before) all point one way. CHECK-HAUL PASS in logs/cb2_checks.txt. Was: Haul direction. The ropes leave the sledge toward -x; layout.ts defines +x as "towards the temple" and MOUND.at is [2.8, 0], so the sand mountain grows ahead while the ropes haul backwards | Contradiction must be settled before C7 rigs the haul | before C7 |
 
 SHOULD-FIX (not blocking):
 | CS1 | Rope sag that reads, varying diameter, terminated near end, and the specced lashed sledge corners (P4) | C7 |

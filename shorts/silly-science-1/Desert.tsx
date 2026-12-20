@@ -9,9 +9,10 @@ import * as THREE from "three";
 import { mountWorld } from "./world";
 import { desertCam, WIDTH, HEIGHT } from "./layout";
 
-export type DesertProps = { captions?: boolean };
+export type DesertProps = { captions?: boolean; debug?: "none" | "keyoff" | "mask" };
+// debug is a MEASUREMENT aid only (CB1): "keyoff" = sun off, every surface as it looks in shadow; "mask" = flat ids (sand red, statue green)
 
-const Inner: React.FC = () => {
+const Inner: React.FC<{ debug: NonNullable<DesertProps["debug"]> }> = ({ debug }) => {
   const F = useCurrentFrame();
   const { camera, scene, gl, advance } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const W = useMemo(() => mountWorld(scene, gl), [scene, gl]);
@@ -27,15 +28,17 @@ const Inner: React.FC = () => {
   cam.fov = s.fov; cam.near = 0.05; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 
   W.update(F, cam);
+  if (debug !== "none") W.debugMode(debug);
   return null;
 };
 
-export const Desert: React.FC<DesertProps> = () => (
+export const Desert: React.FC<DesertProps> = ({ debug = "none" }) => (
   <AbsoluteFill style={{ backgroundColor: "#cfe3f2" }}>
     <ThreeCanvas width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 50, near: 0.05, far: 2500 }}>
-      <Inner />
+      <Inner debug={debug} />
     </ThreeCanvas>
     {/* very soft vignette, corner/centre ~0.95 (look_and_light 4) */}
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 48%, rgba(0,0,0,0) 64%, rgba(74,41,59,0.17) 100%)", pointerEvents: "none" }} />
+    {debug === "none" &&
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 48%, rgba(0,0,0,0) 64%, rgba(74,41,59,0.17) 100%)", pointerEvents: "none" }} />}
   </AbsoluteFill>
 );

@@ -5,7 +5,8 @@
 // CONTACT CHECKS: the cast does not exist until C6, so checkContacts returns at C7 with feet, hands and air.
 import { readFileSync } from "fs";
 import { checkCamera } from "../../checkers/camera_check";
-import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H } from "./layout";
+import * as THREE from "three";
+import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H, HAUL, MOUND, moundAt, ropePoints, ROPE_THICK, ROAD, SLEDGE, STATUE_FACES, TAMU_AT, WET } from "./layout";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log(`checks.ts: measures the silly-science-1 shot without rendering it.
@@ -92,6 +93,39 @@ rline("CHECK-FRAMING (O6)", Math.abs(f0 - LOOP.subjectH) <= 0.10,
 // look_and_light 6: one hero object, 2-4 x the character in its shot
 const heroX = STATUE.height / CHAR_H;
 rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${heroX.toFixed(2)} x a ${CHAR_H} m character (2-4 x)`);
+
+
+// CB2 (C4 reviewer N1): ONE haul direction for the whole set. The ropes, the statue's face, the pour and the mound all
+// point the same way (HAUL.dir), and the growing mound never touches a rope (>= 4 cm air, kit rule K8) or the sledge.
+{
+  const sides = [-1, 1].map((sd) => ropePoints(sd));
+  const ropeDir = sides.every((p) => Math.sign(p[3][0] - p[0][0]) === HAUL.dir);
+  const noseOK = sides.every((p) => Math.abs(p[0][0] - HAUL.nose) <= 0.15);
+  const faceOK = STATUE_FACES === HAUL.dir;
+  const pourOK = Math.sign(TAMU_AT[0] - HAUL.nose) === HAUL.dir && Math.sign(WET.at[0] - HAUL.nose) === HAUL.dir;
+  let minAir = Infinity, airF = 0, backGap = Infinity, tallest = 0;
+  for (let F = MOUND.from; F <= MOUND.to + 30; F += 5) {
+    const m = moundAt(F); if (m.k <= 0) continue;
+    tallest = Math.max(tallest, m.ry);
+    backGap = Math.min(backGap, HAUL.dir * (m.x - HAUL.dir * m.rx - HAUL.nose));    // mound's back edge ahead of the nose
+    for (const p of sides) {
+      const c = new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q)));
+      for (let i = 0; i <= 200; i++) {
+        const v = c.getPoint(i / 200);
+        // air between the rope surface and the mound surface along the ray from the mound centre (ellipsoid, metres)
+        const dx = v.x - m.x, dy = v.y - ROAD.rise, dz = v.z - m.z;
+        const q = Math.hypot(dx / m.rx, Math.max(dy, 0) / Math.max(m.ry, 1e-3), dz / m.rz);
+        const r = Math.hypot(dx, Math.max(dy, 0), dz);
+        const air = r - r / q - ROPE_THICK.radius;
+        if (air < minAir) { minAir = air; airF = F; }
+      }
+    }
+  }
+  rline("CHECK-HAUL (CB2)", ropeDir && noseOK && faceOK && pourOK && minAir >= 0.04 && backGap >= 0 && tallest <= MOUND.height + 1e-6,
+    `haul dir ${HAUL.dir > 0 ? "+x" : "-x"}: ropes ${ropeDir ? "towards it" : "AGAINST it"}, tied at the nose ${noseOK ? "yes" : "NO"}, statue faces it ${faceOK ? "yes" : "NO"}, ` +
+    `pour + wet patch ahead of the nose ${pourOK ? "yes" : "NO"}; mound ahead of the nose by ${backGap.toFixed(2)} m (>= 0), ` +
+    `tallest ${tallest.toFixed(2)} m (<= ${MOUND.height}), least rope-to-mound air ${(minAir * 100).toFixed(1)} cm at f${airF} (>= 4 cm)`);
+}
 
 console.log(["CAMERA", ...cam.lines, "", "RULES", ...RL, "",
   "CONTACTS: deferred to C7 (no cast built yet - feet, hands and air are measured there)", "",

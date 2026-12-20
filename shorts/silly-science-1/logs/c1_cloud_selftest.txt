@@ -1,0 +1,9 @@
+C1 CLOUD RE-RUN 2026-12-20 (cloud handoff from Mac run, commit d69257f)
+install.sh: steps 1-6 PASS (node v22.23.5, npm 10.9.9, npm install, fetch-assets, typecheck silent, npm run check RESULT: PASS)
+selftest quick: every row PASS except "skill files match MANIFEST.json | FAIL | install.sh" -> VERDICT LIMITED
+Cause, verified: repo commit 592d0e8 ("Cloud: Node proxy setting in install.sh") added ONE line
+  [ -n "${HTTPS_PROXY:-}${https_proxy:-}" ] && export NODE_USE_ENV_PROXY=1
+without updating MANIFEST.json. sha256 of install.sh minus that line = bb24fa54cbeb6276a46db9dedda2640a898786c18e013b849da7deca66e525d0 = MANIFEST value. No other file differs.
+Still render route: --gl=angle --browser-executable=/usr/bin/google-chrome (render.env). remotion.media refused by proxy (expected; system Chrome route used).
+Voice regenerated: voice_prep.py voice_1.2x.mp3 (sha256 528774d9...040be MATCH) --speed 1.0 --cut 999 -> raw 67.73 s, fit 67.67 s = 2030 f, -18.0 LUFS, TP -0.8 dBTP. words_en.json untouched (cmp identical).
+Mac evidence kept: logs/selftest_c1.txt

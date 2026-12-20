@@ -1,0 +1,14 @@
+| Check | Result | Note |
+|---|---|---|
+| node 18 or newer | PASS | v22.23.5 |
+| npm | PASS | 10.9.9
+(node:740) [UNDICI-EHPA |
+| ffmpeg | PASS | ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FF |
+| python module numpy | PASS |  |
+| python module scipy | PASS |  |
+| python module PIL | PASS |  |
+| free disk 5 GB or more | PASS | 62.9 GB free |
+| platform | PASS | Linux x86_64, 4 cores |
+| skill files match MANIFEST.json | FAIL | install.sh |
+| still render | PASS | 21 s with --gl=angle --browser-executable=/usr/bin/google-chrome (saved to render.env) |
+VERDICT: LIMITED (skill files match MANIFEST.json)

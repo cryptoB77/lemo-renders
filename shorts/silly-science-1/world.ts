@@ -11,7 +11,7 @@ import { applySiteLight } from "../../kit/character/paint";
 import { flatPaint } from "../../kit/painted_wood";
 import { mountLights, skyUrl, type Lights, type CharacterLight } from "./lights";
 import { buildGround, buildRoad, buildStatue, buildSledge, buildBoard, buildPalm, buildTufts, buildBaskets, buildJug, buildBowl, groundHeight, sandMaterial } from "./set";
-import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, TAMU_AT, BEK_AT, SEED } from "./layout";
+import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, moundAt, ropePoints, TAMU_AT, BEK_AT, SEED } from "./layout";
 
 export type World = ReturnType<typeof mountWorld>;
 
@@ -36,17 +36,15 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   haul.position.set(STATUE.at[0], ROAD.rise, STATUE.at[1]);
   root.add(haul);
 
-  // ---- P5/P6 the two haul ropes, from the sledge nose forward down the road ----
+  // ---- P5/P6 the two haul ropes, from the runner noses forward (-x) down the road ----
   const R = new Ropes();
   R.coil([-5.2, ROAD.rise + 0.02, 1.1], 0.44, 7, 0.022);                 // L0 foreground coil, cut by the frame edge
   const ropes = R.mesh(ropeMat("#c9a46a", { pitch: 0.9 }));
   root.add(ropes);
   const ropeGeo = new THREE.Group(); ropeGeo.name = "haul-ropes";
-  for (const [dz, rad] of [[-0.62, ROPE_THICK.radius], [0.62, ROPE_THICK.radius]] as [number, number][]) {
-    const a = new THREE.Vector3(-SLEDGE.length / 2 + 0.1, ROAD.rise + SLEDGE.runner * 0.7, dz);
-    const b = new THREE.Vector3(-ROPE_THICK.length * 0.62, ROAD.rise + 0.86, dz * 2.1);
-    const curve = new THREE.CatmullRomCurve3([a, a.clone().lerp(b, 0.33).setY(ROAD.rise + 0.30), a.clone().lerp(b, 0.66).setY(ROAD.rise + 0.26), b]);
-    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, rad, 7, false), ropeMat("#c9a46a", { pitch: 0.9 }));
+  for (const side of [-1, 1]) {                     // CB2: the V comes from layout.ropePoints (towards -x, the temple)
+    const curve = new THREE.CatmullRomCurve3(ropePoints(side).map((p) => new THREE.Vector3(...p)));
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, ROPE_THICK.radius, 7, false), ropeMat("#c9a46a", { pitch: 0.9 }));
     m.castShadow = true; ropeGeo.add(m);
   }
   { // P6 the thin rope, lying slack beside the road ready for the second haul
@@ -77,9 +75,10 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   wet.rotation.x = -Math.PI / 2; wet.position.set(WET.at[0], ROAD.rise + 0.012, WET.at[1]); wet.name = "wet"; root.add(wet);
 
   // ---- P17 the sand mountain in front of the sledge (grows f780-1140) ----
-  const mound = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+  // a UNIT hemisphere scaled to (rx, ry, rz) from layout.moundAt: the old radius-1.5 sphere grew to 2.0 m, not 1.35 m
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: "#dcb678", roughness: 0.95 }));
-  mound.scale.set(1.5, 0.001, 1.0); mound.position.set(MOUND.at[0], ROAD.rise, MOUND.at[1]); mound.castShadow = true; mound.receiveShadow = true; mound.name = "mound"; root.add(mound);
+  mound.scale.set(MOUND.rx[0], 0.001, MOUND.rz[0]); mound.position.set(moundAt(0).x, ROAD.rise, 0); mound.castShadow = true; mound.receiveShadow = true; mound.name = "mound"; root.add(mound);
 
   // ---- L0 FOREGROUND (set_spec depth layer L0, 0.6-2.5 m): a dune shoulder and a dense corner,
   //      placed on the sight line of the loop-mark camera so they are CUT BY THE FRAME EDGE. ----
@@ -132,13 +131,24 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
       streamers.forEach((m, i) => { m.position.x = 10 + ((t * (5.5 + i * 2.5)) % 120) - 60; (m.material as THREE.MeshBasicMaterial).opacity = (0.16 - i * 0.05) * (0.75 + 0.25 * Math.sin(t * 0.7 + i)); });
       caravan.position.x = -40 + ((t * 1.25) % 150);
       // the sand mountain grows across its frame window
-      const k = THREE.MathUtils.clamp((F - MOUND.from) / (MOUND.to - MOUND.from), 0, 1);
-      mound.visible = k > 0.01;                      // a zero-height sphere drew a hard crescent on the sand at f0
-      mound.scale.set(1.5 + k * 0.6, Math.max(0.02, k * MOUND.height), 1.0 + k * 0.35);
+      const md = moundAt(F);
+      mound.visible = md.k > 0.01;                   // a zero-height sphere drew a hard crescent on the sand at f0
+      mound.scale.set(md.rx, Math.max(0.02, md.ry), md.rz); mound.position.set(md.x, ROAD.rise, md.z);
       // the wet patch appears when Tamu pours (the first beat)
       (wet.material as THREE.MeshStandardMaterial).opacity = THREE.MathUtils.clamp((F - 8) / 36, 0, 1) * 0.72;
       INK.color.set("#4a293b");
       return { ...e, night: 0 };
+    },
+    /** CB1 measurement aid, never used in the film: "keyoff" turns the sun off (the true shadow colour of every surface);
+     *  "mask" paints flat ids with no light or fog (sand/road/berms/mound red, statue green, all else black). */
+    debugMode: (mode: "keyoff" | "mask") => {
+      if (mode === "keyoff") { L.light.sun.intensity = 0; return; }
+      if (scene.userData.masked) return; scene.userData.masked = true;
+      const red = new THREE.MeshBasicMaterial({ color: "#ff0000", fog: false }), green = new THREE.MeshBasicMaterial({ color: "#00ff00", fog: false }), black = new THREE.MeshBasicMaterial({ color: "#000000", fog: false });
+      const inStatue = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === "statue") return true; return false; };
+      scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return;
+        m.material = inStatue(m) ? green : ["dunes", "road", "berm", "berm2", "mound"].includes(m.name) ? red : black; });
+      scene.background = new THREE.Color("#000000"); scene.environment = null; scene.fog = null;
     },
     siteLight: (group: THREE.Object3D, e: { character: CharacterLight }) => {
       applySiteLight(group, { color: e.character.color, ambient: e.character.ambient, lamps: [] });

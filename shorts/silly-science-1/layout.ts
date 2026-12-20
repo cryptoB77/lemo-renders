@@ -1,6 +1,8 @@
 // silly-science-1 · LAYOUT: everything about WHERE and WHEN, as plain numbers and pure functions (no three.js, no browser).
 // The scene reads it to place things; checks.ts reads the SAME numbers to measure the shot without rendering it.
-// Units: metres. x = along the haul road towards the temple (+x), y = up from the sand, z = across the road.
+// Units: metres. x = along the haul road, y = up from the sand, z = across the road.
+// HAUL DIRECTION (CB2, 2026-12-20): the temple is at -x. The sledge travels towards -x: the statue faces -x, the ropes
+// leave the runner noses towards -x, Tamu pours at the nose (-x) and the sand mountain piles up ahead of the nose (-x).
 // Characters work in D (head width): 1 D = D_SCALE m. Every number here comes from set_spec.md.
 
 export const FPS = 30, FRAMES = 2030, WIDTH = 1080, HEIGHT = 1920;
@@ -41,10 +43,30 @@ export const PALMS: { at: [number, number]; height: number; fronds: number }[] =
 export const TUFTS = 14;
 /** P14 baskets */
 export const BASKETS: [number, number][] = [[-3.4, 2.2], [-3.9, 2.6], [-2.9, 2.9], [5.2, -2.6], [5.8, -2.2]];
-/** P17 the sand mountain that grows in front of the sledge (26-38 s = f780-1140) */
-export const MOUND = { from: 780, to: 1140, height: 1.35, at: [2.8, 0] as [number, number] };
-/** P18 the wet patch Tamu pours */
-export const WET = { size: [1.8, 2.4] as [number, number], at: [-2.2, 0.4] as [number, number] };
+/** the statue's face is built at local -x (set.ts: brow, nose, eyes at x -0.11..-0.13): it faces -x */
+export const STATUE_FACES = -1;
+/** the haul: dir -1 = towards -x (the temple). nose = x of the sledge's leading end. */
+export const HAUL = { dir: -1 as const, nose: -SLEDGE.length / 2 };
+/** P17 the sand mountain that grows in front of the sledge (26-38 s = f780-1140). Its back edge stays `gap` m ahead of
+ *  the nose, it is never taller than `height` (set_spec P17: 0-1.35 m) and never wider than the gap between the ropes. */
+export const MOUND = { from: 780, to: 1140, height: 1.35, rx: [0.5, 1.5] as [number, number], rz: [0.4, 0.7] as [number, number], gap: 0.05 };
+/** the mound at frame F: centre x, half-length rx (along x), height ry, half-width rz. Pure function of F. */
+export const moundAt = (F: number) => {
+  const k = Math.min(1, Math.max(0, (F - MOUND.from) / (MOUND.to - MOUND.from)));
+  const rx = MOUND.rx[0] + (MOUND.rx[1] - MOUND.rx[0]) * k, rz = MOUND.rz[0] + (MOUND.rz[1] - MOUND.rz[0]) * k;
+  return { k, x: HAUL.nose + HAUL.dir * (MOUND.gap + rx), z: 0, rx, ry: k * MOUND.height, rz };
+};
+/** P5 the two thick haul ropes: tied to the two runner noses, splayed into a V towards the haulers (so the mound
+ *  piles up BETWEEN them). Four control points of a Catmull-Rom curve, in world metres. side = -1 | +1. */
+export const ropePoints = (side: number): [number, number, number][] => {
+  const zA = side * (SLEDGE.width / 2 - 0.18), zB = zA * 2.1;          // runner centre line -> splayed 2.1x at the far end
+  const a: [number, number, number] = [HAUL.nose - HAUL.dir * 0.1, ROAD.rise + SLEDGE.runner * 0.7, zA];
+  const b: [number, number, number] = [HAUL.dir * ROPE_THICK.length * 0.62, ROAD.rise + 0.86, zB];
+  const lerp = (t: number, y: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, y, a[2] + (b[2] - a[2]) * t];
+  return [a, lerp(0.33, ROAD.rise + 0.30), lerp(0.66, ROAD.rise + 0.26), b];
+};
+/** P18 the wet patch Tamu pours: AHEAD of the runner noses (CB2), its back edge 0.05 m in front of the nose */
+export const WET = { size: [1.8, 2.4] as [number, number], at: [-SLEDGE.length / 2 - 0.05 - 0.9, 0.4] as [number, number] };
 
 // ---------- cast marks (m) ----------
 export const TAMU_AT: [number, number] = [-2.9, 0.5];

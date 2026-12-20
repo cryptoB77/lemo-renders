@@ -1,0 +1,25 @@
+== 1 machine ==
+cpu cores: 4
+memory: 16087 MB total, 15534 MB free
+disk free: 59G
+node: v22.23.5  python: Python 3.13.18  git: git version 2.43.0
+ffmpeg: /usr/bin/ffmpeg
+chrome: /usr/bin/google-chrome -> Google Chrome for Testing 158.0.8127.88 
+== 2 hosts (OPEN = reachable, BLOCKED = needs adding to Allowed domains) ==
+registry.npmjs.org: OPEN (http 200)
+nodejs.org: OPEN (http 307)
+github.com: OPEN (http 400)
+raw.githubusercontent.com: OPEN (http 301)
+dl.polyhaven.org: OPEN (http 521)
+storage.googleapis.com: OPEN (http 400)
+== 3 ffmpeg (installed only if missing) ==
+== 4 WebGL in headless Chrome (the kit draws its 3D world with it) ==
+result: WEBGL OK WebGL 2.0 (OpenGL ES 3.0 Chromium)
+== 5 kit install + selftest full (10-frame timing) ==
+install exit 1 (28 s); last line: VERDICT: LIMITED (skill files match MANIFEST.json)
+selftest (45 s):
+| skill files match MANIFEST.json | FAIL | install.sh |
+| 10-frame cost render | PASS | 33.4 s in all, about 3.3 s per frame at 540x960 (includes start-up) |
+| ESTIMATE | NOTE | a 62 s Short at 1080x1920 is about 363 minutes on this machine (a guess: half-size time x 1860 frames x 3.5; measure the real one in gate C9) |
+VERDICT: LIMITED (skill files match MANIFEST.json)
+== done: report saved in preflight-report.txt ==

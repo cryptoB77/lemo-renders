@@ -11,8 +11,20 @@ time of day. DECISION: late afternoon, sun low behind camera-left. It serves the
 the story runs on and matches the production sheet. Flagged to the owner at C4.
 
 ## 1. The place
-A single straight haul road of packed sand crossing open dunes, running from frame-left
-(behind) to frame-right (the temple, never reached, never shown). Nothing religious, no
+A single straight haul road of packed sand crossing open dunes.
+
+### Haul direction (CB2, settled 2026-12-20, before any rigging)
+The temple is at **-x** (never reached, never shown). Everything already built pointed there except two things:
+| Item | Before | After | Why |
+|---|---|---|---|
+| statue face | local -x | unchanged | a statue rides facing where it goes |
+| haul ropes | leave the nose towards -x | unchanged; tied at the two runner noses (z +-0.82), splayed 2.1x into a V | the mound piles up between them |
+| Tamu's mark | x -2.9 (ahead of the nose at -2.3) | unchanged | the pourer works at the front |
+| wet patch P18 | centre x -2.2 (half under the runners) | centre x -3.25, back edge 0.05 m ahead of the nose | water goes in front of the runners |
+| sand mound P17 | centre x +2.8 (BEHIND the sledge), grew to 2.0 m | ahead of the nose at -x, back edge 0.05 m ahead, max 1.35 m | sand piles up where the sledge is going; the 2.0 m was a radius-1.5 sphere scaled by the 1.35 number |
+| layout.ts comment | "+x towards the temple" | "the temple is at -x" | the only thing that said +x |
+Rejected: flipping the ropes to +x (the statue would ride backwards and Tamu would pour behind it).
+Measured by CHECK-HAUL (checks.ts), logs/cb2_checks.txt. Nothing religious, no
 hieroglyphs, no tomb painting, no whip, no bound figure, anywhere in the set.
 
 ### Depth layers (look_and_light 6: 4-5 layers, foreground cut by the frame edge in >= 7/10 shots)
@@ -38,7 +50,7 @@ far line on the statue silhouette only if the test frame looks flat.
 | P2 | Dune ground | 400 x 400 m, 5-octave ridge noise, seed 1408, ripple wavelength 0.42 m | custom dune shader, base #e2bd7e, ripple #cfa463 |
 | P3 | Statue | h 5.1 m, base 2.2 x 1.4 m, seated, 14 deg forward lean | paintedStone (above) |
 | P4 | Sledge | 4.6 x 2.0 m, runners 0.26 m deep, 7 cross beams, lashed corners | paintedWood({ base: "#9a6b3f", planks: 7, grain 0.5 }) |
-| P5 | Haul rope (thick) | 22 m, 0.055 m radius, sag 0.06, 2 strands | Ropes, ropeMat #c9a46a |
+| P5 | Haul rope (thick) | 22 m, 0.055 m radius, sag 0.06, 2 strands, tied at the two runner noses, splayed into a V towards -x | Ropes, ropeMat #c9a46a |
 | P6 | Haul rope (thin) | 18 m, 0.028 m radius, sag 0.04 | Ropes, ropeMat #d8b878 |
 | P7 | Tamu's jug | h 0.34 m, belly R 0.13 m | paintedStone base #2f7f96 (TEAL - anti-sepia) |
 | P8 | Water bowl (Bek) | R 0.16 m, h 0.09 m | paintedStone base #3a8ea6 |
@@ -50,7 +62,7 @@ far line on the statue silhouette only if the test frame looks flat.
 | P14 | Baskets (5) | R 0.22 m, h 0.26 m | paintedWood base #b07c42 |
 | P15 | Donkey's blanket | 0.8 x 0.6 m | cloth(), drawing: 4 stripes #2f6f8f / #d8572f |
 | P16 | Tiny flag (donkey gag) | pole 0.22 m, flag 0.10 x 0.07 m | cloth(), #e8e3d4 |
-| P17 | Sand mountain | grows in front of the sledge, 0-1.35 m, driven by frame | same dune shader, displaced |
+| P17 | Sand mountain | grows in front of the sledge (-x, back edge 0.05 m ahead of the nose), 0-1.35 m, half-length 0.5-1.5 m, half-width 0.4-0.7 m (between the ropes), driven by frame | same dune shader, displaced |
 | P18 | Water patch | 1.8 x 2.4 m darkened, wet-sand sheen, alpha ramp | dune shader wet term, #8a6a3e |
 
 ### Signs - REMOVED by the owner (deviation D2)
