@@ -1,0 +1,23 @@
+{
+ "skill": "ricks-clips",
+ "files": {
+  "SKILL.md": "88076d794f271594a7ff9138f8771f486642f8c7abb9f5dc5fabd9781444e4db",
+  "channels/_TEMPLATE.md": "21ecb106d7e8b31b3af313d3c47251b051c78eccb6727449637a0ed5053a4fcc",
+  "engine.tar.gz": "49332d1c86787990074cc35e8a444829c7e748222188632cf55c9130802c4651",
+  "install.sh": "bb24fa54cbeb6276a46db9dedda2640a898786c18e013b849da7deca66e525d0",
+  "lockstep/ricks-clips.steps.json": "15cebc5a6ac80d371546d0f63762b7df9410a907c8e3235c388b104b67c87137",
+  "references/acting_and_poses.md": "03a516e373fc959675fa9b0c86b47689213a3edf6a55706687737c214eb16b2f",
+  "references/camera_and_cuts.md": "12e13d03fc2c8a4c4e6c97772d6f38701d68a2078261c354c2a5ffd73d6d1c02",
+  "references/character_sheet.md": "934d6f3bee1a6f3321d955a7c11cb62655fbe90466b9472c8e776eb407c97150",
+  "references/character_techniques.md": "8f23b388d64f8203915af97778f5d0cc493953ed5e88d0f62da91705c06143db",
+  "references/known_errors.md": "b5a52c1143bc767d6a5c2a01fefb96d517ba08eb40948a20f4c4f118829bfd43",
+  "references/look_and_light.md": "c2f327628fa4366f8f46488b659e1e0b31442d6c05a94a02ada5867d7716206d",
+  "references/production_sheet.md": "a9694ad25ffcc9ed835b9213fc3ddb5295a02b2e0baaa022b1b8019704b6c8eb",
+  "references/script.md": "5ef1b0a1ebac8eb1209ef5f45e1643374f40eb2366d0202a23f4217569cec73b",
+  "references/sound_and_subtitles.md": "4d6c63d52c01962ea4302e1e579497c084adc5369cfc8c61db1108c0d90fa21d",
+  "tools/handoff.py": "3f13aba1b21eef2534cbbf7a307b10dfc807de19d8e96992d7ce575536d13bd4",
+  "tools/lockstep.py": "65b5d08349bd796a3356629adb62e647278bdf44a0e0f0574126dff9be46e77b",
+  "tools/rulecheck.py": "29ca97d60cc1fb96cb86a494873fb033d2f4d2c1e3e8b5172346c3221a5ba819",
+  "tools/selftest.py": "c9c1a3229e01932d65d11a2d4c57889461d35bc03ef9930093c01dd0799424bd"
+ }
+}
