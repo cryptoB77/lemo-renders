@@ -447,13 +447,27 @@ def animate(m, t):
                head=lerp(0.25 + 0.45 * max(0.0, sin(t * 1.9)), 0.75, sad_),
                ears=lerp(0.9 * sin(t * 3.7) ** 2, 1.0, sad_), y0=hop)
 
-    elif s == "laugh":
-        man(m, t, bek, V(-2.2, 0, 4.4), -0.15, expression="smile",
-            hands=[V(-2.9, 2.4, 4.9), V(-1.6, 2.4, 4.9)] if False else None)
-        man(m, t, tamu, V(3.8, 0, 3.2), -0.35, nod=0.15, expression="sad")
-        for i, (x, z) in enumerate([(-6.0, 1.5), (0.6, 0.5), (6.2, -0.5)]):
-            man(m, t, CROWD[i], V(x, 0, z), 0.1 * (i - 1), expression="smile" if i != 1 else "blink")
-        crowd(m, t, 18, -14, 14, -3, -9, 0.0, 2, 11)
+    elif s == "dinner":  # "or nobody got dinner": Haru and the workers with empty bowls, the donkey droops
+        donkey(m, t, V(1.2, 0, -1.8), -pi / 2, head=0.8, ears=1.0)
+        big_haru(m, t, V(0.0, 0, 4.0), 0.0, nod=0.25, expression="sad",
+                 hands=[V(-0.75, 1.55 + 0.05 * sin(t * 6), 4.95), V(0.75, 1.55 + 0.05 * sin(t * 6 + 1), 4.95)])
+        for i, (x, z) in enumerate([(-2.2, 2.8), (2.2, 2.8)]):
+            bz = V(x, 1.75, z + 0.75)
+            man(m, t, CROWD[i], V(x, 0, z), 0.15 * (1 if x < 0 else -1), nod=0.3, expression="sad",
+                hands=[bz + V(-0.45, -0.05, 0.0), bz + V(0.45, -0.05, 0.0)])
+            m.shape(bz - V(0, 0.2, 0), [0.01, 0.3, 0.48, 0.55], [0.0, 0.06, 0.24, 0.4], 42, 0, np.eye(3), 16)  # an empty bowl
+        crowd(m, t, 14, -12, 12, -4, -10, 0.0, 1, 23)
+
+    elif s == "laugh":  # the crowd laughs at Tamu: faces to camera, pointing, shaking
+        man(m, t, tamu, V(0.0, 0, 5.6), 0.0, nod=0.2, expression="sad")
+        for i, (x, z) in enumerate([(-2.6, 3.0), (2.6, 3.0), (-1.3, 1.6), (1.3, 1.6)]):
+            sh = sin(t * 17 + 1.7 * i)
+            side = -1 if x > 0 else 1
+            point = V(0.0, 2.6, 5.6)
+            sh_ = V(x + 0.5 * side, 2.3, z + 0.2)
+            man(m, t, CROWD[i % 3], V(x, 0, z), 0.35 * side, lean=-0.25, nod=0.12 + 0.12 * sh, bob=0.06 * abs(sh),
+                expression="squint", hands=[V(x - 0.5 * side, 1.5, z + 0.35), lerp(sh_, point, 0.45) + up * 0.15 * sh])
+        crowd(m, t, 20, -12, 12, -4, -10, 0.0, 1, 11)
 
     elif s == "reed":
         stir = 0.7 * sin(t * 6.0)
@@ -703,11 +717,11 @@ SHOTS = [
     shot("stakes", T_STAKES, [(T_STAKES, (-4.0, 3.2, 14.5), (0.0, 3.4, 0.0), 44),
                               (9.8, (-2.5, 3.2, 13.5), (0.5, 3.4, 0.0), 42),
                               (10.25, (6.0, 3.0, 14.0), (96.0, 9.0, -26.0), 46),
-                              (11.1, (9.0, 3.0, 14.0), (96.0, 9.0, -26.0), 46),
-                              (11.35, (1.0, 3.0, 16.5), (6.6, 2.0, 4.5), 44),
-                              (T_LAUGH, (1.4, 3.0, 16.0), (6.6, 2.0, 4.5), 42)], light="dusk", where=((0, 0, 4), 34)),
-    shot("laugh", T_LAUGH, [(T_LAUGH, (0.0, 3.3, 12.5), (-0.5, 2.6, 4.0), 40),
-                            (T_REED, (0.5, 3.0, 11.0), (-0.3, 2.6, 4.0), 36)], where=((0, 0, 4), 22)),
+                              (11.15, (9.0, 3.0, 14.0), (96.0, 9.0, -26.0), 46)], light="dusk", where=((0, 0, 4), 34)),
+    shot("dinner", 11.15, [(11.15, (0.0, 3.0, 15.0), (0.0, 2.2, 3.5), 46),
+                           (T_LAUGH, (0.0, 2.9, 14.0), (0.0, 2.2, 3.5), 44)], light="dusk", where=((0, 0, 3), 18)),
+    shot("laugh", T_LAUGH, [(T_LAUGH, (0.0, 3.0, 16.5), (0.0, 2.4, 3.5), 44),
+                            (T_REED, (0.0, 2.9, 15.5), (0.0, 2.4, 3.5), 42)], where=((0, 0, 4), 22)),
     shot("reed", T_REED, [(T_REED, (0.9, 2.5, 13.5), (0.9, 1.4, 5.2), 40),
                           (T_HARU, (1.0, 2.3, 12.5), (1.0, 1.2, 5.4), 38)], where=((0, 0, 4), 18)),
     shot("haru", T_HARU, [(T_HARU, (0.0, 1.4, 12.0), (0.0, 3.1, 4.0), 44),
@@ -718,8 +732,8 @@ SHOTS = [
                           (27.2, (1.2, 2.9, 16.0), (1.2, 2.4, 3.8), 48),
                           (27.5, (3.0, 3.0, 12.5), (2.6, 2.2, 3.6), 40),
                           (T_PULLC, (3.0, 3.0, 12.0), (2.6, 2.2, 3.6), 38)], where=((1, 0, 2), 22)),
-    shot("pull", T_PULLC, [(T_PULLC, (21.0, 4.0, 17.0), (8.0, 2.0, 0.0), 48),
-                          (T_FLAG, (16.0, 3.4, 13.5), (6.0, 2.0, 0.0), 46)], where=((8, 0, 2), 26)),
+    shot("pull", T_PULLC, [(T_PULLC, (20.0, 4.5, 18.0), (5.0, 2.2, 0.0), 50),
+                          (T_FLAG, (12.0, 3.0, 16.0), (4.0, 2.2, 0.0), 46)], where=((8, 0, 2), 26)),
     shot("flag", T_FLAG, [(T_FLAG, (13.0, 3.6, 13.5), (5.2, 2.0, 0.3), 40),
                           (36.0, (8.0, 3.2, 12.0), (4.0, 2.4, 0.0), 38),
                           (T_SNAP, (4.6, 2.9, 9.5), (3.3, 2.8, 0.0), 36)], where=((6, 0, 2), 18)),
