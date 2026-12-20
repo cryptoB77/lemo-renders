@@ -9,7 +9,7 @@ from math import cos, pi, sin
 
 import numpy as np
 from engine.camera import Shot
-from engine.characters import CharacterSpec, pose
+from engine.characters import CharacterSpec, _material, pose
 from engine.core import V, align, ease, lerp, rot, roll, tilt, unit, up
 from engine.environments import terrain
 from engine.scene import Scene
@@ -156,6 +156,19 @@ def man(m, t, spec, p, yaw=0.0, **kw):
     return pose(m, t, spec, np.asarray(p, float), yaw, **kw)
 
 
+def big_haru(m, t, pos, yaw, collar=True, expression=None, **kw):
+    """Boss Haru: the same drawn man, built up wide (belly, shoulders) with a gold collar on his neck."""
+    man(m, t, haru, pos, yaw, expression=expression, **kw)
+    who, slot = _material(m, haru, expression or haru.expression)
+    A = rot(yaw)
+    hip = np.asarray(pos, float) + A @ V(0.0, 1.36 + kw.get("bob", 0.0), 0.0)
+    m.ball(hip + A @ V(0.0, 0.1, 0.1), (1.0, 0.75, 0.85), who, slot, A, 14, 10)
+    for d in (-1, 1):
+        m.ball(hip + A @ V(d * 0.78, 0.72, 0.0), (0.42, 0.34, 0.4), who, slot, A, 10, 8)
+    if collar:
+        m.shape(hip + A @ V(0.0, 0.88, 0.05), [0.62, 0.72, 0.72, 0.62], [0.0, 0.0, 0.16, 0.16], 48, 0, np.eye(3), 16)
+
+
 def hauler(m, t, spec, x, z, hand_y, lean, phase, fall=0.0, expr=None, id=None):
     """A man at (x, z) hauling a rope toward -x (faces the sledge). fall 0..1 = down on his back."""
     yaw = -pi / 2
@@ -204,7 +217,7 @@ def flag(m, base, h=1.5, tilt_a=0.0):
 def collar_path(t):
     """Boss Haru's collar: off his neck at 24.9, over the stage, onto the donkey's head at 26.1."""
     u = sat((t - 24.9) / 1.2)
-    a, b = V(1.5, 3.2, 4.0), V(5.0, 2.8, 3.2)
+    a, b = V(0.0, 2.65, 4.1), V(2.3, 2.9, 3.3)
     return lerp(a, b, u) + up * 2.8 * sin(pi * u) * (1 if u < 1 else 0), u
 
 
@@ -288,6 +301,9 @@ def sandcastle(m, p, wetg):
 def animate(m, t):
     s = m.shot
     wet(m)
+    if s == "loop":  # last 0.6 s: back to frame 0, Tamu pouring again
+        s = "pour"
+        t = t - 67.4
 
     # ---------------- 1. pour (0 - 4.66)
     if s == "pour":
@@ -303,9 +319,9 @@ def animate(m, t):
             expression="sad" if t > 2.4 else "determined")
         mx, mz = float(mouth[0]), float(mouth[2])
         if pouring > 0.01:
-            m.rod(mouth, V(mx + 0.05, 0.05, mz + 0.05), 0.075 * pouring, 49, 0.3, 7)
+            m.rod(mouth, V(mx + 0.05, 0.05, mz + 0.05), 0.11 * pouring, 49, 0.3, 7)
             m.ball(V(mx + 0.05, 0.12, mz + 0.05), (0.32, 0.1, 0.32), 49, 0.3, eye3_(), 9, 5)
-        wet(m, a=(mx, mz, 0.15 + 0.85 * sm(0.4, 2.7, t)))
+        wet(m, a=(mx, mz, 0.35 + 0.65 * sm(0.4, 2.2, t)))
         mood = 1 if t >= T_GASP else 0
         crowd(m, t, 34, -15, 15, -3, -13, 0.0, mood, 3)
         for i, (x, z) in enumerate([(-4.2, -1.8), (3.6, -2.4), (-1.2, -3.2)]):
@@ -358,9 +374,9 @@ def animate(m, t):
     # ---------------- 3. Boss Haru's plan
     elif s == "haru":
         point = sm(19.4, 20.2, t)
-        man(m, t, haru, V(0.0, 0, 4.0), 0.0, lean=-0.1, nod=-0.05 + 0.05 * sin(t * 8),
-            hands=[V(-0.9, 2.6, 4.7), lerp(V(0.7, 1.6, 4.6), V(3.0, 3.4, 3.2), point)],
-            expression="determined")
+        big_haru(m, t, V(0.0, 0, 4.0), 0.0, lean=-0.1, nod=-0.05 + 0.05 * sin(t * 8),
+                 hands=[V(-1.3, 2.5, 4.7), lerp(V(1.2, 1.6, 4.6), V(3.2, 3.6, 3.2), point)],
+                 expression="determined")
         n_men = int(6 + 70 * sm(19.4, 22.8, t))
         crowd(m, t, n_men, -16, 16, -2, -14, 0.0, 0, 13)
         man(m, t, tamu, V(-5.0, 0, 3.4), 0.4, expression="sad")
@@ -368,16 +384,16 @@ def animate(m, t):
     elif s == "flex":
         f = sm(23.8, 24.6, t) * (0.8 + 0.2 * sin(t * 14))
         hx = 0.0
-        arms = [V(-1.25, 2.3 + 1.4 * f, 4.6), V(1.25, 2.3 + 1.4 * f, 4.6)]
-        man(m, t, haru, V(hx, 0, 4.0), 0.0, lean=-0.05, bob=0.08 * f, nod=0.1 - 0.1 * f, hands=arms,
-            expression="determined")
-        pos, u = collar_path(t)
+        arms = [V(-1.55, 2.3 + 1.4 * f, 4.6), V(1.55, 2.3 + 1.4 * f, 4.6)]
         gone = t >= 24.9
+        big_haru(m, t, V(hx, 0, 4.0), 0.0, collar=not gone, lean=-0.05, bob=0.08 * f, nod=0.1 - 0.1 * f,
+                 hands=arms, expression="determined")
+        pos, u = collar_path(t)
         if gone:
-            m.shape(pos if u < 1 else V(5.0, 2.8, 3.2), [0.5, 0.58, 0.58, 0.5], [0.0, 0.0, 0.1, 0.1], 48, 0,
+            m.shape(pos if u < 1 else V(2.3, 2.9, 3.3), [0.62, 0.72, 0.72, 0.62], [0.0, 0.0, 0.16, 0.16], 48, 0,
                     roll(t * 12) if u < 1 else np.eye(3), 16)
         hit = sat((t - 26.1) / 0.6)
-        donkey(m, t, V(5.4, 0, 2.6), -2.0, head=0.0 + 0.5 * sm(26.1, 26.4, t) * (1 - hit * 0.3),
+        donkey(m, t, V(2.5, 0, 3.0), -2.0, head=0.0 + 0.5 * sm(26.1, 26.4, t) * (1 - hit * 0.3),
                ears=sm(26.1, 26.3, t))
         crowd(m, t, 30, -14, 14, -2, -13, 0.0, 0, 13)
 
@@ -498,8 +514,8 @@ def animate(m, t):
         walk_u = (t - T_END) / (LENGTH - T_END)
         hx = lerp(-3.0, 3.0, walk_u)
         jug_hand = V(hx + 0.9, 1.5, 4.6)
-        man(m, t, haru, V(hx, 0, 4.0), -0.5, lean=0.05, nod=0.2, expression="sad",
-            hands=[V(hx - 0.6, 1.4, 4.1), jug_hand])
+        big_haru(m, t, V(hx, 0, 4.0), -0.5, lean=0.05, nod=0.2, expression="sad",
+                 hands=[V(hx - 0.9, 1.4, 4.1), jug_hand])
         d = unit(V(0.6, 0.2, 0.6))
         top = jug(m, jug_hand + V(0.0, -0.2, 0.2) - d * 0.3, d)
         dpos = V(hx + 4.2, 0, 3.4)
@@ -523,8 +539,8 @@ def glide_keys():
 
 
 SHOTS = [
-    shot("pour", 0.0, [(0.0, (1.9, 2.7, 10.4), (0.5, 2.5, 4.3), 36),
-                       (2.9, (1.3, 2.8, 9.2), (0.6, 2.4, 4.6), 34),
+    shot("pour", 0.0, [(0.0, (1.5, 1.7, 9.2), (0.9, 1.5, 4.8), 36),
+                       (2.9, (1.3, 2.4, 9.8), (0.6, 2.2, 4.6), 36),
                        (4.6, (5.0, 5.4, 19.5), (0.0, 2.4, -2.0), 46)], where=((0, 0, 0), 22)),
     shot("drink", T_DRINK, [(T_DRINK, (3.0, 3.4, 10.5), (0.9, 1.0, 4.8), 38),
                             (T_LICK, (2.4, 3.0, 9.6), (0.9, 1.2, 4.8), 36)], where=((0, 0, 4), 14)),
@@ -536,16 +552,16 @@ SHOTS = [
                             (T_REED, (0.5, 3.0, 11.0), (-0.3, 2.6, 4.0), 36)], where=((0, 0, 4), 22)),
     shot("reed", T_REED, [(T_REED, (-2.2, 2.7, 11.8), (0.7, 1.8, 5.3), 36),
                           (T_HARU, (-1.4, 2.4, 10.4), (0.7, 1.6, 5.4), 32)], where=((0, 0, 4), 18)),
-    shot("haru", T_HARU, [(T_HARU, (0.0, 2.3, 12.2), (0.0, 3.0, 4.0), 40),
-                          (T_FLEX, (0.0, 2.6, 10.0), (0.4, 3.0, 4.0), 36)], where=((0, 0, 0), 24)),
-    shot("flex", T_FLEX, [(T_FLEX, (1.5, 3.2, 13.8), (2.6, 2.6, 3.4), 42),
-                          (T_PULL, (2.4, 3.0, 12.0), (2.8, 2.6, 3.4), 40)], where=((2, 0, 2), 22)),
+    shot("haru", T_HARU, [(T_HARU, (0.0, 1.4, 12.0), (0.0, 3.1, 4.0), 44),
+                          (T_FLEX, (0.0, 1.6, 11.0), (0.2, 3.1, 4.0), 42)], where=((0, 0, 0), 24)),
+    shot("flex", T_FLEX, [(T_FLEX, (1.2, 3.0, 13.5), (1.2, 2.6, 3.6), 44),
+                          (T_PULL, (1.3, 2.9, 12.5), (1.3, 2.6, 3.6), 44)], where=((1, 0, 2), 22)),
     shot("pull", T_PULL, [(T_PULL, (17.5, 3.4, 8.0), (4.5, 1.8, 0.0), 44),
                           (T_FLAG, (14.0, 3.2, 9.5), (4.0, 1.8, 0.0), 42)], where=((8, 0, 2), 26)),
     shot("flag", T_FLAG, [(T_FLAG, (11.5, 3.6, 12.5), (4.8, 2.0, 0.3), 38),
                           (T_SNAP, (10.5, 3.4, 12.0), (4.8, 2.0, 0.3), 36)], where=((6, 0, 2), 18)),
-    shot("snap", T_SNAP, [(T_SNAP, (15.5, 4.6, 17.0), (8.0, 1.5, 0.0), 50),
-                          (T_STUCK, (15.5, 4.8, 17.5), (7.0, 1.3, 0.0), 52)], where=((10, 0, 2), 30)),
+    shot("snap", T_SNAP, [(T_SNAP, (13.5, 2.6, 11.5), (7.5, 1.4, 0.0), 48),
+                          (T_STUCK, (14.0, 2.8, 12.0), (7.0, 1.2, 0.0), 48)], where=((8, 0, 2), 26)),
     shot("stuck", T_STUCK, [(T_STUCK, (12.0, 3.0, 11.0), (3.0, 2.0, 0.0), 42),
                             (T_GLIDE, (11.0, 3.0, 10.0), (2.5, 2.2, 0.0), 38)], where=((4, 0, 2), 20)),
     shot("glide", T_GLIDE, glide_keys(), where=((-30, 0, 2), 34)),
@@ -565,7 +581,9 @@ SHOTS = [
     shot("bowl", T_BOWL, [(T_BOWL, (0.0, 3.0, 9.4), (0.0, 2.6, 4.6), 30),
                           (T_END, (0.0, 2.9, 8.2), (0.0, 2.5, 4.6), 26)], where=((0, 0, 4), 18)),
     shot("end", T_END, [(T_END, (-3.0, 2.8, 15.5), (0.5, 2.3, 3.8), 46),
-                        (LENGTH, (0.5, 2.9, 14.5), (3.5, 2.3, 3.8), 44)], light="dusk", where=((0, 0, 4), 24)),
+                        (67.4, (0.5, 2.9, 14.5), (3.5, 2.3, 3.8), 44)], light="dusk", where=((0, 0, 4), 24)),
+    shot("loop", 67.4, [(67.4, (1.5, 1.7, 9.2), (0.9, 1.5, 4.8), 36),
+                        (LENGTH, (1.49, 1.76, 9.24), (0.9, 1.5, 4.8), 36)], where=((0, 0, 0), 22)),
 ]
 
 CUES = [
