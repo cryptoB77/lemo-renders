@@ -58,7 +58,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         vec3 lo=vec3(.70,.47,.24),hi=vec3(1.20,.93,.55);
         col=mix(lo,hi,clamp(.18+.82*nl,0.,1.));
         col*=.94+.06*sin(P.x*.95+2.*sin(P.z*.45));
-        if(k==20)col*=mix(1.,.52,wetness(P));
+        if(k==20)col*=mix(1.,.40,wetness(P));
         if(k==24)col*=mix(1.,.62,wetG);
     }
     if(k==25)col=vec3(.86,.78,.64)*(.60+.46*clamp(nl,0.,1.));
@@ -400,8 +400,8 @@ def animate(m, t):
             rope(m, hook, V(hook[0] + 1.6, 0.4 + 2.0 * (1 - drop), 0.0), 0.06)
             rope(m, V(crew_x(n - 1) - 0.85 + 2.5 * drop, 1.4 + 0.8 * sin(pi * drop), 0.0),
                  V(crew_x(0) - 0.85 + 6.0 * drop, 0.2 + 1.0 * (1 - drop), 0.0), 0.1)
-        man(m, t, haru, V(10.5, 0, 5.4), pi + 0.4 if False else -2.8, nod=0.1,
-            hands=[V(9.8, 2.9 + 0.3 * sin(t * 9), 5.2), V(11.2, 2.9 + 0.3 * sin(t * 9 + 1), 5.2)],
+        man(m, t, haru, V(12.5, 0, -4.8), 2.4, nod=0.1,
+            hands=[V(11.8, 2.9 + 0.3 * sin(t * 9), -4.6), V(13.2, 2.9 + 0.3 * sin(t * 9 + 1), -4.6)],
             expression="determined" if t < T_SNAP else "surprised")
         # donkey
         if t < 34.4:
@@ -421,7 +421,7 @@ def animate(m, t):
         go = sm(44.6, 49.0, t)
         sx = -40.0 + 22.0 * go
         sledge(m, sx)
-        wet(m, s=(-48.0, 10.0, 3.2))
+        wet(m, s=(-48.0, 10.0, 8.0))
         n = 6
         hook = V(sx + 1.6, 3.0, 0.0)
         last = sx + 5.0 + 1.25 * (n - 1)
@@ -543,8 +543,8 @@ SHOTS = [
                           (T_SNAP, (10.5, 3.4, 12.0), (4.8, 2.0, 0.3), 36)], where=((6, 0, 2), 18)),
     shot("snap", T_SNAP, [(T_SNAP, (15.5, 4.6, 17.0), (8.0, 1.5, 0.0), 50),
                           (T_STUCK, (15.5, 4.8, 17.5), (7.0, 1.3, 0.0), 52)], where=((10, 0, 2), 30)),
-    shot("stuck", T_STUCK, [(T_STUCK, (4.5, 2.2, 8.6), (1.4, 2.4, 0.0), 40),
-                            (T_GLIDE, (3.6, 2.4, 8.0), (1.4, 2.5, 0.0), 36)], where=((4, 0, 2), 20)),
+    shot("stuck", T_STUCK, [(T_STUCK, (12.0, 3.0, 11.0), (3.0, 2.0, 0.0), 42),
+                            (T_GLIDE, (11.0, 3.0, 10.0), (2.5, 2.2, 0.0), 38)], where=((4, 0, 2), 20)),
     shot("glide", T_GLIDE, glide_keys(), where=((-30, 0, 2), 34)),
     shot("dry", T_DRY, [(T_DRY, (MACRO[0] + 1.0, 2.0, MACRO[2] + 8.5), (MACRO[0] + 0.5, 1.5, MACRO[2]), 40),
                         (T_WETG, (MACRO[0] + 2.0, 2.2, MACRO[2] + 8.0), (MACRO[0] + 1.5, 1.6, MACRO[2]), 38)],
