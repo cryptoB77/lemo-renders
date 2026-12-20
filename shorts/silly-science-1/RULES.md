@@ -60,6 +60,8 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | CHECK-NOMUSIC | O14 | C11 | not yet run |
 | CHECK-NOTEXT | D2, K5 | C12 | not yet run (no signs built, captions only) |
 | CHECK-HAUL | CB2, K8 | CB2 (cloud) | PASS: one haul direction (-x); mound 5 cm ahead of the nose, <= 1.35 m; rope-to-mound air >= 20 cm (>= 4) |
+| CHECK-PROPS | M1 (C5 reviewer), K8 | CB1 (cloud) | PASS: least rope-to-prop air 22.7 cm (basket 3 moved z -1.06 -> -1.45; it was 3 cm inside the rim) |
+| CHECK-SHADOW-B (logs/cb1_measure.py) | CB1, look_and_light 4 | CB1 (cloud) | PASS at f0: sand +10.9, statue +11.5 (+2..+12); shadow a* +7.3 / +9.6 (>= +3). Re-run at C6/C8 on the cast frames |
 
 ## DEVIATIONS (owner-accepted)
 | # | Rule | Deviation | Owner's words | File |
@@ -67,22 +69,25 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | D1 | words/s band 3.4-4.0 | 3.12 words/s (211 words over 67.67 s); his 55-65 s target also exceeded | "1" (keep the take as is), web chat 2026-12-20 | voice_deviation.md |
 | D2 | kit signage rule (look_and_light 6: 4-8 readable signs) and kit hard rule K5 | NO signs built: zero on-screen text except the word-by-word captions. Spec parts S1-S5 struck; P11 board left blank | "no on-screen text beyond the captions", decided 2026-12-19 | set_spec.md section 2 |
 
+| D4 | CB1 shadow colour | skyCol, groundCol, sand + stone albedo, key colour changed; old/new/measurement per value | ground-bounce + shadow colour: D3 decision; albedos: "Yes if measured"; key colour: ASKED | logs/d3_d4_log.md |
 | D3 (owner: KEEP, 2026-12-20, "choose what right based on what you said"; only ground-bounce and shadow colour may be re-tuned for CB1) | set_spec.md section 3 numbers ("every number here goes into layout.ts as a plain number") | Light and material numbers changed during the C4 look pass without a deviation row: statue stone #d9c08a -> #e0cba4 and cracks 0.35 -> 5; fog 22/165 -> 38/210; key strength x4.5, fill x2.45; groundCol #c79a5e -> #6e4a62 (plum bounce); painted sky top #3f93e0 -> #7fb2dc; sand albedo raised to #f4e0b8; road cooled to #cfc0a6 | NOT yet shown to the owner - raised by the C4 round-2 reviewer (fault N4). Flagged to him at C5 | c4_review_round2.md |
 
 ## CARRIED WORK from the C4 reviews (round 2 passed with conditions)
 BLOCKING - must close before the full render at C9:
 | # | Item | Why | Owner gate |
 |---|---|---|---|
-| CB1 | Shadow colour. Lit-minus-shadow b* must land inside +2..+12 on BOTH sand and statue (measured +17..+27.7 and +33.8) and a* must be clearly positive in shade (measured ~0 and -1.2). look_and_light 4 "coloured shadows, never grey" | The plum #4a293b is still not on screen; the fix moved the number across the band, not into it | before C9 |
+| CB1 | **FIXED 2026-12-20 (cloud), pending owner OK of the key colour (D4 #5)**: sand lit-shadow b* +10.9, statue +11.5, shadow a* +7.3 / +9.6 (logs/cb1_measure_1080.txt, logs/d3_d4_log.md). Was: Shadow colour. Lit-minus-shadow b* must land inside +2..+12 on BOTH sand and statue (measured +17..+27.7 and +33.8) and a* must be clearly positive in shade (measured ~0 and -1.2). look_and_light 4 "coloured shadows, never grey" | The plum #4a293b is still not on screen; the fix moved the number across the band, not into it | before C9 |
 | CB2 | **CLOSED 2026-12-20 (cloud)**: the temple is at -x. Ropes (already -x), statue face (-x), Tamu (-2.9) and the wet patch (moved to x -3.25, ahead of the nose) and the mound (moved ahead of the nose at -x; now a unit hemisphere scaled to max 1.35 m - it grew to 2.0 m before) all point one way. CHECK-HAUL PASS in logs/cb2_checks.txt. Was: Haul direction. The ropes leave the sledge toward -x; layout.ts defines +x as "towards the temple" and MOUND.at is [2.8, 0], so the sand mountain grows ahead while the ropes haul backwards | Contradiction must be settled before C7 rigs the haul | before C7 |
 
 SHOULD-FIX (not blocking):
 | CS1 | Rope sag that reads, varying diameter, terminated near end, and the specced lashed sledge corners (P4) | C7 |
 | CS2 | The teal jug sits on the rope line (visual tangent); a reed tuft grows through the right-hand basket | C6/C7 |
-| CS3 | Open a real arm/torso gap on the statue (currently 0.01 m) and restore the specced 14 deg lean (built at 7.7 deg) | C6 |
+| CS3 | Open a real arm/torso gap on the statue (currently 0.01 m). LEAN DONE in CB1: the whole statue tilted 7.7 deg BACKWARDS about its base (plinth floated at the front); now the upper body leans the specced 14 deg forward about the hip, plinth flat on the pad (it floated 5 cm) | C6 |
 | CS4 | Fog to the specced 22/165; the right-hand dune bank is still L* 47 against foreground L* 79 | C8 |
 | CS5 | Palms into shot; add footprints and sledge ruts; more dense corners (2 of the 4-6 built) | C8 |
-| CS6 | Write D3's changed numbers into the spec, or restore them | C5 |
+| CS6 | Write D3's changed numbers into the spec, or restore them (owner: KEEP D3; D4 logged in logs/d3_d4_log.md) | C5 |
+| CS7 | C5 reviewer S2: the camera orbits on the -x side, so the growing mound now stands between camera and sledge; frame 2029 shows a full mound and frame 0 none (the loop would pop); the jug and Tamu's mark fall inside the mound footprint late in the film. The mound must be gone (or not yet) at the loop frames | C7/C8 |
+| CS8 | C5 reviewer: the right-hand dune bank reads dark rose-brown (L* ~34), ~9 % of the frame | C8 |
 
 REVIEWER'S CONDITION on the lower-frame colour (accepted as deferred, measured and owned):
 - at C6, after the cast is in, re-measure the lower-60 % crop: require <= 80 % orange-brown and >= 8 % green (it is 91.5 % / 3.0 % now)

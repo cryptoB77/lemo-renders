@@ -47,8 +47,8 @@ far line on the statue silhouette only if the test frame looks flat.
 | # | Part | Numbers | Material / builder |
 |---|---|---|---|
 | P1 | Road bed | 3.4 m wide, 0.06 m proud of the sand, 120 m long | paintedStone base #c8a86e, metres 1.4, cracks 0.1 |
-| P2 | Dune ground | 400 x 400 m, 5-octave ridge noise, seed 1408, ripple wavelength 0.42 m | custom dune shader, base #e2bd7e, ripple #cfa463 |
-| P3 | Statue | h 5.1 m, base 2.2 x 1.4 m, seated, 14 deg forward lean | paintedStone (above) |
+| P2 | Dune ground | 400 x 400 m, 5-octave ridge noise, seed 1408, ripple wavelength 0.42 m | custom dune shader, base #e2bd7e -> #f4e0b8 (D3) -> **#eee3c6**, ripple -> **#d3c4a0** (D4 #3) |
+| P3 | Statue | h 5.1 m, base 2.2 x 1.4 m, seated, 14 deg forward lean of the upper body about the hip; plinth flat on the pad | paintedStone, base #d9c08a -> #e0cba4 (D3) -> **#e4d4c2** (D4 #4) |
 | P4 | Sledge | 4.6 x 2.0 m, runners 0.26 m deep, 7 cross beams, lashed corners | paintedWood({ base: "#9a6b3f", planks: 7, grain 0.5 }) |
 | P5 | Haul rope (thick) | 22 m, 0.055 m radius, sag 0.06, 2 strands, tied at the two runner noses, splayed into a V towards -x | Ropes, ropeMat #c9a46a |
 | P6 | Haul rope (thin) | 18 m, 0.028 m radius, sag 0.04 | Ropes, ropeMat #d8b878 |
@@ -79,10 +79,10 @@ on and is inert for this film. Everything else in this spec is unchanged.
 |---|---|---|
 | Preset | exterior day, low sun | look_and_light 4 |
 | Sun direction | [-0.62, 0.34, 0.71] normalised, behind camera-left, 20 deg elevation | visible in frame as the halo |
-| Key | mountLight strength 1.25, warm #ffd9a0 | strong warm key |
-| Fill | sky hemisphere 0.42, skyCol #8fb6d8, groundCol #c79a5e | blue fill, anti-sepia |
+| Key | mountLight strength 1.25 (x4.5, D3 kept), warm #ffd9a0 -> **#fff6e4 (D4 #5, owner OK asked)** | strong warm key |
+| Fill | sky hemisphere 0.42 (x2.45, D3 kept), skyCol -> **#d0a49a**, groundCol -> **#966660** (D4 #1-2) | rose fill: the shadows carry the colour |
 | Shadow / contact colour | #4a293b (the reference's day value, NOT grey) | look_and_light 4 |
-| b* separation | lights - shadows b* +9 (band is +2..+12 by day) | look_and_light 4 |
+| b* separation | lights - shadows b* +9 (band is +2..+12 by day). MEASURED f0 1080: sand +10.9, statue +11.5 (logs/d3_d4_log.md) | look_and_light 4 |
 | Sky | paintedSky over kloppenheim_06_puresky_2k.hdr, halo 0.55 | the only HDRI used |
 | Fog / haze | near 22 m, far 165 m, horizon colour - lightens and cools L3 | look_and_light 4 |
 | Tone mapping | neutral, fixed exposure 1.0, no per-shot change | kit default |

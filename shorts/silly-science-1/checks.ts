@@ -6,7 +6,7 @@
 import { readFileSync } from "fs";
 import { checkCamera } from "../../checkers/camera_check";
 import * as THREE from "three";
-import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H, HAUL, MOUND, moundAt, ropePoints, ROPE_THICK, ROAD, SLEDGE, STATUE_FACES, TAMU_AT, WET } from "./layout";
+import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H, HAUL, MOUND, moundAt, ropePoints, ROPE_THICK, ROAD, SLEDGE, STATUE_FACES, TAMU_AT, WET, CORNER_BASKETS, BASKET, JUG_AT, BOWL_AT, JUG, BOWL } from "./layout";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log(`checks.ts: measures the silly-science-1 shot without rendering it.
@@ -125,6 +125,28 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
     `haul dir ${HAUL.dir > 0 ? "+x" : "-x"}: ropes ${ropeDir ? "towards it" : "AGAINST it"}, tied at the nose ${noseOK ? "yes" : "NO"}, statue faces it ${faceOK ? "yes" : "NO"}, ` +
     `pour + wet patch ahead of the nose ${pourOK ? "yes" : "NO"}; mound ahead of the nose by ${backGap.toFixed(2)} m (>= 0), ` +
     `tallest ${tallest.toFixed(2)} m (<= ${MOUND.height}), least rope-to-mound air ${(minAir * 100).toFixed(1)} cm at f${airF} (>= 4 cm)`);
+}
+
+// C5 reviewer M1 (kit rule K8): every haul rope keeps >= 4 cm of air from every prop standing near it (baskets, jug, bowl):
+// either it passes beside the prop (plan distance) or above its rim.
+{
+  const props: { name: string; at: [number, number]; r: number; h: number }[] = [
+    ...CORNER_BASKETS.map((at, i) => ({ name: `basket ${i + 1}`, at, r: BASKET.radius, h: BASKET.height })),
+    { name: "jug", at: JUG_AT, r: JUG.belly, h: JUG.height }, { name: "bowl", at: BOWL_AT, r: BOWL.radius, h: BOWL.height }];
+  let least = Infinity, who = "";
+  for (const sd of [-1, 1]) {
+    const c = new THREE.CatmullRomCurve3(ropePoints(sd).map((q) => new THREE.Vector3(...q)));
+    for (let i = 0; i <= 400; i++) {
+      const v = c.getPoint(i / 400);
+      for (const p of props) {
+        const side = Math.hypot(v.x - p.at[0], v.z - p.at[1]) - p.r - ROPE_THICK.radius;
+        const over = (v.y - ROPE_THICK.radius) - (ROAD.rise + p.h);
+        const air = Math.max(side, over);
+        if (air < least) { least = air; who = p.name; }
+      }
+    }
+  }
+  rline("CHECK-PROPS (M1, K8)", least >= 0.04, `least rope-to-prop air ${(least * 100).toFixed(1)} cm (${who}) (>= 4 cm)`);
 }
 
 console.log(["CAMERA", ...cam.lines, "", "RULES", ...RL, "",

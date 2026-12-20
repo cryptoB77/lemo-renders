@@ -1,0 +1,5 @@
+sand+road (lower 60 %)   lit n=110155 L* 78.2 a* +5.6 b*+29.4 | shadow n= 37373 L* 41.5 a* -5.7 b* -2.0 | lit-shadow b* +31.5 (band +2..+12)  paired +29.7  shadow a* -5.7 (need >= +3)  -> FAIL
+statue                   lit n= 24977 L* 80.2 a* +9.7 b*+39.2 | shadow n= 17735 L* 29.9 a* -1.9 b* +4.1 | lit-shadow b* +35.1 (band +2..+12)  paired +31.8  shadow a* -1.9 (need >= +3)  -> FAIL
+frame: L50 63.2 (51-76)  L90-L50 15.9 (>=20)  C90 32.1 (25-41)  orange-brown 40.7% (<=70)  green 6.1%  blue-violet 53.1% (>=18)  L*<5 0.00% (<=3)
+lower 60 %: orange-brown 65.3% (C6 target <=80)  green 9.4% (C6 target >=8)  blue-violet 25.1%  [hue only, as hue_540.json]
+lower 60 %, chroma-gated (C*>8): orange-brown 88.9%  green 4.8%  blue-violet 6.3%

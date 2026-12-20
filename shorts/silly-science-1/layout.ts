@@ -47,6 +47,13 @@ export const BASKETS: [number, number][] = [[-3.4, 2.2], [-3.9, 2.6], [-2.9, 2.9
 export const STATUE_FACES = -1;
 /** the haul: dir -1 = towards -x (the temple). nose = x of the sledge's leading end. */
 export const HAUL = { dir: -1 as const, nose: -SLEDGE.length / 2 };
+/** P14: the three baskets of the foreground dense corner. The third moved from z -1.06 to -1.45: the haul rope ran 3 cm
+ *  INSIDE its rim (C5 reviewer M1). CHECK-PROPS keeps >= 4 cm of air between every rope and every prop. */
+export const CORNER_BASKETS: [number, number][] = [[-3.03, -3.37], [-2.36, -3.42], [-3.81, -1.45]];
+export const BASKET = { radius: 0.22, height: 0.26 };
+/** P7/P8 where the jug and the bowl stand until the cast picks them up (= Tamu's mark +0.42/-0.3, Bek's mark -0.5/+0.25) */
+export const JUG_AT: [number, number] = [-2.48, 0.2];
+export const BOWL_AT: [number, number] = [-1.9, -1.85];
 /** P17 the sand mountain that grows in front of the sledge (26-38 s = f780-1140). Its back edge stays `gap` m ahead of
  *  the nose, it is never taller than `height` (set_spec P17: 0-1.35 m) and never wider than the gap between the ropes. */
 export const MOUND = { from: 780, to: 1140, height: 1.35, rx: [0.5, 1.5] as [number, number], rz: [0.4, 0.7] as [number, number], gap: 0.05 };

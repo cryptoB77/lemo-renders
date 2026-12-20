@@ -11,7 +11,7 @@ import { applySiteLight } from "../../kit/character/paint";
 import { flatPaint } from "../../kit/painted_wood";
 import { mountLights, skyUrl, type Lights, type CharacterLight } from "./lights";
 import { buildGround, buildRoad, buildStatue, buildSledge, buildBoard, buildPalm, buildTufts, buildBaskets, buildJug, buildBowl, groundHeight, sandMaterial } from "./set";
-import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, moundAt, ropePoints, TAMU_AT, BEK_AT, SEED } from "./layout";
+import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, moundAt, ropePoints, CORNER_BASKETS, JUG_AT, BOWL_AT, TAMU_AT, BEK_AT, SEED } from "./layout";
 
 export type World = ReturnType<typeof mountWorld>;
 
@@ -31,7 +31,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const haul = new THREE.Group();                       // the sledge + statue move together later (C7)
   const sledge = buildSledge(); haul.add(sledge);
   const statue = buildStatue();
-  statue.position.set(0.1, SLEDGE.runner + SLEDGE.deck + 0.10, 0);
+  statue.position.set(0.1, SLEDGE.runner + SLEDGE.deck + 0.05, 0);   // plinth ON the pad top (it floated 5 cm: reviewer S3)
   haul.add(statue);
   haul.position.set(STATUE.at[0], ROAD.rise, STATUE.at[1]);
   root.add(haul);
@@ -61,13 +61,13 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const tufts = buildTufts(); root.add(tufts);
   const baskets = buildBaskets();
   // three of the five baskets belong in the foreground dense corner, not scattered down the road
-  [[-3.03, -3.37], [-2.36, -3.42], [-3.81, -1.06]]
+  CORNER_BASKETS
     .forEach(([bx, bz], i) => { const b = baskets.children[i]; if (b) { b.position.set(bx, groundHeight(bx, bz), bz); } });
   root.add(baskets);
 
   // the two cool props sit in the set until the cast picks them up at C6
-  const jug = buildJug(); jug.position.set(TAMU_AT[0] + 0.42, ROAD.rise, TAMU_AT[1] - 0.3); root.add(jug);
-  const bowl = buildBowl(); bowl.position.set(BEK_AT[0] - 0.5, ROAD.rise, BEK_AT[1] + 0.25); root.add(bowl);
+  const jug = buildJug(); jug.position.set(JUG_AT[0], ROAD.rise, JUG_AT[1]); root.add(jug);
+  const bowl = buildBowl(); bowl.position.set(BOWL_AT[0], ROAD.rise, BOWL_AT[1]); root.add(bowl);
 
   // ---- P18 the wet patch Tamu pours (darker, slight sheen) ----
   const wet = new THREE.Mesh(new THREE.PlaneGeometry(WET.size[0], WET.size[1]),
@@ -77,7 +77,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   // ---- P17 the sand mountain in front of the sledge (grows f780-1140) ----
   // a UNIT hemisphere scaled to (rx, ry, rz) from layout.moundAt: the old radius-1.5 sphere grew to 2.0 m, not 1.35 m
   const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: "#dcb678", roughness: 0.95 }));
+    sandMaterial());                                // the dunes' own sand (reviewer S1: a flat #dcb678 broke the b* band at f1522)
   mound.scale.set(MOUND.rx[0], 0.001, MOUND.rz[0]); mound.position.set(moundAt(0).x, ROAD.rise, 0); mound.castShadow = true; mound.receiveShadow = true; mound.name = "mound"; root.add(mound);
 
   // ---- L0 FOREGROUND (set_spec depth layer L0, 0.6-2.5 m): a dune shoulder and a dense corner,

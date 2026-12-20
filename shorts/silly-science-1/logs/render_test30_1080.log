@@ -1,0 +1,73 @@
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093019385.92 MB
+Memory reported by /proc/meminfo MemAvailable: 14909.83 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Bundling 6%
+Bundling 18%
+Bundling 60%
+Bundling 65%
+Bundling 71%
+Bundling 76%
+Bundling 81%
+Bundling 87%
+Bundling 92%
+Bundling 98%
+Bundling 100%
+Getting composition
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093018796.80 MB
+Memory reported by /proc/meminfo MemAvailable: 14607.41 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Composition          DesertSet
+Codec                h264
+Output               out/c5/test30_1080.mp4
+Concurrency          2x
+Rendered 0/30
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093018730.35 MB
+Memory reported by /proc/meminfo MemAvailable: 14549.62 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093018717.15 MB
+Memory reported by /proc/meminfo MemAvailable: 14542.98 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Rendered 1/30, time remaining: 5m 29s
+Rendered 2/30, time remaining: 2m 39s
+Rendered 3/30, time remaining: 1m 54s
+Rendered 4/30, time remaining: 1m 22s
+Rendered 5/30, time remaining: 1m 9s
+Rendered 6/30, time remaining: 55s
+Rendered 7/30, time remaining: 49s
+Rendered 8/30, time remaining: 41s
+Rendered 9/30, time remaining: 38s
+Rendered 10/30, time remaining: 32s
+Rendered 11/30, time remaining: 30s
+Rendered 12/30, time remaining: 26s
+Rendered 13/30, time remaining: 24s
+Rendered 14/30, time remaining: 21s
+Rendered 15/30, time remaining: 20s
+Rendered 16/30, time remaining: 17s
+Rendered 17/30, time remaining: 16s
+Rendered 18/30, time remaining: 14s
+Rendered 19/30, time remaining: 13s
+Rendered 20/30, time remaining: 11s
+Rendered 21/30, time remaining: 10s
+Rendered 22/30, time remaining: 8s
+Rendered 23/30, time remaining: 7s
+Rendered 24/30, time remaining: 6s
+Rendered 25/30, time remaining: 5s
+Rendered 26/30, time remaining: 4s
+Rendered 27/30, time remaining: 3s
+Rendered 28/30, time remaining: 2s
+Rendered 29/30, time remaining: 0s
+Rendered 30/30
+Encoded 1/30
+Encoded 15/30
+Encoded 24/30
+Encoded 30/30
++                    out/c5/test30_1080.mp4 1.1 MB
+30 frames 1080x1920: 33 s

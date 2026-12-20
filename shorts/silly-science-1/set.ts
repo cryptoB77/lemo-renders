@@ -43,7 +43,7 @@ const sandTex = (base: string, ripple: string, lines = Math.round(4 / SAND.rippl
 };
 
 export const sandMaterial = () => {
-  const t = sandTex("#f4e0b8", "#dcc292");   // bright desert albedo: the frame had NO highlight (p99 was L73)
+  const t = sandTex("#eee3c6", "#d3c4a0");   // bright desert albedo; CB1/D4: less yellow (was #f4e0b8 / #dcc292, D3), owner yes "Yes if measured"
   t.repeat.set(SAND.size / 4.2, SAND.size / 4.2);  // 0.42 m ripples as specced; they survive now because the lines are thick
   return new THREE.MeshStandardMaterial({ map: t, roughness: 0.93, metalness: 0 });
 };
@@ -71,7 +71,7 @@ export const buildRoad = () => {
 // ---------------- P3 the statue (hero object) ----------------
 /** a seated invented figure: no crown, no deity mark, no cartouche, no inscription */
 export const buildStatue = () => {
-  const stone = paintedStone({ base: "#e0cba4", cracks: 5, metres: 2.2, seed: SEED, rough: 0.88 });
+  const stone = paintedStone({ base: "#e4d4c2" /* CB1/D4: less yellow (was #e0cba4, D3) */, cracks: 5, metres: 2.2, seed: SEED, rough: 0.88 });
   const B = new Builder(), H = STATUE.height;
   const plinth = 0.42 * H / 5.1;
   B.box(STATUE.base[0], plinth, STATUE.base[1], stone, 0, plinth / 2, 0, 0.04);                    // plinth
@@ -80,27 +80,30 @@ export const buildStatue = () => {
     B.box(1.52, 0.16, 1.94, stone, -0.46, 1.22, 0, 0.05);                                          // seat edge: the lip that says "sitting"
     B.box(0.60, 0.92, 1.44, stone, -0.86, 0.46, 0, 0.14);                                          // shins dropping from the knees
     B.box(0.96, 0.30, 1.50, stone, -1.02, 0.15, 0, 0.08);                                          // feet, forward on the plinth
-    B.box(1.06, 1.76, 1.24, stone, 0.30, 2.36, 0, 0.13);                                           // torso: NARROWER than the lap
     B.box(0.30, 1.46, 0.30, stone, -0.26, 1.76, 0.78, 0.12);                                       // left arm, a gap of air between it and the torso
     B.box(0.30, 1.46, 0.30, stone, -0.26, 1.76, -0.78, 0.12);                                      // right arm, a gap of air between it and the torso
-    B.box(1.04, 0.28, 1.46, stone, 0.20, 3.32, 0, 0.09);                                           // shoulders, wider than the head
-    B.cyl(0.26, 0.30, stone, 0.22, 3.56, 0);                                                       // neck
-    B.box(0.70, 0.82, 0.74, stone, 0.22, 4.04, 0, 0.18);                                           // head
-    B.box(0.62, 0.22, 0.70, stone, 0.22, 4.40, 0, 0.09);                                           // headcloth band: NARROWER than the head, so it is not a lintel
-    B.box(0.22, 0.92, 0.20, stone, 0.12, 3.96, 0.44, 0.07);                                        // headcloth lappet, left (clear of the head)
-    B.box(0.22, 0.92, 0.20, stone, 0.12, 3.96, -0.44, 0.07);                                       // headcloth lappet, right
-    // A FACE. Without it the head is a blank cube and the whole statue reads as a stack.
-    B.box(0.10, 0.09, 0.56, stone, -0.11, 4.17, 0, 0.03);                                          // brow ridge
-    B.box(0.14, 0.26, 0.13, stone, -0.13, 4.00, 0, 0.04);                                          // nose
-    B.box(0.07, 0.10, 0.15, stone, -0.11, 4.07, 0.17, 0.02);                                       // eye socket, left
-    B.box(0.07, 0.10, 0.15, stone, -0.11, 4.07, -0.17, 0.02);                                      // eye socket, right
-    B.box(0.09, 0.06, 0.26, stone, -0.12, 3.86, 0, 0.02);                                          // mouth line
-    B.box(0.16, 0.20, 0.34, stone, -0.06, 3.74, 0, 0.05);                                          // chin / jaw
-    B.box(0.18, 0.40, 0.16, stone, -0.08, 3.48, 0, 0.05);                                          // simple chin block
+    // reviewer S3: the WHOLE statue was tilted BACKWARDS (sign) about its base, so the plinth floated at the front and sank
+    // at the back. Now only the upper body leans FORWARD (towards -x, the way it travels) about the hip; lap and plinth stay flat.
+    B.at([0.30, 1.30, 0], [0, 0, STATUE.lean], 1, () => {
+      B.box(1.06, 1.94, 1.24, stone, 0.00, 0.97, 0, 0.13);                                           // torso: NARROWER than the lap; now reaches the seat lip (it stopped 18 cm above it)
+      B.box(1.04, 0.28, 1.46, stone, -0.10, 2.02, 0, 0.09);                                           // shoulders, wider than the head
+      B.cyl(0.26, 0.30, stone, -0.08, 2.26, 0);                                                       // neck
+      B.box(0.70, 0.82, 0.74, stone, -0.08, 2.74, 0, 0.18);                                           // head
+      B.box(0.62, 0.22, 0.70, stone, -0.08, 3.10, 0, 0.09);                                           // headcloth band: NARROWER than the head, so it is not a lintel
+      B.box(0.22, 0.92, 0.20, stone, -0.18, 2.66, 0.44, 0.07);                                        // headcloth lappet, left (clear of the head)
+      B.box(0.22, 0.92, 0.20, stone, -0.18, 2.66, -0.44, 0.07);                                       // headcloth lappet, right
+      // A FACE. Without it the head is a blank cube and the whole statue reads as a stack.
+      B.box(0.10, 0.09, 0.56, stone, -0.41, 2.87, 0, 0.03);                                          // brow ridge
+      B.box(0.14, 0.26, 0.13, stone, -0.43, 2.70, 0, 0.04);                                          // nose
+      B.box(0.07, 0.10, 0.15, stone, -0.41, 2.77, 0.17, 0.02);                                       // eye socket, left
+      B.box(0.07, 0.10, 0.15, stone, -0.41, 2.77, -0.17, 0.02);                                      // eye socket, right
+      B.box(0.09, 0.06, 0.26, stone, -0.42, 2.56, 0, 0.02);                                          // mouth line
+      B.box(0.16, 0.20, 0.34, stone, -0.36, 2.44, 0, 0.05);                                          // chin / jaw
+      B.box(0.18, 0.40, 0.16, stone, -0.38, 2.18, 0, 0.05);                                          // simple chin block
+    });
   });
   const g = B.done(); g.name = "statue";
   g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-  g.rotation.z = -STATUE.lean * 0.55;        // the specced forward lean actually reads now
   return g;
 };
 

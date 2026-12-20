@@ -17,10 +17,10 @@ export const PRESET = {
   sun: [-0.62, 0.34, 0.71] as [number, number, number],
   strength: 1.25 * 4.5,           // strong warm key: contrast must come from bright SUNLIT sand, not from a lifted fill
   fill: 0.42 * 2.45,              // shadow side depth now comes from env, not from starving the fill
-  warm: "#ffd9a0",                // warm key
+  warm: "#fff6e4",                // CB1/D4: near-white warm key (was #ffd9a0): the yellow key alone put lit sand at b* +31 whatever the albedo, so no shadow could sit in the +2..+12 band
   soft: 1.7,
-  skyCol: "#86aed6",              // BLUE fill from above - the anti-sepia measure
-  groundCol: "#6e4a62",           // PLUM bounce, not warm sand: warm bounce made every shadow b* +29
+  skyCol: "#d0a49a",              // CB1/D4: rose fill from above = the colour of every up-facing shadow (was blue #86aed6: grey-blue shadows, a* -5.7)
+  groundCol: "#966660",           // CB1/D4: plum-rose bounce = the statue's shade faces (was #6e4a62: statue shade b* +4, separation +35)
   env: 0.16, bg: 1.0, blur: 0,   // the HDRI was filling the shadows and flattening L90-L50
   fog: [38, 210] as [number, number],   // far dunes must lighten, not go dark
   fogColor: "#dfe7f0",            // haze lightens AND cools the far dunes
