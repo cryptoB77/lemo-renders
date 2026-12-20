@@ -1,0 +1,37 @@
+name: ae-stills
+# Throwaway job: draws still frames of our own film with the NoCodeHack engine (software OpenGL). No secrets, no write token.
+# Third-party code is pinned to one commit and runs only here.
+on:
+  workflow_dispatch:
+    inputs:
+      film: { default: "story/silly-science-1/engine" }
+      times: { description: "seconds, space separated", default: "1 3.5 5.5 7.5 10 13.5 16 20" }
+permissions:
+  contents: read
+env:
+  PIN: 6f317821e63c1afcaac873d3973aebe5cab3b87d
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 ffmpeg >/dev/null
+          git clone -q https://github.com/nocodehack/animation-engine ae && git -C ae checkout -q $PIN
+          pip install --quiet -r ae/requirements.txt "moderngl<6"
+      - name: Stills
+        run: |
+          mkdir -p ae/film && cp -r ${{ inputs.film }}/. ae/film/
+          cd ae
+          xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" python3 -I -m engine still film --at ${{ inputs.times }} 2>&1 | tail -40
+          ls film/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: ae/film/out/*
+          retention-days: 2
