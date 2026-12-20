@@ -1,0 +1,12 @@
+b52e97c1cd17cb6e0edb6d93d8a8ada3ab797936869ba6dac4c7cce4e59f215c  out/c5/verify_1080.png
+b52e97c1cd17cb6e0edb6d93d8a8ada3ab797936869ba6dac4c7cce4e59f215c  /home/user/lemo-renders/shorts/silly-science-1/stills/c5_set_1080x1920.png
+BYTE-IDENTICAL
+PASS  CHECK-HAUL (CB2): haul dir -x: ropes towards it, tied at the nose yes, statue faces it yes, pour + wet patch ahead of the nose yes; mound ahead of the nose by 0.05 m (>= 0), tallest 1.35 m (<= 1.35), least rope-to-mound air 20.1 cm at f1140 (>= 4 cm)
+PASS  CHECK-PROPS (M1, K8): least rope-to-prop air 22.7 cm (basket 3) (>= 4 cm)
+RESULT: PASS
+sand+road (lower 60 %)   lit n=372100 L* 83.5 a* +2.9 b*+20.3 | shadow n=173752 L* 43.8 a* +7.2 b* +9.5 | lit-shadow b* +10.8 (band +2..+12)  paired +10.2  shadow a* +7.2 (need >= +3)  -> PASS
+statue                   lit n=120145 L* 85.5 a* +5.5 b*+18.5 | shadow n= 78097 L* 35.2 a* +9.6 b* +7.0 | lit-shadow b* +11.5 (band +2..+12)  paired  +8.8  shadow a* +9.6 (need >= +3)  -> PASS
+frame: L50 62.6 (51-76)  L90-L50 21.9 (>=20)  C90 29.6 (25-41)  orange-brown 53.0% (<=70)  green 3.3%  blue-violet 43.6% (>=18)  L*<5 0.00% (<=3)
+lower 60 %: orange-brown 83.6% (C6 target <=80)  green 5.4% (C6 target >=8)  blue-violet 10.8%  [hue only, as hue_540.json]
+lower 60 %, chroma-gated (C*>8): orange-brown 89.1%  green 5.9%  blue-violet 5.0%
+540: frame: L50 62.5 (51-76)  L90-L50 22.0 (>=20)  C90 29.6 (25-41)  orange-brown 53.0% (<=70)  green 3.3%  blue-violet 43.6% (>=18)  L*<5 0.00% (<=3)
