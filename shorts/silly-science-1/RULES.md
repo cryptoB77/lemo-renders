@@ -140,3 +140,11 @@ shared with the other engine (O2). Trimmed variant kept as voice_en_pausetrimmed
 | C7-7 | Wave peak 0.62 m (was 0.55) | O34 check: 2 x the runner | story.ts WAVE |
 | C7-8 | Ring eyes stand in for X eyes (DIZZY); the wink uses happy closed eyes | the kit has no X-eye shape | acting7.ts faces |
 | C7-9 | The falls rotate the whole card about the foot pivot (K1 exception for the falls only) | row 19-20 "fell flat" needs bodies lying; owner approved the crowd and falls with the sheet (O30) | Desert.tsx, acting7.ts fallOf |
+| C7-10 | Tamu side-steps two steps at f800 from his mark to (-2.75, 1.25) and stands there until W1 | review round 1 fault 1: his mark lies inside the mound that grows at f840-1289, so his body was buried; the mark itself is unchanged | acting7.ts TAMU_SIDESTEP, tamuInAt |
+| C7-11 | Poses are eased over +-6 frames, but ONLY where a drawn joint jumps (> 0.8 of the pop limit in one frame); feet keep their drawn height | review round 1 fault 2 (one-frame pops); a global ease broke contacts, planted feet and the laugh shake | acting7.ts eased, EASING |
+| C7-12 | handsTo: a free hand moves with the body; a hand folded onto its shoulder (< 0.45 D) moves the body away (sideways or up, never down); sides can be fixed | round 2 checks: free hands were left in the air when the body crouched; Bek's hands traded sides at f1557 | acting7.ts handsTo |
+
+REPEATED FAULT -> RULE (C7 round 1 and 2):
+- R-C7a: every pose change that switches a target in one frame is a pop: CHECK-C7 pops measures every DRAWN joint (0.20 m a frame, 0.30 m legs).
+- R-C7b: a body turn between two headings always takes the short way (mixAng); a plain mix spun Haru 4.5 rad in 8 frames.
+- R-C7c: checks measure the drawn picture (joints as drawn, the camera's projection), never the formula that made it (wave, lean, jug, sweat, faces).

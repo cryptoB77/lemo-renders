@@ -104,7 +104,7 @@ export function buildProps7(F: number, camD: V3): THREE.Group {
     if (so.bubbles > 0) for (let i = 0; i < 5; i++) { const ph = ((F * 0.06 + i * 0.37) % 1), bb = new THREE.Mesh(new THREE.SphereGeometry(0.025 * Math.sin(Math.PI * ph) + 0.004, 8, 6), M.soup); bb.userData.own = true;
       bb.position.set(sa[0] + 0.25 * Math.cos(i * 2.4) * so.r / S.SOUP.r, ROAD.rise + 0.015, sa[1] + 0.25 * Math.sin(i * 2.4) * so.r / S.SOUP.r); g.add(bb); }
   }
-  const sw = sweat(F); if (sw) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), M.sweat); d.userData.own = true; d.position.set(...sw.pos); d.scale.set(sw.k, 1.5 * sw.k, sw.k); g.add(d); }
+  const sw = sweat(F, camD); if (sw) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), M.sweat); d.userData.own = true; d.position.set(...sw.pos); d.scale.set(sw.k, 1.5 * sw.k, sw.k); g.add(d); }
   S.PUFFS.forEach(([x, z, f0]) => { const t = (F - f0) / 14; if (t < 0 || t > 1) return;
     for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.12 + 0.18 * t, 10, 8), M.puff); p.userData.own = true;
       p.position.set(x + 0.3 * Math.cos(i * 1.7) * t, ROAD.rise + 0.1 + 0.25 * t, z + 0.3 * Math.sin(i * 1.7) * t); (p.material as THREE.MeshBasicMaterial).opacity = 0.5 * (1 - t); g.add(p); } });

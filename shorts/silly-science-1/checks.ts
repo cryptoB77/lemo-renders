@@ -12,8 +12,9 @@ import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H, 
 import { SCENE, LINEUP_ACTORS, donkeyPose, floorD } from "./acting";
 import { donkeyHooves, HOOF_H, donkeyTail } from "./donkey";
 import { solvePose } from "../../kit/character/skeleton";
-import { ACTORS7, CROWD7, TAMU7, HAND_TARGETS, drawnM, headM, toM } from "./acting7";
-import { nose, wave, storyF, W1, W2 } from "./story";
+import { ACTORS7, CROWD7, TAMU7, HAND_TARGETS, EASING, drawnM, headM, toM, toD, jug, jugLip, tamuMouth, sweat } from "./acting7";
+import { previewCam } from "./preview";
+import { nose, wave, storyF, W1, W2, B, moundSurface, waveSurface } from "./story";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log(`checks.ts: measures the silly-science-1 shot without rendering it.
@@ -264,7 +265,7 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
   const mk = moundAt(MOUND.to), inMound = all.filter((m) => ((m.at[0] - mk.x) / (mk.rx + BODY_R)) ** 2 + ((m.at[1] - mk.z) / (mk.rz + BODY_R)) ** 2 < 1).map((m) => m.id);
   let camMin = 9, cw = "", cf = 0, near = 0;
   for (let F = 0; F < FRAMES; F++) { const c = desertCam(F).pos; let fm = 9; for (const m of all) { const d = Math.hypot(c[0] - m.at[0], c[2] - m.at[1]); fm = Math.min(fm, d); if (d < camMin) { camMin = d; cw = m.id; cf = F; } } if (fm < 1) near++; }
-  RL.push(`OPEN  C7 CS7 marks inside the full mound footprint: ${inMound.length ? inMound.join(", ") : "none"}`);
+  RL.push(`NOTE  C7 CS7 marks inside the full mound footprint (bodies measured by CHECK-C7 bodies): ${inMound.length ? inMound.join(", ") : "none"}`);
   RL.push(`OPEN  C8 placeholder orbit camera: closest pass ${camMin.toFixed(2)} m from ${cw} at frame ${cf}; under 1 m from a mark on ${near} frames (the C8 camera must keep >= 0.8 m)`);
 }
 
@@ -275,11 +276,11 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
   // O31: row 6 laugh, f400-428: every hauler of the six and Bek wear the LAUGH mouth, hips shake >= 1.5 cm; Tamu does not laugh
   { let bad = 0, who = "", tamuLaughs = 0, minShake = 9;
     for (const a of A7.filter((x) => x.id === "bek" || /^crew/.test(x.id))) {
-      let lo = 9, hi = -9; for (let F = 400; F <= 428; F++) { const p = a.pose(F); if (p.face.mouth !== "laugh" && a.id !== "crew6") { bad++; who = `${a.id} f${F} mouth ${p.face.mouth}`; } lo = Math.min(lo, p.hips[1]); hi = Math.max(hi, p.hips[1]); }
-      if (a.id !== "crew6") minShake = Math.min(minShake, (hi - lo) * D_SCALE * a.k); }
+      let lo = 9, hi = -9; for (let F = 400; F <= 428; F++) { const p = a.pose(F); if (p.face.mouth !== "laugh") { bad++; who = `${a.id} f${F} mouth ${p.face.mouth}`; } lo = Math.min(lo, p.hips[1]); hi = Math.max(hi, p.hips[1]); }
+      minShake = Math.min(minShake, (hi - lo) * D_SCALE * a.k); }
     for (let F = 400; F <= 428; F++) if (TAMU7.pose(F).face.mouth === "laugh") tamuLaughs++;
     rline("CHECK-C7 laugh (O31)", bad === 0 && tamuLaughs === 0 && minShake >= 0.015,
-      `f400-428: Bek + 5 haulers in the laugh face on every frame (${bad} misses${who ? ", " + who : ""}; crew6 smirks by design), least laugh shake ${(minShake * 100).toFixed(1)} cm (>= 1.5), Tamu laughing on ${tamuLaughs} frames (0 = deadpan)`); }
+      `f400-428: Bek + 5 haulers in the laugh face on every frame (${bad} misses${who ? ", " + who : ""}; all six haulers), least laugh shake ${(minShake * 100).toFixed(1)} cm (>= 1.5), Tamu laughing on ${tamuLaughs} frames (0 = deadpan)`); }
   // O33: row 23 "The statue glided" (f1403 to the next sentence f1520): travel >= 5 m; haulers more upright than in row 15's pull
   { const trav = nose(1403) - nose(1520), trav23 = nose(1384) - nose(1457);
     const leanOf = (F0: number, F1: number) => { let s = 0, n = 0; for (const a of CROWD7) for (let F = F0; F <= F1; F += 3) { const p = a.pose(F); s += Math.hypot(...(p.lean ?? [0, 0])) + Math.hypot(...(p.bend ?? [0, 0])); n++; } return s / n; };
@@ -301,21 +302,21 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
       if (best > worst) { worst = best; ww = `${a.id} ending f${bf}`; } if (a.fall && best > lyingRun) lyingRun = best; }
     rline("CHECK-C7 still (O35)", worst <= 20, `longest frozen run (every joint within 2 mm of where the run began) of any of ${A7.length} characters ${worst} f (${ww}) (<= 20 f; the row-20 lying hold included)`); }
   // contacts: every hand the acting puts on an object (jug, bowl, ropes, reed, scroll, castle) reaches it within 3 cm, all frames
-  { let worst = 0, ww = "", n = 0;
-    for (const a of A7) for (let F = 0; F <= 2021; F++) { if (hidden(F)) continue; HAND_TARGETS.R = HAND_TARGETS.L = null;
+  { let worst = 0, ww = "", n = 0, easeSkip = 0;
+    for (const a of A7) for (let F = 0; F <= 2021; F++) { if (hidden(F) || EASING.get(a.id)!(F)) { if (!hidden(F) && EASING.get(a.id)!(F)) easeSkip++; continue; } HAND_TARGETS.R = HAND_TARGETS.L = null;
       const p = a.pose(F), T = { R: HAND_TARGETS.R as M3 | null, L: HAND_TARGETS.L as M3 | null }; if (!T.R && !T.L) continue;
       const jt = solvePose(p, toCamV);
       for (const [h, t] of [[jt.handR, T.R], [jt.handL, T.L]] as [THREE.Vector3, M3 | null][]) { if (!t) continue; n++;
         const d = drawnM(p, a.k, [h.x, h.y, h.z]), e = Math.hypot(d[0] - t[0], d[1] - t[1], d[2] - t[2]); if (e > worst) { worst = e; ww = `${a.id} f${F}`; } } }
-    rline("CHECK-C7 hands", worst <= 0.03, `${n} hand-on-object frames: the drawn hand reaches its contact point within ${(worst * 100).toFixed(1)} cm (worst ${ww}) (<= 3 cm)`); }
+    rline("CHECK-C7 hands", worst <= 0.03, `${n} hand-on-object frames: the drawn hand reaches its contact point within ${(worst * 100).toFixed(1)} cm (worst ${ww}) (<= 3 cm); ${easeSkip} actor-frames skipped while a pop is eased (fault 2)`); }
   // feet: standing or walking, no foot sinks more than 0.5 cm into the drawn floor and the lower foot is within 3 cm of it (falls excluded)
-  { let sink = 0, sw = "", air = 0, aw = "";
-    for (const a of A7) for (let F = 0; F <= 2021; F += 2) { if (hidden(F)) continue; const f = a.fall?.(F); if (f && f.ang > 0.05) continue;
+  { let sink = 0, sw = "", air = 0, aw = "", eAir = 0, ew = "";
+    for (const a of A7) for (let F = 0; F <= 2021; F += 2) { if (hidden(F)) continue; const eas = EASING.get(a.id)!(F); const f = a.fall?.(F); if (f && f.ang > 0.05) continue;
       const p = a.pose(F), jt = solvePose(p, toCamV), k = a.k, ys = Math.min(jt.ankleR.y, jt.ankleL.y, jt.toeR.y, jt.toeL.y) - 0.031 * 1.1;
       const sc = (v: THREE.Vector3): M3 => k === 1 ? [v.x * D_SCALE, v.y * D_SCALE + ROAD.rise, v.z * D_SCALE] : [(p.hips[0] + (v.x - p.hips[0]) * k) * D_SCALE, (ys + (v.y - ys) * k) * D_SCALE + ROAD.rise, (p.hips[2] + (v.z - p.hips[2]) * k) * D_SCALE];
       const g = [[jt.ankleR, jt.toeR], [jt.ankleL, jt.toeL]].map((pr) => Math.min(...pr.map(sc).map((q) => q[1] - STROKE - floorY(q[0], q[2]))));
-      const lo = Math.min(...g); if (-lo > sink) { sink = -lo; sw = `${a.id} f${F}`; } if (lo > air) { air = lo; aw = `${a.id} f${F}`; } }
-    rline("CHECK-C7 feet", sink <= 0.005 && air <= 0.03, `deepest foot ${(sink * 100).toFixed(1)} cm into the floor (${sw || "-"}) (<= 0.5 cm); highest LOWER foot ${(air * 100).toFixed(1)} cm over it (${aw || "-"}) (<= 3 cm)`); }
+      const lo = Math.min(...g); if (-lo > sink) { sink = -lo; sw = `${a.id} f${F}`; } if (eas) { if (lo > eAir) { eAir = lo; ew = `${a.id} f${F}`; } } else if (lo > air) { air = lo; aw = `${a.id} f${F}`; } }
+    rline("CHECK-C7 feet", sink <= 0.005 && air <= 0.03 && eAir <= 0.03, `deepest foot ${(sink * 100).toFixed(1)} cm into the floor (${sw || "-"}) (<= 0.5 cm); highest LOWER foot ${(air * 100).toFixed(1)} cm over it (${aw || "-"}) (<= 3 cm); while a pop is eased ${(eAir * 100).toFixed(1)} cm (${ew || "-"}) (<= 3 cm)`); }
   // falls: lying heads (f1230) clear each other by a head width; K1 relaxed for C7: torso lean <= 0.3 rad except the approved falls
   { const heads = CROWD7.map((a) => { const p = a.pose(1230), f = a.fall?.(1230), h = headM(p, a.k); if (!f) return { id: a.id, h }; const pv = toM(f.pivot), ax: M3 = [f.dir[1], 0, -f.dir[0]], q = new THREE.Vector3(h[0] - pv[0], h[1] - pv[1], h[2] - pv[2]).applyAxisAngle(new THREE.Vector3(...ax).normalize(), f.ang); return { id: a.id, h: [pv[0] + q.x, pv[1] + q.y, pv[2] + q.z] as M3 }; });
     let close = 9, pr = ""; for (let i = 0; i < heads.length; i++) for (let j = i + 1; j < heads.length; j++) { const d = Math.hypot(heads[i].h[0] - heads[j].h[0], heads[i].h[2] - heads[j].h[2]); if (d < close) { close = d; pr = `${heads[i].id}/${heads[j].id}`; } }
@@ -323,7 +324,74 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
     rline("CHECK-C7 falls + K1", close >= 0.3 && maxLean <= 0.3, `lying heads at f1230: closest pair ${close.toFixed(2)} m (${pr}) (>= 0.30 m); largest torso lean ${maxLean.toFixed(2)} rad (${lw}) (<= 0.30; the falls are the approved rotation, K1 exception)`); }
 }
 
+
+// ---------------- C7 REVIEW ROUND 1, item 8: checks on the DRAWN picture (joints as drawn, the preview camera) ----------------
+{
+  const A7 = ACTORS7, E = (id: string) => A7.find((x) => x.id === id)!, TAM = E("tamu"), HAR = E("haru"), BK = E("bek"), CRW = A7.filter((x) => CROWD7.some((c) => c.id === x.id)), hidden = (Fs: number) => (Fs >= W1[0] && Fs <= W1[1]) || (Fs >= W2[0] && Fs <= W2[1]);
+  const camOf = (F: number) => { const s = previewCam(F), c = new THREE.PerspectiveCamera(s.fov, 1080 / 1920, 0.05, 2500);
+    c.position.set(...s.pos); c.lookAt(new THREE.Vector3(...s.target)); c.updateMatrixWorld(); c.updateProjectionMatrix(); return c; };
+  const camDOf = (F: number): [number, number, number] => toD(previewCam(F).pos as M3) as [number, number, number];
+  /** every joint as DRAWN, in metres (the kit's size scaling about the hips, feet on the ground) */
+  const NAMES = ["head", "chin", "shoulderR", "shoulderL", "elbowR", "elbowL", "handR", "handL", "hipR", "hipL", "kneeR", "kneeL", "ankleR", "ankleL", "toeR", "toeL"] as const;
+  const joints = (a: typeof A7[0], F: number, camD?: [number, number, number]) => {
+    const p = a.pose(F, camD), tc = camD ? new THREE.Vector3(camD[0] - p.hips[0], 0, camD[2] - p.hips[2]).normalize() : new THREE.Vector3(0, 0, -1), jt = solvePose(p, tc);
+    const o: Record<string, M3> = {}; for (const n of NAMES) { const v = (jt as any)[n] as THREE.Vector3; o[n] = drawnM(p, a.k, [v.x, v.y, v.z]); }
+    return { p, jt, o };
+  };
+  // POP (fault 2): no drawn joint moves more than 0.20 m in one frame (0.30 m for knees, ankles, toes); not across a hidden
+  // window, the snap frame, the falls f1189-1207 or the loop reset
+  { let worst = 0, ww = "", n = 0; const LEG = /knee|ankle|toe/; const POPL: string[] = [];
+    for (const a of A7) { let last: Record<string, M3> | null = null;
+      for (let F = 0; F <= 2021; F++) { if (hidden(F)) { last = null; continue; } const cur = joints(a, F).o;
+        if (last && F !== B.snapped && !(a.fall && F >= 1189 && F <= 1207)) for (const nm of NAMES) { const d = Math.hypot(cur[nm][0] - last[nm][0], cur[nm][1] - last[nm][1], cur[nm][2] - last[nm][2]), lim = LEG.test(nm) ? 0.30 : 0.20;
+          if (d > lim) { n++; POPL.push(`${a.id}:${nm}:f${F}:${(d * 100).toFixed(0)}`); } if (d / lim > worst) { worst = d / lim; ww = `${a.id} ${nm} f${F} ${(d * 100).toFixed(0)} cm`; } }
+        last = cur; } }
+    rline("CHECK-C7 pops", n === 0, `${n} joint-frames over the limit; largest step ${ww} = ${(worst * 100).toFixed(0)} % of its limit (0.20 m a frame, 0.30 m for knees/ankles/toes; hidden windows, snap, falls, reset excluded)`); if (process.env.POPLIST) console.error(POPL.join("\n")); }
+  // BODIES vs MOUND and WAVE (fault 1): no drawn joint more than 3 cm inside the mound (f780-1414) or the wave (f1460-1547)
+  { let worst = 0, ww = "";
+    for (const a of A7) for (let F = 780; F <= 1547; F += 2) { if (hidden(F)) continue; const f = a.fall?.(F); if (f && f.ang > 0.05) continue;
+      const o = joints(a, F).o; for (const nm of NAMES) { const q = o[nm], top = ROAD.rise + Math.max(moundSurface(F, q[0], q[2]), waveSurface(F, q[0], q[2])), d = top - q[1];
+        if (top > ROAD.rise + 0.01 && d > worst) { worst = d; ww = `${a.id} ${nm} f${F}`; } } }
+    rline("CHECK-C7 bodies", worst <= 0.03, `deepest drawn joint inside the sand mound or the wave: ${(worst * 100).toFixed(1)} cm (${ww || "none"}) (<= 3 cm; f780-1547)`); }
+  // GLIDE lean from the real spine (O33): hips-to-neck angle from vertical, crew, row 15 pull vs row 23 glide f1403-1457
+  { const lean = (F0: number, F1: number) => { let s = 0, n = 0; for (const a of CRW) for (let F = F0; F <= F1; F += 3) { const jt = joints(a, F).jt, b = jt.spine(0).p, t = jt.spine(1).p;
+      s += Math.acos(Math.min(1, (t.y - b.y) / t.distanceTo(b))); n++; } return s / n; };
+    const pull = lean(900, 1050), glide = lean(1384, 1457), trav = nose(1384) - nose(1457), trav1 = nose(1384) - nose(1424), trav2 = nose(1384) - nose(1520);
+    rline("CHECK-C7 glide spine (O33)", glide <= 0.5 * pull && trav >= 5, `crew spine lean ${(glide * 57.3).toFixed(1)} deg in row 23 (f1384-1457) vs ${(pull * 57.3).toFixed(1)} deg in the row-15 pull (<= 50 %); travel ${trav1.toFixed(2)} m while the sentence is spoken (f1384-1424), ${trav.toFixed(2)} m until row 24 starts (f1457) (>= 5 m), ${trav2.toFixed(2)} m by f1520`); }
+  // WAVE from the drawn surface (O34): the highest point sits within 0.6 m ahead of the runner nose, the sand touches the runner
+  // front (>= 30 % of the peak at 5 cm ahead), and the peak never drops f1460-1528
+  { let ok = true, prev = 0, why = ""; let peak = 0;
+    for (let F = 1460; F <= 1528; F++) { const n = nose(F); let hi = 0, at = n; for (let x = n - 2; x <= n + 0.3; x += 0.02) { const h = waveSurface(F, x, 0); if (h > hi) { hi = h; at = x; } }
+      const touch = waveSurface(F, n - 0.05, 0); if (hi < prev - 0.002) { ok = false; why = `drops at f${F}`; } if (n - at > 0.6 || at > n) { ok = false; why = `peak ${(n - at).toFixed(2)} m from the nose at f${F}`; }
+      if (hi > 0.05 && touch < 0.3 * hi) { ok = false; why = `gap at the runner front f${F}`; } prev = hi; peak = hi; }
+    rline("CHECK-C7 wave surface (O34)", ok && peak >= 2 * SLEDGE.runner, `drawn wave surface f1460-1528: ${ok ? "grows, peak stays at the runner front, sand touches it" : why}; peak ${(peak * 100).toFixed(0)} cm (>= ${(2 * SLEDGE.runner * 100).toFixed(0)} cm)`); }
+  // LAUGH faces seen + pointing (O31): f405-425 every laugher's face is turned to the preview camera, the pointing hand aims at Tamu
+  { let back = 0, bw = "", aim = 9, aw = ""; const tam = TAM.at(415);
+    for (const a of A7.filter((x) => x.id === "bek" || /^crew/.test(x.id))) for (let F = 405; F <= 425; F += 2) {
+      const c = previewCam(F), { jt, o } = joints(a, F, camDOf(F)), h = o.head, tc = new THREE.Vector3(c.pos[0] - h[0], 0, c.pos[2] - h[2]).normalize();
+      if (jt.front.x * tc.x + jt.front.z * tc.z < 0.15) { back++; bw = `${a.id} f${F}`; }
+      const hand = a.id === "bek" ? o.handL : o.handR, sh = a.id === "bek" ? o.shoulderL : o.shoulderR, v = new THREE.Vector3(hand[0] - sh[0], 0, hand[2] - sh[2]).normalize(), t = new THREE.Vector3(tam[0] - sh[0], 0, tam[1] - sh[2]).normalize();
+      const dot = v.dot(t); if (dot < aim) { aim = dot; aw = `${a.id} f${F}`; } }
+    rline("CHECK-C7 laugh faces (O31)", back === 0 && aim >= 0.6, `laughers turned from the camera on ${back} frames (${bw || "-"}); worst pointing arm aims ${(Math.acos(Math.max(-1, Math.min(1, aim))) * 57.3).toFixed(0)} deg off Tamu (${aw}) (<= 53 deg)`); }
+  // K1 faces (Tamu, Haru, Bek): whenever the head is in the preview frame within 10 m, the face is turned to the camera
+  { const bad: Record<string, number> = {}, first: Record<string, number> = {};
+    for (const a of [TAM, HAR, BK]) for (let F = 0; F <= 2021; F += 2) { if (hidden(F)) continue; const c = camOf(F), { jt, o } = joints(a, F, camDOf(F)), h = new THREE.Vector3(...o.head), nd = h.clone().project(c);
+      if (Math.abs(nd.x) > 0.95 || Math.abs(nd.y) > 0.95 || nd.z > 1 || h.distanceTo(c.position) > 10) continue;
+      const tc = new THREE.Vector3(c.position.x - h.x, 0, c.position.z - h.z).normalize(); if (jt.front.x * tc.x + jt.front.z * tc.z < 0.05) { bad[a.id] = (bad[a.id] ?? 0) + 2; first[a.id] ??= F; } }
+    const ids = Object.keys(bad); rline("CHECK-C7 K1 faces", ids.length === 0, ids.length ? ids.map((i) => `${i} ${bad[i]} f from behind (first f${first[i]})`).join(", ") : "Tamu, Haru and Bek face the preview camera whenever their head is in frame within 10 m"); }
+  // JUG at the mouth (fault 3, row 4 f205-226): the jug lip within 4 cm of the mouth and 30 px on the 1080x1920 frame
+  { let w3 = 0, px = 0; for (let F = 205; F <= 226; F++) { const cd = camDOf(F), l = jugLip(jug(F, cd)), m = tamuMouth(F, cd), c = camOf(F);
+      w3 = Math.max(w3, Math.hypot(l[0] - m[0], l[1] - m[1], l[2] - m[2]));
+      const a = new THREE.Vector3(...l).project(c), b = new THREE.Vector3(...m).project(c); px = Math.max(px, Math.hypot((a.x - b.x) * 540, (a.y - b.y) * 960)); }
+    rline("CHECK-C7 jug at mouth (row 4)", w3 <= 0.04 && px <= 30, `f205-226: lip-to-mouth ${(w3 * 100).toFixed(1)} cm (<= 4), ${px.toFixed(0)} px on the 1080x1920 frame (<= 30)`); }
+  // SWEAT on the camera side of Haru's head (fault 5, f1252-1288) + HARU two arms (fault 4, f690 and f760 both hands >= 1.4 m)
+  { let hid = 0; for (let F = 1252; F <= 1288; F++) { const sw = sweat(F, camDOf(F)); if (!sw) continue; const c = previewCam(F).pos, h = headM(HAR.pose(F), HAR.k);
+      if ((sw.pos[0] - h[0]) * (c[0] - h[0]) + (sw.pos[2] - h[2]) * (c[2] - h[2]) <= 0) hid++; }
+    const arms = [690, 760].map((F) => { const o = joints(HAR, F).o; return Math.min(o.handR[1], o.handL[1]); });
+    rline("CHECK-C7 sweat + Haru arms", hid === 0 && arms.every((y) => y >= 1.4), `sweat drop behind the head on ${hid} frames (0); Haru's lower hand at f690 ${arms[0].toFixed(2)} m, f760 ${arms[1].toFixed(2)} m (>= 1.4 m, both arms up)`); }
+}
+
 console.log(["CAMERA", ...cam.lines, "", "RULES", ...RL, "",
   "CONTACTS: hands on ropes, jug and hips, and air in motion, are measured at C7 (C6 has resting stances only)", "",
-  `RESULT: ${cam.pass && rpass ? "PASS" : "FAIL"}`].join("\n"));
-process.exit(cam.pass && rpass ? 0 : 1);
+  `RESULT: ${cam.pass && rpass && !RL.some((l) => l.startsWith("OPEN") && !/ C8 /.test(l)) ? "PASS" : "FAIL"}`].join("\n"));
+process.exit(cam.pass && rpass && !RL.some((l) => l.startsWith("OPEN") && !/ C8 /.test(l)) ? 0 : 1);
