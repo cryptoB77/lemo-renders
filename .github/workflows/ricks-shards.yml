@@ -39,6 +39,7 @@ jobs:
         with: { node-version: 22 }
       - name: Install the kit (skill install.sh, until INSTALL OK)
         run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
           T0=$(date +%s)
           bash .claude/skills/ricks-clips/install.sh "$RUNNER_TEMP/rw" > "$RUNNER_TEMP/install.log" 2>&1 || { tail -40 "$RUNNER_TEMP/install.log"; exit 1; }
           tail -3 "$RUNNER_TEMP/install.log"; echo "install_s=$(( $(date +%s) - T0 ))" >> "$RUNNER_TEMP/times.txt"
