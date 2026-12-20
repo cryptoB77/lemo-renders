@@ -47,6 +47,8 @@ def main():
             if pipe.wait():
                 raise SystemExit("encode failed")
         print(f"slice {a}-{b}: {len(frames)} frames")
+    elif mode == "count":
+        print(len(list(scene.frames(None if sys.argv[4] == "-" else sys.argv[4]))))
     elif mode == "mix":
         shot, picture, out = sys.argv[4], sys.argv[5], sys.argv[6]
         from engine.audio import ffmpeg, mix

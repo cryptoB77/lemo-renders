@@ -30,7 +30,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
       - name: Install
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 ffmpeg >/dev/null
@@ -39,18 +40,17 @@ jobs:
       - name: Render this slice
         run: |
           mkdir out
-          cd ae && python3 -c "
-          import runpy,sys
-          sys.path.insert(0,'.')
-          s=runpy.run_path('${{ inputs.film }}/scene.py')['scene']
-          print(len(list(s.frames(None if '${{ inputs.shot }}'=='-' else '${{ inputs.shot }}'))))" > ../total.txt; cd ..
+          python3 -I tools/ae_shard.py count ae ae/${{ inputs.film }} ${{ inputs.shot }} > total.txt
           T=$(cat total.txt); N=${{ matrix.i }}; S=${{ inputs.shards }}
           PER=$(( (T + S - 1) / S )); A=$(( N * PER )); B=$(( A + PER )); [ $B -gt $T ] && B=$T
           echo "frames $A-$B of $T"
           /usr/bin/time -f "slice seconds %e" xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" \
             python3 -I tools/ae_shard.py shard ae ae/${{ inputs.film }} ${{ inputs.quality }} ${{ inputs.shot }} $A $B out/part_$N.mp4 out/hash_$N.txt
       - uses: actions/upload-artifact@v4
-        with: { name: part-${{ matrix.i }}, path: out/*, retention-days: 2 }
+        with:
+          name: part-${{ matrix.i }}
+          path: out/*
+          retention-days: 2
   ref:
     if: ${{ inputs.verify == 'true' }}
     runs-on: ubuntu-latest
@@ -58,7 +58,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
       - name: Install and hash the whole range in one process
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 ffmpeg >/dev/null
@@ -68,7 +69,10 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" \
             python3 -I tools/ae_shard.py shard ae ae/${{ inputs.film }} ${{ inputs.quality }} ${{ inputs.shot }} 0 100000 out/none.mp4 out/hash_ref.txt --hash-only
       - uses: actions/upload-artifact@v4
-        with: { name: hash-ref, path: out/hash_ref.txt, retention-days: 2 }
+        with:
+          name: hash-ref
+          path: out/hash_ref.txt
+          retention-days: 2
   join:
     needs: [slice, ref]
     if: ${{ !cancelled() && needs.slice.result == 'success' }}
@@ -76,9 +80,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
       - uses: actions/download-artifact@v4
-        with: { path: parts, merge-multiple: true }
+        with:
+          path: parts
+          merge-multiple: true
       - name: Join, mix sound, check
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
@@ -92,4 +99,7 @@ jobs:
           python3 -I tools/ae_shard.py mix ae ae/${{ inputs.film }} ${{ inputs.shot }} picture.mp4 final.mp4
           ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of compact final.mp4
       - uses: actions/upload-artifact@v4
-        with: { name: final-sliced, path: final.mp4, retention-days: 2 }
+        with:
+          name: final-sliced
+          path: final.mp4
+          retention-days: 2
