@@ -1,0 +1,106 @@
+name: ricks-shards
+# Rick's Clips (ricks-clips skill): render one Short's composition in N slices on free runners, then join them in order.
+# Public repo: no secrets, no keys. Reads the Short from the branch you name (default: the cloud work branch).
+# Each slice also renders the same check frame as a PNG; the join job proves every runner drew identical pixels
+# (frames are a pure function of the frame number), so the slices join without a visible seam.
+# Output (picture-only MP4 + voice-muxed MP4 + contact sheet + report) is pushed to the branch "ricks-film-out", folder latest/.
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: "branch holding .claude/skills/ricks-clips and shorts/<short>", default: "ricks-cloud-c4fix" }
+      short: { description: "Short folder name under shorts/", default: "silly-science-1" }
+      comp: { description: "Remotion composition id", default: "DesertCast" }
+      frames: { description: "total frames of the composition", default: "2030" }
+      shards: { description: "number of slices (1-20)", default: "20" }
+      check_frame: { description: "frame every slice renders as a PNG for the identity test", default: "1015" }
+      voice: { description: "voice file inside the Short folder to mux on the joined film ('' = none)", default: "voice_1.2x.mp3" }
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      idx: ${{ steps.p.outputs.idx }}
+    steps:
+      - id: p
+        run: python3 -c "n=max(1,min(20,int('${{ inputs.shards }}')));print('idx=['+','.join(map(str,range(n)))+']')" >> "$GITHUB_OUTPUT"
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJSON(needs.plan.outputs.idx) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install the kit (skill install.sh, until INSTALL OK)
+        run: |
+          T0=$(date +%s)
+          bash .claude/skills/ricks-clips/install.sh "$RUNNER_TEMP/rw" > "$RUNNER_TEMP/install.log" 2>&1 || { tail -40 "$RUNNER_TEMP/install.log"; exit 1; }
+          tail -3 "$RUNNER_TEMP/install.log"; echo "install_s=$(( $(date +%s) - T0 ))" >> "$RUNNER_TEMP/times.txt"
+          mkdir -p "$RUNNER_TEMP/rw/my-shorts/shorts" && cp -R "shorts/${{ inputs.short }}" "$RUNNER_TEMP/rw/my-shorts/shorts/"
+      - name: Render my slice (picture only) and the check frame
+        working-directory: ${{ runner.temp }}/rw/my-shorts
+        run: |
+          source ../render.env
+          N=$(python3 -c "print(max(1,min(20,int('${{ inputs.shards }}'))))"); F=${{ inputs.frames }}; I=${{ matrix.i }}
+          A=$(( I * F / N )); B=$(( (I + 1) * F / N - 1 ))
+          echo "slice $I: frames $A-$B"; mkdir -p out
+          ENTRY="shorts/${{ inputs.short }}/index.ts"
+          T0=$(date +%s)
+          npx remotion render "$ENTRY" "${{ inputs.comp }}" "out/slice_$(printf %02d $I).mp4" --frames=$A-$B --muted \
+            --codec=h264 --crf=16 --x264-preset=medium --concurrency=4 --timeout=120000 $RENDER_FLAGS > out/render.log 2>&1 \
+            || { tail -30 out/render.log; exit 1; }
+          echo "render_s=$(( $(date +%s) - T0 )) frames=$(( B - A + 1 ))" >> "$RUNNER_TEMP/times.txt"
+          npx remotion still "$ENTRY" "${{ inputs.comp }}" "out/check_$(printf %02d $I).png" --frame=${{ inputs.check_frame }} $RENDER_FLAGS > out/still.log 2>&1 \
+            || { tail -20 out/still.log; exit 1; }
+          cp "$RUNNER_TEMP/times.txt" "out/times_$(printf %02d $I).txt"; cat out/times_*.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slice-${{ matrix.i }}
+          path: |
+            ${{ runner.temp }}/rw/my-shorts/out/slice_*.mp4
+            ${{ runner.temp }}/rw/my-shorts/out/check_*.png
+            ${{ runner.temp }}/rw/my-shorts/out/times_*.txt
+          retention-days: 3
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}" }
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "slice-*", merge-multiple: true }
+      - name: Join in order, mux the voice, check
+        run: |
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          mkdir -p o/latest; R=o/latest/report.txt
+          ls parts/slice_*.mp4 | sort | sed "s|^|file '$PWD/|; s|$|'|" > list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy o/latest/picture.mp4
+          V="shorts/${{ inputs.short }}/${{ inputs.voice }}"
+          if [ -n "${{ inputs.voice }}" ] && [ -f "$V" ]; then
+            ffmpeg -v error -y -i o/latest/picture.mp4 -i "$V" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest o/latest/final.mp4
+          fi
+          {
+            echo "ricks-shards report: ${{ inputs.short }} / ${{ inputs.comp }} from ${{ inputs.ref }} @ $(git rev-parse --short HEAD)"
+            echo "slices joined: $(wc -l < list.txt)"
+            echo "frames in joined file: $(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 o/latest/picture.mp4) (expected ${{ inputs.frames }})"
+            ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration -of default=nw=1 o/latest/picture.mp4
+            echo "check frame ${{ inputs.check_frame }}: sha256 per slice (all must match)"
+            sha256sum parts/check_*.png | awk '{print $1}' | sort | uniq -c
+            echo "unique check hashes: $(sha256sum parts/check_*.png | awk '{print $1}' | sort -u | wc -l) (must be 1)"
+            echo "per-slice times (install_s, render_s):"; for f in parts/times_*.txt; do echo "$(basename $f): $(tr '\n' ' ' < $f)"; done
+          } | tee "$R"
+          for k in $(seq 0 11); do t=$(python3 -c "print(round(${{ inputs.frames }}/30*$k/12,2))"); ffmpeg -v error -y -ss $t -i o/latest/picture.mp4 -frames:v 1 -vf scale=270:-1 "sh_$(printf %02d $k).png"; done
+          ffmpeg -v error -y -pattern_type glob -i 'sh_*.png' -vf tile=6x2 o/latest/sheet.jpg
+          cp parts/check_00.png o/latest/check_frame.png
+      - name: Publish to branch ricks-film-out
+        run: |
+          cd o && git init -q && git checkout -q -b ricks-film-out
+          git config user.email "actions@github.com" && git config user.name "render-bot"
+          git add -A && git commit -q -m "ricks-shards ${{ inputs.short }} ${{ inputs.comp }} run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ricks-film-out
