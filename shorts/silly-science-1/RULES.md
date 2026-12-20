@@ -5,7 +5,7 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 ## KIT HARD RULES (copied into every RULES.md)
 | # | Rule | Measurable | Where |
 |---|---|---|---|
-| K1 | Characters are 2D cards: face always to camera, body turns only round the vertical axis, never a 3D volume puppet | yes | checks.ts (card/billboard assert, C6) |
+| K1 | Characters are 2D cards: face always to camera, body turns only round the vertical axis, never a 3D volume puppet | yes | checks.ts CHECK-K1 cards (C6): torso sway <= 0.08 rad, no pitch/roll, donkey sit 0; faces are built towards the camera by the kit's face layer and donkey.ts (by construction, not measured) |
 | K2 | Everything sharp; blur only towards the edges and only sometimes | partly | eye, contact sheet C12 |
 | K3 | Varied colour; no sepia cast, no purple or dirty-pink cast on walls and skies | yes | flaw_scan.py colour cast, C9 |
 | K4 | Word-by-word subtitles always on: one white word, black outline, centred at y = 1344 | yes | CHECK-CAP (captions y), C11/C12 |
@@ -62,9 +62,11 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | CHECK-HAUL | CB2, K8 | CB2 (cloud) | PASS: one haul direction (-x); mound 5 cm ahead of the nose, <= 1.35 m; rope-to-mound air >= 20 cm (>= 4) |
 | CHECK-PROPS | M1 (C5 reviewer), K8 | CB1 (cloud) | PASS: least rope-to-prop air 22.7 cm (basket 3 moved z -1.06 -> -1.45; it was 3 cm inside the rim) |
 | CHECK-SHADOW-B (logs/cb1_measure.py) | CB1, look_and_light 4 | CB1 (cloud) | PASS at f0: sand +10.9, statue +11.5 (+2..+12); shadow a* +7.3 / +9.6 (>= +3). Re-run at C6/C8 on the cast frames |
-| CHECK-CAST (feet, crew, clear, spacing) | K7, K8, C6 "nothing vanishes" | C6 | PASS: feet 0.034 D on their own floor; 6 haulers on the road, 0.30 m outside their rope; least body-to-prop gap 17 cm (Bek / papyrus 0); marks >= 1.20 m apart |
-| CHECK-DRESS | K8 | C6 | PASS: papyrus bundles >= 12 cm from every basket, prop, tuft, the road edge and each other |
-| C6 COLOUR (logs/c6_colour.py) | C4 round-2 condition, set_spec 6 | C6 | PASS on f0/250/500/750/1000/2000 (lower 60 %: orange-brown <= 78.8 %, green >= 8.1 %, hue-only = metric of record); f1250/1500/1750 FAIL with the placeholder camera inside the work area (C8) |
+| CHECK-CAST (feet, hooves, crew, clear, spacing, sections) | K7, K8, C6 "nothing vanishes" | C6 | PASS (round 2): every foot (kit solvePose ankles/toes, size-scaled) 0-2.5 cm over the DRAWN floor; donkey hooves 2 mm over the sand; 6 haulers on the road, 0.30 m outside their rope; least gap 11.5 cm (crew5 foot / berm2) for body discs, feet and the donkey footprint vs every prop, coil, berm, tuft, papyrus, water station; marks >= 0.85 m apart; all on their marks at every section start/end |
+| CHECK-DRESS (+ water) | K8 | C6 | PASS (round 2): papyrus (umbels included) >= 9.4 cm from everything; water station cloth >= 5.7 cm from tufts, coils, ropes, the bowl and off the road top, laid 4 cm over the sand |
+| CHECK-K1 cards | K1 | C6 | PASS: torso sway <= 0.06 rad, donkey sit 0 |
+| C6 COLOUR (logs/c6_colour.py) | C4 round-2 condition, set_spec 6 | C6 | PASS (round 2, GATED metric of record = look_and_light s1, C* > 12): f0/250/500/750/1000/2000/2029 lower 60 % orange-brown <= 78.7 %, green >= 8.8 %; f1250/1500 excluded (placeholder camera < 1 m from a hauler, C8) |
+| C6 FACE | look_and_light (face L* 96-99, face/L90 1.06-1.17) | C6 | ratio 1.11 PASS; face L* 93.4 SHORT (needs a D3 light strength: owner question, logs/c6_face.txt) |
 | CHECK-SHADOW-B on cast frames (logs/c6_cb1_share.py) | CB1 | C6 | PASS f0 + f500: sand +10.4/+10.9, statue +11.5/+11.3; statue shade px over +12: 34-35 % (thin margin) |
 
 ## DEVIATIONS (owner-accepted)
@@ -85,7 +87,7 @@ BLOCKING - must close before the full render at C9:
 
 SHOULD-FIX (not blocking):
 | CS1 | Rope sag that reads, varying diameter, terminated near end, and the specced lashed sledge corners (P4) | C7 |
-| CS2 | The teal jug sits on the rope line (visual tangent); a reed tuft grows through the right-hand basket. TUFT FIXED at C6 in the film world (pushed 4 cm clear of the rim; the approved still keeps it). Jug: C7 (Tamu picks it up) | C6/C7 |
+| CS2 | The teal jug sits on the rope line (visual tangent); a reed tuft grows through the right-hand basket. TUFT FIXED at C6 in the film world (four tufts pushed 4 cm clear of baskets AND rope coils; the approved still keeps them). Jug: C7 (Tamu picks it up) | C6/C7 |
 | CS3 | NOT DONE at C6: it changes the approved still, needs the owner's word. Open a real arm/torso gap on the statue (currently 0.01 m). LEAN DONE in CB1: the whole statue tilted 7.7 deg BACKWARDS about its base (plinth floated at the front); now the upper body leans the specced 14 deg forward about the hip, plinth flat on the pad (it floated 5 cm) | C6 |
 | CS4 | Fog to the specced 22/165; the right-hand dune bank is still L* 47 against foreground L* 79 | C8 |
 | CS5 | Palms into shot; add footprints and sledge ruts; more dense corners (2 of the 4-6 built) | C8 |

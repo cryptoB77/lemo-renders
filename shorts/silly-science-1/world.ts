@@ -10,8 +10,8 @@ import { Ropes, ropeMat, ropeTime } from "../../kit/rope";
 import { applySiteLight } from "../../kit/character/paint";
 import { flatPaint } from "../../kit/painted_wood";
 import { mountLights, skyUrl, type Lights, type CharacterLight } from "./lights";
-import { buildGround, buildRoad, buildStatue, buildSledge, buildBoard, buildPalm, buildTufts, buildBaskets, buildJug, buildBowl, groundHeight, sandMaterial, buildLeeks, buildPapyrus } from "./set";
-import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, moundAt, ropePoints, CORNER_BASKETS, JUG_AT, BOWL_AT, TAMU_AT, BEK_AT, SEED, BASKET } from "./layout";
+import { buildGround, buildRoad, buildStatue, buildSledge, buildBoard, buildPalm, buildTufts, buildBaskets, buildJug, buildBowl, groundHeight, sandMaterial, buildLeeks, buildPapyrus, buildCloth, buildWater, buildSledgeLoad } from "./set";
+import { D_SCALE, ROAD, STATUE, SLEDGE, BOARD, PALMS, ROPE_THICK, ROPE_THIN, MOUND, WET, moundAt, ropePoints, CORNER_BASKETS, JUG_AT, BOWL_AT, TAMU_AT, BEK_AT, SEED, BASKET, COILS, CLOTH_BASKET } from "./layout";
 
 export type World = ReturnType<typeof mountWorld>;
 
@@ -39,7 +39,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
 
   // ---- P5/P6 the two haul ropes, from the runner noses forward (-x) down the road ----
   const R = new Ropes();
-  R.coil([-5.2, ROAD.rise + 0.02, 1.1], 0.44, 7, 0.022);                 // L0 foreground coil, cut by the frame edge
+  R.coil([COILS[0][0], ROAD.rise + 0.02, COILS[0][1]], COILS[0][2], 7, 0.022);                 // L0 foreground coil, cut by the frame edge
   const ropes = R.mesh(ropeMat("#c9a46a", { pitch: 0.9 }));
   root.add(ropes);
   const ropeGeo = new THREE.Group(); ropeGeo.name = "haul-ropes";
@@ -66,16 +66,18 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
     .forEach(([bx, bz], i) => { const b = baskets.children[i]; if (b) { b.position.set(bx, groundHeight(bx, bz), bz); } });
   root.add(baskets);
   // C6 set dressing (anti-sepia, additive; the C5 set itself does not move): leeks in every basket, papyrus bundles on the sand
-  if (dressing) { baskets.children.forEach((b, i) => b.add(buildLeeks(SEED + 40 + i))); root.add(buildPapyrus()); }
-  // C6 CS2 (C4 reviewer, carried): two seeded reed tufts grew through the corner baskets. In the film world each tuft is pushed
-  // straight away from its nearest basket until its blades' bounding box clears the basket rim by 4 cm (K8). The set-only
+  // basket 2 (the corner basket between the loop camera and the jug) gets a blue cloth, not leeks: its leeks hid the jug (round 1)
+  if (dressing) { baskets.children.forEach((b, i) => b.add(i === CLOTH_BASKET ? buildCloth() : buildLeeks(SEED + 40 + i))); root.add(buildPapyrus()); root.add(buildWater()); sledge.add(buildSledgeLoad()); }
+  // C6 CS2 (C4 reviewer, carried): seeded reed tufts grew through the corner baskets. In the film world each tuft is pushed
+  // straight away from its nearest basket OR rope coil until its blades' bounding box clears it by 4 cm (K8). Four tufts move. The set-only
   // composition (the approved C5 still) is left exactly as approved.
   if (dressing) { root.updateMatrixWorld(true);
     tufts.children.forEach((t) => { for (let it = 0; it < 40; it++) {
       const bb = new THREE.Box3().setFromObject(t); let worst = 9, dir = new THREE.Vector2();
-      baskets.children.forEach((b) => { const c = new THREE.Vector2(b.position.x, b.position.z);
+      const obst = [...baskets.children.map((b) => [b.position.x, b.position.z, BASKET.radius]), ...COILS];   // round 1: coils too
+      obst.forEach(([ox, oz, orad]) => { const c = new THREE.Vector2(ox, oz);
         const q = new THREE.Vector2(THREE.MathUtils.clamp(c.x, bb.min.x, bb.max.x), THREE.MathUtils.clamp(c.y, bb.min.z, bb.max.z));
-        const gap = q.distanceTo(c) - BASKET.radius;
+        const gap = q.distanceTo(c) - orad;
         if (gap < worst) { worst = gap; dir = new THREE.Vector2(t.position.x - c.x, t.position.z - c.y).normalize(); } });
       if (worst >= 0.04) break;
       t.position.x += dir.x * 0.03; t.position.z += dir.y * 0.03; t.position.y = groundHeight(t.position.x, t.position.z); t.updateMatrixWorld(true); } });
@@ -109,8 +111,8 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
     root.add(berm2);
     // a dense corner: coiled rope + baskets + reeds, all within 2-3 m of the lens
     const C = new Ropes();
-    C.coil([-3.22, ROAD.rise + 0.02, -3.77], 0.46, 8, 0.024);
-    C.coil([-2.52, ROAD.rise + 0.02, -3.27], 0.32, 6, 0.020);
+    C.coil([COILS[1][0], ROAD.rise + 0.02, COILS[1][1]], COILS[1][2], 8, 0.024);
+    C.coil([COILS[2][0], ROAD.rise + 0.02, COILS[2][1]], COILS[2][2], 6, 0.020);
     root.add(C.mesh(ropeMat("#c9a46a", { pitch: 0.9 })));
   }
 

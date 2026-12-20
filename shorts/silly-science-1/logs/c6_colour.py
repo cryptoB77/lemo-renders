@@ -1,7 +1,8 @@
 # C6 colour targets (reviewer condition from C4 round 2 + set_spec section 6). Usage: python3 -I c6_colour.py frame1.png [frame2.png ...]
-# lower 60 % of the frame: orange-brown <= 80 %, green >= 8 %  (hue families as hue_540.json: orange-brown 20-100, green 100-180,
-# blue-violet 180-330 deg of CIELAB hue). PASS is scored on the HUE-ONLY split, the metric of record (the C4 round-2 reviewer's
-# table and hue_540.json used it). The chroma-gated split (C* > 8, near-grey pixels dropped) is printed as a stricter second view.
+# lower 60 % of the frame: orange-brown <= 80 %, green >= 8 %.
+# METRIC OF RECORD (C6 round 1 reviewer, must-fix 2): references/look_and_light.md section 1 -- of the pixels WITH COLOUR (C* > 12),
+# the share in four hue families of the CIELAB hue: orange-brown 30-110, green 110-200, blue-violet 200-320, pink-red 320-30 deg.
+# The old hue-only split (all pixels, 20-100 / 100-180 / 180-330) is printed as information only.
 import sys, numpy as np
 from PIL import Image
 def lab(a):
@@ -14,8 +15,9 @@ for p in sys.argv[1:]:
     A=lab(np.array(Image.open(p).convert("RGB"))); H,W=A.shape[:2]; yy=np.mgrid[0:H,0:W][0]
     L=A[...,0]; C=np.hypot(A[...,1],A[...,2]); h=np.degrees(np.arctan2(A[...,2],A[...,1]))%360
     low=yy>=0.40*H
-    def fam(m): n=m.sum(); return [(m&(h>=a)&(h<b)).sum()/n*100 for a,b in ((20,100),(100,180),(180,330))]
-    ob,gr,bv=fam(low); gob,ggr,gbv=fam(low&(C>8)); fob,fgr,fbv=fam(np.ones_like(low))
+    def fam(m,bands): n=m.sum(); return [(m&(h>=a)&(h<b)).sum()/n*100 for a,b in bands]
+    G=((30,110),(110,200),(200,320)); ob,gr,bv=fam(low&(C>12),G); pr=100-ob-gr-bv
+    hob,hgr,hbv=fam(low,((20,100),(100,180),(180,330))); fob,fgr,fbv=fam(C>12,G)
     ok=ob<=80 and gr>=8; allok&=ok
-    rows.append(f"{p.split('/')[-1]:28s} lower60 hue-only OB {ob:5.1f}% G {gr:5.1f}% BV {bv:5.1f}% | (C*>8 view: OB {gob:5.1f}% G {ggr:5.1f}%) | full OB {fob:5.1f}% BV {fbv:5.1f}% (>=18) L50 {np.percentile(L,50):4.1f} C90 {np.percentile(C,90):4.1f} -> {'PASS' if ok else 'FAIL'}")
+    rows.append(f"{p.split('/')[-1]:28s} lower60 (C*>12) OB {ob:5.1f}% G {gr:5.1f}% BV {bv:5.1f}% PR {pr:4.1f}% coloured {(low&(C>12)).sum()/low.sum()*100:4.1f}% | info hue-only OB {hob:5.1f}% G {hgr:5.1f}% | full frame OB {fob:5.1f}% BV {fbv:5.1f}% L50 {np.percentile(L,50):4.1f} C90 {np.percentile(C,90):4.1f} -> {'PASS' if ok else 'FAIL'}")
 print("\n".join(rows)); print("C6 COLOUR (every frame given):", "PASS" if allok else "FAIL")

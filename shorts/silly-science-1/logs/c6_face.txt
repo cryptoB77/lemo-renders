@@ -1,0 +1,7 @@
+# C6 round 2: face brightness (round 1 must-fix 5). Tamu's face skin pixels (L* > 60, eyes/ink excluded), DesertCast frame 0, 540x960.
+# Targets (look_and_light): face L* 96-99, face / frame L90 1.06-1.17.
+round 1 (no light cheat, skin #FFF3E3):        face L* 61.7                      -> FAIL
+round 2, CHAR_FRONT 0.7, skin #FFF3E3:         face L* 91.1 p90 92.8, ratio 1.08  -> L* short, ratio PASS
+trial    CHAR_FRONT 1.0, skin #FFF3E3:         face L* 92.2,          ratio 1.09  (full front gains only +1.1: rejected, flattens the cards)
+round 2 KEPT, CHAR_FRONT 0.7, skin #FFFBF5:    face L* 93.4 p90 95.1, ratio 1.11  -> L* 2.6 under 96, ratio PASS
+The last 2.6 L* needs a stronger character key, which is a D3 light-strength value: NOT changed (owner rule: ask first). OWNER QUESTION.

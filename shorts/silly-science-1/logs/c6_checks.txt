@@ -22,13 +22,17 @@ PASS  CHECK-FRAMING (O6): statue covers 40.4 % of frame height at the loop mark 
 PASS  CHECK-HERO: statue 5.1 m = 3.09 x a 1.65 m character (2-4 x)
 PASS  CHECK-HAUL (CB2): haul dir -x: ropes towards it, tied at the nose yes, statue faces it yes, pour + wet patch ahead of the nose yes; mound ahead of the nose by 0.05 m (>= 0), tallest 1.35 m (<= 1.35), least rope-to-mound air 20.1 cm at f1140 (>= 4 cm)
 PASS  CHECK-PROPS (M1, K8): least rope-to-prop air 22.7 cm (basket 3) (>= 4 cm)
-PASS  CHECK-CAST feet: lowest foot 0.034 D over its own floor on every mark (worst error 0.0000 D)
-PASS  CHECK-CAST crew: 6 haulers on the road top (|z| <= 1.52 m) and 0.3 m outside their rope
-PASS  CHECK-CAST clear: least body-to-prop gap 17 cm (bek@-1.3,-1.9 / papyrus0) (>= 10 cm; donkey counted as a 0.6 m disc)
-PASS  CHECK-CAST spacing: closest two marks 1.20 m apart (crew1@-4.6,1.3 / crew2@-5.8,1.4) (>= 0.55 m)
-PASS  CHECK-DRESS: least papyrus-bundle gap 12 cm (papyrus1 / papyrus0) (>= 10 cm; bundles lie off the road, so off the rope V)
-OPEN  C7 CS7 marks inside the full mound footprint: tamu@-2.9,0.5
-OPEN  C8 placeholder orbit camera: closest pass 0.13 m from crew4@-4.6,-1.3 at frame 1375 (the C8 camera must keep >= 0.8 m)
+PASS  CHECK-CAST feet: every foot of 18 actors rests 0-2.5 cm over the DRAWN floor under it (lowest gap 0.0 cm)
+PASS  CHECK-CAST hooves: donkey: each hoof bottom 2.0 / 2.0 / 2.0 / 2.0 mm over the drawn sand under it (0-10 mm)
+PASS  CHECK-CAST crew: 6 haulers on the road top (|z| <= 1.52 m), 0.3 m outside their rope, six designs: 6 distinct
+PASS  CHECK-CAST clear: least gap 11.5 cm (crew5 foot / berm2) (>= 5 cm): body discs, every foot, the donkey's whole footprint, against baskets (+leeks / cloth), jug, bowl, sledge, 3 rope coils, berm2, papyrus, pushed tufts
+PASS  CHECK-CAST spacing: closest two marks 0.85 m apart (crew4 / crew5) (>= 0.55 m)
+PASS  CHECK-K1 cards: largest torso sway 0.060 rad (<= 0.08), donkey sit 0; faces: kit face layer and donkey head built towards the camera
+PASS  CHECK-CAST sections: 9 people + donkey on their marks at the start and end of all 10 sections (0 misses)
+PASS  CHECK-DRESS: least papyrus gap 9.4 cm (papyrus1 / papyrus0) (>= 5 cm, umbels included); leeks counted as a 0.42 m disc in CHECK-CAST clear
+PASS  CHECK-DRESS water: water station cloth outline: least gap 5.7 cm (tuft3) (>= 5 cm), off the road, laid 4 cm over the drawn sand (K8)
+OPEN  C7 CS7 marks inside the full mound footprint: tamu
+OPEN  C8 placeholder orbit camera: closest pass 0.09 m from crew5 at frame 1663; under 1 m from a mark on 714 frames (the C8 camera must keep >= 0.8 m)
 
 CONTACTS: hands on ropes, jug and hips, and air in motion, are measured at C7 (C6 has resting stances only)
 

@@ -3,7 +3,7 @@
 //   a HEAD THAT ALWAYS FACES THE CAMERA with two flat half-moon eyes (sheet §1 "it never turns"), ears and tail as ink-edged shapes.
 // The pose is a pure function of the frame (acting.ts); this file only draws it. Units: D (the characters' group).
 import * as THREE from "three";
-import { paintMat, inkMat, INK, HAND_INK, stripesTex } from "../../kit/character/paint";
+import { paintMat, inkMat, INK, HAND_INK, stripesTex, blobTex } from "../../kit/character/paint";
 import { DIM, type V3 } from "../../kit/character/skeleton";
 import { DONKEY_STYLE as S } from "./cast";
 
@@ -61,8 +61,26 @@ const blob = (g: THREE.Object3D, color: string, light: V3, pos: V3, scale: V3, i
   return m;
 };
 
-export function buildDonkey(p: DonkeyPose, env: { cam: V3; light: V3 }): THREE.Group {
-  const D = DONKEY_DIM, root = new THREE.Group(), sit = p.sit ?? 0;
+/** hoof half-height (D): the hoof ball's bottom = its centre minus this */
+export const HOOF_H = 0.09;
+/** the four legs in ROOT space (D): top under the body, foot = hoof centre exactly HOOF_H + 2 mm over the floor under it.
+ *  floor(xD, zD) is the floor height in the characters' group space (D). Pure: the checks call it too. Order: FL, FR, HL, HR. */
+export function donkeyHooves(p: DonkeyPose, floor?: (x: number, z: number) => number) {
+  const D = DONKEY_DIM, c = Math.cos(p.heading), s = Math.sin(p.heading);
+  // a little stagger front/back and near/far, so in profile four legs read (round 1: the pairs coincided and it read two-legged)
+  const legs: [number, number, number][] = [[0.26, D.len / 2 - 0.3, 0], [-0.22, D.len / 2 - 0.46, Math.PI], [0.24, -D.len / 2 + 0.38, Math.PI], [-0.2, -D.len / 2 + 0.24, 0]];
+  return legs.map(([x, z, ph]) => {
+    const sw = p.gait === undefined ? 0 : 0.28 * Math.sin(p.gait + ph), lift = p.gait === undefined ? 0 : 0.12 * Math.max(0, Math.sin(p.gait + ph));
+    const fx = x * 1.1, fz = z + sw, gx = p.at[0] + fx * c + fz * s, gz = p.at[2] - fx * s + fz * c;   // root -> group (rotation.y = heading)
+    const fy = (floor ? floor(gx, gz) : p.at[1]) - p.at[1] + HOOF_H + 0.004 + lift;   // 0.004 D = 2 mm air under the hoof
+    return { top: [x, D.hip - 0.2, z] as V3, foot: [fx, fy, fz] as V3, world: [gx, fy + p.at[1], gz] as V3 };
+  });
+}
+
+export function buildDonkey(p: DonkeyPose, env: { cam: V3; light: V3; floor?: (x: number, z: number) => number;
+  /** the REAL key (towards the sun) for the contact shadow, and its colour / strength (the kit's character shadow) */
+  shadowFrom?: V3; shadow?: string; shadowStrength?: number }): THREE.Group {
+  const D = DONKEY_DIM, root = new THREE.Group(), sit = p.sit ?? 0, disposers: (() => void)[] = [];
   root.position.set(...p.at); root.rotation.y = p.heading;         // body frame: +z = forward (the face end), +x = its left
   const body = new THREE.Group(); root.add(body);
   // sitting: the body pitches back about its hind hip (rump down, chest up)
@@ -72,24 +90,40 @@ export function buildDonkey(p: DonkeyPose, env: { cam: V3; light: V3 }): THREE.G
   // torso: a long bean; belly lighter (a second, lower blob); the striped blanket on the back
   blob(body, S.body, env.light, [0, D.hip + 0.05, 0], [D.r, D.r * 1.08, D.len / 2]);
   blob(body, S.belly, env.light, [0, D.hip - 0.12, 0.05], [D.r * 0.82, D.r * 0.6, D.len / 2 * 0.82], 0.0);
-  const bl = blob(body, S.blanketA, env.light, [0, D.hip + 0.1, 0.05], [D.r * 1.07, D.r * 1.08, 0.58], 0.04,
-    stripesTex(S.blanketA, S.blanketB, 0.6));
-  bl.rotation.y = Math.PI / 2;                                    // stripes run across the back
-  // legs: four ink sticks from the body to a ball hoof, knees slightly bent; a walk swings them in diagonal pairs
-  const legs: [number, number, number][] = [[0.24, D.len / 2 - 0.35, 0], [-0.24, D.len / 2 - 0.35, Math.PI], [0.24, -D.len / 2 + 0.3, Math.PI], [-0.24, -D.len / 2 + 0.3, 0]];
-  legs.forEach(([x, z, ph], i) => {
-    const sw = p.gait === undefined ? 0 : 0.28 * Math.sin(p.gait + ph), lift = p.gait === undefined ? 0 : 0.12 * Math.max(0, Math.sin(p.gait + ph));
-    const hind = i >= 2, fold = hind ? sit : 0;
-    const top = new THREE.Vector3(x, D.hip - 0.2, z), foot = new THREE.Vector3(x * 1.1, 0.08 + lift, z + sw + (hind ? 0.55 * fold : 0));
-    if (hind && fold > 0) foot.y = 0.08;                          // folded hind legs stay on the ground
-    const knee = top.clone().lerp(foot, 0.5).add(new THREE.Vector3(0, 0, hind ? -0.1 - 0.35 * fold : 0.08));
-    const L = new THREE.Group(); body.add(L);
-    // legs are drawn in ROOT space so the hooves stay on the floor while the body pitches
-    const inv = new THREE.Matrix4().makeRotationX(0.62 * sit);
-    const pts = hind && fold > 0 ? [top, knee, foot] : [top, knee, foot].map((v) => v.clone().applyMatrix4(inv).add(new THREE.Vector3(0, 0.55 * sit * 0, 0)));
-    stroke(L, pts, DIM.stroke * 1.9, ink);
-    const h = new THREE.Mesh(once("ball", () => new THREE.SphereGeometry(1, 12, 8)), hoof); h.position.copy(pts[2]); h.scale.set(0.12, 0.09, 0.15); L.add(h);
+  // the blanket: a cloth DRAPED over the back (an open half-tube a little wider than the body), stripes running across it,
+  // with an ink edge (round 1: an ellipsoid read as a striped ball)
+  const blTex = stripesTex(S.blanketA, S.blanketB, 0.6); blTex.wrapS = blTex.wrapT = THREE.RepeatWrapping;
+  const drape = new THREE.CylinderGeometry(D.r * 1.12, D.r * 1.12, 0.95, 28, 1, true, -Math.PI * 0.62, Math.PI * 1.24);
+  const blM = paintMat({ map: blTex, shade: [0.72, 0.62, 0.8], bright: 0.04, rim: 0.12, paint: 0.6, light: env.light, side: THREE.DoubleSide });
+  // cylinder axis -> the body axis (z); theta 0 -> the top of the back
+  const bl = new THREE.Mesh(drape, blM); bl.rotation.x = -Math.PI / 2; bl.position.set(0, D.hip + 0.07, 0.05); body.add(bl);
+  const blInk = new THREE.Mesh(new THREE.CylinderGeometry(D.r * 1.15, D.r * 1.15, 0.97, 28, 1, true, -Math.PI * 0.63, Math.PI * 1.26), inkMat(INK, THREE.BackSide));
+  blInk.rotation.copy(bl.rotation); blInk.position.copy(bl.position); body.add(blInk);
+  // legs: four ink sticks from the body to a ball hoof. Each hoof stands on the DRAWN floor under it (C6 round 1: on a slope a
+  // single floor put the hind hooves 13.5 cm under the sand). Legs live in ROOT space (they do not pitch with the body).
+  donkeyHooves(p, env.floor).forEach((h, i) => {
+    const hind = i >= 2, top = new THREE.Vector3(h.top[0], h.top[1], h.top[2]), foot = new THREE.Vector3(h.foot[0], h.foot[1], h.foot[2]);
+    const knee = top.clone().lerp(foot, 0.5).add(new THREE.Vector3(0, 0, hind ? -0.1 : 0.08));
+    const L = new THREE.Group(); root.add(L);
+    stroke(L, [top, knee, foot], DIM.stroke * 1.9, ink);
+    const hm = new THREE.Mesh(once("ball", () => new THREE.SphereGeometry(1, 12, 8)), hoof); hm.position.copy(foot); hm.scale.set(0.12, HOOF_H, 0.15); L.add(hm);
   });
+  // contact shadows (K7: the donkey touches the ground like the people do): a soft blob under the body, pushed away from the
+  // real sun, and a small one under each hoof, each laid on the floor under it (+4 mm, K8 for flat overlays)
+  {
+    const sh = once("dblob", () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), tex = blobTex();
+    const sm = new THREE.MeshBasicMaterial({ map: tex, color: env.shadow ?? "#4a293b", transparent: true, opacity: env.shadowStrength ?? 0.42, depthWrite: false, toneMapped: false });
+    const L0 = env.shadowFrom ?? env.light, lx = -L0[0], lz = -L0[2], ll = Math.hypot(lx, lz) || 1, c = Math.cos(p.heading), s0 = Math.sin(p.heading);
+    const toLocal = (gx: number, gz: number) => { const dx = gx - p.at[0], dz = gz - p.at[2]; return [dx * c - dz * s0, dx * s0 + dz * c]; };   // group -> root
+    const fl = (lx2: number, lz2: number) => { const gx = p.at[0] + lx2 * c + lz2 * s0, gz = p.at[2] - lx2 * s0 + lz2 * c; return (env.floor ? env.floor(gx, gz) : p.at[1]) - p.at[1]; };
+    const [ox, oz] = toLocal(p.at[0] + (lx / ll) * 0.35, p.at[2] + (lz / ll) * 0.35);
+    const b = new THREE.Mesh(sh, sm); b.position.set(ox, fl(ox, oz) + 0.008, oz); b.scale.set(1.3, 1, D.len * 1.05); b.renderOrder = -1;
+    // laid ON the slope: tilted to the floor's gradient under it (the hooves stand on a slope here)
+    const gz = (fl(ox, oz + 1) - fl(ox, oz - 1)) / 2, gx = (fl(ox + 1, oz) - fl(ox - 1, oz)) / 2;
+    b.rotation.set(-Math.atan(gz), 0, Math.atan(gx)); root.add(b);
+    donkeyHooves(p, env.floor).forEach((h) => { const m = new THREE.Mesh(sh, sm); m.position.set(h.foot[0], h.foot[1] - HOOF_H + 0.008, h.foot[2]); m.scale.set(0.34, 1, 0.4); m.renderOrder = 0; root.add(m); });
+    disposers.push(() => { tex.dispose(); sm.dispose(); });
+  }
   // tail: an ink stroke from the rump with a dark tuft
   const tw = p.tail ?? 0, t0 = new THREE.Vector3(0, D.hip + 0.12, -D.len / 2 + 0.02), t1 = new THREE.Vector3(0.25 * Math.sin(tw), D.hip - 0.35, -D.len / 2 - 0.22), t2 = new THREE.Vector3(0.45 * Math.sin(tw), D.hip - 0.75, -D.len / 2 - 0.2);
   stroke(body, [t0, t1, t2], DIM.stroke, ink);
@@ -130,7 +164,7 @@ export function buildDonkey(p: DonkeyPose, env: { cam: V3; light: V3 }): THREE.G
   const et = eyeTex(p.roll ?? 0, p.blink ?? 0);
   const eyes = new THREE.Mesh(once("eyePlane", () => new THREE.PlaneGeometry(0.72, 0.36)), new THREE.MeshBasicMaterial({ map: et, transparent: true, toneMapped: false, depthWrite: false }));
   eyes.position.set(0, 0.08, D.headR * 0.97); eyes.renderOrder = 5; head.add(eyes);
-  root.userData.dispose = () => { et.dispose(); (eyes.material as THREE.Material).dispose(); };
+  root.userData.dispose = () => { disposers.forEach((f) => f()); et.dispose(); (eyes.material as THREE.Material).dispose(); blTex.dispose(); blM.dispose(); drape.dispose(); blInk.geometry.dispose(); };
   root.name = "donkey";
   return root;
 }

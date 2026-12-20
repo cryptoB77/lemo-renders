@@ -9,9 +9,18 @@ import * as THREE from "three";
 import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/build";
 import { addSkeletonOverlay } from "../../kit/character/debug";
 import { mountWorld } from "./world";
-import { desertCam, LINEUP, MARKS_VIEW } from "./layout";
-import { SCENE, LINEUP_ACTORS, DONKEY_SCENE, LINEUP_DONKEY, donkeyPose, type Actor } from "./acting";
+import { desertCam, LINEUP, MARKS_VIEW, D_SCALE } from "./layout";
+import { SCENE, LINEUP_ACTORS, DONKEY_SCENE, LINEUP_DONKEY, donkeyPose, floorD, type Actor } from "./acting";
 import { buildDonkey, disposeDonkey } from "./donkey";
+
+/** the kit shifts the body's contact blob away from env.light; with the paint-light cheat it must follow the REAL key instead.
+ *  Same numbers as kit/character/build.ts (0.22 D, or 0.36 D x shadowLength turned away from the light when the light is low). */
+const fixBodyShadow = (g: THREE.Object3D, cheat: Env, real: Env) => {
+  const dir = (l: [number, number, number]) => { const x = -l[0], z = -l[2], n = Math.hypot(x, z) || 1; return [x / n, z / n]; };
+  const [cx, cz] = dir(cheat.light), [rx, rz] = dir(real.light), st = real.shadowLength ?? 1, k = st > 1 ? 0.36 * st : 0.22;
+  g.children.forEach((o) => { if (o.renderOrder !== -1 || !(o as THREE.Mesh).isMesh) return;
+    o.position.x += (rx - cx) * k; o.position.z += (rz - cz) * k; if (st > 1) o.rotation.y = Math.atan2(rx, rz); });
+};
 
 export type DesertProps = { captions?: boolean; debug?: "none" | "keyoff" | "mask";
   /** C6: false = the set only (the approved C5 still, byte-identical); true = the cast on their marks */ cast?: boolean;
@@ -46,10 +55,22 @@ const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks }) =
   const keyD = new THREE.Vector3(...e.character.key.dir).applyQuaternion(qInv);
   const env = (ground: number): Env => ({ cam: [camD.x, camD.y, camD.z], light: [keyD.x, keyD.y, keyD.z], ground,
     shadow: e.character.shadow, shadowStrength: e.character.shadowStrength, shadowLength: e.character.shadowLength });
+  // C6 round 1, MUST 5 (set_spec 6: the face is the brightest thing, L* 96-99): the late sun is BEHIND the cast for most of the
+  // orbit, so the kit shaded every face in lilac (Tamu L* 62 at the loop frame). The characters' paint light is a cartoon cheat:
+  // the key's height, swung round to the camera's side of each character (CHAR_FRONT of the way). The SET keeps the real sun,
+  // and so do the contact shadows (fixBodyShadow puts the body blob back on the side away from the real sun).
+  const CHAR_FRONT = 0.7;
+  const charEnv = (a: { at: [number, number]; ground: number }): Env => {
+    const e0 = env(a.ground), px = a.at[0] / D_SCALE, pz = a.at[1] / D_SCALE;
+    const tc = new THREE.Vector2(camD.x - px, camD.z - pz).normalize(), kh = new THREE.Vector2(keyD.x, keyD.z), kl = kh.length();
+    const h = kh.clone().normalize().multiplyScalar(1 - CHAR_FRONT).add(tc.multiplyScalar(CHAR_FRONT)).normalize().multiplyScalar(kl);
+    const v = new THREE.Vector3(h.x, keyD.y, h.y).normalize();
+    return { ...e0, light: [v.x, v.y, v.z] };
+  };
   useLayoutEffect(() => {
     if (!cast) return;
-    const gs = actors.map((a) => { const g = buildCharacter(a.pose(F), a.style, env(a.ground)); if (skeleton) addSkeletonOverlay(g); return g; });
-    const d = don ? buildDonkey(donkeyPose(F, don.at, don.heading), env(0)) : null;
+    const gs = actors.map((a) => { const g = buildCharacter(a.pose(F), a.style, charEnv(a)); fixBodyShadow(g, charEnv(a), env(a.ground)); if (skeleton) addSkeletonOverlay(g); return g; });
+    const d = don ? buildDonkey(donkeyPose(F, don.at, don.heading), { ...charEnv({ at: don.at, ground: 0 }), floor: floorD, shadowFrom: env(0).light }) : null;
     gs.forEach((g) => W.chars.add(g)); if (d) W.chars.add(d);
     W.siteLight(W.chars, e);
     return () => { gs.forEach((g) => { W.chars.remove(g); disposeCharacter(g); }); if (d) { W.chars.remove(d); disposeDonkey(d); } };

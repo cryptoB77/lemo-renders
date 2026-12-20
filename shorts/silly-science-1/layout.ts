@@ -93,13 +93,29 @@ const corridor = (x: number, z: number) =>
   // flat only across the road itself; the dunes rise again within 9 m of the verge so they read in frame
   smoothstep(Math.abs(z), ROAD.width * 0.5 + 0.8, ROAD.width * 0.5 + 9.0);
 export const groundHeight = (x: number, z: number) => duneHeight(x, z) * corridor(x, z);
-/** the height a foot stands on at (x, z): the road top on the road, the dunes off it (metres) */
-export const floorY = (x: number, z: number) => Math.abs(z) <= ROAD.width / 2 && Math.abs(x) <= ROAD.length / 2 ? ROAD.rise : groundHeight(x, z);
+/** C6 (reviewer round 1, MUST 1): the sand that is DRAWN. set.ts buildGround is a 220 x 220 PlaneGeometry over SAND.size,
+ *  rotated flat, its vertices lifted to groundHeight: between vertices the surface is two flat triangles per 1.82 m cell, so it
+ *  sits above the formula near the road. This replays that triangulation exactly (three.js PlaneGeometry: faces a-b-d, b-c-d). */
+export const GROUND_N = 220;
+export const meshHeight = (x: number, z: number) => {
+  const seg = SAND.size / GROUND_N, h = SAND.size / 2;
+  const fx = (x + h) / seg, fz = (z + h) / seg, ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz;
+  const X = (i: number) => -h + i * seg, Z = (j: number) => -h + j * seg;
+  const ya = groundHeight(X(ix), Z(iz)), yb = groundHeight(X(ix), Z(iz + 1)), yc = groundHeight(X(ix + 1), Z(iz + 1)), yd = groundHeight(X(ix + 1), Z(iz));
+  return u + v <= 1 ? ya + (yb - ya) * v + (yd - ya) * u : yc + (yd - yc) * (1 - v) + (yb - yc) * (1 - u);
+};
+/** the height a foot stands on at (x, z): the road top on the road, the DRAWN sand off it (metres) */
+export const onRoad = (x: number, z: number) => Math.abs(z) <= ROAD.width / 2 && Math.abs(x) <= ROAD.length / 2;
+export const floorY = (x: number, z: number) => onRoad(x, z) ? ROAD.rise : meshHeight(x, z);
+/** rope coils lying on the ground (world.ts draws them from this list): centre x, z, outer radius */
+export const COILS: [number, number, number][] = [[-5.2, 1.1, 0.44], [-3.22, -3.77, 0.46], [-2.52, -3.27, 0.32]];
+/** the sand berm on the road (world.ts berm2): centre, half-axes along its own x / z, rotation.y */
+export const BERM2 = { at: [-6.07, -0.6] as [number, number], half: [1.5, 1.0] as [number, number], rotY: -0.7 };
 
 // ---------- cast marks (m) ----------
 export const TAMU_AT: [number, number] = [-2.9, 0.5];
-export const HARU_AT: [number, number] = [3.1, 2.3];
-export const BEK_AT: [number, number] = [-1.3, -1.95];   // C6: 0.18 m clear of reed tuft 8 and the papyrus bundle
+export const HARU_AT: [number, number] = [3.1, 1.3];   // C6 round 1: on the road top (off it his feet sank 4-6 cm into the drawn sand)
+export const BEK_AT: [number, number] = [-1.3, -1.42];   // C6 round 1: on the road top, beside the sledge (off it a toe sank into the sand)
 export const DONKEY_AT: [number, number] = [3.3, -3.6];   // C6: clear of basket 3 and of reed tufts 5 and 10 (the donkey first stood in tuft 10)
 /** C6: where the seeded reed tufts stand (set.ts buildTufts draws them; this replays the SAME random stream, call for call,
  *  so the checks can measure them without a browser). reach = the blades' horizontal reach in metres. */
@@ -121,22 +137,33 @@ export const tuftSpots = () => {
 /** C6 set dressing for the anti-sepia target (lower 60 %: orange-brown <= 80 %, green >= 8 %), additive only, nothing approved moves:
  *  papyrus bundles lying on the sand (fresh-cut, green) and leek bunches in every basket (the crew's rations). [x, z, rotY] */
 export const PAPYRUS: [number, number, number][] = [[-0.1, -2.3, 0], [1.9, -2.4, -0.18], [0.0, 2.7, 0.1]];   // C6 trials: bundles at (-2.75, -2.6) and (-1.05, -3.45) lay on reed tufts 3 and 9 (CHECK-DRESS): removed; the corner is full
-export const PAPYRUS_SIZE = { length: 1.6, radius: 0.18 };
+export const PAPYRUS_SIZE = { length: 1.6, radius: 0.18, umbel: 0.03 };   // umbel: the heads reach 3 cm past the stalks' end (+x)
+/** basket index (BASKETS order, the first three moved to CORNER_BASKETS) that wears the blue cloth instead of leeks */
+export const CLOTH_BASKET = 2;
+/** C6 round 2 (gated colour metric, look_and_light section 1): the crew's WATER STATION, a blue linen cloth spread on the sand with two
+ *  blue-glazed water jars, beside the road where the loop camera's lower frame looks (f0 / f1000 / f2000). Story prop: the water Tamu pours.
+ *  at = centre (m), size = cloth x / z (m) in its own frame, rotY; jars = [x, z] on the cloth, radius 0.15 m, height 0.42 m. */
+export const WATER = { at: [-2.91, -2.33] as [number, number], size: [0.8, 1.05] as [number, number], rotY: 0.0,
+  jars: [[0.06, -0.26], [-0.08, 0.24]] as [number, number][], jarR: 0.15, jarH: 0.42 };
+/** C6 round 2: the sledge's own water load (frame 1000 looks at the sledge front): on the front cross beams, sledge-local x (beams at
+ *  -1.88 and -1.25, top y = runner + deck = 0.44): a folded blue blanket laid across both front beams (x -2.0..-1.16, 6 cm clear of the
+ *  plinth at -1.10), two jars standing on it. Moves with the sledge (C7). */
+export const SLEDGE_LOAD = { cloth: { x: [-2.0, -1.16] as [number, number], z: [-0.7, 0.4] as [number, number], h: 0.07 }, jars: [[-1.74, -0.36], [-1.42, 0.14]] as [number, number][] };
 /** C6 crew marks: three haulers on each rope, 0.30 m OUTSIDE the rope V (body edge 6.5 cm off the rope) (so the mound between the ropes never covers a foot),
- *  every mark on the road top (|z| <= ROAD.width/2). design = index into cast.ts CREW; a repeated design stands on the other rope. */
+ *  every mark on the road top (|z| <= ROAD.width/2). design = index into cast.ts CREW (six designs, one each). +z row clears the rope coil at (-5.2, 1.1). */
 export const ropeZ = (x: number, side: number) => {
   const [a, , , b] = ropePoints(side), t = (x - a[0]) / (b[0] - a[0]);
   return a[2] + (b[2] - a[2]) * t;
 };
 export const CREW_GAP = 0.30;
 export const CREW_AT: { design: number; at: [number, number]; side: 1 | -1 }[] =
-  ([[0, -4.6, 1], [1, -5.8, 1], [2, -7.0, 1], [3, -4.6, -1], [0, -5.8, -1], [1, -7.0, -1]] as [number, number, 1 | -1][])
+  ([[0, -4.2, 1], [1, -6.0, 1], [2, -7.1, 1], [3, -4.6, -1], [4, -5.45, -1], [5, -7.1, -1]] as [number, number, 1 | -1][])
     .map(([design, x, side]) => ({ design, side, at: [x, ropeZ(x, side) + side * CREW_GAP] as [number, number] }));
 /** C6 sections (start frames from words_en.json sentence starts): who is on screen is decided at C8 with the real cuts;
  *  at C6 every character keeps its mark in EVERY section (nothing vanishes; C7 moves them). */
 export const SECTIONS = [[0, 137], [138, 249], [250, 446], [447, 584], [585, 832], [833, 1128], [1129, 1312], [1313, 1828], [1829, 1909], [1910, 2029]] as const;
 /** C6 line-up (character stills only, composition CastLineup): a row on the road on the far side of the statue, the camera square on */
-export const LINEUP = { x0: 24.0, dx: -1.15, z: 0, cam: [19.4, 1.6, -8.2] as [number, number, number], target: [19.4, 0.7, 0] as [number, number, number], fov: 40 };
+export const LINEUP = { x0: 24.0, dx: -1.05, z: 0, cam: [18.7, 1.7, -9.6] as [number, number, number], target: [18.7, 0.7, 0] as [number, number, number], fov: 40 };
 /** C6 placement still (composition CastMarks): a high three-quarter view over every mark, the sledge and the rope V */
 export const MARKS_VIEW = { cam: [-1.5, 13.5, -13.5] as [number, number, number], target: [-2.2, 0, 0.2] as [number, number, number], fov: 42 };
 

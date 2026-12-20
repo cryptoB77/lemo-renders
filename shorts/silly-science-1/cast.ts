@@ -7,8 +7,8 @@ import type { Style3 } from "../../kit/character/build";
 import type { Face } from "../../kit/character/skeleton";
 
 /** skin warmed by the late-afternoon light (the site light tints the whole character); lilac shade, never grey (sheet §8) */
-const SKIN = "#FFF3E3", SHADE: [number, number, number] = [0.86, 0.8, 0.93];
-const BASE = { stripeA: "#0E857F", stripeB: "#F5ECE8", bandana: "#D9962B", dots: "#D9962B", skin: SKIN, skinShade: SHADE };
+const SKIN = "#FFFBF5", SHADE: [number, number, number] = [0.86, 0.8, 0.93];
+const BASE = { stripeA: "#0E857F", stripeB: "#F5ECE8", bandana: "#D9962B", dots: "#D9962B", skin: SKIN, skinShade: SHADE };   // dots = band colour: plain headbands
 const KILT = "#F3EBDD";          // the white linen kilt: a band at the hem, under the coloured top
 
 export interface CastMember { id: string; name: string; style: Style3; face: Face; /** standing height in D at size 1 = 3.3 D = 1.65 m */ size: number }
@@ -36,22 +36,28 @@ export const HARU: CastMember = {
  *  Smirk with one brow up (sheet §6 "smug with one brow up"). */
 export const BEK: CastMember = {
   id: "bek", name: "Bek", size: 1.02,
-  style: { ...BASE, size: 1.02, width: 0.8, hat: null, hair: { color: "#2B1E1A", theta: 0.62, spikes: 5 },
+  style: { ...BASE, size: 1.02, width: 0.8, hat: null, hair: { color: "#2B1E1A", theta: 0.62, spikes: 5, amp: 0.16 },   // amp: without it the spikes did not render (C6 round 1)
     clothes: [{ t: "stripes", a: "#3E9B4F", b: "#F1EBDD" }, { t: "ribs", s0: 0.45, s1: 0.85, n: 3, color: "#2B6E3A" }] },
   face: { eyes: "moon", lid: 0.55, mouth: "smirk", mouthTilt: 0.12, brows: { ang: 0.22, height: 0.05 }, eyesY: 0.02 },
 };
 
-/** THE CREW: four reusable designs (C7 decides how many people are drawn as full characters and how the far crowd is drawn).
- *  Cool tunics on purpose: blue, turquoise, white-and-blue stripes, red. Headbands vary. */
+/** THE CREW: six designs, one per hauler, no twins (C6 round 1). Cool tunics on purpose (blues, violet, sea green, slate);
+ *  PLAIN headbands (dots = band colour: the kit's polka-dot pirate bandana is not used, K12) or hair. None in teal + ochre:
+ *  that pair is Tamu's alone. Sizes 0.96-1.08, all bigger than Tamu (0.92). */
+const headband = (c: string) => ({ bandana: c, dots: c });
 export const CREW: CastMember[] = [
-  { id: "crew1", name: "crew (blue)", size: 1.0, style: { ...BASE, clothes: [{ t: "plain", color: "#384786" }, { t: "band", s0: 0, s1: 0.3, color: KILT }], bandana: "#E54826", dots: "#F9F0E7" },
+  { id: "crew1", name: "crew (navy, red band)", size: 1.0, style: { ...BASE, ...headband("#D8452C"), clothes: [{ t: "plain", color: "#384786" }, { t: "band", s0: 0, s1: 0.3, color: KILT }] },
     face: { eyes: "moon", lid: 0.5, mouth: "smile", eyesY: 0.02 } },
-  { id: "crew2", name: "crew (turquoise)", size: 0.97, style: { ...BASE, size: 0.97, clothes: [{ t: "plain", color: "#0A97A3" }, { t: "band", s0: 0, s1: 0.3, color: KILT }], bandana: "#F5B72A", dots: "#FFF6E2" },
-    face: { eyes: "O", mouth: "line", eyesY: 0.02 } },
-  { id: "crew3", name: "crew (striped)", size: 1.04, style: { ...BASE, size: 1.04, stripeA: "#2C8ADC", stripeB: "#F4F4FB", bandana: "#3E9B4F", dots: "#F1EBDD" },
+  { id: "crew2", name: "crew (violet, bald)", size: 1.06, style: { ...BASE, size: 1.06, hat: null, hairs: 2, clothes: [{ t: "plain", color: "#6A4FA3" }, { t: "band", s0: 0, s1: 0.3, color: KILT }] },
+    face: { eyes: "line", mouth: "line", eyesY: 0.02 } },
+  { id: "crew3", name: "crew (blue stripes, white band)", size: 1.04, style: { ...BASE, size: 1.04, stripeA: "#2C8ADC", stripeB: "#F4F4FB", ...headband("#F4F1EA") },
     face: { eyes: "moon", lid: 0.4, mouth: "smirk", eyesY: 0.02 } },
-  { id: "crew4", name: "crew (red)", size: 1.0, style: { ...BASE, clothes: [{ t: "plain", color: "#C8382C" }, { t: "band", s0: 0, s1: 0.3, color: KILT }], hat: null, hair: { color: "#3B2A26", theta: 0.55, tufts: 3 } },
+  { id: "crew4", name: "crew (sea green, hair)", size: 0.98, style: { ...BASE, size: 0.98, hat: null, hair: { color: "#3B2A26", theta: 0.55, tufts: 3 }, clothes: [{ t: "plain", color: "#1F8A70" }, { t: "band", s0: 0, s1: 0.3, color: KILT }] },
     face: { eyes: "arc", mouth: "smile", eyesY: 0.02 } },
+  { id: "crew5", name: "crew (slate, orange band)", size: 1.08, style: { ...BASE, size: 1.08, width: 1.1, ...headband("#E8892B"), clothes: [{ t: "plain", color: "#4C6A92" }, { t: "band", s0: 0, s1: 0.3, color: KILT }] },
+    face: { eyes: "chevron", mouth: "wavy", eyesY: 0.02 } },
+  { id: "crew6", name: "crew (indigo, spiky hair)", size: 0.96, style: { ...BASE, size: 0.96, width: 0.88, hat: null, hair: { color: "#2B1E1A", theta: 0.6, spikes: 4, amp: 0.12 }, clothes: [{ t: "plain", color: "#2E3A8C" }, { t: "band", s0: 0, s1: 0.3, color: KILT }, { t: "band", s0: 0.3, s1: 0.36, color: "#F2B92E" }] },
+    face: { eyes: "O", mouth: "teeth", eyesY: 0.02 } },
 ];
 
 /** THE DONKEY: a running gag. Not a kit character (the kit has no animals): built in donkey.ts in the same card language

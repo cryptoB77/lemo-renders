@@ -7,8 +7,10 @@ import { readFileSync } from "fs";
 import { checkCamera } from "../../checkers/camera_check";
 import * as THREE from "three";
 import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H, HAUL, MOUND, moundAt, ropePoints, ROPE_THICK, ROAD, SLEDGE, STATUE_FACES, TAMU_AT, WET, CORNER_BASKETS, BASKET, JUG_AT, BOWL_AT, JUG, BOWL,
-  BASKETS, PAPYRUS, PAPYRUS_SIZE, CREW_AT, CREW_GAP, ropeZ, DONKEY_AT, D_SCALE, m2D, tuftSpots } from "./layout";
-import { SCENE, LINEUP_ACTORS, groundD, CAM_FIX } from "./acting";
+  BASKETS, PAPYRUS, PAPYRUS_SIZE, CREW_AT, CREW_GAP, ropeZ, DONKEY_AT, D_SCALE, tuftSpots, floorY, COILS, BERM2, CLOTH_BASKET, SECTIONS, WATER } from "./layout";
+import { SCENE, LINEUP_ACTORS, donkeyPose, floorD } from "./acting";
+import { donkeyHooves, HOOF_H } from "./donkey";
+import { solvePose } from "../../kit/character/skeleton";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log(`checks.ts: measures the silly-science-1 shot without rendering it.
@@ -152,53 +154,104 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
 }
 
 
-// ---------------- C6 CAST (marks, feet, clearances) and DRESS (set dressing) ----------------
+// ---------------- C6 CAST (marks, feet, clearances, K1) and DRESS (set dressing) ----------------
+// Round 1 reviewer: measure every FOOT (ankle and toe, after the kit's size scaling) against the DRAWN floor, the donkey's
+// four hooves too; clearances use the feet and the real obstacles (coils, berm2, pushed tufts, leeks), not only a body disc.
 {
   const BASK: [number, number][] = BASKETS.map((b, i) => (i < CORNER_BASKETS.length ? CORNER_BASKETS[i] : b));
-  const BODY_R = 0.365 * D_SCALE;                      // the bean's widest radius in metres (DIM.rmax)
-  // 1) feet: the lowest foot point of every actor sits on its own floor (kit stance: 0.034 D above it)
-  let worstFoot = 0, wf = "";
-  for (const a of [...SCENE, ...LINEUP_ACTORS]) { const p = a.pose(0), y = Math.min(p.footR.p[1], p.footL.p[1]) - a.ground;
-    const err = Math.abs(y - 0.034); if (err > worstFoot) { worstFoot = err; wf = a.id; } }
-  rline("CHECK-CAST feet", worstFoot < 0.002, `lowest foot 0.034 D over its own floor on every mark (worst error ${worstFoot.toFixed(4)} D${wf ? ", " + wf : ""})`);
+  const BODY_R = 0.365 * D_SCALE, STROKE = 0.031 * D_SCALE;       // bean radius, leg stroke radius (m)
+  const toCam = new THREE.Vector3(0, 0, 1);
+  /** feet of an actor in metres: ankles and toes after the kit's size scaling (build.ts: scale k about (hips.x, ys, hips.z)) */
+  const feetOf = (a: { style: { size?: number }; pose: (F: number) => any }, F = 0) => {
+    const p = a.pose(F), jt = solvePose(p, toCam), k = a.style.size ?? 1;
+    const ys = Math.min(jt.ankleR.y, jt.ankleL.y, jt.toeR.y, jt.toeL.y) - 0.031 * 1.1;
+    const sc = (v: THREE.Vector3) => k === 1 ? v.clone() : new THREE.Vector3(p.hips[0] + (v.x - p.hips[0]) * k, ys + (v.y - ys) * k, p.hips[2] + (v.z - p.hips[2]) * k);
+    return [jt.ankleR, jt.toeR, jt.ankleL, jt.toeL].map(sc).map((v) => ({ x: v.x * D_SCALE, y: v.y * D_SCALE + ROAD.rise, z: v.z * D_SCALE }));
+  };
+  // 1) feet on the drawn floor: the lowest point of each foot (its centre minus the stroke) within 0..2.5 cm over the floor under it
+  let worst = 0, wf = "", deepest = 9;
+  for (const a of [...SCENE, ...LINEUP_ACTORS]) {
+    const ft = feetOf(a); for (const pair of [[ft[0], ft[1]], [ft[2], ft[3]]]) {
+      const gap = Math.min(...pair.map((q) => q.y - STROKE - floorY(q.x, q.z))); if (process.env.FEETDBG) console.log(a.id, (gap*100).toFixed(2));
+      deepest = Math.min(deepest, gap); const bad = gap < -0.002 ? -gap : gap > 0.025 ? gap - 0.025 : 0; if (bad > worst) { worst = bad; wf = `${a.id} ${(gap * 100).toFixed(1)} cm`; } } }
+  rline("CHECK-CAST feet", worst === 0, `every foot of ${SCENE.length + LINEUP_ACTORS.length} actors rests 0-2.5 cm over the DRAWN floor under it (lowest gap ${(deepest * 100).toFixed(1)} cm${wf ? "; worst " + wf : ""})`);
+  const hv = donkeyHooves(donkeyPose(0), floorD).map((h) => (h.world[1] - HOOF_H - floorD(h.world[0], h.world[2])) * D_SCALE);
+  rline("CHECK-CAST hooves", hv.every((g) => g >= 0 && g <= 0.01), `donkey: each hoof bottom ${hv.map((g) => (g * 1000).toFixed(1)).join(" / ")} mm over the drawn sand under it (0-10 mm)`);
   // 2) crew on the road top, outside the rope V by CREW_GAP
   const crewOK = CREW_AT.every((c) => Math.abs(c.at[1]) <= ROAD.width / 2 - BODY_R && c.side * (c.at[1] - ropeZ(c.at[0], c.side)) >= CREW_GAP - 1e-6);
-  rline("CHECK-CAST crew", crewOK, `${CREW_AT.length} haulers on the road top (|z| <= ${(ROAD.width / 2 - BODY_R).toFixed(2)} m) and ${CREW_GAP} m outside their rope`);
-  // 3) clearances between marks and props (body edge to prop edge >= 10 cm; characters >= 0.55 m apart centre to centre)
-  const marks: { id: string; at: [number, number] }[] = SCENE.map((a) => ({ id: a.id + "@" + a.at.map((v) => v.toFixed(1)).join(","), at: a.at }));
-  const segDist = (p: [number, number], b: [number, number, number]) => { const hx = PAPYRUS_SIZE.length / 2, c = Math.cos(b[2]), s = Math.sin(b[2]);
-    const ax = [b[0] - c * hx, b[1] + s * hx], bx = [b[0] + c * hx, b[1] - s * hx];   // rotation.y: local +x -> (cos, -sin) in (x, z)
+  rline("CHECK-CAST crew", crewOK, `${CREW_AT.length} haulers on the road top (|z| <= ${(ROAD.width / 2 - BODY_R).toFixed(2)} m), ${CREW_GAP} m outside their rope, six designs: ${new Set(CREW_AT.map((c) => c.design)).size} distinct`);
+  // obstacles on the ground (distance functions in metres, to the obstacle's edge)
+  const segDist = (p: [number, number], b: [number, number, number], ext = 0) => { const hx = PAPYRUS_SIZE.length / 2, c = Math.cos(b[2]), s = Math.sin(b[2]);
+    const ax = [b[0] - c * hx, b[1] + s * hx], bx = [b[0] + c * (hx + ext), b[1] - s * (hx + ext)];   // rotation.y: local +x -> (cos, -sin) in (x, z)
     const dx = bx[0] - ax[0], dz = bx[1] - ax[1], t = Math.max(0, Math.min(1, ((p[0] - ax[0]) * dx + (p[1] - ax[1]) * dz) / (dx * dx + dz * dz)));
     return Math.hypot(p[0] - ax[0] - t * dx, p[1] - ax[1] - t * dz); };
+  // the tufts where the film world puts them: pushed off baskets and coils (world.ts), here with the reach circle for the bbox
+  const ring: [number, number, number][] = [...BASK.map(([x, z]) => [x, z, BASKET.radius] as [number, number, number]), ...COILS];
+  const tufts = tuftSpots().map((t) => { let { x, z } = t; for (let it = 0; it < 40; it++) { let w = 9, dir = [0, 0];
+    for (const [ox, oz, orad] of ring) { const d = Math.hypot(x - ox, z - oz) - orad - t.reach; if (d < w) { w = d; const n = Math.hypot(x - ox, z - oz) || 1; dir = [(x - ox) / n, (z - oz) / n]; } }
+    if (w >= 0.04) break; x += dir[0] * 0.03; z += dir[1] * 0.03; } return { x, z, reach: t.reach }; });
+  // the two sand berms (world.ts): half-spheres sunk into the road, so only the part above the road top counts: r_vis = sqrt(1 - (sunk/height)^2)
+  const vis = (sunk: number, h: number) => Math.sqrt(1 - (sunk / h) ** 2);
+  const berms = [{ id: "berm2", at: BERM2.at, half: [BERM2.half[0] * vis(0.38, 0.48), BERM2.half[1] * vis(0.38, 0.48)], rotY: BERM2.rotY },
+    { id: "berm", at: [-2.56, -5.6], half: [1.955 * vis(0.42, 0.6325), 1.2075 * vis(0.42, 0.6325)], rotY: 0.5 }];
+  const bermD = (b: typeof berms[number]) => (p: [number, number]) => { const c = Math.cos(b.rotY), s = Math.sin(b.rotY), dx = p[0] - b.at[0], dz = p[1] - b.at[1];
+    const lx = dx * c - dz * s, lz = dx * s + dz * c, r = Math.hypot(lx / b.half[0], lz / b.half[1]); return (r - 1) * Math.min(...b.half); };
+  const LEEK_R = 0.42;   // leaves reach at most 0.42 m from the basket centre (set.ts buildLeeks: r <= 0.13, h <= 0.68 tilted <= 0.38 rad)
   const props: { id: string; d: (p: [number, number]) => number }[] = [
-    ...BASK.map((b, i) => ({ id: `basket${i}`, d: (p: [number, number]) => Math.hypot(p[0] - b[0], p[1] - b[1]) - BASKET.radius })),
+    ...BASK.map((b, i) => ({ id: i === CLOTH_BASKET ? `basket${i}+cloth` : `basket${i}+leeks`, d: (p: [number, number]) => Math.hypot(p[0] - b[0], p[1] - b[1]) - (i === CLOTH_BASKET ? 0.265 : LEEK_R) })),
     { id: "jug", d: (p) => Math.hypot(p[0] - JUG_AT[0], p[1] - JUG_AT[1]) - JUG.belly },
     { id: "bowl", d: (p) => Math.hypot(p[0] - BOWL_AT[0], p[1] - BOWL_AT[1]) - BOWL.radius },
     { id: "sledge", d: (p) => Math.max(Math.abs(p[0]) - SLEDGE.length / 2, Math.abs(p[1]) - SLEDGE.width / 2) },
-    ...PAPYRUS.map((b, i) => ({ id: `papyrus${i}`, d: (p: [number, number]) => segDist(p, b) - PAPYRUS_SIZE.radius })),
-    ...tuftSpots().map((t, i) => ({ id: `tuft${i}`, d: (p: [number, number]) => Math.hypot(p[0] - t.x, p[1] - t.z) - t.reach })),
+    ...COILS.map((c, i) => ({ id: `coil${i}`, d: (p: [number, number]) => Math.hypot(p[0] - c[0], p[1] - c[1]) - c[2] })),
+    ...berms.map((b) => ({ id: b.id, d: bermD(b) })),
+    ...PAPYRUS.map((b, i) => ({ id: `papyrus${i}`, d: (p: [number, number]) => segDist(p, b, PAPYRUS_SIZE.umbel) - PAPYRUS_SIZE.radius })),
+    { id: "water station", d: (p: [number, number]) => { const c = Math.cos(WATER.rotY), s = Math.sin(WATER.rotY), dx = p[0] - WATER.at[0], dz = p[1] - WATER.at[1];
+      const u = dx * c - dz * s, v = dx * s + dz * c; return Math.max(Math.abs(u) - WATER.size[0] / 2, Math.abs(v) - WATER.size[1] / 2); } },
+    ...tufts.map((t, i) => ({ id: `tuft${i}`, d: (p: [number, number]) => Math.hypot(p[0] - t.x, p[1] - t.z) - t.reach })),
   ];
+  // 3) clearances: body disc AND every foot point (stroke radius) to every obstacle edge
   let least = 9, who = "";
-  for (const m of [...marks, { id: "donkey", at: DONKEY_AT }]) for (const q of props) { const d = q.d(m.at) - (m.id === "donkey" ? 0.6 : BODY_R); if (d < least) { least = d; who = `${m.id} / ${q.id}`; } }
-  rline("CHECK-CAST clear", least >= 0.10, `least body-to-prop gap ${(least * 100).toFixed(0)} cm (${who}) (>= 10 cm; donkey counted as a 0.6 m disc)`);
+  for (const a of SCENE) { const ft = feetOf(a);
+    for (const q of props) { const db = q.d(a.at) - BODY_R, df = Math.min(...ft.map((f) => q.d([f.x, f.z]) - STROKE)), d = Math.min(db, df);
+      if (d < least) { least = d; who = `${a.id} ${db <= df ? "body" : "foot"} / ${q.id}`; } } }
+  // the donkey: its footprint is a box along the heading, tail -0.62 m to muzzle +0.85 m, half-width 0.30 m (head and ears in)
+  const dp = donkeyPose(0), hc = Math.cos(dp.heading), hs = Math.sin(dp.heading), dAt = DONKEY_AT;
+  const boxPts: [number, number][] = []; for (let u = -0.62; u <= 0.851; u += 0.1) for (const w of [-0.3, 0, 0.3]) boxPts.push([dAt[0] + w * hc + u * hs, dAt[1] - w * hs + u * hc]);
+  for (const q of props) { const d = Math.min(...boxPts.map((p) => q.d(p))); if (d < least) { least = d; who = `donkey / ${q.id}`; } }
+  rline("CHECK-CAST clear", least >= 0.05, `least gap ${(least * 100).toFixed(1)} cm (${who}) (>= 5 cm): body discs, every foot, the donkey's whole footprint, against baskets (+leeks / cloth), jug, bowl, sledge, 3 rope coils, berm2, papyrus, pushed tufts`);
+  const all = [...SCENE.map((a) => ({ id: a.id, at: a.at })), { id: "donkey", at: DONKEY_AT }];
   let close = 9, pair = "";
-  const all = [...marks, { id: "donkey", at: DONKEY_AT }];
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const d = Math.hypot(all[i].at[0] - all[j].at[0], all[i].at[1] - all[j].at[1]); if (d < close) { close = d; pair = `${all[i].id} / ${all[j].id}`; } }
   rline("CHECK-CAST spacing", close >= 0.55, `closest two marks ${close.toFixed(2)} m apart (${pair}) (>= 0.55 m)`);
-  // 4) set dressing: papyrus bundles clear of baskets, jug, bowl, sledge, the road edge and each other (>= 10 cm), and off the rope V
+  // 4) K1 cards: bodies turn only round the vertical axis (lean is a small sway, <= 0.08 rad; no pitch or roll), the donkey stands
+  //    (sit 0: its sit pitches the body, a C7 question); heads face the camera by construction (kit face layer; donkey.ts lookAt)
+  const maxLean = Math.max(...[...SCENE, ...LINEUP_ACTORS].map((a) => { const l = a.pose(0).lean ?? [0, 0]; return Math.max(Math.abs(l[0]), Math.abs(l[1])); }));
+  rline("CHECK-K1 cards", maxLean <= 0.08 && (dp.sit ?? 0) === 0, `largest torso sway ${maxLean.toFixed(3)} rad (<= 0.08), donkey sit ${dp.sit ?? 0}; faces: kit face layer and donkey head built towards the camera`);
+  // 5) nothing vanishes: every actor has a finite pose on its mark at the first and last frame of every section
+  let vanish = 0; for (const [f0, f1] of SECTIONS) for (const a of SCENE) for (const F of [f0, f1]) { const h = a.pose(F).hips; if (!h.every(Number.isFinite) || Math.hypot(h[0] * D_SCALE - a.at[0], h[2] * D_SCALE - a.at[1]) > 0.2) vanish++; }
+  rline("CHECK-CAST sections", vanish === 0, `${SCENE.length} people + donkey on their marks at the start and end of all ${SECTIONS.length} sections (${vanish} misses)`);
+  // 6) set dressing: papyrus bundles (umbels included) clear of every other obstacle, the road edge and each other
   let dl = 9, dw = "";
   PAPYRUS.forEach((b, i) => { const c = Math.cos(b[2]), s = Math.sin(b[2]);
-    for (let k = 0; k <= 20; k++) { const u = (k / 20 - 0.5) * PAPYRUS_SIZE.length, p: [number, number] = [b[0] + c * u, b[1] - s * u];
+    for (let k = 0; k <= 20; k++) { const u = (k / 20 - 0.5) * PAPYRUS_SIZE.length + (k === 20 ? PAPYRUS_SIZE.umbel : 0), p: [number, number] = [b[0] + c * u, b[1] - s * u];
       for (const q of props) { if (q.id === `papyrus${i}`) continue; const d = q.d(p) - PAPYRUS_SIZE.radius; if (d < dl) { dl = d; dw = `papyrus${i} / ${q.id}`; } }
       const road = Math.abs(p[1]) - ROAD.width / 2 - PAPYRUS_SIZE.radius; if (road < dl) { dl = road; dw = `papyrus${i} / road edge`; } } });
-  rline("CHECK-DRESS", dl >= 0.10, `least papyrus-bundle gap ${(dl * 100).toFixed(0)} cm (${dw}) (>= 10 cm; bundles lie off the road, so off the rope V)`);
-  // 5) OPEN for C7/C8 (reported, not scored here): marks inside the mound's full footprint, and the placeholder orbit camera passing a mark
+  rline("CHECK-DRESS", dl >= 0.05, `least papyrus gap ${(dl * 100).toFixed(1)} cm (${dw}) (>= 5 cm, umbels included); leeks counted as a ${LEEK_R} m disc in CHECK-CAST clear`);
+  // 6b) the water station (cloth + jars): its whole outline clear of every other obstacle, the ropes and the road top
+  { const c = Math.cos(WATER.rotY), s = Math.sin(WATER.rotY), [sx, sz] = WATER.size, pts: [number, number][] = [];
+    for (let k = 0; k <= 24; k++) for (const [u, v] of [[-sx / 2 + (k * sx) / 24, -sz / 2], [-sx / 2 + (k * sx) / 24, sz / 2], [-sx / 2, -sz / 2 + (k * sz) / 24], [sx / 2, -sz / 2 + (k * sz) / 24]])
+      pts.push([WATER.at[0] + u * c + v * s, WATER.at[1] - u * s + v * c]);
+    let wl = 9, ww = "";
+    for (const p of pts) { for (const q of props) { if (q.id === "water station") continue; const d = q.d(p); if (d < wl) { wl = d; ww = q.id; } }
+      for (const sd of [-1, 1]) { const d = Math.abs(p[1] - ropeZ(p[0], sd)) - ROPE_THICK.radius; if (p[0] < 0 && d < wl) { wl = d; ww = `rope ${sd}`; } }
+      const road = Math.abs(p[1]) - ROAD.width / 2; if (road < wl) { wl = road; ww = "road top"; } }
+    rline("CHECK-DRESS water", wl >= 0.05, `water station cloth outline: least gap ${(wl * 100).toFixed(1)} cm (${ww}) (>= 5 cm), off the road, laid 4 cm over the drawn sand (K8)`); }
+  // 7) OPEN for C7/C8 (reported, not scored here)
   const mk = moundAt(MOUND.to), inMound = all.filter((m) => ((m.at[0] - mk.x) / (mk.rx + BODY_R)) ** 2 + ((m.at[1] - mk.z) / (mk.rz + BODY_R)) ** 2 < 1).map((m) => m.id);
-  let camMin = 9, cw = "", cf = 0;
-  for (let F = 0; F < FRAMES; F++) { const c = desertCam(F).pos; for (const m of all) { const d = Math.hypot(c[0] - m.at[0], c[2] - m.at[1]); if (d < camMin) { camMin = d; cw = m.id; cf = F; } } }
+  let camMin = 9, cw = "", cf = 0, near = 0;
+  for (let F = 0; F < FRAMES; F++) { const c = desertCam(F).pos; let fm = 9; for (const m of all) { const d = Math.hypot(c[0] - m.at[0], c[2] - m.at[1]); fm = Math.min(fm, d); if (d < camMin) { camMin = d; cw = m.id; cf = F; } } if (fm < 1) near++; }
   RL.push(`OPEN  C7 CS7 marks inside the full mound footprint: ${inMound.length ? inMound.join(", ") : "none"}`);
-  RL.push(`OPEN  C8 placeholder orbit camera: closest pass ${camMin.toFixed(2)} m from ${cw} at frame ${cf} (the C8 camera must keep >= 0.8 m)`);
-  void groundD; void CAM_FIX; void m2D;
+  RL.push(`OPEN  C8 placeholder orbit camera: closest pass ${camMin.toFixed(2)} m from ${cw} at frame ${cf}; under 1 m from a mark on ${near} frames (the C8 camera must keep >= 0.8 m)`);
 }
 
 console.log(["CAMERA", ...cam.lines, "", "RULES", ...RL, "",

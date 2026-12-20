@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { Builder } from "../../kit/builder";
 import { paintedWood, paintedStone, paintedMetal, flatPaint } from "../../kit/painted_wood";
-import { SAND, ROAD, STATUE, SLEDGE, BOARD, PALMS, TUFTS, BASKETS, JUG, BOWL, REED, COLLAR, SEED, PAPYRUS, PAPYRUS_SIZE } from "./layout";
+import { SAND, ROAD, STATUE, SLEDGE, BOARD, PALMS, TUFTS, BASKETS, JUG, BOWL, REED, COLLAR, SEED, PAPYRUS, PAPYRUS_SIZE, meshHeight, WATER, SLEDGE_LOAD } from "./layout";
 
 const rnd = (s: number) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
@@ -204,12 +204,72 @@ export const buildCollar = () => {
 };
 
 // ---------- C6 set dressing (anti-sepia, additive) ----------
-/** leek bunch for a basket: long green leaves (0.6-0.9 m, real leeks) fanning up out of the rim (y = 0 is the basket's floor) */
+/** leek bunch for a basket: long green leaves standing out of the basket's TOP (the basket is drawn as a closed drum, so its top
+ *  is the load: the leaves start 1 cm above it, never through it; round 1 had them through the lid). y = 0 is the basket's floor. */
+export const LEEK_BASE = 0.26 + 0.0175 + 0.01;   // drum top 0.26, rim disc centred on it (half 0.0175), + 1 cm
 export const buildLeeks = (seed: number) => {
-  const R = rnd(seed), B = new Builder(), dark = flatPaint("#3f8f3a", 0.8), light = flatPaint("#7dbb55", 0.8);
-  for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2 + R() * 0.3, r = 0.04 + R() * 0.12, h = 0.6 + R() * 0.3, t = 0.12 + R() * 0.22;
-    B.box(0.055, h, 0.014, i % 3 ? dark : light, Math.cos(a) * r, 0.06 + h / 2, Math.sin(a) * r, 0, [t * Math.sin(a), R() * 3, -t * Math.cos(a)]); }
+  const R = rnd(seed), B = new Builder(), dark = flatPaint("#3f8f3a", 0.8), light = flatPaint("#7dbb55", 0.8), bulb = flatPaint("#f1ecd8", 0.8);
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + R() * 0.3, r = 0.03 + R() * 0.1, h = 0.42 + R() * 0.26, t = 0.14 + R() * 0.24;
+    const tilt: [number, number, number] = [t * Math.sin(a), R() * 3, -t * Math.cos(a)];
+    B.box(0.026, h, 0.01, i % 3 ? dark : light, Math.cos(a) * r, LEEK_BASE + h / 2, Math.sin(a) * r, 0, tilt);
+    if (i % 4 === 0) B.cyl(0.022, 0.05, bulb, Math.cos(a) * r, LEEK_BASE + 0.025, Math.sin(a) * r, tilt, 8); }   // white leek stems at the base
   const g = B.done(); g.name = "leeks"; return g;
+};
+/** a folded blue linen cloth laid over a basket's top (C6 dressing, cool counter-colour): a shallow drum 4 cm proud of the rim
+ *  radius, its skirt hanging 9 cm down the sides. y = 0 is the basket's floor. */
+export const buildCloth = () => {
+  const B = new Builder(), blue = flatPaint("#2f62a8", 0.85), edge = flatPaint("#f1ecd8", 0.85);
+  B.cyl(0.255, 0.03, blue, 0, 0.26 + 0.0175 + 0.015 + 0.002, 0, [0, 0, 0], 20);         // the top, 2 mm over the rim
+  B.cyl(0.258, 0.09, blue, 0, 0.26 + 0.0175 - 0.03, 0, [0, 0, 0], 20, 0.262);             // the skirt down the sides, 2.3 cm off the rim
+  B.cyl(0.263, 0.018, edge, 0, 0.26 + 0.0175 - 0.075, 0, [0, 0, 0], 20);                  // a white woven border
+  const g = B.done(); g.name = "cloth"; return g;
+};
+/** the water station (C6 round 2): a blue linen cloth that follows the drawn sand 4 cm proud of it (K8: laid over a surface >= 4 cm),
+ *  its hem dropping to 5 mm over the sand, a white woven border, and two blue-glazed jars standing on the cloth. */
+export const buildWater = () => {
+  const G = new THREE.Group(); G.name = "water";
+  const blue = flatPaint("#2f62a8", 0.85), edge = flatPaint("#f1ecd8", 0.85);
+  const [cx, cz] = WATER.at, c = Math.cos(WATER.rotY), s = Math.sin(WATER.rotY), [sx, sz] = WATER.size;
+  const toW = (u: number, v: number) => [cx + u * c + v * s, cz - u * s + v * c];        // rotation.y = rotY
+  const N = 12, M = 8, top = new THREE.PlaneGeometry(sx, sz, N, M), P = top.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < P.count; i++) { const u = P.getX(i), v = -P.getY(i), [x, z] = toW(u, v); P.setXYZ(i, x, meshHeight(x, z) + 0.04, z); }
+  top.computeVertexNormals(); const cloth = new THREE.Mesh(top, blue); cloth.material.side = THREE.DoubleSide; cloth.receiveShadow = true; G.add(cloth);
+  // hem: a strip round the edge from the top down to 5 mm over the sand, plus a white border on the top's rim
+  const ring: [number, number][] = []; for (let k = 0; k < N; k++) ring.push([-sx / 2 + (k * sx) / N, -sz / 2]); for (let k = 0; k < M; k++) ring.push([sx / 2, -sz / 2 + (k * sz) / M]);
+  for (let k = 0; k < N; k++) ring.push([sx / 2 - (k * sx) / N, sz / 2]); for (let k = 0; k < M; k++) ring.push([-sx / 2, sz / 2 - (k * sz) / M]);
+  const hv: number[] = [], bv: number[] = [];
+  ring.forEach(([u, v], k) => { const [u2, v2] = ring[(k + 1) % ring.length], [x1, z1] = toW(u, v), [x2, z2] = toW(u2, v2), h1 = meshHeight(x1, z1), h2 = meshHeight(x2, z2);
+    hv.push(x1, h1 + 0.04, z1, x1, h1 + 0.005, z1, x2, h2 + 0.005, z2, x1, h1 + 0.04, z1, x2, h2 + 0.005, z2, x2, h2 + 0.04, z2);
+    const [ix1, iz1] = toW(u * 0.93, v * 0.9), [ix2, iz2] = toW(u2 * 0.93, v2 * 0.9);
+    bv.push(x1, h1 + 0.043, z1, ix1, meshHeight(ix1, iz1) + 0.043, iz1, ix2, meshHeight(ix2, iz2) + 0.043, iz2, x1, h1 + 0.043, z1, ix2, meshHeight(ix2, iz2) + 0.043, iz2, x2, h2 + 0.043, z2); });
+  for (const [arr, m] of [[hv, blue], [bv, edge]] as const) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(arr, 3)); g.computeVertexNormals();
+    const mm = (m as THREE.Material).clone(); mm.side = THREE.DoubleSide; G.add(new THREE.Mesh(g, mm)); }
+  // jars: a lathe profile (foot, belly, shoulder, neck, lip), a dark glaze band at the shoulder; base on the cloth top
+  for (const [u, v] of WATER.jars) { const [x, z] = toW(u, v); G.add(buildJar(x, meshHeight(x, z) + 0.04, z)); }
+  return G;
+};
+/** one blue-glazed water jar, base at (x, y, z): a lathe profile (foot, belly, shoulder, neck, lip) and a dark glaze band */
+export const buildJar = (x: number, y: number, z: number) => {
+  const G = new THREE.Group(), glaze = flatPaint("#1d78c1", 0.45), band = flatPaint("#0f3f7a", 0.5);
+  const R = WATER.jarR, H = WATER.jarH, prof = [[0, 0], [R * 0.55, 0], [R * 0.85, H * 0.15], [R, H * 0.42], [R * 0.82, H * 0.7], [R * 0.42, H * 0.84], [R * 0.36, H * 0.95], [R * 0.48, H], [0, H]]
+    .map(([r, y]) => new THREE.Vector2(r, y));
+  const jar = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), glaze); jar.position.set(x, y, z); jar.castShadow = true; G.add(jar);
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.86, R * 0.95, 0.035, 24), band); b.position.set(x, y + H * 0.64, z); G.add(b);
+  return G;
+};
+/** the sledge's water load, in sledge-local metres (add to the sledge group): a folded blue cloth with a white border on one beam, two jars on another */
+export const buildSledgeLoad = () => {
+  const B = new Builder(), blue = flatPaint("#2f62a8", 0.85), edge = flatPaint("#f1ecd8", 0.85), top = SLEDGE.runner + SLEDGE.deck, c = SLEDGE_LOAD.cloth;
+  const zc = (c.z[0] + c.z[1]) / 2, zl = c.z[1] - c.z[0], xc = (c.x[0] + c.x[1]) / 2, xl = c.x[1] - c.x[0];
+  B.box(xl, c.h, zl, blue, xc, top + c.h / 2 + 0.002, zc, 0.02);
+  B.box(xl + 0.004, 0.016, zl + 0.004, edge, xc, top + c.h * 0.5, zc, 0.004);
+  // the blanket's end hangs over the front beam's face (face at x = -2.01): a flap 1.5 cm off the wood, 20 cm down, white border at its foot
+  const fx = -1.88 - 0.13 - 0.015 - 0.01;
+  B.box(0.02, 0.2, zl, blue, fx, top + c.h - 0.1, zc, 0.005);
+  B.box(0.024, 0.016, zl + 0.004, edge, fx, top + c.h - 0.19, zc, 0.004);
+  const g = B.done(); g.name = "sledgeLoad";
+  for (const [x, z] of SLEDGE_LOAD.jars) g.add(buildJar(x, top + c.h + 0.004, z));
+  return g;
 };
 /** papyrus bundles lying on the sand: a sheaf of stalks tied twice, the umbels splayed at one end. Bottom exactly on the ground. */
 export const buildPapyrus = () => {
@@ -223,7 +283,10 @@ export const buildPapyrus = () => {
       for (let k = 0; k < 3; k++) { const s = (k - 1) * 0.5 + (R() - 0.5) * 0.3;   // umbel: three short blades fanned at the +x end
         B.box(0.22, 0.012, 0.05, head, Lp / 2 + 0.1, y + s * 0.08, Math.cos(a) * r + s * 0.1, 0, [0, s * 0.6, s * 0.4]); } }
     for (const u of [-0.32, 0.3]) B.cyl(Rp * 0.86, 0.06, tie, u * Lp, Rp * 0.9, 0, [0, 0, Math.PI / 2], 14);
-    const g = B.done(); g.position.set(x, groundHeight(x, z) + 0.005, z); g.rotation.y = ry; G.add(g);
+    const g = B.done();
+    // laid ON the drawn sand (round 1: groundHeight put them 2.5-7 cm under it): ends and middle on meshHeight, tilted along the bundle
+    const c = Math.cos(ry), s = Math.sin(ry), hx = Lp / 2, yA = meshHeight(x - c * hx, z + s * hx), yB = meshHeight(x + c * hx, z - s * hx), yM = meshHeight(x, z);
+    g.position.set(x, Math.max(yM, (yA + yB) / 2) + 0.005, z); g.rotation.set(0, ry, Math.atan2(yB - yA, Lp)); G.add(g);
   }
   return G;
 };

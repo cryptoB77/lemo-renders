@@ -5,7 +5,7 @@ import { local, DIM, type Pose3, type V3, type Face } from "../../kit/character/
 import { blinkAt } from "../../kit/character/motion";
 import type { Style3 } from "../../kit/character/build";
 import { TAMU, HARU, BEK, CREW, type CastMember } from "./cast";
-import { TAMU_AT, HARU_AT, BEK_AT, DONKEY_AT, CREW_AT, LINEUP, HAUL, desertCam, floorY, ROAD, m2D } from "./layout";
+import { TAMU_AT, HARU_AT, BEK_AT, DONKEY_AT, CREW_AT, LINEUP, HAUL, desertCam, floorY, ROAD, m2D, D_SCALE } from "./layout";
 import type { DonkeyPose } from "./donkey";
 
 /** the fixed point bodies turn to: the camera of the loop frame (frame 0 = the last frame, rule O6) */
@@ -14,6 +14,8 @@ const towards = (p: [number, number], q: [number, number]) => Math.atan2(q[0] - 
 const dl = (turn: number, right: number, up: number, front: number): V3 => local([0, 0, 0], turn, right, up, front);
 /** floor height under a mark, in D, relative to the group (the road top is 0) */
 export const groundD = (at: [number, number]) => m2D(floorY(at[0], at[1]) - ROAD.rise);
+/** the floor in the group's own space: (xD, zD) -> yD. The donkey's hooves stand on it one by one. */
+export const floorD = (xD: number, zD: number) => m2D(floorY(xD * D_SCALE, zD * D_SCALE) - ROAD.rise);
 
 // ---------- a resting stance (the kit's pattern, with the floor at the mark's real height) ----------
 const FREE_TOE = 0.45, FREE_TOE_LIFT = DIM.foot * Math.sin(FREE_TOE);
@@ -48,7 +50,7 @@ const hauler = (m: CastMember, at: [number, number]): Actor => {
 export const SCENE: Actor[] = [
   rest(TAMU, TAMU_AT, 0.15, { handR: [0.36, 0.55, 0.3] }),
   rest(HARU, HARU_AT, -0.2, { handR: [0.5, 0.55, 0.05], handL: [-0.5, 0.55, 0.05], open: 0.14 }),   // hands on hips: the boss
-  rest(BEK, BEK_AT, 0.25, { weight: -1, lean: [0, -0.04] }),
+  rest(BEK, BEK_AT, 0.25, { open: 0.16, lean: [0, -0.04] }),   // round 2: weight -1 lifted his free toe 5 cm (the kit stance is built for weight 1)
   ...CREW_AT.map((c) => hauler(CREW[c.design], c.at)),
 ];
 export const DONKEY_SCENE = { at: DONKEY_AT, heading: towards(DONKEY_AT, [CAM_FIX[0], CAM_FIX[2]]) + Math.PI / 2 };
@@ -64,4 +66,4 @@ export function donkeyPose(F: number, at = DONKEY_SCENE.at, heading = DONKEY_SCE
 const LU_CAM = LINEUP.cam;
 const luAt = (i: number): [number, number] => [LINEUP.x0 + i * LINEUP.dx, LINEUP.z];
 export const LINEUP_ACTORS: Actor[] = [TAMU, BEK, HARU, ...CREW].map((m, i) => rest(m, luAt(i), 0, {}, LU_CAM));
-export const LINEUP_DONKEY = { at: luAt(7.25) as [number, number], heading: towards(luAt(7.25), [LU_CAM[0], LU_CAM[2]]) + Math.PI / 2 };
+export const LINEUP_DONKEY = { at: luAt(9.5) as [number, number], heading: towards(luAt(9.5), [LU_CAM[0], LU_CAM[2]]) + Math.PI / 2 };
