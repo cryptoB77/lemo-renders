@@ -99,7 +99,7 @@ def jug(m, base, direction, k=47):
     return base + d * 1.28
 
 
-def rope(m, a, b, r=0.1):
+def rope(m, a, b, r=0.06):
     m.rod(np.asarray(a, float), np.asarray(b, float), r, 57, 0, 8)
 
 
@@ -397,7 +397,7 @@ def animate(m, t):
             rope(m, hook, V(crew_x(n - 1) - 0.85, 1.2, 0.0), 0.1)
         else:  # snapped: a short end on the sledge, a whip on the crew's side
             drop = sm(T_SNAP, T_SNAP + 0.7, t)
-            rope(m, hook, V(hook[0] + 1.6, 0.4 + 2.0 * (1 - drop), 0.0), 0.1)
+            rope(m, hook, V(hook[0] + 1.6, 0.4 + 2.0 * (1 - drop), 0.0), 0.06)
             rope(m, V(crew_x(n - 1) - 0.85 + 2.5 * drop, 1.4 + 0.8 * sin(pi * drop), 0.0),
                  V(crew_x(0) - 0.85 + 6.0 * drop, 0.2 + 1.0 * (1 - drop), 0.0), 0.1)
         man(m, t, haru, V(12.5, 0, 6.2), pi + 0.4 if False else -2.8, nod=0.1,
@@ -453,9 +453,9 @@ def animate(m, t):
         wet(m, g=0.0)
         base = MACRO + V(0, 0, 18)
         grow = sm(54.2, 55.6, t)
-        for side, (ox, val, k, c) in enumerate([(-5.0, 4.0, 32, 0), (5.0, 2.0, 49, 0.4)]):
+        for side, (ox, val, k, c) in enumerate([(-3.2, 4.0, 32, 0), (3.2, 2.0, 49, 0.4)]):
             o = base + V(ox, 0, 0)
-            m.box(o + V(0, 0.15, 0), V(5.0, 0.3, 5.0), 44, 0.2)
+            m.box(o + V(0, 0.15, 0), V(4.0, 0.3, 4.0), 44, 0.2)
             m.box(o + V(0, 4.2, -1.4), V(0.3, 8.4, 0.3), 44, 0.3)
             m.box(o + V(0, 0.15 + val * grow / 2 + 0.2, 0), V(1.6, val * grow, 1.6), k, c)
             m.ball(o + V(0, 0.2 + val * grow + 0.5, 0), (0.7, 0.35, 0.7), 48, 0, eye3_(), 10, 6)
@@ -553,8 +553,8 @@ SHOTS = [
                           (53.0, (MACRO[0] + 3.2, 1.9, MACRO[2] + 4.4), (MACRO[0] + 3.2, 1.0, MACRO[2]), 32),
                           (T_LAB, (MACRO[0] + 16.0, 2.6, MACRO[2] + 8.5), (MACRO[0] + 16.0, 1.6, MACRO[2]), 40)],
          where=((MACRO[0] + 8, 0, MACRO[2]), 20)),
-    shot("lab", T_LAB, [(T_LAB, (MACRO[0], 4.0, MACRO[2] + 30.0), (MACRO[0], 3.4, MACRO[2] + 18.0), 42),
-                        (T_SOUP, (MACRO[0], 3.8, MACRO[2] + 29.0), (MACRO[0], 3.4, MACRO[2] + 18.0), 40)],
+    shot("lab", T_LAB, [(T_LAB, (MACRO[0], 4.0, MACRO[2] + 40.0), (MACRO[0], 3.4, MACRO[2] + 18.0), 42),
+                        (T_SOUP, (MACRO[0], 3.8, MACRO[2] + 40.0), (MACRO[0], 3.4, MACRO[2] + 18.0), 40)],
          where=((MACRO[0], 0, MACRO[2] + 18), 20)),
     shot("soup", T_SOUP, [(T_SOUP, (MACRO[0] + 3.0, 4.0, MACRO[2] + 44.0), (MACRO[0], 2.2, MACRO[2] + 36.0), 40),
                           (T_BOWL, (MACRO[0] + 2.0, 3.6, MACRO[2] + 43.0), (MACRO[0], 2.4, MACRO[2] + 36.0), 36)],
