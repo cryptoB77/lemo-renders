@@ -405,11 +405,11 @@ def animate(m, t):
             expression="determined" if t < T_SNAP else "surprised")
         # donkey
         if t < 34.4:
-            donkey(m, t, V(8.5, 0, 6.5), -2.3, head=0.3)
+            donkey(m, t, V(8.5, 0, -7.5), -2.3, head=0.3)
         else:
             u = sm(34.4, 35.4, t)
             top = 0.8 * r + 0.0
-            p = lerp(V(8.5, 0, 6.5), V(mound_c[0] + 0.3, top, 0.2), u)
+            p = lerp(V(8.5, 0, -7.5), V(mound_c[0] + 0.3, top, 0.2), u)
             plant = sm(35.5, 35.9, t)
             donkey(m, t, V(p[0], 0, p[2]), -2.3 + 0.9 * u, head=0.7 * (1 - sm(35.9, 36.4, t)) + 0.2,
                    ears=sm(36.4, 37.0, t), y0=p[1])
