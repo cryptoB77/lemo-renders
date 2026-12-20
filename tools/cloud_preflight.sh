@@ -2,6 +2,8 @@
 # Cloud preflight: can this machine run the Rick's Clips kit? Prints a report; changes nothing outside ./preflight-work.
 # Usage: bash tools/cloud_preflight.sh        (about 5-12 minutes, $0)
 set -u
+# Cloud containers reach the internet only through a proxy; Node's built-in fetch ignores it unless this is set.
+[ -n "${HTTPS_PROXY:-}${https_proxy:-}" ] && export NODE_USE_ENV_PROXY=1
 OUT="$PWD/preflight-report.txt"; : > "$OUT"
 say() { echo "$*" | tee -a "$OUT"; }
 say "== 1 machine =="
