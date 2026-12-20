@@ -334,7 +334,7 @@ def animate(m, t):
     # ---------------- 2. stakes and doubt
     elif s == "stakes":
         sledge(m, 0.0)
-        crowd(m, t, 16, -22, -6, 2, 14, 0.9, 0, 9)
+        crowd(m, t, 16, -22, -6, 1, 8, 0.9, 0, 9)
         man(m, t, tamu, V(-5.0, 0, 5.5), 0.5, nod=0.1, expression="determined")
         donkey(m, t, V(7.5, 0, 4.5), -2.2, head=0.2)
 
@@ -530,7 +530,7 @@ SHOTS = [
                             (T_LICK, (2.4, 3.0, 9.6), (0.9, 1.2, 4.8), 36)], where=((0, 0, 4), 14)),
     shot("lick", T_LICK, [(T_LICK, (1.2, 3.0, 9.4), (0.5, 2.7, 4.4), 36),
                           (T_STAKES, (1.0, 2.9, 8.6), (0.5, 2.7, 4.4), 32)], where=((0, 0, 4), 14)),
-    shot("stakes", T_STAKES, [(T_STAKES, (-9.0, 3.4, 15.0), (3.0, 2.6, 3.0), 46),
+    shot("stakes", T_STAKES, [(T_STAKES, (-9.0, 3.4, 19.0), (3.0, 2.6, 3.0), 46),
                               (T_LAUGH, (-3.0, 3.0, 13.0), (6.0, 2.4, 4.5), 40)], where=((0, 0, 4), 34)),
     shot("laugh", T_LAUGH, [(T_LAUGH, (0.0, 3.3, 12.5), (-0.5, 2.6, 4.0), 40),
                             (T_REED, (0.5, 3.0, 11.0), (-0.3, 2.6, 4.0), 36)], where=((0, 0, 4), 22)),
@@ -554,7 +554,7 @@ SHOTS = [
          where=((MACRO[0], 0, MACRO[2]), 16)),
     shot("wetg", T_WETG, [(T_WETG, (MACRO[0] + 3.0, 1.8, MACRO[2] + 4.6), (MACRO[0] + 3.0, 0.9, MACRO[2]), 34),
                           (53.0, (MACRO[0] + 3.2, 1.9, MACRO[2] + 4.4), (MACRO[0] + 3.2, 1.0, MACRO[2]), 32),
-                          (T_LAB, (MACRO[0] + 16.0, 2.8, MACRO[2] + 14.0), (MACRO[0] + 16.0, 1.8, MACRO[2]), 40)],
+                          (T_LAB, (MACRO[0] + 18.2, 2.8, MACRO[2] + 14.0), (MACRO[0] + 18.2, 1.8, MACRO[2]), 40)],
          where=((MACRO[0] + 8, 0, MACRO[2]), 20)),
     shot("lab", T_LAB, [(T_LAB, (MACRO[0], 3.8, MACRO[2] + 37.5), (MACRO[0], 3.2, MACRO[2] + 18.0), 40),
                         (T_SOUP, (MACRO[0], 3.6, MACRO[2] + 36.5), (MACRO[0], 3.2, MACRO[2] + 18.0), 38)],
