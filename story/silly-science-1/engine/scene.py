@@ -104,15 +104,37 @@ def rope(m, a, b, r=0.06, k=57):
     m.rod(np.asarray(a, float), np.asarray(b, float), r, k, 0, 8)
 
 
-def small_sledge(m, cx, z=0.0, sink=0.0, tilt=0.0):
+def braid(m, a, b, r=0.22, n=14):
+    """Thick braided rope: short red and cream segments, so it reads as twisted rope, not a pole."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    for i in range(n):
+        p0, p1 = lerp(a, b, i / n), lerp(a, b, (i + 1.05) / n)
+        m.rod(p0, p1, r * (1.0 + 0.08 * (i % 2)), 32 if i % 2 == 0 else 31, 0, 8)
+
+
+def frays(m, tip, direction, t, n=4, length=0.9):
+    """Loose strands at a broken rope end."""
+    d = unit(np.asarray(direction, float))
+    for j in range(n):
+        side = V(0.0, sin(j * 2.1 + 0.5), cos(j * 2.1 + 0.5)) * 0.32
+        wob = 0.12 * sin(t * 13 + j)
+        m.rod(tip + side * 0.3, tip + d * length + side + up * wob, 0.05, 31, 0, 6)
+
+
+def small_sledge(m, cx, z=0.0, sink=0.0, tilt=0.0, y0=0.0):
     """Small wooden sledge with a stone statue, for the close-up science shots. Returns its nose."""
     R = roll(-tilt)
-    c = V(cx, -sink, z)
+    c = V(cx, y0 - sink, z)
     m.box(c + V(0, 0.3, 0), V(3.2, 0.22, 1.7), 44, 0.25, R)
     for dz in (-0.7, 0.7):
         m.box(c + V(0, 0.1, dz), V(3.6, 0.2, 0.24), 44, 0.1, R)
-    m.box(c + R @ V(0, 1.15, 0), V(1.0, 1.5, 0.8), 25, 0.3, R)
-    m.ball(c + R @ V(0, 2.1, 0), (0.42, 0.46, 0.4), 25, 0.4, eye3_(), 12, 8)
+    t0 = V(0, 0.45, 0)  # same statue as the big sledge, at about 0.42 scale: plinth, body, shoulders, head, crown
+    m.box(c + R @ (t0 + V(0, 0.2, 0)), V(1.1, 0.4, 0.8), 25, 0.2, R)
+    m.box(c + R @ (t0 + V(0, 1.1, 0)), V(0.72, 1.2, 0.46), 25, 0.3, R)
+    m.box(c + R @ (t0 + V(0, 1.55, 0)), V(1.0, 0.34, 0.46), 25, 0.4, R)
+    m.ball(c + R @ (t0 + V(0, 1.98, 0)), (0.33, 0.35, 0.3), 25, 0.4, R, 12, 8)
+    m.box(c + R @ (t0 + V(0, 2.32, 0)), V(0.55, 0.22, 0.42), 25, 0.5, R)
+    m.box(c + R @ (t0 + V(0, 2.55, 0)), V(0.09, 0.3, 0.09), 25, 0.5, R)
     return c + V(1.7, 0.45, 0)
 
 
@@ -301,13 +323,27 @@ def grains(m, t, block_x, wetmix, bridges):
 
 
 def sandcastle(m, p, wetg):
-    m.box(p + V(0, 0.45, 0), V(3.2, 0.9, 3.2), 24, 0)
+    """Wet sand holds its shape: wide base, four corner towers, walls, a keep, battlements and a gate."""
+    m.box(p + V(0, 0.45, 0), V(5.0, 0.9, 5.0), 24, 0)
     for sx_ in (-1, 1):
         for sz in (-1, 1):
-            m.rod(p + V(1.25 * sx_, 0, 1.25 * sz), p + V(1.25 * sx_, 2.1, 1.25 * sz), 0.42, 24, 0, 10)
-            m.ball(p + V(1.25 * sx_, 2.2, 1.25 * sz), (0.5, 0.35, 0.5), 24, 0, eye3_(), 9, 6)
-    m.box(p + V(0, 1.5, 0), V(1.7, 1.4, 1.7), 24, 0)
-    flag(m, p + V(0, 2.2, 0), 0.9)
+            tc = p + V(2.0 * sx_, 0, 2.0 * sz)
+            m.box(tc + V(0, 1.7, 0), V(1.1, 1.6, 1.1), 24, 0)
+            for cx_ in (-1, 1):
+                for cz in (-1, 1):
+                    m.box(tc + V(0.4 * cx_, 2.7, 0.4 * cz), V(0.3, 0.45, 0.3), 24, 0)
+    for k_ in (-1, 1):
+        m.box(p + V(0, 1.55, 2.0 * k_), V(2.9, 1.0, 0.35), 24, 0)
+        m.box(p + V(2.0 * k_, 1.55, 0), V(0.35, 1.0, 2.9), 24, 0)
+        for i in (-1, 0, 1):
+            m.box(p + V(i * 1.0, 2.2, 2.0 * k_), V(0.4, 0.4, 0.35), 24, 0)
+            m.box(p + V(2.0 * k_, 2.2, i * 1.0), V(0.35, 0.4, 0.4), 24, 0)
+    m.box(p + V(0, 2.4, 0), V(2.0, 2.8, 2.0), 24, 0)
+    for cx_ in (-1, 1):
+        for cz in (-1, 1):
+            m.box(p + V(0.7 * cx_, 4.0, 0.7 * cz), V(0.42, 0.5, 0.42), 24, 0)
+    m.box(p + V(0, 1.45, 2.22), V(0.9, 1.1, 0.12), 45, 0)  # the gate
+    flag(m, p + V(0, 3.8, 0), 0.9)
 
 
 # ---------------------------------------------------------------- the animation
@@ -363,10 +399,12 @@ def animate(m, t):
     # ---------------- 2. stakes and doubt
     elif s == "stakes":
         sledge(m, 0.0)
-        m.ball(V(70, 12, -75), (6.0, 6.0, 6.0), 46, 0, eye3_(), 18, 12)  # the sun, sinking toward the temple
+        m.ball(V(122, 12, -75), (8.0, 8.0, 8.0), 46, 0, eye3_(), 18, 12)  # low sun behind the temple
         crowd(m, t, 16, -22, -6, 1, 8, 0.9, 0, 9)
         man(m, t, tamu, V(-5.0, 0, 5.5), 0.5, nod=0.1, expression="determined")
-        donkey(m, t, V(7.5, 0, 4.5), -2.2, head=0.2 + 0.25 * sin(t * 1.7), ears=0.5 * sin(t * 2.3) ** 2)
+        hop = 0.09 * abs(sin(t * 3.1))
+        donkey(m, t, V(7.5, 0, 4.5), -2.2 + 0.35 * sin(t * 1.3), head=0.25 + 0.45 * max(0.0, sin(t * 1.9)),
+               ears=0.9 * sin(t * 3.7) ** 2, y0=hop)
 
     elif s == "laugh":
         man(m, t, bek, V(-2.2, 0, 4.4), -0.15, expression="smile",
@@ -377,9 +415,10 @@ def animate(m, t):
         crowd(m, t, 18, -14, 14, -3, -9, 0.0, 2, 11)
 
     elif s == "reed":
-        stir = 0.35 * sin(t * 7.0)
-        reed_tip = V(0.9 + stir, 0.12, 6.4 + 0.3 * cos(t * 7.0))
-        hand = V(0.7, 1.7, 5.4)
+        stir = 0.7 * sin(t * 6.0)
+        reed_tip = V(1.1 + stir, 0.1, 6.9 + 0.7 * cos(t * 6.0))
+        wet(m, a=(1.1, 6.9, 0.9 + 0.5 * sin(t * 2.0) ** 2))
+        hand = V(0.7 + 0.35 * sin(t * 6.0), 1.5, 5.6)
         man(m, t, bek, V(0.0, 0, 4.2), 0.05, lean=0.3, nod=0.2, bob=-0.2,
             expression="smile", hands=[V(-0.55, 1.4, 4.7), hand])
         crowd(m, t, 22, -12, 12, -2, -10, 0.0, 2, 19)
@@ -411,9 +450,12 @@ def animate(m, t):
             m.shape(lerp(a0, b0, u) + up * 1.6 * sin(pi * u) * (1 if u < 1 else 0),
                     [0.62, 0.72, 0.72, 0.62], [0.0, 0.0, 0.16, 0.16], 48, 0,
                     roll(t * 14) if u < 1 else np.eye(3), 16)
-        jolt = sat((t - T_HIT) / 0.5)
-        donkey(m, t, pd, -pi / 2, head=0.5 * sin(pi * jolt) * (1 if jolt < 1 else 0),
-               ears=sm(T_HIT, T_HIT + 0.2, t), y0=0.35 * sin(pi * jolt) * (1 if jolt < 1 else 0))
+        jolt = sat((t - T_HIT) / 1.2)
+        shake = 0.35 * sin((t - T_HIT) * 16) * (1 - jolt) if t > T_HIT else 0.0
+        donkey(m, t, pd, -pi / 2 + shake * 0.4, head=0.9 * sin(pi * min(1.0, jolt * 1.3)) * (1 if jolt < 0.77 else 0) + 0.2 * jolt,
+               ears=sm(T_HIT, T_HIT + 0.15, t), y0=0.6 * sin(pi * min(1.0, jolt * 1.6)) * (1 if jolt < 0.62 else 0))
+        if T_HIT < t < T_HIT + 0.6:  # impact dust ring
+            m.air.smoke(V(hx + 2.65, 2.4, 3.6), t, r=0.7 * sin(pi * sat((t - T_HIT) / 0.6)))
         crowd(m, t, 30, -14, 14, -2, -13, 0.0, 0, 13)
 
     # ---------------- 4. the dry attempt
@@ -430,16 +472,28 @@ def animate(m, t):
         hook, h0, hl = draw_crew(m, t, 0.0, n, CROWD, fall_t0=T_SNAP + 1.2)
         hand_end = V(crew_x(n - 1) - 0.85, 1.2, 0.0)
         xb = 6.0
-        if t < T_SNAP:  # taut, thick red rope from the statue to the last hand
-            rope(m, hook, hand_end, 0.2, 32)
-        else:  # snapped in the middle: both ends whip, a puff of dust at the break
-            drop = sm(T_SNAP, T_SNAP + 0.6, t)
-            tip_a = lerp(V(xb, 2.2, 0.0), V(hook[0] + 1.2, 0.25, 0.0), drop)
-            tip_b = lerp(V(xb, 2.2, 0.0), V(xb + 4.0, 0.3, 0.4), drop) + up * 1.2 * sin(pi * drop)
-            rope(m, hook, tip_a, 0.2, 32)
-            rope(m, hand_end, tip_b, 0.2, 32)
+        Pm = lambda x_: lerp(hook, hand_end, (x_ - hook[0]) / (hand_end[0] - hook[0]))
+        if t < T_SNAP - 1.4:  # taut, thick braided rope from the statue to the last hand
+            braid(m, hook, hand_end, 0.22)
+        elif t < T_SNAP:  # the rope frays: the thick middle thins into strands that part one by one
+            fr = sat((t - (T_SNAP - 1.4)) / 1.4)
+            braid(m, hook, Pm(xb - 0.6), 0.22, 8)
+            braid(m, Pm(xb + 0.6), hand_end, 0.22, 8)
+            for j in range(4):
+                if fr < 0.45 + 0.14 * j:
+                    off = V(0.0, 0.14 * sin(j * 1.9), 0.14 * cos(j * 1.9)) * (1 + 3 * fr)
+                    rope(m, Pm(xb - 0.6) + off, Pm(xb + 0.6) + off * 1.4 + up * 0.04 * sin(t * 30 + j), 0.045, 31)
+        else:  # snapped: both frayed ends whip back, a puff of dust at the break
+            drop = sm(T_SNAP, T_SNAP + 1.0, t)
+            kick = sin(pi * sat((t - T_SNAP) / 0.5))
+            tip_a = lerp(Pm(xb - 0.6), V(hook[0] + 1.2, 0.25, 0.0), drop) + V(-0.8 * kick, 0.6 * kick, 0.0)
+            tip_b = lerp(Pm(xb + 0.6), V(xb + 4.0, 0.3, 0.4), drop) + up * 1.4 * sin(pi * drop) + V(1.0 * kick, 0.0, 0.0)
+            braid(m, hook, tip_a, 0.22, 8)
+            braid(m, hand_end, tip_b, 0.22, 8)
+            frays(m, tip_a, V(1.0, 0.3, 0.0), t)
+            frays(m, tip_b, V(-1.0, 0.3, 0.0), t)
             if t < T_SNAP + 1.4:
-                m.air.smoke(V(xb, 2.2, 0.0), t, r=0.6 * sin(pi * sat((t - T_SNAP) / 1.4)))
+                m.air.smoke(Pm(xb), t, r=0.6 * sin(pi * sat((t - T_SNAP) / 1.4)))
         crowd(m, t, 60, 3.0, 19.0, -3.5, -12.0, -pi / 2, 1 if t >= T_SNAP else 0, 21)
         big_haru(m, t, V(12.5, 0, -4.8), 2.4, nod=0.1,
                  hands=[V(11.5, 2.9 + 0.3 * sin(t * 9), -4.6), V(13.5, 2.9 + 0.3 * sin(t * 9 + 1), -4.6)],
@@ -474,13 +528,13 @@ def animate(m, t):
             hy = lerp(2.5, 1.3, (x - hook[0]) / max(1.0, last - hook[0]))
             spec = tamu if i == 0 else CROWD[i % 3]
             hauler(m, t, spec, x, z, hy, -0.2, t * 2.1 * go + hash01(i), 0.0, "determined" if i else "smile")
-        rope(m, hook, V(last - 0.85, 1.3, 0.0), 0.12, 32)
-        for k_ in range(-12, 4):  # marker posts along the wet track: they slide past, so the motion reads
+        rope(m, hook, V(last - 0.85, 1.3, 0.0), 0.04, 31)  # a thin cream rope: wet sand needs half the pull
+        for k_ in range(-12, 4):  # marker posts along the wet track, behind the sledge: they slide past
             px_ = k_ * 6.0
-            m.rod(V(px_, 0.0, 7.0), V(px_, 2.6, 7.0), 0.13, 44, 0.3, 6)
-            m.box(V(px_ + 0.35, 2.4, 7.0), V(0.7, 0.45, 0.06), 32, 0)
-        crowd(m, t, 45, sx + 12, sx + 26, -9, 3, -pi / 2, 0, 15)
-        man(m, t, bek, V(sx + 3.0, 0, 6.0), -1.8 if False else -2.4, nod=0.1, expression="surprised")
+            m.rod(V(px_, 0.0, -5.0), V(px_, 2.6, -5.0), 0.13, 44, 0.3, 6)
+            m.box(V(px_ + 0.35, 2.4, -5.0), V(0.7, 0.45, 0.06), 32, 0)
+        crowd(m, t, 40, sx + 2, sx + 22, -4, -9, -pi / 2, 2, 15)
+        man(m, t, bek, V(sx + 5.0, 0, 3.2), -1.9, nod=0.1, expression="surprised")
 
     # ---------------- 6. the science, shown literally (dry wave, wet sandcastle, lab bars, soup)
     elif s == "dry":
@@ -488,7 +542,8 @@ def animate(m, t):
         sx = -0.6 + 1.4 * g
         nose = small_sledge(m, sx)
         px_ = nose[0] + 0.6 + 0.5 * g
-        m.ball(V(px_ + 0.5, 0.45 + 0.55 * g, 0.0), (0.7 + 1.0 * g, 0.5 + 0.9 * g, 1.2 + 0.5 * g), 24, 0, eye3_(), 14, 9)
+        m.ball(V(px_ + 0.6, 0.7 + 0.5 * g, 0.0), (0.5 + 0.35 * g, 0.7 + 0.9 * g, 2.0), 24, 0, roll(-0.4 * g), 14, 9)  # the wave: a tall curved wall
+        m.ball(V(px_ + 1.5, 0.3, 0.0), (0.5 + 0.8 * g, 0.3, 2.2), 24, 0, eye3_(), 12, 6)
         for j in range(7):
             jx = px_ + 0.3 + 0.35 * j + 0.1 * g
             m.ball(V(jx, 0.3 + 0.5 * g + 0.25 * sin(j * 1.7 + t * 3), 0.9 * (hash01(j) - 0.5) * 2), 0.28, 24, 0,
@@ -509,30 +564,39 @@ def animate(m, t):
         lx_d, lx_w = 1.6, 7.9
         hk_d = small_sledge(m, lx_d)
         hk_w = small_sledge(m, lx_w)
+        for yy in (2.3, 4.5):  # two gauge lines: the full pull, and exactly half of it
+            m.box(V(4.75, yy, 2.6), V(11.0, 0.1, 0.1), 48, 0)
+            for tx in (-0.5, 4.75, 10.0):
+                m.box(V(tx, yy / 2, 2.6), V(0.1, yy, 0.1), 48, 0)
         for lx, hk, col, hh in ((lx_d, hk_d, 32, 4.2 * grow), (lx_w, hk_w, 49, 4.2 * grow * (1 - 0.5 * drop))):
-            m.box(V(lx, 0.1, 3.5), V(2.0, 0.2, 2.0), 48, 0)
-            m.box(V(lx, 0.2 + hh / 2, 3.5), V(1.4, max(0.02, hh), 1.4), col, 0.2)
-            rope(m, hk, V(lx, 0.3 + hh, 3.5), 0.07, 32)
+            m.box(V(lx, 0.1, 3.5), V(2.4, 0.2, 2.4), 48, 0)
+            m.box(V(lx, 0.2 + hh / 2, 3.5), V(1.8, max(0.02, hh), 1.8), col, 0.2)
+            rope(m, hk, V(lx, 0.3 + hh, 3.5), 0.09, 31)
         man(m, t, bek, V(4.75, 0, 8.5), 0.0, expression="surprised" if t > 56.8 else "smile")
 
     elif s == "soup":
         rise = sm(57.8, 60.4, t)
         wet(m, s=(-30.0, 40.0, 9.0), g=1.0)
-        m.box(V(8.6, 0.05 + 0.4 * rise, 0.0), V(7.0, 0.1 + 0.8 * rise, 8.0), 49, 0.5)
-        small_sledge(m, 8.6, sink=0.9 * rise, tilt=0.35 * rise)
-        m.air.smoke(V(8.6, 0.9 + 0.5 * rise, 1.0), t, r=0.8 * rise)
-        man(m, t, tamu, V(5.2, 0, 3.4), 0.6, expression="sad")
-        bk = V(11.2, 0, 3.2)
-        man(m, t, bek, bk, -0.6, expression="smile", hands=[V(10.3, 1.3, 3.5), V(11.9, 2.0, 3.6)])
-        m.rod(V(10.3, 1.3, 3.6), V(9.4, 0.6, 1.4), 0.07, 44, 0.5, 6)
+        pc = V(8.6, 0.0, 0.0)  # a big cooking pot of teal soup, the statue sledge sinking into it
+        m.shape(pc, [0.01, 3.6, 4.3, 4.5, 4.2, 4.6], [0.0, 0.1, 0.9, 1.5, 1.62, 1.75], 42, 0, np.eye(3), 20)
+        m.shape(pc + V(0, 1.55, 0), [0.01, 4.15], [0.0, 0.0], 49, 0.5, np.eye(3), 20)
+        for bx, bz in ((-1.5, 1.4), (1.7, -1.0), (0.5, 2.0)):
+            m.ball(pc + V(bx + 0.2 * sin(t * 5 + bx), 1.6 + 0.12 * abs(sin(t * 4 + bz)), bz), 0.22, 49, 0.3, eye3_(), 8, 5)
+        small_sledge(m, 8.6, sink=1.3 * rise, tilt=0.35 * rise, y0=1.7)
+        m.air.smoke(V(8.6, 2.2, 1.6), t, r=0.8 * rise)
+        man(m, t, tamu, V(5.0, 0, 5.2), 0.6, expression="sad")
+        bk = V(12.4, 0, 5.2)
+        man(m, t, bek, bk, -0.6, expression="smile", hands=[V(11.5, 1.8, 5.5), V(13.0, 2.6, 5.6)])
+        m.rod(V(11.5, 1.8, 5.5), V(9.6, 2.6, 3.0), 0.09, 44, 0.5, 6)  # the big spoon
+        m.ball(V(9.4, 2.55, 2.8), (0.38, 0.12, 0.3), 44, 0.5, eye3_(), 8, 5)
 
     # ---------------- 7. the end
     elif s == "bowl":
         man(m, t, bek, V(0.0, 0, 4.2), 0.0, expression="neutral",
-            hands=[V(-0.55, 1.3, 4.9), V(0.55, 1.3, 4.9)])
-        m.shape(V(0.0, 1.05, 4.95), [0.01, 0.55, 0.8, 0.9], [0.0, 0.1, 0.35, 0.6], 47, 0.2, np.eye(3), 16)
-        m.shape(V(0.0, 1.55, 4.95), [0.01, 0.8], [0.0, 0.0], 49, 0.5, np.eye(3), 16)
-        m.air.smoke(V(0.0, 1.75, 4.95), t, r=0.5)
+            hands=[V(-0.62, 1.95, 4.9), V(0.62, 1.95, 4.9)])
+        m.shape(V(0.0, 1.62, 4.95), [0.01, 0.55, 0.8, 0.9], [0.0, 0.1, 0.35, 0.6], 47, 0.2, np.eye(3), 16)
+        m.shape(V(0.0, 2.12, 4.95), [0.01, 0.8], [0.0, 0.0], 49, 0.5, np.eye(3), 16)
+        m.air.smoke(V(0.55, 2.2, 5.3), t, r=0.22)
         man(m, t, tamu, V(-5.2, 0, 2.0), 0.5, expression="smile")
         crowd(m, t, 10, -12, 12, -2, -9, 0.0, 2, 17)
 
@@ -563,7 +627,7 @@ def glide_keys():
     for t in (T_GLIDE, 45.5, 47.0, 48.6):
         go = ease(44.6, 49.0, t)
         sx = -40.0 + 22.0 * go
-        out.append((t, (sx + 9.0, 2.4, 13.5), (sx + 2.0, 1.6, 1.0), 50))
+        out.append((t, (sx + 20.0, 2.8, 11.0), (sx + 1.0, 2.4, 0.0), 48))
     return out
 
 
@@ -575,25 +639,27 @@ SHOTS = [
                             (T_LICK, (1.8, 2.0, 8.2), (0.9, 0.9, 5.0), 38)], where=((0, 0, 4), 14)),
     shot("lick", T_LICK, [(T_LICK, (1.2, 3.0, 9.4), (0.5, 2.7, 4.4), 36),
                           (T_STAKES, (1.0, 2.9, 8.6), (0.5, 2.7, 4.4), 32)], where=((0, 0, 4), 14)),
-    shot("stakes", T_STAKES, [(T_STAKES, (-9.0, 3.4, 19.0), (3.0, 2.6, 3.0), 46),
-                              (10.4, (-2.0, 3.0, 15.0), (14.0, 3.4, -6.0), 44),
-                              (T_LAUGH, (6.0, 3.2, 13.0), (40.0, 6.0, -24.0), 46)], where=((0, 0, 4), 34)),
+    shot("stakes", T_STAKES, [(T_STAKES, (-6.0, 3.2, 17.0), (5.0, 2.4, 3.0), 44),
+                              (10.0, (2.0, 2.8, 14.0), (7.5, 2.2, 4.5), 36),
+                              (11.0, (6.0, 3.0, 14.0), (60.0, 5.0, -20.0), 46),
+                              (T_LAUGH, (14.0, 3.0, 14.0), (96.0, 9.0, -26.0), 46)], light="dusk", where=((0, 0, 4), 34)),
     shot("laugh", T_LAUGH, [(T_LAUGH, (0.0, 3.3, 12.5), (-0.5, 2.6, 4.0), 40),
                             (T_REED, (0.5, 3.0, 11.0), (-0.3, 2.6, 4.0), 36)], where=((0, 0, 4), 22)),
-    shot("reed", T_REED, [(T_REED, (-2.2, 2.7, 11.8), (0.7, 1.8, 5.3), 36),
-                          (T_HARU, (-1.4, 2.4, 10.4), (0.7, 1.6, 5.4), 32)], where=((0, 0, 4), 18)),
+    shot("reed", T_REED, [(T_REED, (-2.2, 2.4, 11.8), (0.9, 1.1, 5.8), 36),
+                          (T_HARU, (-1.4, 2.2, 10.4), (1.0, 0.9, 6.0), 32)], where=((0, 0, 4), 18)),
     shot("haru", T_HARU, [(T_HARU, (0.0, 1.4, 12.0), (0.0, 3.1, 4.0), 44),
                           (21.4, (0.0, 1.6, 11.0), (0.2, 3.1, 4.0), 42),
                           (22.2, (-3.0, 3.6, 17.0), (1.0, 2.6, 0.0), 48),
                           (T_FLEX, (-2.0, 3.4, 16.0), (0.5, 2.6, 0.0), 48)], where=((0, 0, 0), 24)),
     shot("flex", T_FLEX, [(T_FLEX, (1.1, 3.0, 17.0), (1.1, 2.4, 3.8), 50),
                           (T_PULL, (1.2, 2.9, 16.0), (1.2, 2.4, 3.8), 48)], where=((1, 0, 2), 22)),
-    shot("pull", T_PULL, [(T_PULL, (17.5, 3.4, 8.0), (4.5, 1.8, 0.0), 44),
-                          (T_FLAG, (14.0, 3.2, 9.5), (4.0, 1.8, 0.0), 42)], where=((8, 0, 2), 26)),
-    shot("flag", T_FLAG, [(T_FLAG, (11.5, 3.6, 12.5), (4.8, 2.0, 0.3), 38),
-                          (T_SNAP, (10.5, 3.4, 12.0), (4.8, 2.0, 0.3), 36)], where=((6, 0, 2), 18)),
-    shot("snap", T_SNAP, [(T_SNAP, (8.8, 2.4, 6.0), (6.0, 2.2, 0.0), 42),
-                          (38.6, (10.5, 2.6, 7.5), (7.0, 1.8, 0.0), 44),
+    shot("pull", T_PULL, [(T_PULL, (19.0, 3.6, 15.0), (7.0, 2.0, 0.0), 48),
+                          (T_FLAG, (16.0, 3.4, 13.5), (6.0, 2.0, 0.0), 46)], where=((8, 0, 2), 26)),
+    shot("flag", T_FLAG, [(T_FLAG, (13.0, 3.6, 13.5), (5.2, 2.0, 0.3), 40),
+                          (36.0, (11.0, 3.2, 12.5), (6.0, 2.2, 0.0), 38),
+                          (T_SNAP, (8.6, 2.6, 6.5), (6.0, 2.2, 0.0), 34)], where=((6, 0, 2), 18)),
+    shot("snap", T_SNAP, [(T_SNAP, (8.6, 2.6, 6.5), (6.0, 2.2, 0.0), 34),
+                          (38.6, (10.5, 2.8, 9.0), (7.0, 1.8, 0.0), 40),
                           (T_STUCK, (14.0, 2.8, 12.0), (7.0, 1.2, 0.0), 48)], where=((8, 0, 2), 26)),
     shot("stuck", T_STUCK, [(T_STUCK, (12.0, 3.0, 11.0), (3.0, 2.0, 0.0), 42),
                             (T_GLIDE, (11.0, 3.0, 10.0), (2.5, 2.2, 0.0), 38)], where=((4, 0, 2), 20)),
@@ -602,16 +668,16 @@ SHOTS = [
                         (T_WETG, (1.6, 1.2, 8.6), (1.6, 1.0, 0.0), 50)], where=((1, 0, 0), 14)),
     shot("wetg", T_WETG, [(T_WETG, (1.4, 1.5, 9.0), (1.4, 1.0, 0.0), 52),
                           (T_LAB, (1.8, 1.6, 8.6), (1.8, 1.0, 0.0), 50)], where=((1, 0, 0), 14)),
-    shot("lab", T_LAB, [(T_LAB, (4.75, 5.2, 28.0), (4.75, 1.8, 0.0), 52),
-                        (T_SOUP, (4.75, 4.8, 26.0), (4.75, 1.9, 0.0), 50)], where=((4.75, 0, 0), 24)),
-    shot("soup", T_SOUP, [(T_SOUP, (8.0, 2.6, 14.0), (8.0, 0.9, 0.0), 46),
-                          (T_BOWL, (8.4, 2.4, 13.0), (8.4, 0.9, 0.0), 44)], where=((8, 0, 0), 16)),
-    shot("bowl", T_BOWL, [(T_BOWL, (0.0, 2.3, 9.4), (0.0, 2.0, 4.6), 36),
-                          (T_END, (0.0, 2.2, 8.2), (0.0, 2.0, 4.6), 34)], where=((0, 0, 4), 18)),
-    shot("end", T_END, [(T_END, (-1.6, 2.7, 13.5), (-1.0, 2.5, 4.0), 38),
-                        (T_DRINK2, (-0.6, 2.7, 13.0), (0.0, 2.5, 4.0), 38)], light="dusk", where=((0, 0, 4), 24)),
-    shot("drink2", T_DRINK2, [(T_DRINK2, (2.6, 2.6, 18.5), (2.5, 2.0, 4.4), 46),
-                              (67.4, (2.5, 2.5, 17.5), (2.5, 1.9, 4.4), 44)], light="dusk", where=((0, 0, 4), 24)),
+    shot("lab", T_LAB, [(T_LAB, (4.75, 4.6, 29.0), (4.75, 2.4, 0.0), 52),
+                        (T_SOUP, (4.75, 4.4, 27.0), (4.75, 2.4, 0.0), 50)], where=((4.75, 0, 0), 24)),
+    shot("soup", T_SOUP, [(T_SOUP, (8.6, 4.0, 23.0), (8.6, 1.6, 0.0), 46),
+                          (T_BOWL, (8.6, 3.6, 21.0), (8.6, 1.7, 0.0), 44)], where=((8, 0, 0), 18)),
+    shot("bowl", T_BOWL, [(T_BOWL, (0.0, 2.5, 9.6), (0.0, 2.3, 4.6), 38),
+                          (T_END, (0.0, 2.4, 8.4), (0.0, 2.3, 4.6), 36)], where=((0, 0, 4), 18)),
+    shot("end", T_END, [(T_END, (-1.6, 2.9, 15.0), (-1.0, 2.5, 4.0), 40),
+                        (T_DRINK2, (-0.6, 2.9, 17.0), (0.4, 2.3, 4.0), 40)], light="dusk", where=((0, 0, 4), 24)),
+    shot("drink2", T_DRINK2, [(T_DRINK2, (2.4, 3.0, 24.0), (2.4, 1.8, 4.4), 46),
+                              (67.4, (2.4, 3.0, 23.0), (2.4, 1.8, 4.4), 44)], light="dusk", where=((0, 0, 4), 24)),
     shot("loop", 67.4, [(67.4, (2.8, 1.5, 10.6), (1.0, 1.3, 4.9), 42),
                         (LENGTH, (2.79, 1.52, 10.58), (1.0, 1.3, 4.9), 42)], where=((0, 0, 0), 22)),
 ]
