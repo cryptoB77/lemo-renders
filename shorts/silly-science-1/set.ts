@@ -165,7 +165,7 @@ export const buildTufts = () => {
     const g = B.done();
     const side = R() < 0.5 ? -1 : 1;
     if (i < 3) g.position.set(-2.98 + R() * 0.9, 0, -4.41 + R() * 0.9);
-    else if (i < 5) g.position.set(-4.52 + R() * 0.8, 0, -1.30 + R() * 0.8);
+    else if (i < 5) g.position.set(-4.52 + R() * 0.8, 0, -2.25 + R() * 0.35);   // off the road, OUTSIDE the rope V (C5 round-2 S-A: they stood between the ropes, one rope ran through the blades)
     else g.position.set(-7 + R() * 16, 0, side * (ROAD.width * 0.5 + 0.5 + R() * 2.4));
     g.position.y = groundHeight(g.position.x, g.position.z);
     g.rotation.y = R() * Math.PI * 2; g.scale.setScalar(1.25 + R() * 0.45);
