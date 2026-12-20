@@ -4,6 +4,7 @@
 # no Homebrew and no Node there, so Node is fetched from nodejs.org into ~/.ricks-node when it is missing.
 # Prints INSTALL OK at the end. On the first failure it stops and says which step failed.
 set -u
+[ -n "${HTTPS_PROXY:-}${https_proxy:-}" ] && export NODE_USE_ENV_PROXY=1  # cloud sessions: Node downloads must use the proxy
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="${1:-$PWD/ricks-work}"
 WORK="$(mkdir -p "$WORK" && cd "$WORK" && pwd)"
