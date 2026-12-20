@@ -44,6 +44,13 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | O20 | Invented characters only: no real names, no real person, no third-party character | yes | cast.ts review, C6 |
 | O21 | If raw.githubusercontent.com is refused, name the exact host; never a workaround host | process | C3 |
 | O22 | Opus 5 is the model for this build (5.5 not available); say so if the C5 set fails the reviewer twice | note | C5 |
+| O23 | (C6, 2026-12-20) "accept L* 93-94 as is": face L* 93-94 is accepted; ratio to frame L90 stays 1.06-1.17 | yes | C6/C12 face crop |
+| O24 | (C6) character paint light turned towards the camera: "keep" | note | C6 |
+| O25 | (C6) "keep the props in the world, with a condition": in EVERY C8 shot no prop larger than a character's head in the lower-centre of the frame | yes | C8 checks (prop screen size vs head, lower-centre box) |
+| O26 | (C6) characters are the largest and clearest things in frame | yes | C8 checks (character screen height vs every prop) |
+| O27 | (C6) no character cut by a frame edge unless the shot is a deliberate close-up | yes | C8 checks (character bbox inside frame) |
+| O28 | (C6) readability wins over the colour metric: if moving a prop out of view misses the 80 % orange-brown limit by a little, show the owner the number and ASK; never add clutter to pass | process | C8 |
+| O29 | (C6) statue arm gap CS3: "leave as is" | note | closed |
 
 ## CHECK LEDGER (rule -> check -> status)
 | Check | Rule(s) | Added | Status now |
