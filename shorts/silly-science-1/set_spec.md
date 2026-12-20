@@ -79,7 +79,7 @@ on and is inert for this film. Everything else in this spec is unchanged.
 |---|---|---|
 | Preset | exterior day, low sun | look_and_light 4 |
 | Sun direction | [-0.62, 0.34, 0.71] normalised, behind camera-left, 20 deg elevation | visible in frame as the halo |
-| Key | mountLight strength 1.25 (x4.5, D3 kept), warm #ffd9a0 -> **#fff6e4 (D4 #5, owner OK asked)** | strong warm key |
+| Key | mountLight strength 1.25 (x4.5, D3 kept), warm #ffd9a0 -> **#fff6e4 (D4 #5, owner: "Approve still and key")** | strong warm key |
 | Fill | sky hemisphere 0.42 (x2.45, D3 kept), skyCol -> **#d0a49a**, groundCol -> **#966660** (D4 #1-2) | rose fill: the shadows carry the colour |
 | Shadow / contact colour | #4a293b (the reference's day value, NOT grey) | look_and_light 4 |
 | b* separation | lights - shadows b* +9 (band is +2..+12 by day). MEASURED f0 1080: sand +10.9, statue +11.5 (logs/d3_d4_log.md) | look_and_light 4 |

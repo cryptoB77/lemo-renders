@@ -3,7 +3,8 @@
   "C1": "logs/c1_cloud_selftest.txt",
   "C2": "RULES.md",
   "C3": "logs/c3_words.txt; voice_deviation.md: owner said \"1\" (keep the take as is); cloud rerun logs/c3_rulecheck_voice_cloud.txt",
-  "C4": "logs/c4_review_round2.md"
+  "C4": "logs/c4_review_round2.md",
+  "C5": "stills/c5_set_1080x1920.png; owner said \"Approve still and key\" (2026-12-20, set still + key colour D4 #5)"
  },
  "waived": {
   "W1": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",

@@ -14,7 +14,7 @@ Lit = pixels where the sun adds > 18 L*; shadow = on-screen pixels the sun does 
 | 2 | ground bounce (= statue shade faces) | lights.ts groundCol | #6e4a62 | #966660 | yes (ground-bounce) | old: statue shade a* -1.9, separation +35.1 |
 | 3 | sand albedo + ripple | set.ts sandMaterial | #f4e0b8 / #dcc292 | #eee3c6 / #d3c4a0 | "Yes if measured" | test 1 (D3 albedos, only bounce/shadow colours, 3 tries): best +14.3 / +13.4, lit sand b* rose to +42 |
 | 4 | statue stone albedo | set.ts buildStatue | #e0cba4 | #e4d4c2 | "Yes if measured" | as #3 for the statue: best +13.4, lit statue b* +43.7 |
-| 5 | KEY LIGHT COLOUR (spec section 3, not a D3 value) | lights.ts warm | #ffd9a0 | #fff6e4 | **ASKED - not yet given** | test 2 (less yellow albedos, key kept, 2 tries): +21.7..+29.0; the yellow key alone puts lit sand at b* +31 whatever the albedo |
+| 5 | KEY LIGHT COLOUR (spec section 3, not a D3 value) | lights.ts warm | #ffd9a0 | #fff6e4 | "Approve still and key" (2026-12-20) | test 2 (less yellow albedos, key kept, 2 tries): +21.7..+29.0; the yellow key alone puts lit sand at b* +31 whatever the albedo |
 Kept at D3, unchanged: fog [38, 210], key strength x4.5, fill strength x2.45, env 0.16, painted sky top #7fb2dc.
 
 ## Result (frame 0, 1080x1920, logs/cb1_measure_1080.txt; "before" = the Mac C4 code re-rendered in the cloud, logs/cb1_measure_before_540.txt)
