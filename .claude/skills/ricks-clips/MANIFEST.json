@@ -1,10 +1,10 @@
 {
  "skill": "ricks-clips",
  "files": {
-  "SKILL.md": "88076d794f271594a7ff9138f8771f486642f8c7abb9f5dc5fabd9781444e4db",
+  "SKILL.md": "1ad4d20c48df849c555c4e4f27750487788be17fde88f76e630bdba3a7200b4f",
   "channels/_TEMPLATE.md": "21ecb106d7e8b31b3af313d3c47251b051c78eccb6727449637a0ed5053a4fcc",
   "engine.tar.gz": "49332d1c86787990074cc35e8a444829c7e748222188632cf55c9130802c4651",
-  "install.sh": "bb24fa54cbeb6276a46db9dedda2640a898786c18e013b849da7deca66e525d0",
+  "install.sh": "6a21e0d26fe6ea5dd38c6517d50d7eb8ed7ee79a1668f944000c3de1428d2ae4",
   "lockstep/ricks-clips.steps.json": "15cebc5a6ac80d371546d0f63762b7df9410a907c8e3235c388b104b67c87137",
   "references/acting_and_poses.md": "03a516e373fc959675fa9b0c86b47689213a3edf6a55706687737c214eb16b2f",
   "references/camera_and_cuts.md": "12e13d03fc2c8a4c4e6c97772d6f38701d68a2078261c354c2a5ffd73d6d1c02",
