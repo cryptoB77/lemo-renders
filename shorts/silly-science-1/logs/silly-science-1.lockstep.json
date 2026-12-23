@@ -39,6 +39,7 @@
   "C8-r1-owner-3-2026-12-23": "Owner: donkey sit \"17th cut (Recommended)\" (cut limit 17 for this film; the donkey sits whole in its own clean shot f1094-1126).",
   "C8-r1-owner-4-2026-12-23": "Owner (laugh coil): \"Keep the coil, O25 waived for this shot only. But clear the hauler hiding behind Tamu so Tamu's outline is clean. Use the smallest camera nudge that keeps Bek and the other laugher whole. If it needs anyone moved, ask me first.\"",
   "C8-r1-owner-5-2026-12-23": "Owner (row 23 glide): \"A, camera only, no C7 change. Tamu must be fully unobstructed between the haulers nearest the camera, with his face big enough for the wink to read on a phone around \"glided\". If 4 haulers would block or shrink him, show 3 instead. The statue's travel past the stakes must stay obvious.\"",
-  "process-2026-12-23-questions": "Owner: \"Don't ask me with question cards.\" Decide camera/framing yourself and list them; ask (via QUESTIONS.md, commit+push, \"question waiting\") for C7 changes, money, rule waivers; on \"go\" read ANSWERS.md."
+  "process-2026-12-23-questions": "Owner: \"Don't ask me with question cards.\" Decide camera/framing yourself and list them; ask (via QUESTIONS.md, commit+push, \"question waiting\") for C7 changes, money, rule waivers; on \"go\" read ANSWERS.md.",
+  "C8-r2-review-2026-12-23": "Reviewer round 2 (last): PASS WITH CONDITIONS (logs/c8_review_round2.md). Must-fix C1/C2 (glide camera side) and C3 (wet patch) plus colour on wides -> QUESTIONS.md, owner answer pending. C8 not closed."
  }
 }
