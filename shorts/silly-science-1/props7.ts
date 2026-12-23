@@ -5,7 +5,7 @@ import { ropeMat } from "../../kit/rope";
 import { flatPaint } from "../../kit/painted_wood";
 import { paintedMetal } from "../../kit/painted_wood";
 import { buildJug, buildBowl, sandMaterial } from "./set";
-import { ROAD, REED, JUG, floorY } from "./layout";
+import { ROAD, REED, JUG, floorY, GLIDE_STAKES, GLIDE_JARS } from "./layout";
 import * as S from "./story";
 import { jug, jugLip, jugBase, bowl, reed, scroll, collar, flag, sweat, soupAt } from "./acting7";
 import { thickRope, thinRope } from "./ropes7";
@@ -28,7 +28,20 @@ const mats = () => MATS ??= {
   puff: new THREE.MeshBasicMaterial({ color: "#f0d9ab", transparent: true, opacity: 0.5, depthWrite: false }),
 };
 /** the jug and bowl meshes are expensive (painted stone): built once, re-placed every frame */
-let JUG_MESH: THREE.Group | null = null, BOWL_MESH: THREE.Group | null = null;
+let JUG_MESH: THREE.Group | null = null, BOWL_MESH: THREE.Group | null = null, MARKERS: THREE.Group | null = null;
+/** O39: the glide markers (static world props, built once): 5 wooden stakes with a pointed top, 2 small blue water jars */
+const buildMarkers = () => {
+  const g = new THREE.Group(); g.name = "glideMarkers";
+  const wood = flatPaint("#7a5232", 0.8), glaze = new THREE.MeshStandardMaterial({ color: "#3f7fb0", roughness: 0.35 });
+  for (const x of GLIDE_STAKES.xs) { const { r, h, z } = GLIDE_STAKES, y0 = floorY(x, z) - 0.02;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.1, h * 0.82, 7), wood); post.position.set(x, y0 + h * 0.41, z);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(r, h * 0.18, 7), wood); tip.position.set(x, y0 + h * 0.91, z);
+    for (const m of [post, tip]) { m.castShadow = true; g.add(m); } }
+  for (const [x, z] of GLIDE_JARS.at) { const { r, h } = GLIDE_JARS, y0 = floorY(x, z);
+    const pts = [[0, 0], [r * 0.7, 0], [r, h * 0.35], [r * 0.85, h * 0.7], [r * 0.45, h * 0.86], [r * 0.5, h], [0, h]].map(([a, b]) => new THREE.Vector2(a, b));
+    const j = new THREE.Mesh(new THREE.LatheGeometry(pts, 14), glaze); j.position.set(x, y0, z); j.castShadow = true; g.add(j); }
+  return g;
+};
 
 const tube = (pts: M3[], r: number, m: THREE.Material, seg = 6) => {
   if (pts.length < 2) return null;
@@ -108,10 +121,11 @@ export function buildProps7(F: number, camD: V3): THREE.Group {
   S.PUFFS.forEach(([x, z, f0]) => { const t = (F - f0) / 14; if (t < 0 || t > 1) return;
     for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.12 + 0.18 * t, 10, 8), M.puff); p.userData.own = true;
       p.position.set(x + 0.3 * Math.cos(i * 1.7) * t, ROAD.rise + 0.1 + 0.25 * t, z + 0.3 * Math.sin(i * 1.7) * t); (p.material as THREE.MeshBasicMaterial).opacity = 0.5 * (1 - t); g.add(p); } });
+  MARKERS ??= buildMarkers(); g.add(MARKERS);
   void JUG;
   return g;
 }
 export function disposeProps7(g: THREE.Object3D) {
   g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.own && m.geometry) m.geometry.dispose(); });
-  if (JUG_MESH) g.remove(JUG_MESH); if (BOWL_MESH) g.remove(BOWL_MESH);
+  if (JUG_MESH) g.remove(JUG_MESH); if (MARKERS) g.remove(MARKERS); if (BOWL_MESH) g.remove(BOWL_MESH);
 }

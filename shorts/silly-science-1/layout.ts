@@ -191,3 +191,8 @@ export const desertCam = (F: number): Shot => {
     roll: 0.6 * Math.sin(th),                                   // <= 2 deg, and <= 2 deg per frame
   };
 };
+/** O39 (owner 2026-12-20, C7 fault 7: "A: yes, stakes + jars."): roadside markers on the -z edge, the side the row-23 glide camera
+ *  looks from, so the set visibly slides past while the statue glides (f1384-1457). World props: they stand there the whole film.
+ *  Each is smaller than a character's head (h < 0.30 m); off the road top (|z| > ROAD.width/2); kept out of the lower-centre (O25). */
+export const GLIDE_STAKES = { xs: [-5.0, -6.6, -8.2, -9.8, -11.4], z: -1.95, r: 0.035, h: 0.26 };
+export const GLIDE_JARS = { at: [[-7.4, -2.08], [-10.6, -2.08]] as [number, number][], r: 0.1, h: 0.24 };

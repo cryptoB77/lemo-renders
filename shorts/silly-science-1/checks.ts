@@ -8,7 +8,7 @@ import { checkCamera } from "../../checkers/camera_check";
 import * as THREE from "three";
 type M3 = [number, number, number];
 import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H, HAUL, MOUND, moundAt, ropePoints, ROPE_THICK, ROAD, SLEDGE, STATUE_FACES, TAMU_AT, WET, CORNER_BASKETS, BASKET, JUG_AT, BOWL_AT, JUG, BOWL,
-  BASKETS, PAPYRUS, PAPYRUS_SIZE, CREW_AT, CREW_GAP, ropeZ, DONKEY_AT, D_SCALE, tuftSpots, floorY, COILS, BERM2, CLOTH_BASKET, SECTIONS, WATER, SLEDGE_LOAD } from "./layout";
+  BASKETS, PAPYRUS, PAPYRUS_SIZE, CREW_AT, CREW_GAP, ropeZ, DONKEY_AT, D_SCALE, tuftSpots, floorY, COILS, BERM2, CLOTH_BASKET, SECTIONS, WATER, SLEDGE_LOAD, GLIDE_STAKES, GLIDE_JARS } from "./layout";
 import { SCENE, LINEUP_ACTORS, donkeyPose, floorD } from "./acting";
 import { donkeyHooves, HOOF_H, donkeyTail } from "./donkey";
 import { solvePose } from "../../kit/character/skeleton";
@@ -252,6 +252,14 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
       for (const q of props) { if (q.id === `papyrus${i}`) continue; const d = q.d(p) - PAPYRUS_SIZE.radius; if (d < dl) { dl = d; dw = `papyrus${i} / ${q.id}`; } }
       const road = Math.abs(p[1]) - ROAD.width / 2 - PAPYRUS_SIZE.radius; if (road < dl) { dl = road; dw = `papyrus${i} / road edge`; } } });
   rline("CHECK-DRESS", dl >= 0.05, `least papyrus gap ${(dl * 100).toFixed(1)} cm (${dw}) (>= 5 cm, umbels included); leeks counted as a ${LEEK_R} m disc in CHECK-CAST clear`);
+  // 6a) O39 glide markers (5 stakes + 2 jars): off the road top and clear of every other ground obstacle and of each other
+  { const MK: { id: string; x: number; z: number; r: number }[] = [...GLIDE_STAKES.xs.map((x, i) => ({ id: `stake${i}`, x, z: GLIDE_STAKES.z, r: GLIDE_STAKES.r * 1.1 })),
+      ...GLIDE_JARS.at.map(([x, z], i) => ({ id: `gjar${i}`, x, z, r: GLIDE_JARS.r }))];
+    let g = 9, gw = "";
+    for (const m of MK) { const road = Math.abs(m.z) - m.r - ROAD.width / 2; if (road < g) { g = road; gw = `${m.id} / road top`; }
+      for (const q of props) { const d = q.d([m.x, m.z]) - m.r; if (d < g) { g = d; gw = `${m.id} / ${q.id}`; } }
+      for (const n of MK) if (n !== m) { const d = Math.hypot(m.x - n.x, m.z - n.z) - m.r - n.r; if (d < g) { g = d; gw = `${m.id} / ${n.id}`; } } }
+    rline("CHECK-O39 markers placed", g >= 0.05, `least gap ${(g * 100).toFixed(1)} cm (${gw}) (>= 5 cm): ${MK.length} markers off the road top, clear of baskets, leeks, papyrus, water station, coils, berms, pushed tufts`); }
   // 6b) the water station (cloth + jars): its whole outline clear of every other obstacle, the ropes and the road top
   { const c = Math.cos(WATER.rotY), s = Math.sin(WATER.rotY), [sx, sz] = WATER.size, pts: [number, number][] = [];
     for (let k = 0; k <= 24; k++) for (const [u, v] of [[-sx / 2 + (k * sx) / 24, -sz / 2], [-sx / 2 + (k * sx) / 24, sz / 2], [-sx / 2, -sz / 2 + (k * sz) / 24], [sx / 2, -sz / 2 + (k * sz) / 24]])
@@ -384,6 +392,22 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
       w3 = Math.max(w3, Math.hypot(l[0] - m[0], l[1] - m[1], l[2] - m[2]));
       const a = new THREE.Vector3(...l).project(c), b = new THREE.Vector3(...m).project(c); px = Math.max(px, Math.hypot((a.x - b.x) * 540, (a.y - b.y) * 960)); }
     rline("CHECK-C7 jug at mouth (row 4)", w3 <= 0.04 && px <= 30, `f205-226: lip-to-mouth ${(w3 * 100).toFixed(1)} cm (<= 4), ${px.toFixed(0)} px on the 1080x1920 frame (<= 30)`); }
+  // O39 glide markers in the DRAWN picture (fault 7): size < a head, they slide across the frame in the glide, never in the
+  //   lower-centre (O25: middle third across, bottom third down), and no body comes within 10 cm of one at any frame
+  { const headH = (() => { const o = joints(TAM, 0).o; return 2 * Math.hypot(o.head[0] - o.chin[0], o.head[1] - o.chin[1], o.head[2] - o.chin[2]); })();
+    const MK: [number, number, number][] = [...GLIDE_STAKES.xs.map((x) => [x, floorY(x, GLIDE_STAKES.z) + GLIDE_STAKES.h * 0.6, GLIDE_STAKES.z] as [number, number, number]),
+      ...GLIDE_JARS.at.map(([x, z]) => [x, floorY(x, z) + GLIDE_JARS.h * 0.5, z] as [number, number, number])];
+    const sweep = MK.map(() => ({ lo: 9, hi: -9 })); let lc = 0, lcw = "";
+    for (let F = 1384; F <= 1457; F++) { const c = camOf(F);
+      MK.forEach((m, i) => { const n = new THREE.Vector3(...m).project(c); if (n.z > 1 || Math.abs(n.x) > 1 || Math.abs(n.y) > 1) return;
+        sweep[i].lo = Math.min(sweep[i].lo, n.x); sweep[i].hi = Math.max(sweep[i].hi, n.x);
+        if (Math.abs(n.x) < 1 / 3 && n.y < -1 / 3) { lc++; lcw ||= `marker${i} f${F}`; } }); }
+    const passing = sweep.filter((s) => s.hi - s.lo >= 0.3).length, widest = Math.max(...sweep.map((s) => s.hi > s.lo ? s.hi - s.lo : 0));
+    let near = 9, nw = ""; for (const a of A7) for (let F = 0; F <= 2021; F += 3) { const { o } = joints(a, F, camDOf(F));
+      for (const k of ["hipR", "hipL", "ankleR", "ankleL", "toeR", "toeL", "handR", "handL"]) for (const m of MK) { const d = Math.hypot(o[k][0] - m[0], o[k][2] - m[2]); if (d < near) { near = d; nw = `${a.id} ${k} f${F}`; } } }
+    const big = Math.max(GLIDE_STAKES.h, GLIDE_JARS.h);
+    rline("CHECK-O39 glide markers", big < headH && passing >= 3 && lc === 0 && near >= 0.1,
+      `tallest marker ${(big * 100).toFixed(0)} cm < head ${(headH * 100).toFixed(0)} cm; ${passing} of ${MK.length} markers slide >= 15 % of the frame width during f1384-1457 (widest ${(widest * 50).toFixed(0)} %) (>= 3); in the lower-centre on ${lc} marker-frames (${lcw || "-"}) (0); nearest hand/foot/hip ${(near * 100).toFixed(0)} cm (${nw}) (>= 10 cm)`); }
   // SWEAT on the camera side of Haru's head (fault 5, f1252-1288) + HARU two arms (fault 4, f690 and f760 both hands >= 1.4 m)
   { let hid = 0; for (let F = 1252; F <= 1288; F++) { const sw = sweat(F, camDOf(F)); if (!sw) continue; const c = previewCam(F).pos, h = headM(HAR.pose(F), HAR.k);
       if ((sw.pos[0] - h[0]) * (c[0] - h[0]) + (sw.pos[2] - h[2]) * (c[2] - h[2]) <= 0) hid++; }
