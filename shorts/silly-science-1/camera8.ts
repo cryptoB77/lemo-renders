@@ -1,7 +1,7 @@
 // silly-science-1 · C8 THE FILM CAMERA (composition DesertFilm). A pure function of the frame: filmCam(F).
 // The camera runs on the STORY clock (storyF): the last 8 video frames (2022-2029) are story frames -8..-1, the opening shot's own
 // lead-in, so video frame 2029 flows into frame 0 (the approved hard-cut loop at f2022, O42; O6 loop framing).
-// 12 shots, 11 cuts inside the story + the loop cut at f2022 = 12 cuts (K11: at most 12). Rhythm inside the shots comes from moving
+// 16 shots, 15 cuts inside the story + the loop cut at f2022 = 16 cuts (O46: for this film the limit is 16). Rhythm inside the shots comes from moving
 // cameras and pushes on anchor words (camera_and_cuts 2). fov 87.7 base, 74 on the close shots (set_spec 4). Owner rules met here:
 // O25-O27 (foreground readability), O32 (statue in frame at f268), O41 (lying crew <= 20 f on screen), O42 (cut away from W1/W2),
 // O43/O44 (the glide camera runs low beside the haulers, the stakes pass the lens). Every number is measured by checks.ts (C8 block).
@@ -16,25 +16,32 @@ const k = (f: number, pos: V3, tgt: V3, fov = BASE): Key => ({ f, pos, tgt, fov 
 
 /** the shot list, story frames [a, b) */
 export const SHOTS: ShotDef[] = [
-  { id: "S1 pour-drink", rows: "1-4", a: -8, b: 250, keys: [
-      k(-8, [-2.22, 1.15, -1.32], [-3.02, 0.92, 0.5]),
-      k(80, [-2.16, 1.13, -1.26], [-3.06, 0.94, 0.85]),
-      k(112, [-1.76, 1.2, -1.22], [-4.30, 1.0, 1.05]),
-      k(136, [-1.74, 1.2, -1.19], [-4.50, 1.0, 1.05]),
+  // C8 R1 owner note 1: the pour reads from f0 (tipped jug, thick stream, dark wet patch), closer on Tamu and the jug
+  { id: "S1a pour", rows: "1", a: -8, b: 87, close: true, keys: [
+      k(-8, [-2.1, 1.1, -1.55], [-3.15, 0.62, 0.45], TIGHT),
+      k(87, [-2.30, 1.1, -1.20], [-3.15, 0.66, 0.45], TIGHT)],
+    pushes: [[20, 0.12]] },
+  // C8 R1 owner (O46): the first cut lands by ~3 s, on the gasping crew (row 2), back to Tamu by f138
+  { id: "S2 gasp", rows: "2", a: 87, b: 138, keys: [
+      k(87, [-8.5, 1.2, -4.0], [-5.6, 0.9, -0.5], TIGHT),
+      k(138, [-8.05, 1.2, -3.65], [-5.6, 0.9, -0.5], TIGHT)],
+    pushes: [[110, 0.12]] },
+  { id: "S1b patch-drink", rows: "3-4", a: 138, b: 250, keys: [
+      k(138, [-1.95, 1.15, -1.15], [-3.6, 0.8, 0.9]),
       k(164, [-2.10, 1.12, -0.98], [-3.10, 0.62, 0.72], TIGHT),
       k(195, [-2.40, 1.1, -0.6], [-2.98, 1.05, 0.48], TIGHT),
       k(250, [-2.47, 1.09, -0.46], [-2.95, 1.12, 0.5], TIGHT)],
-    pushes: [[20, 0.14], [205, 0.15]] },
+    pushes: [[205, 0.15]] },
+  // C8 R1 owner Q3 "B, Front, Bek side": the carved front, lit by the low sun behind the camera, Tamu and Bek below it
+  //   (the sun itself is behind the camera here: it cannot be in frame and show the front)
   { id: "S3 statue", rows: "5", a: 250, b: 379, keys: [
-      k(250, [7.8, 1.1, -1.2], [2.15, 3.0, 1.85]),   // C8 R1 fault 4: the whole statue (head and shoulders against the sky) inside the frame on "statue" f269
-      k(282, [7.5, 1.1, -1.3], [2.15, 2.85, 1.75]),
-      k(312, [5.5, 1.05, -1.6], [2.2, 2.1, 1.1]),   // then settle on Haru for "sunset" f311
-      k(379, [5.0, 1.02, -1.1], [2.7, 1.75, 1.2])],
-    pushes: [[268, 0.13], [350, 0.14]] },
+      k(250, [-4.95, 1.05, 0.68], [0.0, 2.35, -0.6], 80),
+      k(379, [-4.45, 1.05, 0.45], [0.0, 2.15, -0.6], 80)],
+    pushes: [[311, 0.10]] },
+  // C8 R1 owner Q1 "A, Medium": Tamu big and centred, Bek (a laugher) beside him; the haulers' line is behind the camera
   { id: "S4a laugh", rows: "6", a: 379, b: 447, keys: [
-      // C8 R1 fault 2: on Tamu's axis from the far end of the line: Tamu centred and clear, the laughers on both sides, all seven faces to camera
-      k(379, [-12.5, 1.2, -5.0], [-2.86, 0.85, 0.46], TIGHT),
-      k(447, [-12.0, 1.2, -4.7], [-2.86, 0.85, 0.46], TIGHT)],
+      k(379, [-6.70, 1.15, -0.72], [-2.97, 1.0, -0.1], TIGHT),
+      k(447, [-6.30, 1.15, -0.62], [-2.97, 1.0, -0.1], TIGHT)],
     pushes: [] },
   { id: "S4b bek", rows: "7-9", a: 447, b: 585, keys: [
       k(447, [-3.05, 1.24, -1.84], [-1.35, 1.2, -1.42], TIGHT),
@@ -50,17 +57,20 @@ export const SHOTS: ShotDef[] = [
       k(800, [-1.40, 1.12, 1.62], [-3.56, 0.85, 2.03], TIGHT),
       k(833, [-1.45, 1.1, 1.69], [-3.56, 0.85, 2.03], TIGHT)],
     pushes: [[815, 0.2]] },
-  { id: "S7 haul", rows: "15-20", a: 833, b: 1216, keys: [
-      // C8 R1 fault 1: a low three-quarter view from the open (-z, -x) side, past the dressed corner: every hauler faces the camera,
-      //   the sledge nose and the growing mound in the aisle are on screen ("pulled" f895, "mountain" f965, the flag on "top" f1076),
-      //   then a drift reveals the donkey for its sit ("enough" f1108), and the line again for the snap and the fall
-      k(833, [-7.4, 1.2, -8.2], [-4.2, 1.0, 0.8]),
-      k(960, [-7.0, 1.2, -8.0], [-4.2, 1.0, 0.8]),
-      k(1060, [-6.4, 1.2, -7.7], [-4.2, 0.85, 0.9]),
-      k(1100, [-6.00, 1.2, -7.90], [-4.20, 0.8, 0.40]),
-      k(1132, [-6.20, 1.2, -8.00], [-4.20, 0.85, 0.30]),
-      k(1216, [-6.70, 1.2, -8.00], [-4.40, 0.95, 0.30])],
-    pushes: [] },   // C8 R1: no pushes here - a push brings the dressed corner into the lower-centre (O25)
+  // C8 R1 owner Q2 "A, extra cut": a tighter wide on the pull, a close on the nose, the mound, the flag and the whole donkey sitting,
+  //   back to the line by f1130 for the snap and the fall (the dressed corner is not moved)
+  { id: "S7a haul wide", rows: "15-16", a: 833, b: 960, keys: [
+      k(833, [-5.75, 1.15, -4.15], [-4.75, 1.0, 0.5], TIGHT),
+      k(960, [-5.45, 1.15, -3.85], [-4.75, 1.0, 0.5], TIGHT)],
+    pushes: [] },
+  { id: "S7b mound close", rows: "16-18", a: 960, b: 1126, close: true, keys: [
+      k(960, [-2.50, 1.1, -2.40], [-3.2, 0.85, 1.4], TIGHT),
+      k(1126, [-2.65, 1.1, -2.15], [-3.35, 0.8, 1.5], TIGHT)],
+    pushes: [[1076, 0.10]] },
+  { id: "S7c line snap-fall", rows: "19-20", a: 1126, b: 1216, keys: [
+      k(1126, [-5.45, 1.15, -3.85], [-4.75, 1.0, 0.5], TIGHT),
+      k(1216, [-5.80, 1.15, -4.20], [-4.75, 0.95, 0.5], TIGHT)],
+    pushes: [] },
   { id: "S8 statue-haru", rows: "20b-21 (W1)", a: 1216, b: 1313, keys: [
       k(1216, [1.0, 1.15, -3.2], [1.3, 2.2, 0.3]),
       k(1313, [1.2, 1.12, -2.9], [1.4, 2.1, 0.4])],

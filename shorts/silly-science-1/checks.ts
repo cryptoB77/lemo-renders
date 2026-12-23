@@ -27,10 +27,10 @@ Usage: npm run check:silly-science-1   (exit 0 = all PASS, 1 = something FAILS)`
   process.exit(0);
 }
 
-// RULE K11: at most 12 cuts, roll <= 2 deg/frame, still frames <= 8 %
+// RULE K11: at most 12 cuts (O46, owner 2026-12-23: "For this film only, the cut limit is raised to 16."), roll <= 2 deg/frame, still frames <= 8 %
 const CUTS: number[] = CUTS8;
 const cam = checkCamera({ frames: FRAMES, height: HEIGHT, shot: filmCam, cuts: CUTS,
-  limits: { maxCuts: 12, maxRollStep: 2, maxStillPct: 8 } });
+  limits: { maxCuts: 16, maxRollStep: 2, maxStillPct: 8 } });   // O46
 
 // ---------------- RULES (RULES.md) ----------------
 const RL: string[] = []; let rpass = true;
@@ -374,6 +374,8 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
   { let back = 0, bw = "", aim = 9, aw = ""; const tam = TAM.at(415);
     for (const a of A7.filter((x) => x.id === "bek" || /^crew/.test(x.id))) for (let F = 405; F <= 425; F += 2) {
       const c = previewCam(F), { jt, o } = joints(a, F, camDOf(F)), h = o.head, tc = new THREE.Vector3(c.pos[0] - h[0], 0, c.pos[2] - h[2]).normalize();
+      { const pc = new THREE.PerspectiveCamera(c.fov, 1080 / 1920, 0.05, 500); pc.position.set(...(c.pos as [number, number, number])); pc.lookAt(...(c.target as [number, number, number])); pc.updateMatrixWorld();
+        const q = new THREE.Vector3(h[0], h[1], h[2]).project(pc); if (q.z > 1 || Math.abs(q.x) > 1.05 || Math.abs(q.y) > 1.05) continue; }   // C8: only laughers in the frame count (O31 is about the faces the viewer sees)
       if (jt.front.x * tc.x + jt.front.z * tc.z < 0.15) { back++; bw = `${a.id} f${F}`; }
       const hand = a.id === "bek" ? o.handL : o.handR, sh = a.id === "bek" ? o.shoulderL : o.shoulderR, v = new THREE.Vector3(hand[0] - sh[0], 0, hand[2] - sh[2]).normalize(), t = new THREE.Vector3(tam[0] - sh[0], 0, tam[1] - sh[2]).normalize();
       const dot = v.dot(t); if (dot < aim) { aim = dot; aw = `${a.id} f${F}`; } }

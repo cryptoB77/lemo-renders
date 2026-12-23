@@ -69,7 +69,7 @@ export function buildProps7(F: number, camD: V3): THREE.Group {
   // (nothing stands between it and the camera then; the hands holding it go under it, as hands behind a held jug do)
   { const top = F >= 182 && F < 246; JUG_MESH.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).depthTest = !top; }); }
   if (J.stream > 0) {
-    const lip = jugLip(J), r = F > 1700 ? 0.03 : 0.012, gy = ROAD.rise + 0.005;
+    const lip = jugLip(J), r = F > 1700 ? 0.03 : 0.036   /* C8 owner: the opening stream 3x thicker */, gy = ROAD.rise + 0.005;
     const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.6, Math.max(0.01, lip[1] - gy), 8), M.water); s.userData.own = true;
     s.position.set(lip[0] + J.up[0] * 0.03, (lip[1] + gy) / 2, lip[2] + J.up[2] * 0.03); g.add(s);
   }

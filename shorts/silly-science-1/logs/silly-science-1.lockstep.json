@@ -5,7 +5,8 @@
   "C3": "logs/c3_words.txt; voice_deviation.md: owner said \"1\" (keep the take as is); cloud rerun logs/c3_rulecheck_voice_cloud.txt",
   "C4": "logs/c4_review_round2.md",
   "C5": "stills/c5_set_1080x1920.png (sha256 b52e97c1..., re-render byte-identical, logs/c5_verify.txt); owner: \"I approve the C5 set still stills/c5_set_1080x1920.png.\" and \"I approve the key light colour change #ffd9a0 -> #fff6e4 (D4 #5).\" (2026-12-20)",
-  "C6": "logs/c6_review_round2.md; owner (2026-12-20): \"I approve the C6 cast and line-up.\" D1 \"accept L* 93-94 as is.\" D2 \"keep.\" D3 \"keep the props in the world, with a condition.\" (C8 rules O25-O28 in RULES.md) D4 \"leave as is.\""
+  "C6": "logs/c6_review_round2.md; owner (2026-12-20): \"I approve the C6 cast and line-up.\" D1 \"accept L* 93-94 as is.\" D2 \"keep.\" D3 \"keep the props in the world, with a condition.\" (C8 rules O25-O28 in RULES.md) D4 \"leave as is.\"",
+  "C7": "logs/c7_checks_r2fix.txt"
  },
  "waived": {
   "W1": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
@@ -31,6 +32,8 @@
   "row23-2026-12-23": "\"C8 camera shows speed\" (O43): glide speed kept; Q2 resolved",
   "row23-record-2026-12-23": "\"C8 camera shows the speed. Keep the glide speed and the relaxed haulers.\" + C8 condition (O44): >= 20 px wide, >= 3 passing; show owner before C9 if speed still does not read; never make the haulers jog",
   "channel-2026-12-23": "Channel: Small Truths (owner: \"This film's channel is Small Truths.\"). Skill synced from main 5184b7f; closed gates not reopened, script unchanged.",
-  "C7-r2-fixes-2026-12-23": "Owner: \"Fix all six now\". Six must-fix items fixed; each check fails before (logs/c7_checks_r2fix_before.txt), passes after (logs/c7_checks_r2fix.txt RESULT PASS); stills/c7r2fix; no third review round (owner looks)."
+  "C7-r2-fixes-2026-12-23": "Owner: \"Fix all six now\". Six must-fix items fixed; each check fails before (logs/c7_checks_r2fix_before.txt), passes after (logs/c7_checks_r2fix.txt RESULT PASS); stills/c7r2fix; no third review round (owner looks).",
+  "C8-r1-owner-2026-12-23": "Owner after C8 review round 1 (FAIL): Q1 laugh \"A, Medium\" (Tamu centred, big, unobstructed; Bek one of the big laughers); Q2 haul \"A, extra cut\" + cut back to the line by f1130, close from ~f960 on sledge nose, mound, flag landing, WHOLE donkey sitting, approved corner not moved, wide tighter (heads read on a phone, no half frame of empty sand); Q3 statue \"B, Front, Bek side\" (keep low sun on \"sunset\" if possible); \"For this film only, the cut limit is raised to 16.\" + early cut ~f87 to the gasping crew, back to Tamu by f138; colour: \"I waive the colour target for the wave and soup sand inserts.\" (re-measure wides, no props, no grade); O27: \"Yes, measured on heads, but the donkey must be whole in frame on its own beats (rows 17-18).\"; donkey eye-roll f528 off screen: \"Accept\" (its own close-up must show the eye-roll clearly); owner notes: opening pour readable (tipped jug, thick stream, dark wet patch, closer), row 23 Tamu nearest with >= 4 relaxed haulers and the statue behind them, statue travel against the stakes obvious, soup insert shows the reed stirring, donkey close-up eye-roll clearly visible; should-fix 6 and 7 if free. Rules: voice timing and approved stills unchanged, haulers never jog, ask before any closed-C7 animation change.",
+  "C8-r1-C7-changes-2026-12-23": "Owner approved C7 changes at C8: eye-roll \"Add roll in close-up (Recommended)\" (donkey rolls its eyes f821-833 after the stare); pour \"Yes, thicker stream, and start it at f0. Keep everything else as in option A.\" (stream 3x, f0, jug tipped by f0, closer camera); soup \"Yes, stir in insert (Recommended)\" (reed stirs f1810-1828)."
  }
 }

@@ -1,6 +1,7 @@
 // silly-science-1 · C8 camera checks (called from checks.ts). Every line measures the FILM camera (camera8.ts filmCam) frame by frame.
 import * as THREE from "three";
-import { rules, frameView, camOf, drawn, boxOf, visible } from "./c8audit";
+import { rules, frameView, camOf, drawn, boxOf, visible, inside } from "./c8audit";
+import { DONKEY_C7 } from "./story";
 import { ACTORS7 } from "./acting7";
 import { filmCam, SHOTS, shotAt, CUTS8 } from "./camera8";
 import { storyF, W1, W2 } from "./story";
@@ -63,5 +64,9 @@ export function c8Lines(): { name: string; ok: boolean; detail: string }[] {
   const fovs = Array.from({ length: FRAMES }, (_, F) => filmCam(F).fov), fl = Math.min(...fovs), fh = Math.max(...fovs);
   add("CHECK-C8 lens", fl >= 74 - 1e-6 && fh <= 87.7 + 1e-6, `fov ${fl.toFixed(1)}-${fh.toFixed(1)} deg (74 close, 87.7 base; set_spec 4)`);
   add("NOTE shots", true, SHOTS.map((s) => `${s.id} f${s.a}-${s.b}`).join(" | "));
+  // O49 (owner 2026-12-23): the donkey whole in frame on its own beats, rows 17-18 (the flag toss f1062-1076 and the sit "enough" f1099-1125)
+  { const pts: M3[] = []; const [dx, dz] = DONKEY_C7, y0 = floorY(dx, dz); for (const x of [dx - 0.6, dx + 0.6]) for (const z of [dz - 0.6, dz + 0.6]) for (const y of [y0, y0 + 1.3]) pts.push([x, y, z]);
+    const bad: number[] = []; for (let F = 1062; F <= 1125; F++) { if (!inside(boxOf(camOf(F), pts))) bad.push(F); }
+    add("CHECK-O49 donkey whole", bad.length === 0, `f1062-1125: the donkey's box (1.2 x 1.2 x 1.3 m round its mark) inside the frame on ${64 - bad.length}/64 frames${bad.length ? `; out at f${bad[0]}-${bad[bad.length - 1]}` : ""}`); }
   return L;
 }

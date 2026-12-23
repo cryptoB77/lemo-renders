@@ -127,9 +127,9 @@ export function jug(F: number, camD: V3 = CAMD): JugState {
   if (F < S.W1[0]) {
     const chest: M3 = [TAMU_IN[0] - 0.22, 0.86, TAMU_IN[1]], pour: M3 = [TAMU_IN[0] - 0.42, 0.8, TAMU_IN[1] - 0.05];
     if (F < 176) {
-      const tip = ramp(F, -8, 6), shake = F > 50 && F < 62 ? 0.14 * Math.sin((F - 50) * 1.6) : 0;
+      const tip = ramp(F, -8, 0), shake   /* C8 owner: tipped by f0 */ = F > 50 && F < 62 ? 0.14 * Math.sin((F - 50) * 1.6) : 0;
       const th = mix(0.25, 1.75, tip) - 0.15 * ramp(F, 62, 80) + shake;
-      return { C: lerp3(chest, pour, tip) as M3, up: tilt(th, POUR_DIR), holder: "tamu", stream: F >= 6 && F < 50 ? 1 - ramp(F, 40, 50) : 0 };
+      return { C: lerp3(chest, pour, tip) as M3, up: tilt(th, POUR_DIR), holder: "tamu", stream: F >= 0 && F < 50 ? 1 - ramp(F, 40, 50) : 0 };   // C8 owner: the stream from f0
     }
     // row 4: down to the belly, up to the mouth (lip AT the mouth, 0 gap), lick, down; then at his right hip
     const belly: M3 = [TAMU_IN[0] - 0.2, 0.6, TAMU_IN[1] + 0.05];
@@ -557,6 +557,9 @@ export function reed(F: number, camD: V3 = CAMD): ReedState {
   if (dip > 0) {                                                                           // the tip on the puddle's edge nearest Bek, the reed leaning back to his hands
     const so = soupAt(), dx = at[0] - so[0], dz = at[1] - so[1], dd = Math.hypot(dx, dz), tip: M3 = [so[0] + dx / dd * 0.3, ROAD.rise + 0.014, so[1] + dz / dd * 0.3];
     return lerpReed(staff, reedFrom(tip, [dx / dd * 0.9, 0.42, dz / dd * 0.9]), dip); }
+  if (S.inW2(F) && F < 1829) {   // C8 owner: the soup insert (f1810-1828 only; inW2 is true for the rest of the film) shows the reed stirring the puddle (the tip circles IN the water, the reed leans up out of frame)
+    const so = soupAt(), w = (F - S.W2[0]) * 0.55, tip: M3 = [so[0] + 0.14 * Math.cos(w), ROAD.rise + 0.012, so[1] + 0.12 * Math.sin(w)];
+    return reedFrom(tip, [0.55 - 0.12 * Math.cos(w), 0.8, 0.35 - 0.12 * Math.sin(w)]); }
   if (S.inW2(F)) { const g: M3 = [at[0] + 0.15, ROAD.rise + REED.radius + 0.004, at[1] + 0.25]; return { a: g, b: add(g, [REED.length * 0.98, 0, -0.2]) as M3 }; }   // laid on the road for the bowl
   return staff;
 }
@@ -617,8 +620,8 @@ export function donkeyPose7(F: number): DonkeyPose {
   const ears: [number, number] = hit ? [-0.7, -0.75] : [0.12 + 0.08 * Math.sin(F * 0.05), -0.18 + 0.1 * Math.sin(F * 0.037 + 1)];
   const jolt = F >= S.B.hit && F < S.B.hit + 8 ? -0.25 * Math.sin(Math.PI * (F - S.B.hit) / 8) : 0;
   const drink = fin ? ramp(F, 1996, 2006) : 0;
-  const roll = F >= 525 && F < 547 ? Math.sin(Math.PI * (F - 525) / 22) : 0;                // row 8: rolls its eyes (+3 f)
-  let blink = blinkAt(F, blinks(7)); if (F >= 818 && F < 828) blink = 0.45;                  // the flat stare
+  const roll = F >= 525 && F < 547 ? Math.sin(Math.PI * (F - 525) / 22) : F >= 821 && F < 834 ? Math.sin(Math.PI * (F - 821) / 13) : 0;   // row 8 (+3 f); C8 owner: again in its own close-up after the stare
+  let blink = blinkAt(F, blinks(7)); if (F >= 816 && F < 822) blink = 0.45;                  // the flat stare (C8: 6 f, then the eye-roll f821-833)
   if (sit > 0.5 && !fin) blink = Math.max(blink, 0.35); if (drink > 0.5) blink = 0.6;
   return { at: [m2D(at[0]), y0, m2D(at[1])], heading, sit, ears, tail: 0.25 * Math.sin(F * 0.09), roll,
     head: { turn: 0.2 * Math.sin(F * 0.013), nod: 0.04 * Math.sin(F * 0.07) + jolt + 0.55 * drink + 0.02 * Math.sin(F * 0.4) * drink }, blink };
