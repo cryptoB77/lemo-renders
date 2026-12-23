@@ -40,3 +40,18 @@ K1 (Tamu, Haru, Bek never from behind): PASS. C7 round-2 items 1-5 re-checked on
 ## OPEN for the owner
 - COLOUR (C6 target, C4 condition): with the real camera the lower 60 % is 84-100 % orange-brown (logs/c8_colour_540.txt). Close shots: S1 PASS, S4b PASS, S12 78.7 / 6.4 (green short), S6 86.9 / 0, S9 castle 89.7 / 5.0, S9 wave 99.6 / 0, S11 soup 99.8 / 0. Wides 82.8-94.9 %. The C6 pass was on the placeholder camera. O28 forbids adding clutter to pass; the grade is excluded. Needs the owner's decision.
 - Row 8 donkey eye-roll f528: S4b is a close on Bek; the donkey stands behind Tamu from every Bek-side camera, so the eye-roll at f528 is not on screen (the donkey's own eye-roll beat S6 f800-833 is).
+
+## C8 round-1 fixes (2026-12-23), for reviewer round 2
+Owner decisions: RULES.md O46-O53 and lockstep notes C8-r1-owner*, process-2026-12-23-questions.
+Approved C7 changes (owner words in O50/lockstep): pour stream 3x thicker from f0; donkey eye-roll also in its close-up f821-833; reed stirs the soup f1810-1828; donkey mark moved [-3.6,2.55] -> [-6.0,-4.4] facing -z ("Move donkey mark (Recommended)").
+Shots (17 cuts, limit 17 by owner "17th cut (Recommended)"):
+- S1a pour f-8-87 closer on Tamu + jug; S2 gasp f87-138 (crew faces); S1b patch-drink f138-250.
+- S3 statue front, Bek side, f250-379 (80 deg lens drift inside 74-87.7).
+- S4a laugh f379-447: Tamu centred ~105 px, Bek + crew1 laughing whole; coil0 in the lower-right waived for this shot only (O51); camera nudged 0.35 m so Haru no longer sits behind Tamu.
+- S6 donkey close f800-833 at its new mark, eye-roll visible f827.
+- S7a haul wide f833-960 (tighter), S7b mound close f960-1094 (nose, mound, flag landing), S7d donkey sit f1094-1126 (whole, clean angle), S7c line snap + fall f1126-1216.
+- S9 glide f1313-1621: owner O52 "camera only". Camera decisions (mine, O53): f1384 statue + Tamu on "statue"; push-in f1398-1410 so Tamu is clear and ~115 px at the wink on "glided" f1403 with crew1 beside him (3 haulers in that frame hid or shrank him: measured Tamu 63-74 px and overlapped); then the camera rides with the line, back out wide f1432 (3 haulers, statue gliding past the stakes: 7 markers pass >= 20 px, CHECK-O43/O44).
+- Soup insert f1810-1829 shows the reed stirring.
+Checks: logs/c8_checks_r1fix.txt RESULT PASS. Approved stills unchanged: logs/c8r1fix_set_identity.txt.
+Colour (wides, not waived): logs/c8r1fix_colour_540.txt - lower 60 % orange-brown 74-96 %, green 0-6 % (targets <= 80 / >= 8): FAIL on 11 of 12 wides; owner question pending (no props, no grade).
+Known: the video renderer crashes here for lack of memory (Page crashed, even at concurrency 1); single stills work. Glide clip clips/c8r2_glide_540_15fps.mp4 is built from stills every 2nd frame (15 fps), f1360-1480. Must be solved before C9.

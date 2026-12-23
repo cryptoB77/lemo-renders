@@ -1,11 +1,11 @@
 CAMERA
 NaN: none → PASS
 CUTS: 17 jumps measured (87 138 250 379 447 585 800 833 960 1094 1126 1216 1313 1621 1810 1829 2022); declared 17 (87 138 250 379 447 585 800 833 960 1094 1126 1216 1313 1621 1810 1829 2022); limit 17 → PASS
-STILL: 0.1 % of frames < 0.5 px/f (limit 8 %); median 2.6 px/f, p90 29.8 → PASS
+STILL: 0.1 % of frames < 0.5 px/f (limit 8 %); median 2.6 px/f, p90 29.5 → PASS
    longest still run: 1 f (ends at f1583)
 ROLL: max 0.0° (≤ 18) · fastest change 0.00°/f at f0 (≤ 2) → PASS
 FIELD: 74.0°-87.7° vertical (limit 112) → PASS
-PACE (median px/f per shot): f0-87: 2.0 · f87-138: 2.9 · f138-250: 12.4 · f250-379: 1.0 · f379-447: 0.6 · f447-585: 1.4 · f585-800: 3.8 · f800-833: 2.0 · f833-960: 0.7 · f960-1094: 0.7 · f1094-1126: 5.7 · f1126-1216: 0.7 · f1216-1313: 1.3 · f1313-1621: 23.0 · f1621-1810: 4.3 · f1810-1829: 1.5 · f1829-2022: 12.1 · f2022-2030: 1.8
+PACE (median px/f per shot): f0-87: 2.0 · f87-138: 2.9 · f138-250: 12.4 · f250-379: 1.0 · f379-447: 0.6 · f447-585: 1.4 · f585-800: 3.8 · f800-833: 2.0 · f833-960: 0.7 · f960-1094: 0.7 · f1094-1126: 5.7 · f1126-1216: 0.7 · f1216-1313: 1.3 · f1313-1621: 21.1 · f1621-1810: 4.3 · f1810-1829: 1.5 · f1829-2022: 12.1 · f2022-2030: 1.8
 
 RULES
 PASS  CHECK-PYRAMID (O18): 0 occurrences of "pyramid" in script.txt
@@ -50,7 +50,7 @@ PASS  CHECK-C7 wave surface (O34): drawn wave surface f1460-1528: grows, peak st
 PASS  CHECK-C7 laugh faces (O31): laughers turned from the camera on 0 frames (-); worst pointing arm aims 6 deg off Tamu (crew1 f405) (<= 53 deg)
 PASS  CHECK-C7 K1 faces: Tamu, Haru and Bek face the preview camera whenever their head is in frame within 10 m
 PASS  CHECK-C7 jug at mouth (row 4): f205-226: lip-to-mouth 0.0 cm (<= 4), 0 px on the 1080x1920 frame (<= 30)
-PASS  CHECK-O39 glide markers: tallest marker 26 cm < head 42 cm; 6 of 7 markers slide >= 15 % of the frame width during f1384-1457 (widest 78 %) (>= 3); in the lower-centre on 0 marker-frames (-) (0); nearest hand/foot/hip 36 cm (crew6 handR f1197) (>= 10 cm)
+PASS  CHECK-O39 glide markers: tallest marker 26 cm < head 42 cm; 6 of 7 markers slide >= 15 % of the frame width during f1384-1457 (widest 93 %) (>= 3); in the lower-centre on 0 marker-frames (-) (0); nearest hand/foot/hip 36 cm (crew6 handR f1197) (>= 10 cm)
 PASS  CHECK-R2-1 sweat visible: f1252-1288: drop 41 cm nearer the camera than the head centre (>= 30, in front of the face layer), 31 px across on 1080x1920 (>= 12)
 PASS  CHECK-R2-2 Haru hand clear of head: rows 11 and 13 (f630-644, f714-729): raised hand at 1.61 head radii from the head centre on screen (f630) (>= 1.35)
 PASS  CHECK-R2-3 jug on drawn mouth: row 4 f205-226: jug lip 23 px from the mouth the face layer draws (worst f223) (<= 30 px on 1080x1920), 24 cm nearer the camera than the head centre (>= 22), drawn on top of the head ball and face in the window (props7: yes)
@@ -60,13 +60,13 @@ PASS  CHECK-R2-6 Tamu no skate: rows 23-24 f1395-1480: supporting foot slides 0.
 PASS  CHECK-C7 sweat + Haru arms: sweat drop behind the head on 0 frames (0); Haru's lower hand at f690 1.86 m, f760 1.81 m (>= 1.4 m, both arms up)
 PASS  CHECK-O25 lower-centre: frames with a dressing prop larger than the biggest named head in the lower-centre (x 25-75 %, y 60-100 %): 0 f
 PASS  CHECK-O26 characters largest: frames where a dressing prop covers more screen than the largest character: 0 f (hand props and set pieces - statue, sledge, mound - not counted)
-PASS  CHECK-O27 edge cuts: head crossing a frame edge (exits and entries while the camera moves or a line walks past): 22 crossings, longest crew5 f1649 19 f, crew1 f1729 17 f, crew4 f1677 16 f, haru f1925 12 f; limit 12 f for Tamu/Haru/Bek, 20 f for crew and the donkey
+PASS  CHECK-O27 edge cuts: head crossing a frame edge (exits and entries while the camera moves or a line walks past): 25 crossings, longest crew5 f1649 19 f, crew1 f1729 17 f, crew4 f1677 16 f, crew1 f1464 15 f; limit 12 f for Tamu/Haru/Bek, 20 f for crew and the donkey
 PASS  CHECK-C8 camera distance: closest camera-to-character distance 0.88 m at f213 (>= 0.80)
 PASS  CHECK-C8 faces clear of captions: frames with a named face centred in the caption zone (y 62-78 %): 0 f (<= 5 % of the film)
 PASS  CHECK-O32 statue on the word: f268 ("statue"): the statue covers 29 % of the frame (>= 8 %), shot S3 statue
 PASS  CHECK-O41 lying crew: frames f1196-1290 that show a hauler lying on the sand: 20 f (first f1196, last f1215) (<= 20)
 PASS  CHECK-O42 hidden windows: W1 f1290-1312: re-placed cast seen 0 times, road ahead of the sledge in frame at 0 sample points; W2 f1810-1827: re-placed cast (tamu haru bek) seen 0, donkey seen 0 f; hard loop cut at f2022 declared
-PASS  CHECK-O43/O44 glide markers: f1384-1457: stake0 29 px wide, 5.7 % tall, 18 f on screen; stake1 67 px wide, 19.5 % tall, 45 f on screen; stake2 54 px wide, 15.3 % tall, 41 f on screen; stake3 55 px wide, 10.7 % tall, 36 f on screen; stake4 49 px wide, 9.5 % tall, 20 f on screen; jar0 91 px wide, 11.0 % tall, 39 f on screen; jar1 78 px wide, 6.8 % tall, 28 f on screen - 7 pass the lens at >= 20 px (>= 3), stakes >= 3 % of the height
+PASS  CHECK-O43/O44 glide markers: f1384-1457: stake0 27 px wide, 5.4 % tall, 32 f on screen; stake1 41 px wide, 10.9 % tall, 51 f on screen; stake2 72 px wide, 15.3 % tall, 54 f on screen; stake3 42 px wide, 8.2 % tall, 42 f on screen; stake4 30 px wide, 6.8 % tall, 35 f on screen; jar0 94 px wide, 9.2 % tall, 46 f on screen; jar1 56 px wide, 4.6 % tall, 38 f on screen - 7 pass the lens at >= 20 px (>= 3), stakes >= 3 % of the height
 PASS  CHECK-C8 lens: fov 74.0-87.7 deg (74 close, 87.7 base; set_spec 4)
 NOTE  shots: S1a pour f-8-87 | S2 gasp f87-138 | S1b patch-drink f138-250 | S3 statue f250-379 | S4a laugh f379-447 | S4b bek f447-585 | S5 haru f585-800 | S6 donkey f800-833 | S7a haul wide f833-960 | S7b mound close f960-1094 | S7d donkey sit f1094-1126 | S7c line snap-fall f1126-1216 | S8 statue-haru f1216-1313 | S9 glide f1313-1621 | S10 line-soup f1621-1810 | S11 soup insert (W2) f1810-1829 | S12 bowl-jug f1829-2022
 PASS  CHECK-O49 donkey whole: f1099-1125: the donkey's box (0.6 wide x 1.3 long x 1.3 m high round its mark, its length along z as it faces -z) inside the frame on 27/27 frames

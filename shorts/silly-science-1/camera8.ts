@@ -83,11 +83,14 @@ export const SHOTS: ShotDef[] = [
   { id: "S9 glide", rows: "22-25", a: 1313, b: 1621, line: true, keys: [
       k(1313, [-8.3, 1.05, -3.8], [-5.35, 1.0, 0.0]),
       k(1350, [-8.90, 1.05, -2.90], [-2.90, 1.8, 0.90]),
-      k(1384, [-7.78, 1.05, -3.6], [-4.78, 1.3, 0.3]),   // C8 R1 fault 3: the camera rides beside Tamu on the open (-z) side, Tamu clear of the near file, statue in frame on "statue" f1387
-      k(1400, [-7.35, 1.05, -2.7], [-6.45, 1.15, 0.3]),   // closer for the wink on "glided" (f1403): Tamu centred, crew1 clear beside him
-      k(1412, [-8.05, 1.05, -2.30], [-7.50, 1.15, 0.10]),
-      k(1424, [-10.75, 1.05, -3.80], [-8.20, 1.3, -1.10]),
+      k(1368, [-8.40, 1.05, -3.30], [-3.90, 1.65, 0.60]),
+      k(1384, [-7.78, 1.05, -3.6], [-4.78, 1.3, 0.3]),   // C8 R1 owner O52 "camera only": ahead of the line on the open (-z) side, looking back:
+      k(1398, [-7.77, 1.20, -3.20], [-6.90, 1.10, 0.00]),   // push in for the wink on "glided" f1403: Tamu big and clear, crew1 beside him (O52: 3 haulers would hide or shrink him here)
+      k(1403, [-8.00, 1.20, -3.20], [-7.10, 1.10, 0.00]),
+      k(1410, [-8.53, 1.20, -3.60], [-7.60, 1.35, 0.00]),   // rides with the line, then back out wide: 3 haulers, the statue gliding past the stakes
+      k(1432, [-14.12, 1.20, -5.40], [-8.12, 1.30, 0.20]),
       k(1457, [-13.50, 1.05, -3.30], [-8.00, 1.4, 1.25]),
+      k(1474, [-13.70, 1.03, -2.70], [-10.60, 0.80, 0.20]),
       k(1500, [-12.4, 1.0, -1.75], [-10.8, 0.2, 0.0], TIGHT),
       k(1530, [-14.2, 1.0, -1.65], [-12.6, 0.25, 0.0], TIGHT),
       k(1546, [-14.9, 1.15, 0.9], [-17.0, 0.65, 2.2], TIGHT),

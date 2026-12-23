@@ -5,8 +5,8 @@ f0415.png                    lower60 (C*>12) OB  89.2% G   2.1% BV   5.0% PR  3.
 f0895.png                    lower60 (C*>12) OB  91.1% G   1.1% BV   4.4% PR  3.4% coloured 86.9% | info hue-only OB  91.1% G   1.0% | full frame OB  62.8% BV  34.2% L50 63.3 C90 23.0 -> FAIL
 f1140.png                    lower60 (C*>12) OB  90.4% G   0.9% BV   4.7% PR  4.0% coloured 86.8% | info hue-only OB  90.7% G   0.9% | full frame OB  62.4% BV  34.3% L50 63.2 C90 23.0 -> FAIL
 f1215.png                    lower60 (C*>12) OB  92.7% G   0.0% BV   4.3% PR  3.0% coloured 79.2% | info hue-only OB  93.2% G   0.0% | full frame OB  62.6% BV  35.5% L50 63.2 C90 22.1 -> FAIL
-f1387.png                    lower60 (C*>12) OB  94.2% G   0.4% BV   3.2% PR  2.1% coloured 78.8% | info hue-only OB  90.9% G   0.3% | full frame OB  56.4% BV  42.1% L50 59.8 C90 27.8 -> FAIL
-f1440.png                    lower60 (C*>12) OB  95.7% G   0.3% BV   2.5% PR  1.4% coloured 83.2% | info hue-only OB  90.7% G   0.3% | full frame OB  57.9% BV  41.1% L50 65.9 C90 25.7 -> FAIL
+f1387.png                    lower60 (C*>12) OB  94.6% G   0.4% BV   2.9% PR  2.0% coloured 79.1% | info hue-only OB  91.8% G   0.3% | full frame OB  56.8% BV  41.8% L50 59.8 C90 27.7 -> FAIL
+f1440.png                    lower60 (C*>12) OB  96.1% G   0.3% BV   2.3% PR  1.2% coloured 85.4% | info hue-only OB  93.2% G   0.4% | full frame OB  59.4% BV  39.7% L50 68.6 C90 23.7 -> FAIL
 f1650.png                    lower60 (C*>12) OB  93.5% G   0.5% BV   3.2% PR  2.8% coloured 87.9% | info hue-only OB  89.3% G   0.5% | full frame OB  57.7% BV  40.3% L50 66.6 C90 25.4 -> FAIL
 f1700.png                    lower60 (C*>12) OB  93.6% G   0.1% BV   3.3% PR  3.0% coloured 89.2% | info hue-only OB  90.4% G   0.2% | full frame OB  58.9% BV  39.1% L50 65.5 C90 26.0 -> FAIL
 f1980.png                    lower60 (C*>12) OB  83.2% G   0.3% BV  10.0% PR  6.5% coloured 92.6% | info hue-only OB  82.9% G   0.3% | full frame OB  66.2% BV  28.0% L50 70.3 C90 24.9 -> FAIL
