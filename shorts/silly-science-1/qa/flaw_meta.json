@@ -43,6 +43,9 @@
    "a": 1313
   },
   {
+   "a": 1537
+  },
+  {
    "a": 1621
   },
   {
@@ -78,10 +81,6 @@
    800
   ],
   [
-   1712,
-   1745
-  ],
-  [
    1450,
    1458
   ]
@@ -92,7 +91,6 @@
   "1186-1197": "row 19 the fall (intended)",
   "812-818": "row 14b collar lands, donkey jolt (intended)",
   "762-800": "row 14 Haru's flex shake and his face change at 'flew' (intended, C7)",
-  "1712-1745": "row 26 walking legs large in the low line shot (walk cycle, intended)",
   "1450-1458": "row 23 walking line after the wink (walk cycle)"
  }
 }

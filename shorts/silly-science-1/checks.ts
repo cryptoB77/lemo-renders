@@ -30,7 +30,7 @@ Usage: npm run check:silly-science-1   (exit 0 = all PASS, 1 = something FAILS)`
 // RULE K11: at most 12 cuts (O46, owner 2026-12-23: "For this film only, the cut limit is raised to 16."), roll <= 2 deg/frame, still frames <= 8 %
 const CUTS: number[] = CUTS8;
 const cam = checkCamera({ frames: FRAMES, height: HEIGHT, shot: filmCam, cuts: CUTS,
-  limits: { maxCuts: 17, maxRollStep: 2, maxStillPct: 8 } });   // O46 (16) + owner "17th cut (Recommended)" 2026-12-23
+  limits: { maxCuts: 18, maxRollStep: 2, maxStillPct: 8 } });   // O46 (16) + owner "17th cut (Recommended)" 2026-12-23 + O69 owner 18th cut 2026-12-24
 
 // ---------------- RULES (RULES.md) ----------------
 const RL: string[] = []; let rpass = true;

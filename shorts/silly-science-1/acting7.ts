@@ -127,9 +127,9 @@ export function jug(F: number, camD: V3 = CAMD): JugState {
   if (F < S.W1[0]) {
     const chest: M3 = [TAMU_IN[0] - 0.22, 0.86, TAMU_IN[1]], pour: M3 = [TAMU_IN[0] - 0.42, 0.8, TAMU_IN[1] - 0.05];
     if (F < 176) {
-      const tip = ramp(F, -8, 0), shake   /* C8 owner: tipped by f0 */ = F > 50 && F < 62 ? 0.14 * Math.sin((F - 50) * 1.6) : 0;
+      const tip = 1 /* O70 owner: tipped and pouring in the pre-roll too (f2022-2029 = story f-8..-1), so the loop has no pop */, shake   /* C8 owner: tipped by f0 */ = F > 50 && F < 62 ? 0.14 * Math.sin((F - 50) * 1.6) : 0;
       const th = mix(0.25, 1.75, tip) - 0.15 * ramp(F, 62, 80) + shake;
-      return { C: lerp3(chest, pour, tip) as M3, up: tilt(th, POUR_DIR), holder: "tamu", stream: F >= 0 && F < 50 ? 1 - ramp(F, 40, 50) : 0 };   // C8 owner: the stream from f0
+      return { C: lerp3(chest, pour, tip) as M3, up: tilt(th, POUR_DIR), holder: "tamu", stream: F >= -8 && F < 50 ? 1 - ramp(F, 40, 50) : 0 };   // C8 owner: the stream from f0; O70: also in the pre-roll f2022-2029
     }
     // row 4: down to the belly, up to the mouth (lip AT the mouth, 0 gap), lick, down; then at his right hip
     const belly: M3 = [TAMU_IN[0] - 0.2, 0.6, TAMU_IN[1] + 0.05];
@@ -637,7 +637,11 @@ export function collar(F: number, camD: V3 = CAMD): { C: M3; up: M3 } | null {
     const E: M3 = [hd[0] + 0.75, hd[1] + 0.85, hd[2] - 0.1], tgt: M3 = [hd[0], hd[1] + 0.22, hd[2]], mid = 807;
     if (F < mid) { const t = (F - S.B.flew) / (mid - S.B.flew); return { C: S.arc(a, E, t, 1.2), up: norm([Math.sin(t * 6), 1, Math.cos(t * 5)]) as M3 }; }
     const t = (F - mid) / (S.B.hit - mid); return { C: S.arc(E, tgt, t, 0.25), up: norm([0.35 * (1 - t), 1, 0.25 * (1 - t)]) as M3 }; }
-  if (F < S.B.hit + 6) { const t = (F - S.B.hit) / 6; return { C: lerp3([hd[0], hd[1] + 0.22, hd[2]], neck, t) as M3, up: [0, 1, 0] }; }
+  if (F < S.B.hit + 5) {   // O70 owner: slides down the SIDE of the head (camera side) onto the neck over 4 frames, never behind the head
+    const t = (F - S.B.hit) / 5, cam = toM(camD), tc = norm([cam[0] - hd[0], 0, cam[2] - hd[2]]) as M3, sd: M3 = [-tc[2], 0, tc[0]];
+    const top: M3 = [hd[0], hd[1] + 0.22, hd[2]], side: M3 = [hd[0] + sd[0] * 0.34 - tc[0] * 0.04, hd[1] - 0.06, hd[2] + sd[2] * 0.34 - tc[2] * 0.04];
+    const q = (a: number, b: number, c: number) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
+    return { C: [q(top[0], side[0], neck[0]), q(top[1], side[1], neck[1]), q(top[2], side[2], neck[2])], up: norm([sd[0] * 0.6 * (1 - t), 1, sd[2] * 0.6 * (1 - t)]) as M3 }; }
   return { C: neck, up: [0.15, 1, 0] };
 }
 /** the tiny plain flag (no emblem): in the donkey's mouth, tossed onto the mound top ("top" +-1 f), knocked off by the glide */

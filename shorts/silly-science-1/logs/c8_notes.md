@@ -78,3 +78,14 @@ Known: the video renderer crashes here for lack of memory (Page crashed, even at
 - F6 road strip (props7 strip material): polygon offset, so its edge no longer flickers against the sand. The camera move into the line was tried slower and higher, and put back: it held walkers' heads cut by the frame edge for 30 frames (O27).
 - O68 Haru (camera8 S5): slow push-in on his measured head f610-738, then tighter (74 deg lens) from f752 as the flex starts; head whole, the raised fist in frame.
 - Checks: logs/c9_checks_r4.txt RESULT PASS. Approved stills identical: logs/c9r4_set_identity.txt. Stills: stills/c9r4_fixes_sheet.png, stills/c9r4_wave_pan_strip.png, stills/c9r4/.
+
+## Round 5 (owner answers after C9 round 4, 2026-12-24) — what changed
+- O69 18th cut: S9 now holds the wave close-up to f1537 (the wave is in frame through "wave." f1520-1528); hard cut at f1537 to the new shot S9c on Bek and the castle (the old 1582-1621 framing). The slowed pan and its empty dune are gone. checks.ts maxCuts 18; qa/flaw_meta.json has the new cut.
+- O70 collar (acting7 collar): slides down the camera side of the donkey's head onto the neck over f815-819 (it vanished behind the head f816-818).
+- O70 loop (acting7 jug): Tamu's jug is tipped and pouring in the pre-roll too (f2022-2029 = story f-8..-1), so the stream no longer pops on at f0.
+- O70 flag (props7 pennant): bright yellow with a little glow (was dark red on the red-striped blanket).
+- O71 sand wave (props7 buildWave): one cached mesh with the mound's grainy sand texture recipe, ridges across the road, heaped higher against the runner front; replaces the smooth cream dome and lip.
+- O71 Q4 statue shot (camera8 S3): camera nudged sideways +0.12-0.15 m. Limit: a larger nudge brings crew1 within 0.73 m of the lens (CHECK-C8 camera distance, min 0.80) and into the frame edge; with this nudge Haru shows at Tamu's right shoulder at f270, but is partly behind Tamu's ear again by about f340.
+- O71 Haru push-in (camera8 S5): per-line push pulses removed f605-742 (they made him grow and shrink); a steady push f610-652, a step tighter at f662 as both arms go up (lens 80 deg), continuing to f742 (78 deg), then 74 deg at the flex from f752.
+- F6: picture left as it is; the "planned" mark on f1712-1745 removed from qa/flaw_meta.json (it hid those frames from the scan).
+- Checks: logs/c9_checks_r5.txt RESULT PASS. Approved stills identical: logs/c9r5_set_identity.txt. Stills: stills/c9r5_changes_sheet.png, stills/c9r5/.

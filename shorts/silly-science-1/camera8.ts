@@ -35,8 +35,8 @@ export const SHOTS: ShotDef[] = [
   // C8 R1 owner Q3 "B, Front, Bek side": the carved front, lit by the low sun behind the camera, Tamu and Bek below it
   //   (the sun itself is behind the camera here: it cannot be in frame and show the front)
   { id: "S3 statue", rows: "5", a: 250, b: 379, keys: [
-      k(250, [-4.95, 1.05, 0.68], [0.0, 2.35, -0.6], 80),
-      k(379, [-4.45, 1.05, 0.45], [0.0, 2.15, -0.6], 80)],
+      k(250, [-4.95, 1.05, 0.80], [0.0, 2.35, -0.6], 80),   // O71 owner Q4: nudged sideways (+0.12-0.15 m) so Haru and his list are not hidden behind Tamu
+      k(379, [-4.45, 1.05, 0.60], [0.0, 2.15, -0.6], 80)],
     pushes: [[311, 0.10]] },
   // C8 R1 owner Q1 "A, Medium" then "Smaller, more laughers": Tamu centred (~105 px), Bek and crew1 laughing whole in frame
   { id: "S4a laugh", rows: "6", a: 379, b: 447, keys: [
@@ -49,11 +49,13 @@ export const SHOTS: ShotDef[] = [
     pushes: [[455, 0.13], [525, 0.14], [560, 0.15]] },
   { id: "S5 haru", rows: "10-14a", a: 585, b: 800, keys: [
       k(585, [3.65, 1.2, -1.35], [2.40, 1.68, 1.15]),
-      k(610, [3.75, 1.2, -0.95], [2.62, 1.66, 1.30]),   // O68 owner: Haru alone 0:20-0:26, a slow push-in on his head (2.56, 1.83, 1.30) ...
-      k(738, [3.58, 1.2, -0.45], [2.58, 1.64, 1.30]),
-      k(752, [3.52, 1.2, -0.28], [2.56, 1.62, 1.30], TIGHT),   // ... then tighter when his arms go up ("flexed" f751): head and both fists in frame
+      k(610, [3.75, 1.2, -0.95], [2.62, 1.66, 1.30]),   // O68/O71 owner: Haru alone 0:20-0:26, a steady push-in, no pull-back ...
+      k(652, [3.60, 1.2, -0.50], [2.60, 1.66, 1.30]),
+      k(662, [3.52, 1.2, -0.30], [2.58, 1.65, 1.30], 80),   // ... a step tighter as both arms go up (f655) ...
+      k(742, [3.44, 1.2, -0.10], [2.57, 1.64, 1.30], 78),
+      k(752, [3.52, 1.2, -0.28], [2.56, 1.62, 1.30], TIGHT),   // ... and tighter again at the flex ("flexed" f751): head and the raised fist in frame
       k(800, [3.50, 1.2, -0.25], [2.56, 1.62, 1.30], TIGHT)],
-    pushes: [[605, 0.13], [635, 0.15], [685, 0.15], [725, 0.16], [760, 0.15]] },
+    pushes: [[760, 0.15]] },   // O71: the per-line push pulses removed in 605-742 (they made him grow and shrink)
   { id: "S6 donkey", rows: "14b", a: 800, b: 833, close: true, keys: [   // C8 R1: the donkey's new mark on the open -z side; the eye-roll f821-833 on its face
       k(800, [-4.55, 1.1, -6.30], [-6.00, 1.05, -4.40], TIGHT),   // O65 owner should-fix: pulled back, no push, so the donkey's head stays inside the frame
       k(833, [-4.50, 1.1, -6.40], [-6.00, 1.05, -4.40], TIGHT)],
@@ -83,7 +85,7 @@ export const SHOTS: ShotDef[] = [
       k(1216, [1.0, 1.15, -3.2], [1.3, 2.2, 0.3]),
       k(1313, [1.2, 1.12, -2.9], [1.4, 2.1, 0.4])],
     pushes: [[1280, 0.15]] },
-  { id: "S9 glide", rows: "22-25", a: 1313, b: 1621, line: true, keys: [
+  { id: "S9 glide", rows: "22-24a", a: 1313, b: 1537, line: true, keys: [
       k(1313, [-8.3, 1.05, -3.8], [-5.35, 1.0, 0.0]),
       k(1350, [-8.90, 1.05, -2.90], [-2.90, 1.8, 0.90]),
       k(1368, [-8.40, 1.05, -3.30], [-3.90, 1.65, 0.60]),
@@ -94,11 +96,13 @@ export const SHOTS: ShotDef[] = [
       k(1458, [-12.80, 1.10, -3.00], [-11.60, 1.00, 0.20]),
       k(1474, [-13.70, 1.03, -2.70], [-10.60, 0.80, 0.20]),
       k(1500, [-12.4, 1.0, -1.75], [-10.8, 0.2, 0.0], TIGHT),
-      k(1516, [-14.2, 1.0, -1.65], [-12.6, 0.25, 0.0], TIGHT),   // O66 F4: the old whip from the wave to the castle, same path, slowed (1516-1582 instead of 1530-1560)
-      k(1548, [-14.9, 1.15, 0.9], [-17.0, 0.65, 2.2], TIGHT),
-      k(1582, [-18.85, 1.12, 1.45], [-21.4, 0.65, 1.25], TIGHT),
+      k(1530, [-14.2, 1.0, -1.65], [-12.6, 0.25, 0.0], TIGHT),   // O69 owner: hold the wave close-up through "wave." (f1520-1528) ...
+      k(1537, [-14.25, 1.0, -1.66], [-12.65, 0.25, 0.0], TIGHT)],
+    pushes: [[1520, 0.16]] },
+  { id: "S9c castle", rows: "24b-25", a: 1537, b: 1621, line: true, keys: [   // ... then cut (the 18th, owner O69) straight to Bek and the castle: no empty frames
+      k(1537, [-18.80, 1.12, 1.45], [-21.4, 0.65, 1.25], TIGHT),
       k(1621, [-19.05, 1.1, 1.5], [-21.45, 0.65, 1.25], TIGHT)],
-    pushes: [[1520, 0.16], [1600, 0.15]] },
+    pushes: [[1600, 0.15]] },
   { id: "S10 line-soup", rows: "26-27", a: 1621, b: 1810, line: true, keys: [
       k(1621, [-26.5, 1.05, -3.7], [-24.9, 1.1, -1.8]),
       k(1700, [-26.3, 1.05, -3.6], [-24.7, 1.1, -1.8]),

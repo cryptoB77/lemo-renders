@@ -21,7 +21,7 @@ const mats = () => MATS ??= {
   reed: overMat(flatPaint("#8fae55", 0.8)), reedWet: overMat(flatPaint("#6b5534", 0.6)), rod: flatPaint("#7a5232", 0.8),
   paper: new THREE.MeshStandardMaterial({ color: "#efe2c2", roughness: 0.9, side: THREE.DoubleSide }), ink: new THREE.MeshBasicMaterial({ color: "#4a293b" }),
   gold: paintedMetal("#d8a93a", { metal: 0.55, rough: 0.34 }), stick: flatPaint("#6b4a2e", 0.8),
-  pennant: new THREE.MeshStandardMaterial({ color: "#d8452c", roughness: 0.8, side: THREE.DoubleSide }),
+  pennant: new THREE.MeshStandardMaterial({ color: "#ffd84a", emissive: "#6a5200", emissiveIntensity: 0.35, roughness: 0.7, side: THREE.DoubleSide }),   // O70 owner: lighter and brighter (was dark red on the red-striped blanket)
   wetSand: new THREE.MeshStandardMaterial({ color: "#8a6a3e", roughness: 0.5 }), sand: sandMaterial(),
   soup: new THREE.MeshStandardMaterial({ color: "#7a5a34", roughness: 0.18, metalness: 0.05 }),
   strip: new THREE.MeshStandardMaterial({ color: "#8a6a3e", roughness: 0.42, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),   // O66 F6: no edge flicker against the sand at grazing angles
@@ -30,6 +30,25 @@ const mats = () => MATS ??= {
 };
 /** the jug and bowl meshes are expensive (painted stone): built once, re-placed every frame */
 let JUG_MESH: THREE.Group | null = null, BOWL_MESH: THREE.Group | null = null, MARKERS: THREE.Group | null = null;
+/** O71 owner Q3: the sand wave in grainy sand like the mound (same texture recipe), ridged and heaped against the runner front.
+ *  Built once (unit half-dome: x = depth, y = height, z = half width; +x is the runner side), scaled per frame; never disposed per frame. */
+let WAVE_MESH: THREE.Mesh | null = null;
+function buildWave(): THREE.Mesh {
+  const geo = new THREE.SphereGeometry(1, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), p = geo.attributes.position as THREE.BufferAttribute;
+  const h = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const heap = 0.55 + 0.75 * Math.min(1, Math.max(0, (x + 1) / 2));                            // higher against the runner (+x), sloping forward
+    const ridge = 0.09 * Math.abs(Math.sin((x + 1) * Math.PI * 3.5 + 0.6 * Math.sin(z * 5))) * (0.3 + y);   // ridges across the road, wavy
+    const grain = (h(Math.round(x * 14), Math.round(z * 14)) - 0.5) * 0.06;
+    const k = 1 + ridge + grain; p.setXYZ(i, x * (1 + grain), y * heap * k, z * (1 + 0.5 * grain)); }
+  p.needsUpdate = true; geo.computeVertexNormals();
+  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d")!;
+  x.fillStyle = "#fbf2dc"; x.fillRect(0, 0, 256, 256); let sd = 11; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < 9000; i++) { const g = r(); x.fillStyle = g < 0.5 ? "rgba(206,182,136,0.5)" : g < 0.8 ? "rgba(255,248,226,0.7)" : "rgba(176,150,108,0.4)"; x.fillRect(r() * 256, r() * 256, 1 + r() * 1.6, 1 + r() * 1.6); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 2);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: 1, metalness: 0, emissive: "#6b5532", emissiveIntensity: 0.28 }));
+  m.castShadow = true; m.receiveShadow = true; return m;
+}
 /** O39: the glide markers (static world props, built once): 5 wooden stakes with a pointed top, 2 small blue water jars */
 const buildMarkers = () => {
   const g = new THREE.Group(); g.name = "glideMarkers";
@@ -109,10 +128,7 @@ export function buildProps7(F: number, camD: V3): THREE.Group {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(st.x[1] - st.x[0], st.z * 2), M.strip); m.userData.own = true; m.rotation.x = -Math.PI / 2;
     m.position.set((st.x[0] + st.x[1]) / 2, ROAD.rise + 0.011, 0); m.renderOrder = 1; m.receiveShadow = true; g.add(m); });
   const w = S.wave(F); if (w.visible) {                                 // OWNER CHANGE 4: piled against the runner front, growing
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.sand); m.userData.own = true;
-    m.scale.set(w.depth, w.h, S.WAVE.width / 2); m.position.set(w.back - 0.18, ROAD.rise, 0); m.castShadow = true; m.receiveShadow = true; g.add(m);
-    const lip = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), M.sand); lip.userData.own = true;   // the curling crest
-    lip.scale.set(w.depth * 0.35, w.h * 0.28, S.WAVE.width / 2 * 0.9); lip.position.set(w.back - 0.18 - w.depth * 0.42, ROAD.rise + w.h * 0.82, 0); g.add(lip);
+    WAVE_MESH ??= buildWave(); WAVE_MESH.scale.set(w.depth, w.h, S.WAVE.width / 2); WAVE_MESH.position.set(w.back - 0.18, ROAD.rise, 0); g.add(WAVE_MESH);   // O71: grainy, ridged, heaped
   }
   const ca = S.castle(F); if (ca.visible) {                              // row 25: Bek's wet-sand castle
     const c = S.CASTLE, y0 = floorY(c.at[0], c.at[1]), h = c.h * ca.k, cg = new THREE.Group(); own(cg);
@@ -137,5 +153,5 @@ export function buildProps7(F: number, camD: V3): THREE.Group {
 }
 export function disposeProps7(g: THREE.Object3D) {
   g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.own && m.geometry) m.geometry.dispose(); });
-  if (JUG_MESH) g.remove(JUG_MESH); if (MARKERS) g.remove(MARKERS); if (BOWL_MESH) g.remove(BOWL_MESH);
+  if (JUG_MESH) g.remove(JUG_MESH); if (MARKERS) g.remove(MARKERS); if (BOWL_MESH) g.remove(BOWL_MESH); if (WAVE_MESH) g.remove(WAVE_MESH);
 }
