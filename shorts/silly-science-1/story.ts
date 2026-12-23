@@ -134,7 +134,7 @@ export const HARU_TO: [number, number] = [TS[0] - 0.25, -1.4];   // C7: beside t
 /** row 31: the donkey faces Haru (heading -x) and drinks from the jug */
 export const DONKEY_FINAL: [number, number] = [TS[0] + 1.3, -0.95];
 /** the donkey's C7 mark for rows 1-30 (C7 deviation: next to the mound, so the collar can hit it and it can toss the flag) */
-export const DONKEY_C7: [number, number] = [-3.6, 2.55];
+export const DONKEY_C7: [number, number] = [-6.0, -4.4];   // C8 R1 owner "Move donkey mark": was [-3.6, 2.55] (behind the mound from every face-side camera); now on the open (-z) side, facing -z (away from the corner)
 /** Haru's mark after his row-10 step */
 export const HARU_STEP = { from: [3.1, 1.3] as [number, number], to: [2.5, 1.3] as [number, number], f0: 585 };
 /** the far end of the thin rope (it lies on the road beyond the last hauler) */

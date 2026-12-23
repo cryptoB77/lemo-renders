@@ -1,7 +1,7 @@
 // silly-science-1 · C8 THE FILM CAMERA (composition DesertFilm). A pure function of the frame: filmCam(F).
 // The camera runs on the STORY clock (storyF): the last 8 video frames (2022-2029) are story frames -8..-1, the opening shot's own
 // lead-in, so video frame 2029 flows into frame 0 (the approved hard-cut loop at f2022, O42; O6 loop framing).
-// 16 shots, 15 cuts inside the story + the loop cut at f2022 = 16 cuts (O46: for this film the limit is 16). Rhythm inside the shots comes from moving
+// 17 shots, 16 cuts inside the story + the loop cut at f2022 = 17 cuts (O46: 16, raised to 17 by the owner for the donkey sit). Rhythm inside the shots comes from moving
 // cameras and pushes on anchor words (camera_and_cuts 2). fov 87.7 base, 74 on the close shots (set_spec 4). Owner rules met here:
 // O25-O27 (foreground readability), O32 (statue in frame at f268), O41 (lying crew <= 20 f on screen), O42 (cut away from W1/W2),
 // O43/O44 (the glide camera runs low beside the haulers, the stakes pass the lens). Every number is measured by checks.ts (C8 block).
@@ -38,10 +38,10 @@ export const SHOTS: ShotDef[] = [
       k(250, [-4.95, 1.05, 0.68], [0.0, 2.35, -0.6], 80),
       k(379, [-4.45, 1.05, 0.45], [0.0, 2.15, -0.6], 80)],
     pushes: [[311, 0.10]] },
-  // C8 R1 owner Q1 "A, Medium": Tamu big and centred, Bek (a laugher) beside him; the haulers' line is behind the camera
+  // C8 R1 owner Q1 "A, Medium" then "Smaller, more laughers": Tamu centred (~105 px), Bek and crew1 laughing whole in frame
   { id: "S4a laugh", rows: "6", a: 379, b: 447, keys: [
-      k(379, [-6.70, 1.15, -0.72], [-2.97, 1.0, -0.1], TIGHT),
-      k(447, [-6.30, 1.15, -0.62], [-2.97, 1.0, -0.1], TIGHT)],
+      k(379, [-8.05, 1.15, 0.45], [-3.0, 1.0, 0.5], TIGHT),
+      k(447, [-7.75, 1.15, 0.45], [-3.0, 1.0, 0.5], TIGHT)],
     pushes: [] },
   { id: "S4b bek", rows: "7-9", a: 447, b: 585, keys: [
       k(447, [-3.05, 1.24, -1.84], [-1.35, 1.2, -1.42], TIGHT),
@@ -53,23 +53,28 @@ export const SHOTS: ShotDef[] = [
       k(760, [3.80, 1.2, -0.5], [2.85, 1.7, 1.60]),
       k(800, [3.70, 1.2, -0.45], [2.50, 1.9, 1.80])],
     pushes: [[605, 0.13], [635, 0.15], [685, 0.15], [725, 0.16], [760, 0.15]] },
-  { id: "S6 donkey", rows: "14b", a: 800, b: 833, close: true, keys: [
-      k(800, [-1.40, 1.12, 1.62], [-3.56, 0.85, 2.03], TIGHT),
-      k(833, [-1.45, 1.1, 1.69], [-3.56, 0.85, 2.03], TIGHT)],
-    pushes: [[815, 0.2]] },
+  { id: "S6 donkey", rows: "14b", a: 800, b: 833, close: true, keys: [   // C8 R1: the donkey's new mark on the open -z side; the eye-roll f821-833 on its face
+      k(800, [-4.85, 1.1, -5.90], [-6.00, 1.15, -4.40], TIGHT),
+      k(833, [-4.80, 1.1, -6.00], [-6.00, 1.1, -4.40], TIGHT)],
+    pushes: [[815, 0.15]] },
   // C8 R1 owner Q2 "A, extra cut": a tighter wide on the pull, a close on the nose, the mound, the flag and the whole donkey sitting,
   //   back to the line by f1130 for the snap and the fall (the dressed corner is not moved)
   { id: "S7a haul wide", rows: "15-16", a: 833, b: 960, keys: [
-      k(833, [-5.75, 1.15, -4.15], [-4.75, 1.0, 0.5], TIGHT),
-      k(960, [-5.45, 1.15, -3.85], [-4.75, 1.0, 0.5], TIGHT)],
+      k(833, [-8.45, 1.15, -5.20], [-5.1, 1.0, 0.3], TIGHT),
+      k(960, [-8.15, 1.15, -4.95], [-5.1, 1.0, 0.3], TIGHT)],
     pushes: [] },
-  { id: "S7b mound close", rows: "16-18", a: 960, b: 1126, close: true, keys: [
-      k(960, [-2.50, 1.1, -2.40], [-3.2, 0.85, 1.4], TIGHT),
-      k(1126, [-2.65, 1.1, -2.15], [-3.35, 0.8, 1.5], TIGHT)],
+  { id: "S7b mound close", rows: "16-17", a: 960, b: 1094, close: true, keys: [
+      k(960, [-2.50, 1.1, -2.40], [-3.2, 0.85, 1.4], TIGHT),   // the nose, the growing mound and the flag landing on top ("top" f1076)
+      k(1094, [-2.62, 1.1, -2.22], [-3.35, 0.85, 1.4], TIGHT)],
     pushes: [[1076, 0.10]] },
+  // C8 R1 owner "17th cut (Recommended)": the donkey (new mark, open -z side) sits whole on "enough" f1108, a clean angle with no dressing
+  { id: "S7d donkey sit", rows: "18", a: 1094, b: 1126, keys: [
+      k(1094, [-4.70, 1.1, -6.10], [-6.0, 0.9, -4.4], TIGHT),
+      k(1126, [-4.80, 1.1, -6.25], [-6.0, 0.85, -4.4], TIGHT)],
+    pushes: [[1108, 0.10]] },
   { id: "S7c line snap-fall", rows: "19-20", a: 1126, b: 1216, keys: [
-      k(1126, [-5.45, 1.15, -3.85], [-4.75, 1.0, 0.5], TIGHT),
-      k(1216, [-5.80, 1.15, -4.20], [-4.75, 0.95, 0.5], TIGHT)],
+      k(1126, [-8.15, 1.15, -4.95], [-5.1, 1.0, 0.3], TIGHT),
+      k(1216, [-8.45, 1.15, -5.20], [-5.1, 0.95, 0.3], TIGHT)],
     pushes: [] },
   { id: "S8 statue-haru", rows: "20b-21 (W1)", a: 1216, b: 1313, keys: [
       k(1216, [1.0, 1.15, -3.2], [1.3, 2.2, 0.3]),

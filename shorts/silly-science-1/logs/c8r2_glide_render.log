@@ -1,0 +1,126 @@
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093021385.33 MB
+Memory reported by /proc/meminfo MemAvailable: 14604.55 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Bundling 6%
+Bundling 18%
+Bundling 62%
+Bundling 69%
+Bundling 74%
+Bundling 80%
+Bundling 85%
+Bundling 90%
+Bundling 95%
+Bundling 100%
+Getting composition
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020489.73 MB
+Memory reported by /proc/meminfo MemAvailable: 14333.65 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Composition          DesertFilm
+Codec                h264
+Output               shorts/silly-science-1/clips/c8r2_glide_540.mp4
+Concurrency          1x
+Rendered 0/121
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020421.22 MB
+Memory reported by /proc/meminfo MemAvailable: 14274.82 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Rendered 1/121, time remaining: 9m 20s
+Rendered 2/121, time remaining: 5m 22s
+Rendered 3/121, time remaining: 4m 2s
+Rendered 4/121, time remaining: 3m 23s
+Rendered 5/121, time remaining: 2m 59s
+Rendered 6/121, time remaining: 2m 43s
+Rendered 7/121, time remaining: 2m 31s
+Rendered 8/121, time remaining: 2m 21s
+Rendered 9/121, time remaining: 2m 14s
+Rendered 10/121, time remaining: 2m 7s
+Rendered 11/121, time remaining: 2m 2s
+Rendered 12/121, time remaining: 1m 57s
+Rendered 13/121, time remaining: 1m 53s
+Rendered 14/121, time remaining: 1m 50s
+Rendered 15/121, time remaining: 1m 47s
+Rendered 16/121, time remaining: 1m 44s
+Rendered 17/121, time remaining: 1m 42s
+Rendered 18/121, time remaining: 1m 39s
+Rendered 19/121, time remaining: 1m 37s
+Rendered 20/121, time remaining: 1m 35s
+Rendered 21/121, time remaining: 1m 33s
+Rendered 22/121, time remaining: 1m 31s
+Rendered 23/121, time remaining: 1m 29s
+Rendered 24/121, time remaining: 1m 28s
+Rendered 25/121, time remaining: 1m 26s
+Rendered 26/121, time remaining: 1m 25s
+Rendered 27/121, time remaining: 1m 23s
+Rendered 28/121, time remaining: 1m 22s
+Rendered 29/121, time remaining: 1m 21s
+Rendered 30/121, time remaining: 1m 19s
+Rendered 31/121, time remaining: 1m 18s
+Rendered 32/121, time remaining: 1m 17s
+Rendered 33/121, time remaining: 1m 15s
+Rendered 34/121, time remaining: 1m 14s
+Rendered 35/121, time remaining: 1m 13s
+Rendered 36/121, time remaining: 1m 11s
+Rendered 37/121, time remaining: 1m 10s
+Rendered 38/121, time remaining: 1m 9s
+Rendered 39/121, time remaining: 1m 8s
+Rendered 40/121, time remaining: 1m 7s
+Rendered 41/121, time remaining: 1m 6s
+Rendered 42/121, time remaining: 1m 5s
+Rendered 43/121, time remaining: 1m 4s
+Rendered 44/121, time remaining: 1m 3s
+Rendered 45/121, time remaining: 1m 2s
+Rendered 46/121, time remaining: 1m 1s
+Rendered 47/121, time remaining: 1m 0s
+Rendered 48/121, time remaining: 59s
+Rendered 49/121, time remaining: 58s
+Rendered 50/121, time remaining: 57s
+Rendered 51/121, time remaining: 56s
+Rendered 52/121, time remaining: 55s
+Rendered 53/121, time remaining: 54s
+Rendered 54/121, time remaining: 53s
+Rendered 55/121, time remaining: 53s
+Rendered 56/121, time remaining: 52s
+Rendered 57/121, time remaining: 51s
+Rendered 58/121, time remaining: 50s
+Rendered 59/121, time remaining: 49s
+Rendered 60/121, time remaining: 48s
+Rendered 61/121, time remaining: 47s
+Rendered 62/121, time remaining: 46s
+Rendered 63/121, time remaining: 46s
+Rendered 64/121, time remaining: 45s
+Rendered 65/121, time remaining: 46s
+Rendered 66/121, time remaining: 47s
+Rendered 67/121, time remaining: 47s
+Rendered 68/121, time remaining: 48s
+Rendered 69/121, time remaining: 48s
+Rendered 70/121, time remaining: 48s
+Rendered 71/121, time remaining: 48s
+Rendered 72/121, time remaining: 49s
+Rendered 73/121, time remaining: 49s
+Rendered 74/121, time remaining: 49s
+Rendered 75/121, time remaining: 49s
+Rendered 76/121, time remaining: 49s
+Rendered 77/121, time remaining: 49s
+Rendered 78/121, time remaining: 48s
+Rendered 79/121, time remaining: 48s
+Rendered 80/121, time remaining: 48s
+Rendered 81/121, time remaining: 47s
+Rendered 82/121, time remaining: 47s
+Rendered 83/121, time remaining: 47s
+
+Error: Page crashed!
+    at Page._Page_onTargetCrashed (/home/user/ricks-work/my-shorts/node_modules/@remotion/renderer/dist/browser/BrowserPage.js:351:24)
+    at /home/user/ricks-work/my-shorts/node_modules/@remotion/renderer/dist/browser/BrowserPage.js:205:94
+    at /home/user/ricks-work/my-shorts/node_modules/@remotion/renderer/dist/browser/mitt/index.js:40:17
+    at Array.forEach (<anonymous>)
+    at Object.emit (/home/user/ricks-work/my-shorts/node_modules/@remotion/renderer/dist/browser/mitt/index.js:39:18)
+    at CDPSession.emit (/home/user/ricks-work/my-shorts/node_modules/@remotion/renderer/dist/browser/EventEmitter.js:26:22)
+    at CDPSession._onMessage (/home/user/ricks-work/my-shorts/node_modules/@remotion/renderer/dist/browser/Connection.js:218:18)
+    at Connection._Connection_onMessage (/home/user/ricks-work/my-shorts/node_modules/@remotion/renderer/dist/browser/Connection.js:128:21)
+    at WebSocket.<anonymous> (/home/user/ricks-work/my-shorts/node_modules/@remotion/renderer/dist/browser/NodeWebSocketTransport.js:55:32)
+    at callListener (/home/user/ricks-work/my-shorts/node_modules/ws/lib/event-target.js:290:14)

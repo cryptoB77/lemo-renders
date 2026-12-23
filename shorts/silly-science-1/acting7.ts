@@ -613,7 +613,7 @@ function bekPose(F: number, camD: V3 = CAMD): Pose3 {
 }
 
 // ================= the donkey =================
-const DK_HEAD_C7 = Math.PI;               // rows 1-30: faces -z (towards the road and the mound)
+const DK_HEAD_C7 = Math.PI;               // rows 1-30: faces -z (C8 R1: its new mark on the open -z side)
 export function donkeyPose7(F: number): DonkeyPose {
   const fin = S.inW2(F), at = fin ? S.DONKEY_FINAL : S.DONKEY_C7, heading = fin ? -Math.PI / 2 : DK_HEAD_C7, y0 = groundD(at);
   const hit = F >= S.B.hit && F < 870, sit = fin ? 0 : ramp(F, 1099, 1112);
