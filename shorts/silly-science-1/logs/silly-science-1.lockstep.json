@@ -27,6 +27,7 @@
    "Q3": "\"20 f on screen max\"",
    "Q4": "\"Approve all\" (C8 camera must cut away during both hidden windows)",
    "fault7": "built: O39, CHECK-O39 x2 PASS, stills/c7f7"
-  }
+  },
+  "row23-2026-12-23": "\"C8 camera shows speed\" (O43): glide speed kept; Q2 resolved"
  }
 }

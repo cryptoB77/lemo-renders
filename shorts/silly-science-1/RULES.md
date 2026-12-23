@@ -64,6 +64,7 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | O40 | (owner 2026-12-23, Q2 row 23 travel) Asked why the glide was 8.3 m before and 2.6 m now: the speed never changed, the windows did (f1403-1520 vs the spoken sentence f1384-1424; both 5.06 m by f1457). Owner: "If the stakes and jars don't make the speed read in the stills, take '5 m inside sentence'." Built stills: the stakes read only 1-2 px at phone size, so the speed-up is due, BUT it makes the relaxed haulers jog about 15 km/h (O33 conflict): owner asked before building | stills/c7f7 | C7 |
 | O41 | (owner 2026-12-23, Q3 O35) "20 f on screen max": the lying crew (f1196-1290) may be on screen at most 20 frames; the C8 camera cuts away (Haru's line, the sweat drop) | yes (C8: frames with the lying crew in frame, per shot <= 20) | C8 |
 | O42 | (owner 2026-12-23, Q4) "Approve all": ring eyes, closed-eye wink, open-smile tongue, re-dress in W1 f1290-1312 and W2 f1810-1827, row 27 on the camera side, donkey mark, flag from f0, hard-cut loop at f2022, with the note that the C8 camera must cut away during both hidden windows | yes (C8: no frame of W1/W2 shown) | C8 |
+| O43 | (owner 2026-12-23, row 23) "C8 camera shows speed": keep the glide speed (5.06 m by f1457, relaxed haulers); the C8 camera runs low beside the haulers so the O39 stakes pass 2-3 m from the lens and read large | yes (C8: each passing stake >= 3 % of the frame height on screen in f1384-1457) | C8 |
 
 ## CHECK LEDGER (rule -> check -> status)
 | Check | Rule(s) | Added | Status now |
