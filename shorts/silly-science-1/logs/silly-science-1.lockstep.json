@@ -6,7 +6,8 @@
   "C4": "logs/c4_review_round2.md",
   "C5": "stills/c5_set_1080x1920.png (sha256 b52e97c1..., re-render byte-identical, logs/c5_verify.txt); owner: \"I approve the C5 set still stills/c5_set_1080x1920.png.\" and \"I approve the key light colour change #ffd9a0 -> #fff6e4 (D4 #5).\" (2026-12-20)",
   "C6": "logs/c6_review_round2.md; owner (2026-12-20): \"I approve the C6 cast and line-up.\" D1 \"accept L* 93-94 as is.\" D2 \"keep.\" D3 \"keep the props in the world, with a condition.\" (C8 rules O25-O28 in RULES.md) D4 \"leave as is.\"",
-  "C7": "logs/c7_checks_r2fix.txt"
+  "C7": "logs/c7_checks_r2fix.txt",
+  "C8": "logs/c8_checks_answers3.txt RESULT PASS; logs/c8_review_round1.md + logs/c8_review_round2.md; owner ANSWERS rounds 1-3 (logs/ANSWERS_round*.md); owner \"Then ... Go on to C9 (test render)\" 2026-12-23"
  },
  "waived": {
   "W1": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
@@ -46,6 +47,7 @@
   "C8-answers-round2-2026-12-23": "Owner ANSWERS round 2: Q1 \"A ... with limits\" (lens waived f1384-1457 only, ONE test sheet, pass = statue recognisable on glided + Tamu not hidden + wink reads; else keep B, no second attempt); wet patch half size + lighter; mound grainy lighter rough top, both faces clear (set-art change approved for the mound only); S8 \"Accepted as it is.\"; renderer: solve or GitHub Actions. RULES O59-O62.",
   "C8-answers-round2-applied-2026-12-23": "Applied: wet patch half size + lighter (O60); mound grainy lighter rough top (O61, world.ts mound only); glide lens test (O59) MISSED on the wink at phone size (plus O44 stakes 11-13 px, camera 0.45 m at f1463) -> version B kept, no second attempt; S8 accepted. Open: red-cap face half hidden f1050-1094 (CHECK-CAMHEIGHT), asked in QUESTIONS.md. Checks PASS (logs/c8_checks_answers2.txt); approved stills identical (logs/c8ans2_set_identity.txt).",
   "C8-answers-round3-2026-12-23": "Owner ANSWERS round 3: mound \"Q1: A\" camera 1.55 m f960-1094 (CHECK-CAMHEIGHT waived there), red-cap eyes+mouth clear through f1090; glide: statue on screen f1391-1415, push-in for the wink about 1 s after, wink moved into the push-in (C7 change approved), else keep B; should-fixes donkey head (f800-833, f1094-1101) + lying face out of caption band (f1196-1215); then C9, GitHub Actions if local render crashes, STOP after C9. RULES O63-O65.",
-  "C8-answers-round3-applied-2026-12-23": "Applied O63 (mound 1.55 m; eyes clear through f1090, mouth touches the top from about f1080), O64 (wide through glided, push-in + wink f1440-1452), O65 (donkey head, lying face). Checks PASS logs/c8_checks_answers3.txt; approved stills identical logs/c8ans3_set_identity.txt."
+  "C8-answers-round3-applied-2026-12-23": "Applied O63 (mound 1.55 m; eyes clear through f1090, mouth touches the top from about f1080), O64 (wide through glided, push-in + wink f1440-1452), O65 (donkey head, lying face). Checks PASS logs/c8_checks_answers3.txt; approved stills identical logs/c8ans3_set_identity.txt.",
+  "C9-test-2026-12-23": "C9 test render done (no captions, 1080, 2030 frames, local pieces, 1 tab). Render faults: per-frame memory leak (local OOM, 6/20 GitHub slices timed out, run 51431053244) + 66 tiled-sky frames with 2 tabs (fixed by 1 tab). Flaw scan: 6 real faults F1-F6 (logs/c9_report.md); F1-F3 need owner (C7), QUESTIONS.md. C9 stays open until the faults are fixed and the scan reviewed."
  }
 }
