@@ -133,18 +133,21 @@ export function jug(F: number, camD: V3 = CAMD): JugState {
     }
     // row 4: down to the belly, up to the mouth (lip AT the mouth, 0 gap), lick, down; then at his right hip
     const belly: M3 = [TAMU_IN[0] - 0.2, 0.6, TAMU_IN[1] + 0.05];
-    if (F < 240) {
-      const toMouth = ramp(F, 189, 205) * (1 - ramp(F, 226, 240));   // C7 round 2: 16 f up (elbow step 21 cm at 11 f)
+    if (F < 246) {
+      const toMouth = ramp(F, 182, 205) * (1 - ramp(F, 226, 246));   // C7 round 2 fixes: 20 f down (the profile jug made a 24 cm elbow step in 14 f)   // C7 round 2: 16 f up (elbow step 21 cm at 11 f)
       // C7 review 1 fault 3: the jug sat upside down ON his cap. Now its body is beside his face (his right, a little above and in
       // front), tipped so the lip meets the drawn mouth: a jug drained to the last drop, read in profile.
       const mouth = tamuMouth(F, camD), rt: M3 = [-Math.cos(TAMU_TURN), 0, Math.sin(TAMU_TURN)], tc = norm([camD[0] * D_SCALE - mouth[0], 0, camD[2] * D_SCALE - mouth[2]]) as M3;
-      const body: M3 = add(add(add(mouth, sc(rt, 0.17)), [0, 0.07, 0]), sc(tc, 0.05)) as M3, up = norm(sub(mouth, body)) as M3;
+      // C7 round 2 must-fix 3: the body lies BESIDE the face on screen (across the camera ray, on his right), the base a little higher than
+      // the lip (tipped to drink), so the jug reads in profile with its rim on the mouth (it was along the ray: seen from its foot)
+      const sx: M3 = [-tc[2], 0, tc[0]], side: M3 = sx[0] * rt[0] + sx[2] * rt[2] >= 0 ? sx : [-sx[0], 0, -sx[2]];
+      const body: M3 = add(add(mouth, sc(side, 0.2)), [0, 0.1, 0]) as M3, up = norm(sub(mouth, body)) as M3;
       const atMouth: M3 = sub(mouth, sc(up, 0.19)) as M3;
       const C = lerp3(belly, atMouth, toMouth) as M3, th = mix(0.25, 0, toMouth);
       const u0 = tilt(th, POUR_DIR), U = norm(lerp3(u0, up, toMouth)) as M3;
       return { C: lerp3(lerp3(pour, belly, ramp(F, 176, 192)) as M3, C, ramp(F, 190, 196)) as M3, up: F < 190 ? tilt(mix(1.6, 0.25, ramp(F, 176, 192)), POUR_DIR) : U, holder: "tamu", stream: 0 };
     }
-    if (F < 256) { const e = ramp(F, 240, 256); return { C: lerp3(belly, hipJug(F), e) as M3, up: norm(lerp3(tilt(0.25, POUR_DIR), [0, 1, 0], e)) as M3, holder: "tamu", stream: 0 }; }   // eased (C7 review 1)
+    if (F < 262) { const e = ramp(F, 246, 262); return { C: lerp3(belly, hipJug(F), e) as M3, up: norm(lerp3(tilt(0.25, POUR_DIR), [0, 1, 0], e)) as M3, holder: "tamu", stream: 0 }; }   // eased (C7 review 1)
     return { C: hipJug(F), up: [0, 1, 0], holder: "tamu", stream: 0 };
   }
   // W1 .. W2: in Tamu's LEFT hand (the right takes the rope); row 27: both hands, over-poured at his side (+z)
@@ -188,8 +191,23 @@ export function tamuSpot(F: number): XZ {
 /** the DRAWN mouth: the face layer puts the mouth 0.158 x 1.05 D under the head centre (paint.ts 317, build.ts 326), seen from the camera;
  *  the point is taken 0.24 m in front of the head centre towards the camera (in front of the face, where a jug lip would touch) */
 export const tamuMouth = (F: number, camD: V3): M3 => {
-  const p = tamuBase(F), h = headM(p, TAMU.size), tc = norm([camD[0] * D_SCALE - h[0], 0, camD[2] * D_SCALE - h[2]]);
-  return [h[0] + tc[0] * 0.24, h[1] - 0.158 * 1.05 * D_SCALE * TAMU.size, h[2] + tc[2] * 0.24];
+  // C7 round 2 must-fix 3: the face layer slides the features sideways by the head's angle to the camera (kit build.ts 313-319); the old
+  // point ignored it (60 px off in the 1080 render). Now: the DRAWN mouth, and in front of the head on the ray to the camera. The kit draws the
+  // face layer 0.5 m x size in front of the head centre (depthWrite off): a jug nearer than that was painted over by the face, and pushing
+  // the jug out to it pulled the body forward (the hands reach). So props7 draws the jug after the face (transparent pass, renderOrder 6).
+  const md = drawnMouth(tamuBase(F), TAMU.size, camD), c = toM(camD), d = norm([c[0] - md[0], c[1] - md[1], c[2] - md[2]]);
+  return add(md, sc(d, 0.26)) as M3;   // 0.26 m: in front of the head ball; props7 draws the jug AFTER the face layer (renderOrder 6)   // +0.07: the neck tip in front of the face layer (+0.12 and +0.2 lifted his foot: the hands pulled the body up)
+};
+/** where the kit's face layer draws the mouth (metres): head + slide along the face's x + 0.158 x 1.05 D down its y, then the size scaling */
+export const drawnMouth = (p: Pose3, k: number, camD: V3): M3 => {
+  const cam = new THREE.Vector3(...camD), j0 = solvePose(p, TOCAM), h0 = cam.clone().sub(j0.head);
+  const jt = solvePose(p, new THREE.Vector3(h0.x, 0, h0.z).normalize()), tc = cam.clone().sub(jt.head).normalize();
+  const headTurn = p.head?.turn ?? p.turn; let rel = headTurn - Math.atan2(tc.x, tc.z); rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+  const a = Math.abs(rel), sg = Math.sign(rel), G60 = Math.PI / 3, G90 = Math.PI / 2;
+  const slide = a <= G60 ? 0.5 * Math.sin(a) : a <= G90 ? 0.433 + 0.42 * ((a - G60) / (G90 - G60)) : 0.853 + 0.17 * ((a - G90) / (Math.PI / 4));
+  const yf = jt.headAxis.clone().addScaledVector(tc, -jt.headAxis.dot(tc)).normalize(), xf = new THREE.Vector3().crossVectors(yf, tc);
+  const m = jt.head.clone().addScaledVector(xf, (sg * slide) / 2).addScaledVector(yf, -0.158 * 1.05);
+  return drawnM(p, k, [m.x, m.y, m.z]);
 };
 function tamuBase(F: number): Pose3 {
   const face = { ...TAMU.face, blink: blinkAt(F, blinks(3)) };
@@ -228,7 +246,13 @@ function tamuPose(F: number, camD: V3 = CAMD): Pose3 {
     p.head = { tilt: look, dy: 0.01 * Math.sin(F * 0.07) };
     p.hips = add(p.hips, [0, 0.02 * Math.sin(F * 0.09), 0]);                            // breathing
     const fac: XZ = [Math.sin(TAMU_TURN), Math.cos(TAMU_TURN)];
-    if (F < 248) { const [hr, hl] = jugHands(J, [-1, 0]); return handsTo(p, k, hr, hl); }
+    if (F < 264) {   // C7 round 2 fixes: at the mouth the profile jug is held from BELOW (right hand at the base end, left under the belly), blended
+      // from the upright grip with the sides fixed (the free side-swap rule traded the hands mid-lift: a 25 cm elbow step)
+      let [hr, hl] = jugHands(J, [-1, 0]); const rtv = [-Math.cos(p.turn), Math.sin(p.turn)]; if ((hl[0] - hr[0]) * rtv[0] + (hl[2] - hr[2]) * rtv[1] > 0) [hr, hl] = [hl, hr];
+      const tm = ramp(F, 182, 205) * (1 - ramp(F, 226, 246));
+      if (tm > 0) { const u = J.up, dn: M3 = [0, -1, 0], du = dn[0] * u[0] + dn[1] * u[1] + dn[2] * u[2], n = norm([dn[0] - u[0] * du, dn[1] - u[1] * du, dn[2] - u[2] * du]) as M3, r = JUG.belly + 0.02;
+        const R = add(add(J.C, sc(u, -0.1)), sc(n, r)) as M3, L = add(add(J.C, sc(u, 0.05)), sc(n, r)) as M3; hr = lerp3(hr, R, tm) as M3; hl = lerp3(hl, L, tm) as M3; }
+      return handsTo(p, k, hr, hl, true); }
     p.handL = local(p.hips, TAMU_TURN, -0.42, 0.3 + 0.02 * Math.sin(F * 0.06), 0.12);
     void fac; return handsTo(p, k, add(J.C, [0, 0.1, 0]) as M3, null);                  // right hand round the neck of the jug at his hip
   }
@@ -374,8 +398,10 @@ function crowdActor(slot: S.Slot, order: number): Actor7 {
     const fc = face(F);
     if (S.inW1(F)) {
       const p = linePose(li, F, k, fc, at(F));
+      // row 26: one waves at the camera with his free right hand (C7 round 2 must-fix 4: the wave sat after the rope return and never ran)
+      const wv = slot.id === "crew3" ? ramp(F, 1680, 1686) * (1 - ramp(F, 1716, 1722)) : 0;
+      if (wv > 0) { p.handR = lerp3(p.handR, local(p.hips, p.turn, 0.3, 2.2, 1.15 + 0.12 * Math.sin(F * 0.6)), wv); p.elbowPoleR = dl(p.turn, 1, 0.2, -0.2); }
       if (thinHeld(li, F)) return handsTo(p, k, null, thinHand(li, F));                  // one hand on the rope, relaxed (rows 23, 26)
-      if (slot.id === "crew3" && F >= 1680 && F < 1722) { p.handR = local(p.hips, p.turn, 0.55, 1.75 + 0.12 * Math.sin(F * 0.6), 0.3); }   // row 26: one waves at the camera
       return p;
     }
     const gas = !notGasp ? ramp(F, S.B.gasped - 3 + 2.5 * order, S.B.gasped + 2.5 * order) * (1 - ramp(F, S.B.gasped + 22 + 2.5 * order, S.B.gasped + 36 + 2.5 * order)) : 0;
@@ -478,9 +504,9 @@ function haruPose(F: number, camD: V3 = CAMD): Pose3 {
   p.head = { tilt: -0.18 * ramp(F, 709, 716) * (1 - ramp(F, 729, 740)), dy: 0 };
   let hR = local(p.hips, turn, 0.5, 0.55, 0.05), hL = local(p.hips, turn, -0.5, 0.55, 0.05);          // hands on hips
   const fin = ramp(F, 624, 630) * (1 - ramp(F, 644, 652)), wide = ramp(F, 655, 664) * (1 - ramp(F, 700, 708)), sky = ramp(F, 706, 714) * (1 - ramp(F, 733, 742));
-  hR = lerp3(hR, local(p.hips, turn, 0.35, 1.85, 0.3), fin);
+  hR = lerp3(hR, local(p.hips, turn, 1.0, 1.65, 0.55), fin);                              // C7 round 2 must-fix 2: beside the head, not behind it
   hR = lerp3(hR, local(p.hips, turn, 0.95, 1.55, 0.2), wide); hL = lerp3(hL, local(p.hips, turn, -0.95, 1.55, 0.2), wide);
-  hR = lerp3(hR, local(p.hips, turn, 0.28, 2.3, 0.15), sky);
+  hR = lerp3(hR, local(p.hips, turn, 0.95, 2.15, 0.5), sky);
   // row 14: the double-biceps flex (wind-up 5 f, hold 8 f, flex); the collar pops at "flew"
   hR = lerp3(hR, local(p.hips, turn, 0.62, 1.55, -0.05), flex); hL = lerp3(hL, local(p.hips, turn, -0.62, 1.55, -0.05), flex);
   p.handR = hR; p.handL = hL;
@@ -501,7 +527,9 @@ export function sweat(F: number, camD: V3 = CAMD): { pos: M3; k: number } | null
   const p = haruPose(F), h = headM(p, HARU.size), t = ramp(F, 1252, 1288), c = toM(camD);
   // C7 review 1 fault 5 / round 2: on the temple on the CAMERA side (the card face is drawn towards the camera), a little to his left
   const tc = norm([c[0] - h[0], 0, c[2] - h[2]]) as M3, rt: M3 = [-tc[2], 0, tc[0]];
-  return { pos: add(add([h[0], h[1] + 0.2 - 0.22 * t, h[2]], sc(tc, 0.2)), sc(rt, 0.17)) as M3, k: ramp(F, 1244, 1252) };
+  // C7 round 2 must-fix 1: the drop sat 0.26 m from the head centre, inside the drawn head. Now 0.45 m towards the camera (in front of the
+  // face layer) at the temple edge, 1.8 x bigger (props7 draws it)
+  return { pos: add(add([h[0], h[1] + 0.16 - 0.2 * t, h[2]], sc(tc, 0.45)), sc(rt, 0.2)) as M3, k: ramp(F, 1244, 1252) };
 }
 
 // ================= BEK =================
@@ -510,7 +538,7 @@ export function bekSpot(F: number): XZ { return S.inW1(F) ? S.BEK_SPOT : BEK_AT;
 /** the reed (m): a = the tip (lower end), b = the top end; he holds it 0.25 m from the top */
 export interface ReedState { a: M3; b: M3 }
 const reedFrom = (tip: M3, dir: M3): ReedState => ({ a: tip, b: add(tip, sc(norm(dir), REED.length)) as M3 });
-export function reed(F: number): ReedState {
+export function reed(F: number, camD: V3 = CAMD): ReedState {
   const at = bekSpot(F), fy = floorY(at[0], at[1]);
   if (!S.inW1(F)) {
     // a staff: tip on the sand at his right, leaning in
@@ -521,7 +549,7 @@ export function reed(F: number): ReedState {
     const pt = ramp(F, 506, 512) * (1 - ramp(F, 532, 540));                                // row 8: points it at Tamu
     if (pt > 0) { const d = norm([TAMU_AT[0] - at[0], 0.15, TAMU_AT[1] - at[1]]); const hand: M3 = [at[0] - 0.05, 0.78, at[1] + 0.25]; return lerpReed(staff, { a: add(hand, sc(d, REED.length - 0.25)) as M3, b: sub(hand, sc(d, 0.25)) as M3 }, pt); }
     const taste = ramp(F, 540, 548) * (1 - ramp(F, 566, 574));                             // row 9: tastes the tip
-    if (taste > 0) { const m = bekMouth(F); const d = norm([0.25, -0.55, 0.1]); return lerpReed(staff, { a: add(m, [0, 0, 0]) as M3, b: add(m, sc(d, REED.length)) as M3 }, taste); }
+    if (taste > 0) { const m = bekMouth(F, camD), d = bekTasteDir(F, camD); return lerpReed(staff, { a: m, b: add(m, sc(d, REED.length)) as M3 }, taste); }   // C7 round 2 must-fix 5
     return staff;
   }
   const staffTip: M3 = [at[0] + 0.32, fy, at[1] + 0.05], staff = reedFrom(staffTip, [-0.08, 1, 0.02]);
@@ -534,7 +562,13 @@ export function reed(F: number): ReedState {
 }
 const lerpReed = (a: ReedState, b: ReedState, t: number): ReedState => ({ a: lerp3(a.a, b.a, t) as M3, b: lerp3(a.b, b.b, t) as M3 });
 const reedGrip = (r: ReedState): M3 => add(r.b, sc(norm(sub(r.a, r.b)), 0.25)) as M3;
-const bekMouth = (F: number): M3 => { const p = bekBase(F), h = headM(p, BEK.size), tc = norm([CAM_FIX[0] - h[0], 0, CAM_FIX[2] - h[2]]); return [h[0] + tc[0] * 0.2, h[1] - 0.13, h[2] + tc[2] * 0.2]; };
+/** Bek's DRAWN mouth (his standing pose with the breathing sway), 0.12 m in front of it towards the camera (camD in D) */
+const bekStand = (F: number): Pose3 => { const p = bekBase(F); p.hips = add(p.hips, [0.03 * Math.sin(F * 0.055 + 1), 0.02 * Math.sin(F * 0.09 + 2), 0.025 * Math.sin(F * 0.08)]); return p; };
+const bekMouth = (F: number, camD: V3): M3 => { const md = drawnMouth(bekStand(F), BEK.size, camD), c = toM(camD), d = norm([c[0] - md[0], c[1] - md[1], c[2] - md[2]]); return add(md, sc(d, 0.2)) as M3; };   // in front of the head ball; props7 draws the reed AFTER the face layer   // in front of the face layer (0.5 m x size), else the face paints over the tip
+/** the tasting reed runs from the mouth out to his right, a little towards the camera, and down (in front of the body, never behind it) */
+const bekTasteDir = (F: number, camD: V3): M3 => { const p = bekStand(F), r = local([0, 0, 0], p.turn, 1, 0, 0), h = headM(p, BEK.size), c = toM(camD), tc = norm([c[0] - h[0], 0, c[2] - h[2]]);
+  return norm([r[0] * 0.6 + tc[0] * 0.35, -0.72, r[2] * 0.6 + tc[2] * 0.35]) as M3; };
+export const bekTaste = (F: number) => ramp(F, 540, 548) * (1 - ramp(F, 566, 574));
 function bekBase(F: number): Pose3 {
   const at = bekSpot(F), turn = S.inW1(F) ? cheat(towards(at, S.CASTLE.at), 0.6) : BEK_TURN;
   return stance({ at, turn, weight: 1, open: 0.16, lean: [0, -0.04], handR: [0.42, 0.3, 0.12], handL: [-0.42, 0.3, 0.12],
@@ -553,7 +587,7 @@ const bekFace = (F: number): Face => {
   return f;
 };
 export const BEK7: Actor7 = { id: "bek", k: BEK.size, style: () => BEK.style, at: bekSpot, pose: bekPose };
-function bekPose(F: number): Pose3 {
+function bekPose(F: number, camD: V3 = CAMD): Pose3 {
   const k = BEK.size, p = bekBase(F); p.face = bekFace(F);
   const laugh = ramp(F, 384, 392) * (1 - ramp(F, 438, 448));
   p.hips = add(p.hips, [0.03 * Math.sin(F * 0.055 + 1), 0.02 * Math.sin(F * 0.09 + 2) + 0.05 * laugh * Math.sin(F * 1.05), 0.025 * Math.sin(F * 0.08)]);   // breathing + weight shift (O35)
@@ -565,13 +599,14 @@ function bekPose(F: number): Pose3 {
   if (laugh > 0) { const tm = toD([TAMU_AT[0], 1.0, TAMU_AT[1]]), dir = norm([tm[0] - p.hips[0], 0, tm[2] - p.hips[2]]); p.handL = lerp3(p.handL, add(add(p.hips, sc(dir, 0.9)), [0, 0.8, 0]), laugh); }
   const b = bowl(F);
   if (b.holder === "bek") return handsTo(p, k, ...bowlHands(b, p.turn));
-  const r = reed(F);
+  const r = reed(F, camD);
   if (pat > 0) {                                                                             // row 25: the left hand pats the castle top, the right keeps the reed
     const c = S.CASTLE, top: M3 = [c.at[0], floorY(c.at[0], c.at[1]) + c.h * S.castle(F).k + 0.03 * Math.abs(Math.sin(F * 0.5)), c.at[1]];
     return handsTo(p, k, reedGrip(r), lerp3(drawnM(p, k, p.handL), top, pat) as M3, true);   // C7 round 2: fixed sides (the swap rule traded the hands at f1557)
   }
   if (S.inW2(F)) { p.handR = local(p.hips, p.turn, 0.3, 0.55, 0.3); p.handL = local(p.hips, p.turn, -0.3, 0.55, 0.3); return p; }   // ready for the bowl
-  return handsTo(p, k, reedGrip(r), null);
+  const tk = bekTaste(F);                                                                   // row 9: the hand slides up the reed to 0.3 m from the tip (further, the reach pulled his body and the mouth off the tip)
+  return handsTo(p, k, tk > 0 ? lerp3(reedGrip(r), add(r.a, sc(norm(sub(r.b, r.a)), 0.3)), tk) as M3 : reedGrip(r), null);
 }
 
 // ================= the donkey =================
@@ -639,7 +674,7 @@ const eased = (a: Actor7): Actor7 => {
   const popAt = new Map<number, 0 | 1 | 2>();
   const stepPop = (f: number): 0 | 1 | 2 => { let v = popAt.get(f); if (v !== undefined) return v; v = 0;
     const A = R(f).j, B = R(f - 1).j; JN.forEach((n, i) => { const d = Math.hypot(A[i][0] - B[i][0], A[i][1] - B[i][1], A[i][2] - B[i][2]), leg = /knee|ankle|toe/.test(n);
-      if (d > 0.8 * (leg ? 0.30 : 0.20)) v = leg ? 2 : Math.max(v!, 1) as 1 | 2; });
+      if (d > (leg ? 1.0 * 0.30 : 0.8 * 0.20)) v = leg ? 2 : Math.max(v!, 1) as 1 | 2; });   // C7 round 2 must-fix 6: legs trigger on REAL pops only (a walk's 23-24 cm knee step tripped 0.8 x and the averaged feet skated)
     popAt.set(f, v); return v; };
   const popNear = (F: number): 0 | 1 | 2 => { let m: 0 | 1 | 2 = 0; for (let f = F - EASE + 1; f <= F + EASE; f++) if (inWin(F, f) && inWin(F, f - 1)) { const v = stepPop(f); if (v > m) m = v; } return m; };
   EASING.set(a.id, (F) => popNear(F) > 0);

@@ -30,6 +30,7 @@
   },
   "row23-2026-12-23": "\"C8 camera shows speed\" (O43): glide speed kept; Q2 resolved",
   "row23-record-2026-12-23": "\"C8 camera shows the speed. Keep the glide speed and the relaxed haulers.\" + C8 condition (O44): >= 20 px wide, >= 3 passing; show owner before C9 if speed still does not read; never make the haulers jog",
-  "channel-2026-12-23": "Channel: Small Truths (owner: \"This film's channel is Small Truths.\"). Skill synced from main 5184b7f; closed gates not reopened, script unchanged."
+  "channel-2026-12-23": "Channel: Small Truths (owner: \"This film's channel is Small Truths.\"). Skill synced from main 5184b7f; closed gates not reopened, script unchanged.",
+  "C7-r2-fixes-2026-12-23": "Owner: \"Fix all six now\". Six must-fix items fixed; each check fails before (logs/c7_checks_r2fix_before.txt), passes after (logs/c7_checks_r2fix.txt RESULT PASS); stills/c7r2fix; no third review round (owner looks)."
  }
 }

@@ -1,4 +1,4 @@
-> **RESUMED 2026-12-23 by the owner ("resume").** Fault 7 built (O39); Q2-Q4 answered (O40-O45); C7 reviewer round 2 (LAST) = PASS WITH CONDITIONS, 6 must-fix items (logs/c7_review_round2.md). Waiting for the owner before any fix or C8.
+> **RESUMED 2026-12-23 by the owner ("resume").** Fault 7 built (O39); Q2-Q4 answered (O40-O45); C7 reviewer round 2 (LAST) = PASS WITH CONDITIONS, 6 must-fix items (logs/c7_review_round2.md). Owner: "Fix all six now": fixed with checks + stills (logs/c7_notes.md). Waiting for the owner to close C7 before C8.
 
 # silly-science-1 — PAUSED (2026-12-20)
 

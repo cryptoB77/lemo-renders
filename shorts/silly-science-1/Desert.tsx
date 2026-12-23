@@ -31,11 +31,12 @@ export type DesertProps = { captions?: boolean; debug?: "none" | "keyoff" | "mas
   /** C6: false = the set only (the approved C5 still, byte-identical); true = the cast on their marks */ cast?: boolean;
   /** C6 character stills: the line-up row and its own square-on camera */ lineup?: boolean; skeleton?: boolean;
   /** C6 placement still: the scene cast seen from high above every mark */ marks?: boolean;
-  /** C7: the animated film world (story clock, acting, props); preview = the C7 still camera (NOT the C8 camera) */ c7?: boolean; preview?: boolean };
+  /** C7: the animated film world (story clock, acting, props); preview = the C7 still camera (NOT the C8 camera) */ c7?: boolean; preview?: boolean;
+  /** verification stills only (C7 round 2 fixes): a fixed look camera, metres; never used by the film */ look?: { pos: [number, number, number]; target: [number, number, number]; fov: number } };
 // debug is a MEASUREMENT aid only (CB1): "keyoff" = sun off, every surface as it looks in shadow; "mask" = flat ids (sand red, statue green)
 
-type InnerProps = { debug: NonNullable<DesertProps["debug"]>; cast: boolean; lineup: boolean; skeleton: boolean; marks: boolean; c7: boolean; preview: boolean };
-const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks, c7, preview }) => {
+type InnerProps = { debug: NonNullable<DesertProps["debug"]>; cast: boolean; lineup: boolean; skeleton: boolean; marks: boolean; c7: boolean; preview: boolean; look?: DesertProps["look"] };
+const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks, c7, preview, look }) => {
   const F = useCurrentFrame(), Fs = c7 ? storyF(F) : F;
   const { camera, scene, gl, advance } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const W = useMemo(() => mountWorld(scene, gl, cast), [scene, gl, cast]);
@@ -43,7 +44,7 @@ const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks, c7,
   useEffect(() => { (async () => { try { await W.load(); } catch (e) { console.error(e); }
     advance(performance.now()); requestAnimationFrame(() => { advance(performance.now()); continueRender(handle); }); })(); }, [W, handle, advance]);
 
-  const s = preview ? previewCam(Fs) : lineup ? { pos: LINEUP.cam, target: LINEUP.target, fov: LINEUP.fov, roll: 0 }
+  const s = look ? { ...look, roll: 0 } : preview ? previewCam(Fs) : lineup ? { pos: LINEUP.cam, target: LINEUP.target, fov: LINEUP.fov, roll: 0 }
     : marks ? { pos: MARKS_VIEW.cam, target: MARKS_VIEW.target, fov: MARKS_VIEW.fov, roll: 0 } : desertCam(F);
   const cp = new THREE.Vector3(...s.pos), tp = new THREE.Vector3(...s.target);
   const fwd = tp.clone().sub(cp).normalize();
@@ -108,12 +109,12 @@ const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks, c7,
   return null;
 };
 
-export const Desert: React.FC<DesertProps> = ({ debug = "none", cast = false, lineup = false, skeleton = false, marks = false, c7 = false, preview = false }) => {
+export const Desert: React.FC<DesertProps> = ({ debug = "none", cast = false, lineup = false, skeleton = false, marks = false, c7 = false, preview = false, look }) => {
   const { width, height } = useVideoConfig();
   return (
   <AbsoluteFill style={{ backgroundColor: "#cfe3f2" }}>
     <ThreeCanvas width={width} height={height} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 50, near: 0.05, far: 2500 }}>
-      <Inner debug={debug} cast={cast} lineup={lineup} skeleton={skeleton} marks={marks} c7={c7} preview={preview} />
+      <Inner debug={debug} cast={cast} lineup={lineup} skeleton={skeleton} marks={marks} c7={c7} preview={preview} look={look} />
     </ThreeCanvas>
     {/* very soft vignette, corner/centre ~0.95 (look_and_light 4) */}
     {debug === "none" &&

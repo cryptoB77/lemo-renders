@@ -1,0 +1,7 @@
+FAIL  CHECK-R2-1 sweat visible: f1252-1288: drop 20 cm nearer the camera than the head centre (>= 30, in front of the face layer), 17 px across on 1080x1920 (>= 12)
+FAIL  CHECK-R2-2 Haru hand clear of head: rows 11 and 13 (f630-644, f714-729): raised hand at 0.63 head radii from the head centre on screen (f630) (>= 1.35)
+FAIL  CHECK-R2-3 jug on drawn mouth: row 4 f205-226: jug lip 60 px from the mouth the face layer draws (worst f226) (<= 30 px on 1080x1920)
+FAIL  CHECK-R2-4 crew3 waves: row 26 f1686-1716: crew3's right hand (arm at full reach) at least -87 cm above the top of his head (>= 3 cm), never below 0.65 m
+FAIL  CHECK-R2-5 Bek tastes standing: row 9 f552-562: hips at 63 % of standing (>= 90 %), reed tip 332 px from his drawn mouth (worst f552) (<= 40 px)
+FAIL  CHECK-R2-6 Tamu no skate: rows 23-24 f1395-1480: supporting foot slides 3.6 cm a frame on average, 6.1 cm at most (<= 1 / <= 4)
+RESULT: FAIL

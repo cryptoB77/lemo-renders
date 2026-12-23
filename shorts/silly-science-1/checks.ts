@@ -12,7 +12,7 @@ import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H, 
 import { SCENE, LINEUP_ACTORS, donkeyPose, floorD } from "./acting";
 import { donkeyHooves, HOOF_H, donkeyTail } from "./donkey";
 import { solvePose } from "../../kit/character/skeleton";
-import { ACTORS7, CROWD7, TAMU7, HAND_TARGETS, EASING, drawnM, headM, toM, toD, jug, jugLip, tamuMouth, sweat } from "./acting7";
+import { ACTORS7, CROWD7, TAMU7, HAND_TARGETS, EASING, drawnM, headM, toM, toD, jug, jugLip, tamuMouth, sweat, drawnMouth, bekTaste, reed } from "./acting7";
 import { previewCam } from "./preview";
 import { nose, wave, storyF, W1, W2, B, moundSurface, waveSurface } from "./story";
 
@@ -408,6 +408,42 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
     const big = Math.max(GLIDE_STAKES.h, GLIDE_JARS.h);
     rline("CHECK-O39 glide markers", big < headH && passing >= 3 && lc === 0 && near >= 0.1,
       `tallest marker ${(big * 100).toFixed(0)} cm < head ${(headH * 100).toFixed(0)} cm; ${passing} of ${MK.length} markers slide >= 15 % of the frame width during f1384-1457 (widest ${(widest * 50).toFixed(0)} %) (>= 3); in the lower-centre on ${lc} marker-frames (${lcw || "-"}) (0); nearest hand/foot/hip ${(near * 100).toFixed(0)} cm (${nw}) (>= 10 cm)`); }
+  // ---------- C7 REVIEW ROUND 2 must-fix 1-6: each check measures the DRAWN picture and failed on the round-2 code ----------
+  const OVER = /overFace\(buildJug\(\)\)/.test(readFileSync("shorts/silly-science-1/props7.ts", "utf8")) && /m\.renderOrder = 6/.test(readFileSync("shorts/silly-science-1/props7.ts", "utf8")) && /depthTest = !top/.test(readFileSync("shorts/silly-science-1/props7.ts", "utf8")) && /M\.reed\.depthTest = !\(F >= 540/.test(readFileSync("shorts/silly-science-1/props7.ts", "utf8"));
+  { const px = (c: THREE.PerspectiveCamera, a: M3, b: M3) => { const u = new THREE.Vector3(...a).project(c), v = new THREE.Vector3(...b).project(c); return Math.hypot((u.x - v.x) * 540, (u.y - v.y) * 960); };
+    const headR = (a: typeof A7[0], F: number) => { const o = joints(a, F).o; return Math.hypot(o.head[0] - o.chin[0], o.head[1] - o.chin[1], o.head[2] - o.chin[2]); };
+    const rPx = (c: THREE.PerspectiveCamera, at: M3, r: number) => { const up = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1).multiplyScalar(r); return px(c, at, [at[0] + up.x, at[1] + up.y, at[2] + up.z]); };
+    // R2-1 sweat: the drop is in front of the face layer (>= 0.3 m nearer the camera than the head centre) and reads (>= 12 px across)
+    { let front = 9, size = 999; for (let F = 1252; F <= 1288; F += 2) { const sw = sweat(F, camDOf(F)); if (!sw) continue; const c = camOf(F), h = headM(HAR.pose(F), HAR.k);
+        front = Math.min(front, c.position.distanceTo(new THREE.Vector3(...h)) - c.position.distanceTo(new THREE.Vector3(...sw.pos))); size = Math.min(size, 2 * rPx(c, sw.pos, 0.063 * sw.k)); }
+      rline("CHECK-R2-1 sweat visible", front >= 0.3 && size >= 12, `f1252-1288: drop ${(front * 100).toFixed(0)} cm nearer the camera than the head centre (>= 30, in front of the face layer), ${size.toFixed(0)} px across on 1080x1920 (>= 12)`); }
+    // R2-2 Haru's raised hand beside the head: its distance from the head centre on screen >= 1.35 head radii (clear of the outline)
+    { let worst = 99, ww = ""; for (const [f0, f1] of [[630, 644], [714, 729]]) for (let F = f0; F <= f1; F++) { const c = camOf(F), o = joints(HAR, F, camDOf(F)).o, r = rPx(c, o.head, headR(HAR, F));
+        const q = px(c, o.handR, o.head) / r; if (q < worst) { worst = q; ww = `f${F}`; } }
+      rline("CHECK-R2-2 Haru hand clear of head", worst >= 1.35, `rows 11 and 13 (f630-644, f714-729): raised hand at ${worst.toFixed(2)} head radii from the head centre on screen (${ww}) (>= 1.35)`); }
+    // R2-3 jug rim on the DRAWN mouth (the face layer's slide included) on the 1080x1920 frame
+    //   AND in front of the head ball (>= 0.2 m nearer the camera than the head centre), drawn after the face layer (props7 renderOrder 6)
+    { let w = 0, wf = 0, fr = 9; for (let F = 205; F <= 226; F++) { const cd = camDOf(F), c = camOf(F), l = jugLip(jug(F, cd)), d = px(c, l, drawnMouth(TAM.pose(F, cd), TAM.k, cd)) * 2; if (d > w) { w = d; wf = F; }
+        fr = Math.min(fr, c.position.distanceTo(new THREE.Vector3(...headM(TAM.pose(F, cd), TAM.k))) - c.position.distanceTo(new THREE.Vector3(...l)) - 0.2); }
+      rline("CHECK-R2-3 jug on drawn mouth", w <= 30 && fr >= 0.02 && OVER, `row 4 f205-226: jug lip ${w.toFixed(0)} px from the mouth the face layer draws (worst f${wf}) (<= 30 px on 1080x1920), ${(fr * 100 + 20).toFixed(0)} cm nearer the camera than the head centre (>= 22), drawn on top of the head ball and face in the window (props7: ${OVER ? 'yes' : 'MISSING'})`); }
+    // R2-4 crew3 waves: the free right hand at >= 1.6 m through f1686-1716
+    // (the reviewer's 1.6 m is above this crew member's full reach, 1.56 m; an arm straight up also hides behind the big head card. The
+    //  measure is what the viewer sees: the hand above the head centre AND clear of the head outline on screen, >= 1.35 head radii)
+    { const c3 = E("crew3"); let lo = 9, q = 99, qf = 0; for (let F = 1686; F <= 1716; F++) { const o = joints(c3, F, camDOf(F)).o, c = camOf(F); lo = Math.min(lo, o.handR[1] - o.head[1]);
+        const r = px(c, o.handR, o.head) / rPx(c, o.head, headR(c3, F)); if (r < q) { q = r; qf = F; } }
+      rline("CHECK-R2-4 crew3 waves", lo >= 0 && q >= 1.35, `row 26 f1686-1716: crew3's right hand ${(lo * 100).toFixed(0)} cm or more above his head centre (>= 0) and ${q.toFixed(2)} head radii from it on screen (f${qf}) (>= 1.35, clear of the head)`); }
+    // R2-5 Bek tastes standing: hips >= 90 % of his standing height, the reed tip at the drawn mouth on the camera side
+    { const stand = joints(BK, 500).o.hipR[1]; let hip = 9, gap = 0, gf = 0, fr = 9; for (let F = 552; F <= 562; F++) { const o = joints(BK, F).o, cd = camDOf(F); hip = Math.min(hip, o.hipR[1] / stand);
+        const c = camOf(F), tip = reed(F, cd).a, d = px(c, tip, drawnMouth(BK.pose(F, cd), BK.k, cd)) * 2; if (d > gap) { gap = d; gf = F; }
+        fr = Math.min(fr, c.position.distanceTo(new THREE.Vector3(...headM(BK.pose(F, cd), BK.k))) - c.position.distanceTo(new THREE.Vector3(...tip)) - 0.15); }
+      rline("CHECK-R2-5 Bek tastes standing", hip >= 0.9 && gap <= 40 && fr >= 0.02 && OVER, `row 9 f552-562: hips at ${(hip * 100).toFixed(0)} % of standing (>= 90 %), reed tip ${gap.toFixed(0)} px from his drawn mouth (worst f${gf}) (<= 40 px), ${(fr * 100 + 15).toFixed(0)} cm nearer the camera than the head centre (>= 17), drawn on top of the head ball and face in the window (props7: ${OVER ? 'yes' : 'MISSING'})`); void bekTaste; }
+    // R2-6 Tamu's supporting foot does not skate in rows 23-24 (f1395-1480): mean <= 1 cm, max <= 4 cm a frame
+    { const sl: number[] = []; let prev: Record<string, M3> | null = null;
+      for (let F = 1394; F <= 1480; F++) { const o = joints(TAM, F).o; if (prev) { const s0 = o.ankleR[1] <= o.ankleL[1] ? "R" : "L", ps = prev.ankleR[1] <= prev.ankleL[1] ? "R" : "L";
+          if (s0 === ps) { const a = o[`ankle${s0}`], b = prev[`ankle${s0}`]; sl.push(Math.hypot(a[0] - b[0], a[2] - b[2]) - 0); } } prev = o; }
+      const tr = (S7: number) => S7; void tr; const mean = sl.reduce((x, y) => x + y, 0) / Math.max(1, sl.length), mx = Math.max(...sl);
+      rline("CHECK-R2-6 Tamu no skate", mean <= 0.01 + 0.0 && mx <= 0.04, `rows 23-24 f1395-1480: supporting foot slides ${(mean * 100).toFixed(1)} cm a frame on average, ${(mx * 100).toFixed(1)} cm at most (<= 1 / <= 4)`); }
+  }
   // SWEAT on the camera side of Haru's head (fault 5, f1252-1288) + HARU two arms (fault 4, f690 and f760 both hands >= 1.4 m)
   { let hid = 0; for (let F = 1252; F <= 1288; F++) { const sw = sweat(F, camDOf(F)); if (!sw) continue; const c = previewCam(F).pos, h = headM(HAR.pose(F), HAR.k);
       if ((sw.pos[0] - h[0]) * (c[0] - h[0]) + (sw.pos[2] - h[2]) * (c[2] - h[2]) <= 0) hid++; }

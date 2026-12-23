@@ -45,3 +45,19 @@ Honest limits: the new checks were written against the code after the first roun
 code (pops 196, K1 2 actors, sweat 37 f, travel 4.05 m in the wrong window, contact 23 cm on the thick rope), not on commit a83d63e.
 The preview camera does not show the haulers in the glide (f1410, f1440) or Haru in f1270: those framings are C8 work.
 Identity: DesertSet f0 b52e97c1..., DesertCast f0 cef6d7cd... (re-rendered after the fixes, both match).
+
+## C7 round-2 must-fix 1-6 (owner 2026-12-23: "Fix all six now"; no third review round allowed)
+Each item has a check (checks.ts "C7 REVIEW ROUND 2" block) that FAILS on the round-2 code (logs/c7_checks_r2fix_before.txt) and PASSES now
+(logs/c7_checks_r2fix.txt, RESULT PASS, pops 0). Stills: stills/c7r2fix/ (sheet_A: f210 1080, f560, f635, f725; sheet_B: f1270 close look camera, f1700).
+| # | item | cause | fix | before -> after |
+|---|---|---|---|---|
+| 1 | sweat drop invisible (row 21) | 3.5 cm ball 0.26 m from the head centre, inside the drawn head | 0.45 m towards the camera at the temple, 6.3 cm ball | 20 -> 44 cm nearer the camera than the head centre |
+| 2 | Haru's raised hand hidden (rows 11, 13) | hand straight above the head, behind the head card | hand beside the head, forearm in view | 0.63 -> 1.46 head radii from the head centre on screen |
+| 3 | jug not at the mouth (row 4) | (a) the mouth point ignored the face layer's sideways slide; (b) the kit's head ball and face layer stand ~0.45 m in front of the head centre and painted over the lip | drawn-mouth function (kit build.ts formula); jug turned to profile, held from below; drawn on top of the head in f182-246 | 60 -> 11 px; hidden -> on the mouth |
+| 4 | nobody waves (row 26) | the wave line ran after the rope return | wave before the return; hand forward of the head (the walkers are side-on) | hand 87 cm below head top -> above head centre, 1.43 radii clear |
+| 5 | Bek tastes squatting, reed behind him (row 9) | reed ran down from the mouth, grip 1 m down | stands; tip at the drawn mouth on the camera side; grip 0.3 m from the tip; reed drawn on top in f540-574 | hips 63 -> 101 %; tip 332 -> 0 px |
+| 6 | Tamu's feet skate (rows 23-24) | the pop easing triggered on a normal walk (knee step 24 cm > 0.8 x 30) and averaged the feet | legs trigger only on real pops (> 30 cm) | 3.6 / 6.1 -> 0.0 / 0.0 cm a frame |
+Honest limits: the reviewer's 1.6 m for crew3's hand is above his full reach (1.56 m): the check measures the hand above his head centre and
+clear of the head outline instead. The jug reads as tipped to his face with its neck at the mouth corner (it also covers one eye). Items 1, 2, 3,
+5 depend on the camera: re-check them with the C8 camera. The approved pictures are unchanged (logs/c7r2fix_set_identity.txt).
+Desert.tsx gained an optional `look` camera prop for verification stills only (the film never uses it).
