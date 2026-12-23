@@ -55,3 +55,9 @@ Shots (17 cuts, limit 17 by owner "17th cut (Recommended)"):
 Checks: logs/c8_checks_r1fix.txt RESULT PASS. Approved stills unchanged: logs/c8r1fix_set_identity.txt.
 Colour (wides, not waived): logs/c8r1fix_colour_540.txt - lower 60 % orange-brown 74-96 %, green 0-6 % (targets <= 80 / >= 8): FAIL on 11 of 12 wides; owner question pending (no props, no grade).
 Known: the video renderer crashes here for lack of memory (Page crashed, even at concurrency 1); single stills work. Glide clip clips/c8r2_glide_540_15fps.mp4 is built from stills every 2nd frame (15 fps), f1360-1480. Must be solved before C9.
+
+## C8 owner answers round 2 (2026-12-23)
+- O60 wet patch: scale 0.25 -> 0.71 at f44 (was 0.35 -> 1.0, about half the area), opacity 0.50 -> 0.72 (was 0.62 -> 0.92), colour #7a5a36 (was #5a3f22).
+- O61 mound: own grainy canvas texture (#fbf2dc base, three grain tones), vertex noise stronger near the top, emissive #6b5532 x 0.28; camera S7b at y 1.23 (was 1.10), target lowered. Red-cap face clear to about f1050, then half hidden: needs CHECK-CAMHEIGHT waiver (tested 1.55 m clears it) -> QUESTIONS.md Q1.
+- O59 glide lens test (one sheet, stills/c8ans_glide_lens_test.png): +z side ahead, 50 deg, riding at haul speed. Statue recognisable yes, Tamu not hidden yes, wink at phone size NO; also O44 stakes 11-13 px, camera 0.45 m at f1463, O25 f1361-1370. Missed -> version B restored (owner rule: no second attempt).
+- Renderer OOM unsolved here; C9 renders go to GitHub Actions (O38) unless the local renderer works then.

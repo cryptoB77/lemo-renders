@@ -95,8 +95,18 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
 
   // ---- P17 the sand mountain in front of the sledge (grows f780-1140) ----
   // a UNIT hemisphere scaled to (rx, ry, rz) from layout.moundAt: the old radius-1.5 sphere grew to 2.0 m, not 1.35 m
-  const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    sandMaterial());                                // the dunes' own sand (reviewer S1: a flat #dcb678 broke the b* band at f1522)
+  // C8 owner O61 "a lighter, grainy sand surface with a rougher top so it reads as piled sand, not a boulder" (set-art change approved for the mound only)
+  const moundGeo = new THREE.SphereGeometry(1, 56, 22, 0, Math.PI * 2, 0, Math.PI / 2);
+  { const p = moundGeo.attributes.position as THREE.BufferAttribute, h = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), top = Math.max(0, y - 0.35) / 0.65;
+      const n = (h(Math.round(x * 9), Math.round(z * 9)) - 0.5) * 0.05 + (h(Math.round(x * 23), Math.round(z * 23)) - 0.5) * 0.03, k = 1 + n * (0.35 + 1.6 * top);
+      p.setXYZ(i, x * k, y * k, z * k); }
+    p.needsUpdate = true; moundGeo.computeVertexNormals(); }
+  const moundTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d")!;
+    x.fillStyle = "#fbf2dc"; x.fillRect(0, 0, 256, 256); let sd = 7; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    for (let i = 0; i < 9000; i++) { const g = r(); x.fillStyle = g < 0.5 ? "rgba(206,182,136,0.5)" : g < 0.8 ? "rgba(255,248,226,0.7)" : "rgba(176,150,108,0.4)"; x.fillRect(r() * 256, r() * 256, 1 + r() * 1.6, 1 + r() * 1.6); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 3); return t; })();
+  const mound = new THREE.Mesh(moundGeo, new THREE.MeshStandardMaterial({ map: moundTex, roughness: 1, metalness: 0, emissive: "#6b5532", emissiveIntensity: 0.28 })   /* O61 lighter: lifts the backlit shade side */);
   mound.scale.set(MOUND.rx[0], 0.001, MOUND.rz[0]); mound.position.set(moundAt(0).x, ROAD.rise, 0); mound.castShadow = true; mound.receiveShadow = true; mound.name = "mound"; root.add(mound);
 
   let berm2Ref: THREE.Object3D | null = null;
@@ -178,7 +188,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
         const cv = document.createElement("canvas"); cv.width = cv.height = 128; const cx = cv.getContext("2d")!;
         const g = cx.createRadialGradient(64, 64, 8, 64, 64, 63); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.55, "rgba(255,255,255,0.92)"); g.addColorStop(1, "rgba(255,255,255,0)");
         cx.fillStyle = g; cx.fillRect(0, 0, 128, 128); const am = new THREE.CanvasTexture(cv);
-        wet.material = new THREE.MeshStandardMaterial({ color: "#5a3f22", roughness: 1, metalness: 0, transparent: true, opacity: 0, alphaMap: am, depthWrite: false });
+        wet.material = new THREE.MeshStandardMaterial({ color: "#7a5a36", roughness: 1, metalness: 0, transparent: true, opacity: 0, alphaMap: am, depthWrite: false });
         (wet.userData as any).soft = true;
       }
       const wp = S7.wetPatch(Fs); (wet.material as THREE.MeshStandardMaterial).opacity = wp.opacity; wet.scale.set(wp.scale, wp.scale, 1); wet.visible = wp.opacity > 0.005;
