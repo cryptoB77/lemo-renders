@@ -1,0 +1,67 @@
+name: render-blender
+# Renders a Blender (bpy, Cycles CPU) shot in parallel slices on free standard runners, then joins them.
+# Contract: films/<film>/scene.py takes "A B OUTDIR W H SAMPLES" and writes OUTDIR/fNNNN.png for frames A..B-1.
+# Picture only: no sound, keys or private material in this public repo.
+on:
+  workflow_dispatch:
+    inputs:
+      film: { description: "Film folder in films/", required: true, default: "blender-smoke" }
+      frames: { description: "Total frames", default: "48" }
+      shards: { description: "Parallel slices (1-20)", default: "4" }
+      width: { default: "1280" }
+      height: { default: "720" }
+      samples: { default: "32" }
+      fps: { default: "30" }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - id: m
+        run: python3 -c "import json;n=int('${{ inputs.shards }}');assert 1<=n<=20;print('matrix='+json.dumps({'i':list(range(n))}))" >> "$GITHUB_OUTPUT"
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Install Blender (bpy) and ffmpeg
+        run: |
+          pip install --quiet bpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxkbcommon0 libsm6 libgl1 >/dev/null
+          python -c "import bpy;print('bpy',bpy.app.version_string, 'threads', bpy.context.scene.render.threads)"
+      - name: Render this slice
+        run: |
+          N=${{ inputs.shards }}; I=${{ matrix.i }}; T=${{ inputs.frames }}
+          PER=$(( (T + N - 1) / N )); A=$(( I * PER )); B=$(( A + PER )); [ $B -gt $T ] && B=$T
+          OUT="$RUNNER_TEMP/frames"; mkdir -p out
+          START=$(date +%s)
+          python "films/${{ inputs.film }}/scene.py" $A $B "$OUT" ${{ inputs.width }} ${{ inputs.height }} ${{ inputs.samples }}
+          echo "slice $I frames $A-$B took $(( $(date +%s) - START )) s"
+          ffmpeg -y -loglevel error -framerate ${{ inputs.fps }} -start_number $A -i "$OUT/f%04d.png" \
+            -c:v libx264 -crf 12 -preset slow -pix_fmt yuv420p -bf 0 -g ${{ inputs.fps }} "out/part_$(printf %02d $I).mp4"
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.i }}", path: out/*.mp4, retention-days: 3 }
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: part-*, merge-multiple: true }
+      - name: Join slices (no re-encode)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls parts | sort | sed "s/^/file 'parts\//; s/$/'/" > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy picture.mp4
+          ffprobe -v error -count_frames -show_entries stream=nb_read_frames,duration,r_frame_rate -of default=nw=1 picture.mp4
+      - name: Hand over as a temporary release (deleted right after download)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "render-${{ github.run_id }}" picture.mp4 -R "${{ github.repository }}" \
+            --title "render ${{ github.run_id }} (temporary)" --notes "Picture only. Deleted after download." --prerelease
