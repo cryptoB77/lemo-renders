@@ -99,7 +99,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
   const moundGeo = new THREE.SphereGeometry(1, 56, 22, 0, Math.PI * 2, 0, Math.PI / 2);
   { const p = moundGeo.attributes.position as THREE.BufferAttribute, h = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), top = Math.max(0, y - 0.35) / 0.65;
-      const n = (h(Math.round(x * 9), Math.round(z * 9)) - 0.5) * 0.05 + (h(Math.round(x * 23), Math.round(z * 23)) - 0.5) * 0.03, k = 1 + n * (0.35 + 1.6 * top);
+      const n = (h(Math.round(x * 9), Math.round(z * 9)) - 0.5) * 0.05 + (h(Math.round(x * 23), Math.round(z * 23)) - 0.5) * 0.03, k = 1 + n * (0.35 + 1.0 * top);
       p.setXYZ(i, x * k, y * k, z * k); }
     p.needsUpdate = true; moundGeo.computeVertexNormals(); }
   const moundTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d")!;

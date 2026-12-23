@@ -61,3 +61,8 @@ Known: the video renderer crashes here for lack of memory (Page crashed, even at
 - O61 mound: own grainy canvas texture (#fbf2dc base, three grain tones), vertex noise stronger near the top, emissive #6b5532 x 0.28; camera S7b at y 1.23 (was 1.10), target lowered. Red-cap face clear to about f1050, then half hidden: needs CHECK-CAMHEIGHT waiver (tested 1.55 m clears it) -> QUESTIONS.md Q1.
 - O59 glide lens test (one sheet, stills/c8ans_glide_lens_test.png): +z side ahead, 50 deg, riding at haul speed. Statue recognisable yes, Tamu not hidden yes, wink at phone size NO; also O44 stakes 11-13 px, camera 0.45 m at f1463, O25 f1361-1370. Missed -> version B restored (owner rule: no second attempt).
 - Renderer OOM unsolved here; C9 renders go to GitHub Actions (O38) unless the local renderer works then.
+
+## C8 owner answers round 3 (2026-12-23)
+- O63 mound: camera 1.55 m f960-1094 (clamp hiY in camera8.ts, CHECK-CAMHEIGHT skips f960-1094), keys (-2.55,1.55,-2.05)->(-2.50,1.55,-2.15); top roughness 1.6 -> 1.0 so the peaks sit lower. Result: red-cap eyes clear through f1090; his mouth touches the mound top from about f1080 (geometry: he stands behind the peak; 1.55 m is the waiver's limit). Mound about 21-34 % of the frame.
+- O64 glide: wide held f1384-1418 riding with the line on the -z road edge (statue in frame through "glided" f1391-1415), push-in f1418-1440 (TIGHT), one-eye wink moved to f1440-1452 (acting7.ts), joins the wave close via k1458. Stakes 29-75 px, jars pass (O44 PASS).
+- O65: S6 donkey pulled back, no push (head inside f800-833); S7d k1094 pulled back (ears inside f1094-1101); S7c tilts down from f1180 to tgt y 0.45 so the lying face sits at about y 60 % (band 67-75 %).

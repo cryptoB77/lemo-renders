@@ -54,9 +54,9 @@ export const SHOTS: ShotDef[] = [
       k(800, [3.70, 1.2, -0.45], [2.50, 1.9, 1.80])],
     pushes: [[605, 0.13], [635, 0.15], [685, 0.15], [725, 0.16], [760, 0.15]] },
   { id: "S6 donkey", rows: "14b", a: 800, b: 833, close: true, keys: [   // C8 R1: the donkey's new mark on the open -z side; the eye-roll f821-833 on its face
-      k(800, [-4.85, 1.1, -5.90], [-6.00, 1.15, -4.40], TIGHT),
-      k(833, [-4.80, 1.1, -6.00], [-6.00, 1.1, -4.40], TIGHT)],
-    pushes: [[815, 0.15]] },
+      k(800, [-4.55, 1.1, -6.30], [-6.00, 1.05, -4.40], TIGHT),   // O65 owner should-fix: pulled back, no push, so the donkey's head stays inside the frame
+      k(833, [-4.50, 1.1, -6.40], [-6.00, 1.05, -4.40], TIGHT)],
+    pushes: [] },
   // C8 R1 owner Q2 "A, extra cut": a tighter wide on the pull, a close on the nose, the mound, the flag and the whole donkey sitting,
   //   back to the line by f1130 for the snap and the fall (the dressed corner is not moved)
   { id: "S7a haul wide", rows: "15-16", a: 833, b: 960, keys: [
@@ -64,17 +64,19 @@ export const SHOTS: ShotDef[] = [
       k(960, [-8.15, 1.15, -4.95], [-5.1, 1.0, 0.3], TIGHT)],
     pushes: [] },
   { id: "S7b mound close", rows: "16-17", a: 960, b: 1094, close: true, keys: [
-      k(960, [-2.50, 1.23, -2.40], [-3.2, 1.02, 1.4], TIGHT),   // the nose, the growing mound and the flag landing on top ("top" f1076)
-      k(1094, [-2.40, 1.23, -2.60], [-3.35, 1.08, 1.4], TIGHT)],   // C8 owner O58: drifts back and up as the mound grows, so it stays <= ~1/3 of the frame and the faces stay big
+      k(960, [-2.55, 1.55, -2.05], [-3.25, 1.05, 1.4], TIGHT),   // the nose, the growing mound and the flag landing on top ("top" f1076)
+      k(1094, [-2.50, 1.55, -2.15], [-3.40, 1.10, 1.4], TIGHT)],   // C8 owner O58: drifts back and up as the mound grows, so it stays <= ~1/3 of the frame and the faces stay big
     pushes: [] },
   // C8 R1 owner "17th cut (Recommended)": the donkey (new mark, open -z side) sits whole on "enough" f1108, a clean angle with no dressing
   { id: "S7d donkey sit", rows: "18", a: 1094, b: 1126, keys: [
-      k(1094, [-4.70, 1.1, -6.10], [-6.0, 0.9, -4.4], TIGHT),
+      k(1094, [-4.35, 1.1, -6.50], [-6.0, 0.85, -4.4], TIGHT),
       k(1126, [-4.80, 1.1, -6.25], [-6.0, 0.85, -4.4], TIGHT)],
     pushes: [[1108, 0.10]] },
   { id: "S7c line snap-fall", rows: "19-20", a: 1126, b: 1216, keys: [
       k(1126, [-8.15, 1.15, -4.95], [-5.1, 1.0, 0.3], TIGHT),
-      k(1216, [-8.45, 1.15, -5.20], [-5.1, 0.95, 0.3], TIGHT)],
+      k(1180, [-8.30, 1.15, -5.08], [-5.1, 0.98, 0.3], TIGHT),
+      k(1194, [-8.40, 1.15, -5.15], [-5.1, 0.45, 0.3], TIGHT),   // O65 owner should-fix: tilts down as the crew land so the lying face sits above the caption band (f1196-1215)
+      k(1216, [-8.45, 1.15, -5.20], [-5.1, 0.45, 0.3], TIGHT)],
     pushes: [] },
   { id: "S8 statue-haru", rows: "20b-21 (W1)", a: 1216, b: 1313, keys: [
       k(1216, [1.0, 1.15, -3.2], [1.3, 2.2, 0.3]),
@@ -84,12 +86,11 @@ export const SHOTS: ShotDef[] = [
       k(1313, [-8.3, 1.05, -3.8], [-5.35, 1.0, 0.0]),
       k(1350, [-8.90, 1.05, -2.90], [-2.90, 1.8, 0.90]),
       k(1368, [-8.40, 1.05, -3.30], [-3.90, 1.65, 0.60]),
-      k(1384, [-7.78, 1.05, -3.6], [-4.78, 1.3, 0.3]),   // C8 R1 owner O52 "camera only": ahead of the line on the open (-z) side, looking back:
-      k(1398, [-7.77, 1.20, -3.20], [-6.90, 1.10, 0.00]),   // push in for the wink on "glided" f1403: Tamu big and clear, crew1 beside him (O52: 3 haulers would hide or shrink him here)
-      k(1403, [-8.00, 1.20, -3.20], [-7.10, 1.10, 0.00]),
-      k(1410, [-8.53, 1.20, -3.60], [-7.60, 1.35, 0.00]),   // rides with the line, then back out wide: 3 haulers, the statue gliding past the stakes
-      k(1432, [-14.12, 1.20, -5.40], [-8.12, 1.30, 0.20]),
-      k(1457, [-13.50, 1.05, -3.30], [-8.00, 1.4, 1.25]),
+      k(1384, [-8.30, 1.20, -3.00], [-4.10, 1.75, 0.70]),   // O64 owner: hold the WIDE through "glided" (f1391-1415): the statue gliding past the stakes, riding at haul speed
+      k(1418, [-10.60, 1.20, -3.00], [-6.40, 1.65, 0.70]),
+      k(1440, [-10.99, 1.20, -3.20], [-10.12, 1.10, 0.00], TIGHT),   // then push in on Tamu about a second after the word; the one-eye wink f1440-1452 (O64)
+      k(1452, [-11.80, 1.20, -3.20], [-10.93, 1.10, 0.00], TIGHT),
+      k(1458, [-12.80, 1.10, -3.00], [-11.60, 1.00, 0.20]),
       k(1474, [-13.70, 1.03, -2.70], [-10.60, 0.80, 0.20]),
       k(1500, [-12.4, 1.0, -1.75], [-10.8, 0.2, 0.0], TIGHT),
       k(1530, [-14.2, 1.0, -1.65], [-12.6, 0.25, 0.0], TIGHT),
@@ -139,7 +140,8 @@ export function storyCam(Fs: number): Shot {
   if (push > 0) { const d = sub(tgt, pos), L = Math.hypot(...d); pos = add(pos, sc(d, (1 - 1 / (1 + push)) * (L > 0 ? 1 : 0))); }
   // creep: every shot drifts in slowly (1.5 mm a frame, at most 5 % of the distance) so no stretch of the film is a frozen frame (K11 still <= 8 %)
   { const d = sub(tgt, pos), L = Math.hypot(...d), cr = Math.min(0.05 * L, 0.0015 * (Fs - s.a)); if (L > 0) pos = add(pos, sc(d, cr / L)); }
-  pos = [pos[0], Math.min(1.23, Math.max(1.0, pos[1])), pos[2]];   // CHECK-CAMHEIGHT band 0.99-1.24 m (a push or a Hermite overshoot never leaves it)
+  const hiY = Fs >= 960 && Fs < 1094 ? 1.55 : 1.23;   // O63 owner waiver: the mound close f960-1094 may rise to 1.55 m
+  pos = [pos[0], Math.min(hiY, Math.max(1.0, pos[1])), pos[2]];   // CHECK-CAMHEIGHT band 0.99-1.24 m elsewhere (a push or a Hermite overshoot never leaves it)
   return { pos, target: tgt, fov: Math.min(BASE, Math.max(TIGHT, fov)), roll: 0 };
 }
 /** the film camera on the VIDEO clock */

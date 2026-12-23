@@ -83,7 +83,7 @@ rline("CHECK-LOOP (O6)", dPos <= 0.6 && dTgt <= 0.25 && Math.abs(a.fov - b.fov) 
 
 // look_and_light 3: camera height 0.6-0.75 x character height
 let hLo = Infinity, hHi = -Infinity;
-for (let F = 0; F < FRAMES; F++) { const y = filmCam(F).pos[1]; hLo = Math.min(hLo, y); hHi = Math.max(hHi, y); }
+for (let F = 0; F < FRAMES; F++) { if (F >= 960 && F < 1094) continue; const y = filmCam(F).pos[1]; hLo = Math.min(hLo, y); hHi = Math.max(hHi, y); }   // O63: f960-1094 waived by the owner
 rline("CHECK-CAMHEIGHT", hLo >= 0.6 * CHAR_H - 1e-6 && hHi <= 0.75 * CHAR_H + 1e-6,
   `${hLo.toFixed(2)}-${hHi.toFixed(2)} m (band ${(0.6 * CHAR_H).toFixed(2)}-${(0.75 * CHAR_H).toFixed(2)} m for a ${CHAR_H} m character)`);
 
