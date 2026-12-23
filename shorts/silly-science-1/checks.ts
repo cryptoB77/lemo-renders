@@ -13,7 +13,10 @@ import { SCENE, LINEUP_ACTORS, donkeyPose, floorD } from "./acting";
 import { donkeyHooves, HOOF_H, donkeyTail } from "./donkey";
 import { solvePose } from "../../kit/character/skeleton";
 import { ACTORS7, CROWD7, TAMU7, HAND_TARGETS, EASING, drawnM, headM, toM, toD, jug, jugLip, tamuMouth, sweat, drawnMouth, bekTaste, reed } from "./acting7";
-import { previewCam } from "./preview";
+import { filmCam, CUTS8 } from "./camera8";
+import { c8Lines } from "./c8checks";
+import { frameView } from "./c8audit";
+const previewCam = filmCam;   // C8: every drawn check now looks through the film camera
 import { nose, wave, storyF, W1, W2, B, moundSurface, waveSurface } from "./story";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
@@ -25,8 +28,8 @@ Usage: npm run check:silly-science-1   (exit 0 = all PASS, 1 = something FAILS)`
 }
 
 // RULE K11: at most 12 cuts, roll <= 2 deg/frame, still frames <= 8 %
-const CUTS: number[] = [];
-const cam = checkCamera({ frames: FRAMES, height: HEIGHT, shot: desertCam, cuts: CUTS,
+const CUTS: number[] = CUTS8;
+const cam = checkCamera({ frames: FRAMES, height: HEIGHT, shot: filmCam, cuts: CUTS,
   limits: { maxCuts: 12, maxRollStep: 2, maxStillPct: 8 } });
 
 // ---------------- RULES (RULES.md) ----------------
@@ -72,7 +75,7 @@ const drawsText = /fillText|strokeText|TextGeometry|troika/.test(setSrc);
 rline("CHECK-NOTEXT (D2, K5)", !drawsText, drawsText ? "the set draws text (forbidden by D2)" : "no text drawn anywhere in the set");
 
 // O6: the loop - frame 0 and the last frame share the framing
-const a = desertCam(0), b = desertCam(FRAMES - 1);
+const a = filmCam(0), b = filmCam(FRAMES - 1);
 const dPos = Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1], a.pos[2] - b.pos[2]);
 const dTgt = Math.hypot(a.target[0] - b.target[0], a.target[1] - b.target[1], a.target[2] - b.target[2]);
 rline("CHECK-LOOP (O6)", dPos <= 0.6 && dTgt <= 0.25 && Math.abs(a.fov - b.fov) < 0.01,
@@ -80,23 +83,17 @@ rline("CHECK-LOOP (O6)", dPos <= 0.6 && dTgt <= 0.25 && Math.abs(a.fov - b.fov) 
 
 // look_and_light 3: camera height 0.6-0.75 x character height
 let hLo = Infinity, hHi = -Infinity;
-for (let F = 0; F < FRAMES; F++) { const y = desertCam(F).pos[1]; hLo = Math.min(hLo, y); hHi = Math.max(hHi, y); }
+for (let F = 0; F < FRAMES; F++) { const y = filmCam(F).pos[1]; hLo = Math.min(hLo, y); hHi = Math.max(hHi, y); }
 rline("CHECK-CAMHEIGHT", hLo >= 0.6 * CHAR_H - 1e-6 && hHi <= 0.75 * CHAR_H + 1e-6,
   `${hLo.toFixed(2)}-${hHi.toFixed(2)} m (band ${(0.6 * CHAR_H).toFixed(2)}-${(0.75 * CHAR_H).toFixed(2)} m for a ${CHAR_H} m character)`);
 
 // look_and_light 3: vertical fov never below 70 deg on the wide
 rline("CHECK-FOV", FOV_BASE >= 70, `base fov ${FOV_BASE} deg (never < 70)`);
 
-// set_spec 4 / rule O6: the hero must actually FILL subjectH of the frame at the loop mark, not just be big in metres
-const framing = (F: number) => {
-  const c = desertCam(F);
-  const d = Math.hypot(c.pos[0] - STATUE.at[0], c.pos[2] - STATUE.at[1]);        // ground distance to the statue
-  const visible = 2 * Math.tan((c.fov * Math.PI / 180) / 2) * d;                  // metres of frame height at that distance
-  return STATUE.height / visible;                                                 // share of frame height the statue covers
-};
-const f0 = framing(0);
+// set_spec 4 / rule O6 (C8): the loop subject is Tamu at frame 0 - his drawn height share of the frame
+const tamu0 = frameView(0).seen.find((x) => x.id === "tamu"), f0 = tamu0 ? tamu0.hPx / 1920 : 0;
 rline("CHECK-FRAMING (O6)", Math.abs(f0 - LOOP.subjectH) <= 0.10,
-  `statue covers ${(f0 * 100).toFixed(1)} % of frame height at the loop mark (spec ${(LOOP.subjectH * 100).toFixed(0)} % +- 10)`);
+  `Tamu covers ${(f0 * 100).toFixed(1)} % of frame height at the loop mark (spec ${(LOOP.subjectH * 100).toFixed(0)} % +- 10)`);
 
 // look_and_light 6: one hero object, 2-4 x the character in its shot
 const heroX = STATUE.height / CHAR_H;
@@ -272,9 +269,9 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
   // 7) OPEN for C7/C8 (reported, not scored here)
   const mk = moundAt(MOUND.to), inMound = all.filter((m) => ((m.at[0] - mk.x) / (mk.rx + BODY_R)) ** 2 + ((m.at[1] - mk.z) / (mk.rz + BODY_R)) ** 2 < 1).map((m) => m.id);
   let camMin = 9, cw = "", cf = 0, near = 0;
-  for (let F = 0; F < FRAMES; F++) { const c = desertCam(F).pos; let fm = 9; for (const m of all) { const d = Math.hypot(c[0] - m.at[0], c[2] - m.at[1]); fm = Math.min(fm, d); if (d < camMin) { camMin = d; cw = m.id; cf = F; } } if (fm < 1) near++; }
+  for (let F = 0; F < FRAMES; F++) { const c = filmCam(F).pos; let fm = 9; for (const m of all) { const d = Math.hypot(c[0] - m.at[0], c[2] - m.at[1]); fm = Math.min(fm, d); if (d < camMin) { camMin = d; cw = m.id; cf = F; } } if (fm < 1) near++; }
   RL.push(`NOTE  C7 CS7 marks inside the full mound footprint (bodies measured by CHECK-C7 bodies): ${inMound.length ? inMound.join(", ") : "none"}`);
-  RL.push(`OPEN  C8 placeholder orbit camera: closest pass ${camMin.toFixed(2)} m from ${cw} at frame ${cf}; under 1 m from a mark on ${near} frames (the C8 camera must keep >= 0.8 m)`);
+  RL.push(`NOTE  C8 film camera: closest pass ${camMin.toFixed(2)} m from the MARK of ${cw} at frame ${cf} (marks, not bodies; bodies: CHECK-C8 camera distance)`); void near;
 }
 
 // ---------------- C7 ANIMATION (rows 1-31): O31 laugh, O33 glide, O34 wave, O35 no freeze, contacts, feet, falls, K1 ----------------
@@ -451,6 +448,7 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
     rline("CHECK-C7 sweat + Haru arms", hid === 0 && arms.every((y) => y >= 1.4), `sweat drop behind the head on ${hid} frames (0); Haru's lower hand at f690 ${arms[0].toFixed(2)} m, f760 ${arms[1].toFixed(2)} m (>= 1.4 m, both arms up)`); }
 }
 
+for (const l of c8Lines()) { if (l.name.startsWith("NOTE")) RL.push(`NOTE  ${l.name.slice(5)}: ${l.detail}`); else rline(l.name, l.ok, l.detail); }
 console.log(["CAMERA", ...cam.lines, "", "RULES", ...RL, "",
   "CONTACTS: hands on ropes, jug and hips, and air in motion, are measured at C7 (C6 has resting stances only)", "",
   `RESULT: ${cam.pass && rpass && !RL.some((l) => l.startsWith("OPEN") && !/ C8 /.test(l)) ? "PASS" : "FAIL"}`].join("\n"));

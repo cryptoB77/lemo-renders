@@ -1,0 +1,64 @@
+// silly-science-1 · C8 camera checks (called from checks.ts). Every line measures the FILM camera (camera8.ts filmCam) frame by frame.
+import * as THREE from "three";
+import { rules, frameView, camOf, drawn, boxOf, visible } from "./c8audit";
+import { ACTORS7 } from "./acting7";
+import { filmCam, SHOTS, shotAt, CUTS8 } from "./camera8";
+import { storyF, W1, W2 } from "./story";
+import { FRAMES, STATUE, GLIDE_STAKES, GLIDE_JARS, floorY } from "./layout";
+type M3 = [number, number, number];
+export function c8Lines(): { name: string; ok: boolean; detail: string }[] {
+  const L: { name: string; ok: boolean; detail: string }[] = [], add = (name: string, ok: boolean, detail: string) => L.push({ name, ok, detail });
+  const R = Array.from({ length: FRAMES }, (_, F) => rules(F));
+  const fr = (pred: (r: any) => boolean) => R.map((r, F) => (pred(r) ? F : -1)).filter((F) => F >= 0);
+  const span = (fs: number[]) => (fs.length ? `${fs.length} f (first f${fs[0]}, last f${fs[fs.length - 1]})` : "0 f");
+  // O25 / O26
+  const lc = fr((r) => r.lcBad.length > 0), big = fr((r) => r.bigProp.filter((p: string) => p !== "sledge").length > 0);
+  const lcIds = [...new Set(lc.flatMap((F) => R[F].lcBad.map((x: string) => x.split(" ")[0])))];
+  add("CHECK-O25 lower-centre", lc.length === 0, `frames with a dressing prop larger than the biggest named head in the lower-centre (x 25-75 %, y 60-100 %): ${span(lc)}${lcIds.length ? " - " + lcIds.join(", ") : ""}`);
+  add("CHECK-O26 characters largest", big.length === 0, `frames where a dressing prop covers more screen than the largest character: ${span(big)} (hand props and set pieces - statue, sledge, mound - not counted)`);
+  // O27: head cut by a frame edge, outside the 74 deg close-ups, characters >= 12 % of the height: runs of consecutive frames
+  const runs: { id: string; a: number; n: number; shot: string }[] = []; const open: Record<string, number> = {};
+  for (let F = 0; F <= FRAMES; F++) { const now = new Set<string>(F < FRAMES ? R[F].cut : []);
+    for (const id of Object.keys(open)) if (!now.has(id)) { runs.push({ id, a: open[id], n: F - open[id], shot: shotAt(storyF(open[id])).id }); delete open[id]; }
+    for (const id of now) if (open[id] === undefined) open[id] = F; }
+  const named = ["tamu", "haru", "bek"], badRuns = runs.filter((r) => r.n > (named.includes(r.id) ? 12 : 20)), longest = [...runs].sort((a, b) => b.n - a.n).slice(0, 4);
+  add("CHECK-O27 edge cuts", badRuns.length === 0, `head crossing a frame edge (exits and entries while the camera moves or a line walks past): ${runs.length} crossings, longest ${longest.map((r) => `${r.id} f${r.a} ${r.n} f`).join(", ")}; limit 12 f for Tamu/Haru/Bek, 20 f for crew and the donkey${badRuns.length ? "; OVER: " + badRuns.map((r) => `${r.id} f${r.a} ${r.n} f (${r.shot})`).join(", ") : ""}`);
+  // camera never closer than 0.8 m to a character
+  const nr = R.map((r) => r.near), nmin = Math.min(...nr), nF = nr.indexOf(nmin);
+  add("CHECK-C8 camera distance", nmin >= 0.8, `closest camera-to-character distance ${nmin.toFixed(2)} m at f${nF} (>= 0.80)`);
+  // faces in the caption zone (y 62-78 %)
+  const band = fr((r) => r.band.length > 0);
+  add("CHECK-C8 faces clear of captions", band.length <= Math.round(0.05 * FRAMES), `frames with a named face centred in the caption zone (y 62-78 %): ${span(band)} (<= 5 % of the film)`);
+  // O32 statue in frame on "statue" (f268)
+  { const c = camOf(268), pts: M3[] = []; for (const x of [-1.1, 1.1]) for (const z of [-0.7, 0.7]) for (const y of [0.5, 5.5]) pts.push([STATUE.at[0] + x, y, STATUE.at[1] + z]);
+    const b = boxOf(c, pts), q = { x0: Math.max(0, b.x0), x1: Math.min(1, b.x1), y0: Math.max(0, b.y0), y1: Math.min(1, b.y1) }, share = b.front ? Math.max(0, q.x1 - q.x0) * Math.max(0, q.y1 - q.y0) : 0;
+    add("CHECK-O32 statue on the word", b.front && share >= 0.08, `f268 ("statue"): the statue covers ${(share * 100).toFixed(0)} % of the frame (>= 8 %), shot ${shotAt(storyF(268)).id}`); }
+  // O41 lying crew on screen <= 20 f
+  const lying = fr((r) => r.v.seen.some((s: any) => s.lying && /^crew/.test(s.id) && visible(s.box))).filter((F) => F >= 1196 && F <= 1290);
+  add("CHECK-O41 lying crew", lying.length <= 20, `frames f1196-1290 that show a hauler lying on the sand: ${span(lying)} (<= 20)`);
+  // O42 W1 / W2: nothing that is re-dressed may be seen; the loop cut is hard at f2022
+  const movers = ACTORS7.filter((a) => a.id !== "haru" && a.id !== "bek");
+  const seenIn = (w: [number, number], ids: typeof ACTORS7) => { const out: string[] = [];
+    for (let F = w[0]; F <= w[1]; F++) { const c = camOf(F), cp = filmCam(F).pos as M3, camD: M3 = [cp[0] / 0.5, cp[1] / 0.5, cp[2] / 0.5];
+      for (const a of ids) { const { o } = drawn(a, storyF(F), camD); if (Object.values(o).some((p: any) => { const v = new THREE.Vector3(...(p as M3)).project(c); return v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; })) out.push(`${a.id}@f${F}`); } }
+    return out; };
+  const w1 = seenIn(W1, movers), w2 = seenIn(W2, ACTORS7);
+  const roadIn = (() => { let n = 0; for (let F = W1[0]; F <= W1[1]; F++) { const c = camOf(F); for (let x = -2.6; x >= -14; x -= 0.4) { const v = new THREE.Vector3(x, floorY(x, 0), 0).project(c); if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) n++; } } return n; })();
+  const dk2 = fr((r) => r.v.seen.some((s: any) => s.id === "donkey")).filter((F) => F >= W2[0] && F <= W2[1]);
+  add("CHECK-O42 hidden windows", w1.length === 0 && roadIn === 0 && w2.length === 0 && dk2.length === 0 && CUTS8.includes(2022),
+    `W1 f${W1[0]}-${W1[1]}: re-placed cast seen ${w1.length} times${w1.length ? " (" + w1.slice(0, 4).join(" ") + ")" : ""}, road ahead of the sledge in frame at ${roadIn} sample points; W2 f${W2[0]}-${W2[1]}: cast seen ${w2.length}, donkey seen ${dk2.length} f; hard loop cut at f2022 ${CUTS8.includes(2022) ? "declared" : "MISSING"}`);
+  // O43 / O44 glide markers, f1384-1457
+  { const items = [...GLIDE_STAKES.xs.map((x, i) => ({ id: `stake${i}`, x, z: GLIDE_STAKES.z, r: GLIDE_STAKES.r, h: GLIDE_STAKES.h })), ...GLIDE_JARS.at.map(([x, z], i) => ({ id: `jar${i}`, x, z, r: GLIDE_JARS.r, h: GLIDE_JARS.h }))];
+    const best = items.map((it) => { let w = 0, hh = 0, on = 0; for (let F = 1384; F <= 1457; F++) { const c = camOf(F), y0 = floorY(it.x, it.z), pts: M3[] = [];
+        for (const a of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI]) for (const y of [y0, y0 + it.h]) pts.push([it.x + it.r * Math.cos(a), y, it.z + it.r * Math.sin(a)]);
+        const b = boxOf(c, pts); if (!b.front || !visible(b) || b.x0 < 0 || b.x1 > 1) continue; on++; w = Math.max(w, (b.x1 - b.x0) * 1080); hh = Math.max(hh, b.y1 - b.y0); }
+      return { ...it, w, hh, on }; });
+    const passing = best.filter((b) => b.on > 0 && b.w >= 20), stakes = best.filter((b) => b.id.startsWith("stake") && b.on > 0);
+    add("CHECK-O43/O44 glide markers", passing.length >= 3 && best.filter((b) => b.on > 0).every((b) => b.w >= 20) && stakes.every((s) => s.hh >= 0.03),
+      `f1384-1457: ${best.map((b) => `${b.id} ${b.on ? `${b.w.toFixed(0)} px wide, ${(b.hh * 100).toFixed(1)} % tall, ${b.on} f on screen` : "not on screen"}`).join("; ")} - ${passing.length} pass the lens at >= 20 px (>= 3), stakes >= 3 % of the height`); }
+  // set_spec 4: fov only 87.7 (base) or 74 (close shots) or between them while a push-in changes lens
+  const fovs = Array.from({ length: FRAMES }, (_, F) => filmCam(F).fov), fl = Math.min(...fovs), fh = Math.max(...fovs);
+  add("CHECK-C8 lens", fl >= 74 - 1e-6 && fh <= 87.7 + 1e-6, `fov ${fl.toFixed(1)}-${fh.toFixed(1)} deg (74 close, 87.7 base; set_spec 4)`);
+  add("NOTE shots", true, SHOTS.map((s) => `${s.id} f${s.a}-${s.b}`).join(" | "));
+  return L;
+}

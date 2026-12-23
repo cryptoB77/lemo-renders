@@ -195,4 +195,4 @@ export const desertCam = (F: number): Shot => {
  *  looks from, so the set visibly slides past while the statue glides (f1384-1457). World props: they stand there the whole film.
  *  Each is smaller than a character's head (h < 0.30 m); off the road top (|z| > ROAD.width/2); kept out of the lower-centre (O25). */
 export const GLIDE_STAKES = { xs: [-5.0, -6.6, -8.2, -9.8, -11.4], z: -1.95, r: 0.035, h: 0.26 };
-export const GLIDE_JARS = { at: [[-7.4, -2.08], [-10.6, -2.08]] as [number, number][], r: 0.1, h: 0.24 };
+export const GLIDE_JARS = { at: [[-7.4, -2.08], [-10.6, -2.08]] as [number, number][], r: 0.07, h: 0.17 };   // C8: 0.24 -> 0.17 m tall so a passing jar stays smaller than a head on screen (O25)
