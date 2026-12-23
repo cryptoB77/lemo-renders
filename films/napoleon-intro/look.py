@@ -23,7 +23,7 @@ def add_noise_bump(n, l, b, scale, strength, detail=8.0, rough_var=0.0, base_rou
         l.new(nz.outputs['Fac'], mr.inputs['Value']); l.new(mr.outputs['Result'], b.inputs['Roughness'])
     return tc, nz
 
-def paper_mat(name, c1, c2, stain_scale=9.0):
+def paper_mat(name, c1, c2, stain_scale=9.0, half=(0.145, 0.145)):
     m, n, l, b = pbsdf(name, c1, 0.82)
     tc = n.new('ShaderNodeTexCoord')
     def noise(scale, detail=8.0, rough=0.6, stretch=None):
@@ -39,32 +39,46 @@ def paper_mat(name, c1, c2, stain_scale=9.0):
         mr = n.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = lo; mr.inputs['To Max'].default_value = hi; l.new(fac_node.outputs['Fac'], mr.inputs['Value'])
         mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0; l.new(col, mx.inputs['A']); l.new(mr.outputs['Result'], mx.inputs['B']); return mx.outputs['Result']
     col = mul(ramp.outputs['Color'], mid, 0.72, 1.12); col = mul(col, fib, 0.80, 1.10)
+    blot = noise(26.0, 5.0, 0.55); br = n.new('ShaderNodeValToRGB'); br.color_ramp.elements[0].position = 0.60; br.color_ramp.elements[0].color = (1, 1, 1, 1); br.color_ramp.elements[1].position = 0.74; br.color_ramp.elements[1].color = (0.62, 0.50, 0.36, 1)
+    l.new(blot.outputs['Fac'], br.inputs['Fac']); mb = n.new('ShaderNodeMix'); mb.data_type = 'RGBA'; mb.blend_type = 'MULTIPLY'; mb.inputs['Factor'].default_value = 1.0; l.new(col, mb.inputs['A']); l.new(br.outputs['Color'], mb.inputs['B']); col = mb.outputs['Result']
+    sep = n.new('ShaderNodeSeparateXYZ'); l.new(tc.outputs['Object'], sep.inputs['Vector'])
+    def edge(sock, h):
+        ab = n.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; l.new(sock, ab.inputs[0]); dv = n.new('ShaderNodeMath'); dv.operation = 'DIVIDE'; dv.inputs[1].default_value = h; l.new(ab.outputs[0], dv.inputs[0]); return dv
+    mxe = n.new('ShaderNodeMath'); mxe.operation = 'MAXIMUM'; l.new(edge(sep.outputs['X'], half[0]).outputs[0], mxe.inputs[0]); l.new(edge(sep.outputs['Y'], half[1]).outputs[0], mxe.inputs[1])
+    wob = n.new('ShaderNodeMath'); wob.operation = 'MULTIPLY_ADD'; wob.inputs[1].default_value = 0.10; l.new(mid.outputs['Fac'], wob.inputs[0]); l.new(mxe.outputs[0], wob.inputs[2])
+    er = n.new('ShaderNodeValToRGB'); er.color_ramp.elements[0].position = 0.90; er.color_ramp.elements[0].color = (1, 1, 1, 1); er.color_ramp.elements[1].position = 1.06; er.color_ramp.elements[1].color = (0.42, 0.30, 0.18, 1)
+    l.new(wob.outputs[0], er.inputs['Fac']); me_ = n.new('ShaderNodeMix'); me_.data_type = 'RGBA'; me_.blend_type = 'MULTIPLY'; me_.inputs['Factor'].default_value = 1.0; l.new(col, me_.inputs['A']); l.new(er.outputs['Color'], me_.inputs['B']); col = me_.outputs['Result']
     l.new(col, b.inputs['Base Color'])
     add = n.new('ShaderNodeMath'); add.operation = 'ADD'; l.new(fib.outputs['Fac'], add.inputs[0]); l.new(grainy.outputs['Fac'], add.inputs[1])
     add2 = n.new('ShaderNodeMath'); add2.operation = 'ADD'; l.new(add.outputs[0], add2.inputs[0]); l.new(mid.outputs['Fac'], add2.inputs[1])
     bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.55; bp.inputs['Distance'].default_value = 0.0004; l.new(add2.outputs[0], bp.inputs['Height']); l.new(bp.outputs['Normal'], b.inputs['Normal'])
     return m
 
-def sheet(name, size, loc, rotz, mat, seed, creases=True, curl=0.004, cuts=160):
+def sheet(name, size, loc, rotz, mat, seed, creases=True, curl=0.0012, cuts=220):
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=cuts, y_subdivisions=cuts, size=1, location=loc)
     o = bpy.context.object; o.name = name; o.scale = (size[0], size[1], 1); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     random.seed(seed); off = Vector((random.random() * 50, random.random() * 50, 0))
     hx, hy = size[0] / 2, size[1] / 2
+    def ridge(p): return 1.0 - abs(noise.noise(p))
     for v in o.data.vertices:
         x, y = v.co.x, v.co.y
-        z = 0.0025 * noise.noise(Vector((x * 7, y * 7, 0)) + off) + 0.0006 * noise.noise(Vector((x * 40, y * 40, 3)) + off)
+        P = Vector((x, y, 0))
+        z = 0.0020 * noise.noise(P * 7 + off)
+        z += 0.0016 * (ridge(P * 16 + off) - 0.7) + 0.0008 * (ridge(P * 38 + off * 2) - 0.7) + 0.00035 * noise.noise(P * 110 + off)   # crumple
         if creases:
-            z += 0.0032 * math.exp(-abs(x) / 0.005) - 0.0022 * math.exp(-abs(y) / 0.005) + 0.0016 * math.exp(-abs(y) / 0.02)   # one ridge fold, one valley fold
+            fx = x - 0.0035 * noise.noise(Vector((y * 9, 1.7, 0)) + off) - 0.006 * y      # folds wander and lean, never ruler-straight
+            fy = y - 0.0040 * noise.noise(Vector((x * 8, 4.1, 0)) + off) + 0.010 * x
+            z += 0.0030 * math.exp(-abs(fx) / 0.0045) * (0.75 + 0.25 * noise.noise(Vector((y * 30, 0, 0)))) - 0.0020 * math.exp(-abs(fy) / 0.005) + 0.0016 * math.exp(-abs(fy) / 0.02)
+            z += 0.0011 * math.exp(-abs(x + y * 0.8 - 0.05) / 0.004)                       # one old diagonal crease
         e = max(abs(x) / hx, abs(y) / hy); c = (abs(x) / hx) * (abs(y) / hy)
-        z += curl * (c ** 3) * 2.2 + 0.0012 * max(0, e - 0.85) / 0.15
-        # deckle: pull the outline in and out a little
-        if e > 0.97:
-            k = 1 + 0.005 * noise.noise(Vector((x * 60, y * 60, 9)) + off)
+        z += curl * (c ** 3) + 0.0006 * max(0, e - 0.9) / 0.1 * (0.5 + noise.noise(P * 25 + off))
+        if 0.975 < e and c < 0.9:
+            k = 1 + 0.004 * noise.noise(P * 60 + off)
             v.co.x *= k; v.co.y *= k
-        v.co.z = max(z, 0.0) + 0.0004
+        v.co.z = max(z, 0.0) + 0.0003
     o.rotation_euler = (0, 0, rotz)
     for p in o.data.polygons: p.use_smooth = True
-    sol = o.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.00035
+    sol = o.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.00025
     o.data.materials.append(mat)
     return o
 
@@ -90,12 +104,12 @@ def lathe(name, profile, seg=64, loc=(0, 0, 0), rot=(0, 0, 0), mat=None, smooth=
     if mat: me.materials.append(mat)
     return o
 
-def glass_mat(name, tint=(1, 1, 1, 1), rough=0.02):
+def glass_mat(name, tint=(1, 1, 1, 1), rough=0.02, shadow=1.0):
     m = bpy.data.materials.new(name); n, l = nodes(m)
     for x in list(n): n.remove(x)
     out = n.new('ShaderNodeOutputMaterial'); g = n.new('ShaderNodeBsdfGlass'); g.inputs['Color'].default_value = tint; g.inputs['Roughness'].default_value = rough; g.inputs['IOR'].default_value = 1.5
     t = n.new('ShaderNodeBsdfTransparent'); lp = n.new('ShaderNodeLightPath'); mx = n.new('ShaderNodeMixShader')
-    l.new(lp.outputs['Is Shadow Ray'], mx.inputs['Fac']); l.new(g.outputs['BSDF'], mx.inputs[1]); l.new(t.outputs['BSDF'], mx.inputs[2]); l.new(mx.outputs['Shader'], out.inputs['Surface'])
+    sm = n.new('ShaderNodeMath'); sm.operation = 'MULTIPLY'; sm.inputs[1].default_value = shadow; l.new(lp.outputs['Is Shadow Ray'], sm.inputs[0]); l.new(sm.outputs[0], mx.inputs['Fac']); l.new(g.outputs['BSDF'], mx.inputs[1]); l.new(t.outputs['BSDF'], mx.inputs[2]); l.new(mx.outputs['Shader'], out.inputs['Surface'])
     return m
 
 def strip(name, pts, widthvec, mat, thick=0.0003):
@@ -151,6 +165,13 @@ def hair_lock(T, knot=(-0.035, 0.0), seed=7):
             z = T + 0.0011 + lay * (0.006 * (0.45 + 0.55 * (1 - r))) + 0.0012 + 0.0025 * uu * r
             pts.append((x, y, z))
         add(pts, random.randrange(4))
+    for i in range(170):
+        Lx = random.uniform(0.045, 0.078); Wy = random.uniform(0.008, 0.026); sk = random.uniform(-0.004, 0.004); a0 = random.uniform(0.0, 4.2); span = random.uniform(1.2, 2.2); lift = random.uniform(0.001, 0.006)
+        pts = []
+        for k in range(20):
+            a = a0 + span * k / 19.0; r = math.sin(a / 2)
+            pts.append((kx - 0.004 - Lx * r, ky + Wy * math.sin(a) * (0.5 + 0.5 * r) + sk * r, T + 0.0012 + lift * math.sin(math.pi * k / 19.0)))
+        add(pts, random.randrange(4))
     o = bpy.data.objects.new('hair', cu); bpy.context.scene.collection.objects.link(o)
     for ci, col in enumerate([(0.020, 0.008, 0.003), (0.013, 0.005, 0.002), (0.030, 0.012, 0.005), (0.009, 0.004, 0.002)]):
         m = bpy.data.materials.new('hair%d' % ci); n, l = nodes(m)
@@ -176,20 +197,42 @@ def magnifier(parts):
         far = min(allz) if abs(min(allz) - c) > abs(max(allz) - c) else max(allz)   # the handle end
         sgn = 1.0 if far > c else -1.0
         print('MAGGEOM axis', axis, 'lens centre', round(c, 4), 'R', round(R, 4), 'handle end', round(far, 4))
+        ext = [max(v.co[a] for v in me.vertices) - min(v.co[a] for v in me.vertices) for a in range(3)]
+        thin = min((a for a in range(3) if a != axis), key=lambda a: ext[a]); other = 3 - axis - thin
+        mid = [(max(v.co[a] for v in me.vertices) + min(v.co[a] for v in me.vertices)) / 2 for a in range(3)]
+        lens_v = {vi for p in me.polygons if p.material_index in lens_i for vi in p.vertices}
+        for v in me.vertices:
+            dd = sgn * (v.co[axis] - c)
+            if v.index in lens_v: v.co[thin] = mid[thin] + (v.co[thin] - mid[thin]) * 1.7
+            elif dd < R * 1.13 + 0.004: v.co[thin] = mid[thin] + (v.co[thin] - mid[thin]) * 0.5
+            else:
+                v.co[thin] = mid[thin] + (v.co[thin] - mid[thin]) * 0.74; v.co[other] = mid[other] + (v.co[other] - mid[other]) * 0.74
+        me.update(); bpy.context.view_layer.update()
+        root = o
+        while root.parent: root = root.parent
+        lo = min((o.matrix_world @ v.co).z for v in me.vertices); root.location.z += parts['T'] + 0.0012 - lo; bpy.context.view_layer.update()
+        print('MAGFIX thin axis', thin, 'dropped by', round(lo - parts['T'], 4))
         m = bpy.data.materials.new('mag_body'); n, l = nodes(m); b = n['Principled BSDF']
         tc = n.new('ShaderNodeTexCoord'); sep = n.new('ShaderNodeSeparateXYZ'); l.new(tc.outputs['Object'], sep.inputs['Vector'])
         d = n.new('ShaderNodeMath'); d.operation = 'MULTIPLY_ADD'; d.inputs[1].default_value = sgn; d.inputs[2].default_value = -sgn * c   # distance from lens centre towards the handle
         l.new(sep.outputs[axis], d.inputs[0])
         gt = n.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = R * 1.13 + 0.034; l.new(d.outputs[0], gt.inputs[0])   # 1 = wooden handle
         nz = n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 28; nz.inputs['Detail'].default_value = 10; nz.inputs['Roughness'].default_value = 0.7; l.new(tc.outputs['Object'], nz.inputs['Vector'])
-        wv = n.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 30; wv.inputs['Distortion'].default_value = 6; wv.inputs['Detail'].default_value = 3; l.new(tc.outputs['Object'], wv.inputs['Vector'])
-        wr = n.new('ShaderNodeValToRGB'); wr.color_ramp.elements[0].color = (0.012, 0.005, 0.002, 1); wr.color_ramp.elements[1].color = (0.05, 0.02, 0.008, 1); l.new(wv.outputs['Fac'], wr.inputs['Fac'])
+        wv = n.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 55; wv.inputs['Distortion'].default_value = 9; wv.inputs['Detail'].default_value = 5; l.new(tc.outputs['Object'], wv.inputs['Vector'])
+        wr = n.new('ShaderNodeValToRGB'); wr.color_ramp.elements[0].color = (0.010, 0.004, 0.002, 1); wr.color_ramp.elements[1].color = (0.085, 0.034, 0.012, 1); l.new(wv.outputs['Fac'], wr.inputs['Fac'])
         br = n.new('ShaderNodeValToRGB'); br.color_ramp.elements[0].color = (0.16, 0.09, 0.03, 1); br.color_ramp.elements[0].position = 0.30; br.color_ramp.elements[1].color = (0.66, 0.46, 0.18, 1); br.color_ramp.elements[1].position = 0.72; l.new(nz.outputs['Fac'], br.inputs['Fac'])
         mix = n.new('ShaderNodeMix'); mix.data_type = 'RGBA'; l.new(gt.outputs[0], mix.inputs['Factor']); l.new(br.outputs['Color'], mix.inputs['A']); l.new(wr.outputs['Color'], mix.inputs['B'])
         l.new(mix.outputs['Result'], b.inputs['Base Color'])
         inv = n.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0; l.new(gt.outputs[0], inv.inputs[1]); l.new(inv.outputs[0], b.inputs['Metallic'])
         rr = n.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.52; rr.inputs['To Max'].default_value = 0.24; l.new(nz.outputs['Fac'], rr.inputs['Value']); l.new(rr.outputs['Result'], b.inputs['Roughness'])
-        bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.15; bp.inputs['Distance'].default_value = 0.0004; l.new(nz.outputs['Fac'], bp.inputs['Height']); l.new(bp.outputs['Normal'], b.inputs['Normal'])
+        # turned rings on the ferrule, scratches everywhere
+        fr = n.new('ShaderNodeMath'); fr.operation = 'SINE'; frm = n.new('ShaderNodeMath'); frm.operation = 'MULTIPLY'; frm.inputs[1].default_value = 1250.0; l.new(d.outputs[0], frm.inputs[0]); l.new(frm.outputs[0], fr.inputs[0])
+        fmask = n.new('ShaderNodeMath'); fmask.operation = 'GREATER_THAN'; fmask.inputs[1].default_value = R * 1.13 + 0.002; l.new(d.outputs[0], fmask.inputs[0])
+        fm2 = n.new('ShaderNodeMath'); fm2.operation = 'MULTIPLY'; l.new(fr.outputs[0], fm2.inputs[0]); l.new(inv.outputs[0], fm2.inputs[1]); fm3 = n.new('ShaderNodeMath'); fm3.operation = 'MULTIPLY'; l.new(fm2.outputs[0], fm3.inputs[0]); l.new(fmask.outputs[0], fm3.inputs[1])
+        scr = n.new('ShaderNodeTexNoise'); scr.inputs['Scale'].default_value = 900; mps = n.new('ShaderNodeMapping'); mps.inputs['Scale'].default_value = (1, 1, 0.02); l.new(tc.outputs['Object'], mps.inputs['Vector']); l.new(mps.outputs['Vector'], scr.inputs['Vector'])
+        hsum = n.new('ShaderNodeMath'); hsum.operation = 'ADD'; l.new(nz.outputs['Fac'], hsum.inputs[0]); l.new(scr.outputs['Fac'], hsum.inputs[1])
+        bp0 = n.new('ShaderNodeBump'); bp0.inputs['Strength'].default_value = 0.22; bp0.inputs['Distance'].default_value = 0.0004; l.new(hsum.outputs[0], bp0.inputs['Height'])
+        bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.9; bp.inputs['Distance'].default_value = 0.0006; l.new(fm3.outputs[0], bp.inputs['Height']); l.new(bp0.outputs['Normal'], bp.inputs['Normal']); l.new(bp.outputs['Normal'], b.inputs['Normal'])
         g = glass_mat('lens_glass')
         for i, ms in enumerate(o.material_slots): ms.material = g if i in lens_i else m
 
@@ -206,10 +249,12 @@ def apply(parts):
     def tex(fn, cs):
         t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(wd, fn)); t.image.colorspace_settings.name = cs; l.new(mp.outputs['Vector'], t.inputs['Vector']); return t
     td = tex('dark_wood_diff_4k.jpg', 'sRGB'); tr = tex('dark_wood_rough_4k.jpg', 'Non-Color'); tn = tex('dark_wood_nor_gl_4k.jpg', 'Non-Color')
-    hs = n.new('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = 0.24; hs.inputs['Saturation'].default_value = 0.85; hs.inputs['Hue'].default_value = 0.505
+    hs = n.new('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = 0.30; hs.inputs['Saturation'].default_value = 1.0; hs.inputs['Hue'].default_value = 0.505
     l.new(td.outputs['Color'], hs.inputs['Color']); l.new(hs.outputs['Color'], b.inputs['Base Color'])
-    mr = n.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.30; mr.inputs['To Max'].default_value = 0.62; l.new(tr.outputs['Color'], mr.inputs['Value']); l.new(mr.outputs['Result'], b.inputs['Roughness'])
+    mr = n.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.26; mr.inputs['To Max'].default_value = 0.55; l.new(tr.outputs['Color'], mr.inputs['Value']); l.new(mr.outputs['Result'], b.inputs['Roughness'])
     nm = n.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 0.9; l.new(tn.outputs['Color'], nm.inputs['Color']); l.new(nm.outputs['Normal'], b.inputs['Normal'])
+    gc = n.new('ShaderNodeGamma'); gc.inputs['Gamma'].default_value = 1.2; l.new(hs.outputs['Color'], gc.inputs['Color']); l.new(gc.outputs['Color'], b.inputs['Base Color'])
+    if 'Coat Weight' in b.inputs: b.inputs['Coat Weight'].default_value = 0.12; b.inputs['Coat Roughness'].default_value = 0.3
     desk.data.materials.append(dm); parts['desk'] = desk
     for o in parts['table']: o.hide_render = True
     for o in []:
@@ -221,18 +266,19 @@ def apply(parts):
             hs = n.new('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = 0.20; hs.inputs['Saturation'].default_value = 0.78
             l.new(src, hs.inputs['Color']); l.new(hs.outputs['Color'], b.inputs['Base Color'])
     magnifier(parts)
-    cream = paper_mat('paper', (0.60, 0.48, 0.24, 1), (0.34, 0.24, 0.10, 1))
+    cream = paper_mat('paper', (0.66, 0.57, 0.37, 1), (0.42, 0.33, 0.18, 1), 9.0, (0.145, 0.145))
     parts['paper'] = sheet('paper', (0.29, 0.29), (0, 0, T + 0.0004), math.radians(8), cream, 3)
-    parch = paper_mat('parchment', (0.42, 0.33, 0.20, 1), (0.22, 0.16, 0.08, 1), 14.0)
-    parts['parch'] = sheet('parchment', (0.24, 0.32), (0.385, -0.13, T + 0.0004), math.radians(-18), parch, 11, creases=False, curl=0.003)
+    parch = paper_mat('parchment', (0.46, 0.38, 0.24, 1), (0.25, 0.19, 0.10, 1), 14.0, (0.12, 0.16))
+    parts['parch'] = sheet('parchment', (0.24, 0.32), (0.385, -0.13, T + 0.0004), math.radians(-18), parch, 11, creases=False, curl=0.0015)
     parts['hair'] = [hair_lock(T)]
     # ribbon: band round the lock, two bow loops, two tails
-    silk, n, l, b = pbsdf('silk', (0.46, 0.35, 0.17, 1), 0.45)
+    silk, n, l, b = pbsdf('silk', (0.56, 0.46, 0.27, 1), 0.45)
     if 'Sheen Weight' in b.inputs: b.inputs['Sheen Weight'].default_value = 0.15
     add_noise_bump(n, l, b, 1400.0, 0.12)
-    b.inputs['Roughness'].default_value = 0.34
+    b.inputs['Roughness'].default_value = 0.30
     if 'Anisotropic' in b.inputs: b.inputs['Anisotropic'].default_value = 0.5
-    if 'Subsurface Weight' in b.inputs: b.inputs['Subsurface Weight'].default_value = 0.35; b.inputs['Subsurface Radius'].default_value = (0.002, 0.0015, 0.001)
+    if 'Subsurface Weight' in b.inputs: b.inputs['Subsurface Weight'].default_value = 0.12; b.inputs['Subsurface Radius'].default_value = (0.002, 0.0015, 0.001)
+    if 'Sheen Weight' in b.inputs: b.inputs['Sheen Weight'].default_value = 0.45
     kx, ky = -0.035, 0.0
     band = [(kx, ky + 0.0085 * math.cos(a), T + 0.0012 + 0.0045 * (1 + math.sin(a))) for a in [i * 2 * math.pi / 20 for i in range(21)]]
     rib = [strip('rib_band', band, (0.003, 0, 0), silk)]
@@ -245,14 +291,16 @@ def apply(parts):
             prev = row
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
         for p in me.polygons: p.use_smooth = True
-        o.modifiers.new('s', 'SOLIDIFY').thickness = 0.00028; sub = o.modifiers.new('sub', 'SUBSURF'); sub.levels = 2; sub.render_levels = 2; me.materials.append(silk); return o
-    for ang, L, tw in ((124, 0.031, 0.5), (222, 0.026, -0.4)):
+        o.modifiers.new('s', 'SOLIDIFY').thickness = 0.00012; sub = o.modifiers.new('sub', 'SUBSURF'); sub.levels = 3; sub.render_levels = 3
+        tx = bpy.data.textures.new(name + '_wr', 'CLOUDS'); tx.noise_scale = 0.006; dp = o.modifiers.new('wr', 'DISPLACE'); dp.texture = tx; dp.strength = 0.0011; dp.mid_level = 0.5; dp.texture_coords = 'GLOBAL'
+        me.materials.append(silk); return o
+    for ang, L, tw in ((128, 0.036, 0.9), (218, 0.031, -0.8)):
         d = Vector((math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0)); w0 = Vector((-d.y, d.x, 0)); cs = []; ws = []
         for i in range(25):
             a = 2 * math.pi * i / 24; along = L / 2 * (1 - math.cos(a)); r = math.sin(a / 2)
-            z = T + 0.0098 + 0.0050 * math.sin(a) * (0.5 + 0.5 * r) - 0.0030 * (along / L)
+            z = T + 0.0098 + 0.0062 * math.sin(a) * (0.5 + 0.5 * r) - 0.0052 * (along / L) ** 1.5
             w = (w0 + Vector((0, 0, tw * math.cos(a) * 0.5))).normalized()
-            cs.append((Vector((kx, ky, 0)) + d * along + Vector((0, 0, z)) + w0 * (0.0022 * math.sin(a)), w)); ws.append(0.0072 * (0.25 + 0.75 * r ** 0.7))
+            cs.append((Vector((kx, ky, 0)) + d * along + Vector((0, 0, z)) + w0 * (0.0022 * math.sin(a)), w)); ws.append(0.0062 * (0.22 + 0.78 * r ** 0.8))
         rib.append(ribbon3('rib_loop%d' % ang, cs, ws, 0.0009))
     for ang, L, bend in ((258, 0.066, 0.012), (300, 0.050, -0.009)):
         d = Vector((math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0)); w0 = Vector((-d.y, d.x, 0)); cs = []; ws = []
@@ -262,26 +310,26 @@ def apply(parts):
             w = (w0 + d * (0.55 if i == 18 else 0) + Vector((0, 0, 0.25 * math.sin(t * 6.5 + ang)))).normalized()
             cs.append((c, w)); ws.append(0.0040 * (0.6 + 0.4 * min(1, t * 4)))
         rib.append(ribbon3('rib_tail%d' % ang, cs, ws, 0.0005))
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1, location=(kx, ky - 0.0015, T + 0.0108)); kn = bpy.context.object; kn.scale = (0.0042, 0.0052, 0.0030); kn.rotation_euler = (0, 0, 0.5)
-    bpy.ops.object.shade_smooth(); kn.data.materials.append(silk); rib.append(kn)
+    wrap = [(Vector((kx + 0.0005 + 0.0034 * math.cos(a), ky - 0.001, T + 0.0102 + 0.0026 * math.sin(a))), Vector((0.15, 1, 0)).normalized()) for a in [i * 2 * math.pi / 16 for i in range(17)]]
+    rib.append(ribbon3('rib_knot', wrap, [0.0030] * 17, 0.0002))
     parts['ribbon'] = rib
     # vial with cork, lying on its side
-    g = glass_mat('vial_glass', rough=0.03)
+    g = glass_mat('vial_glass', rough=0.0, shadow=0.45)
     prof = [(0.0001, 0.0), (0.0125, 0.0), (0.014, 0.0015), (0.014, 0.05), (0.0125, 0.055), (0.0088, 0.058), (0.0088, 0.066), (0.0098, 0.0675), (0.0098, 0.07),
             (0.0078, 0.07), (0.0078, 0.058), (0.0125, 0.0535), (0.0128, 0.003), (0.0115, 0.0018), (0.0001, 0.0018)]
     rz = math.radians(22)
-    vloc = (-0.30, -0.075, T + 0.0212)
+    vloc = (-0.285, -0.10, T + 0.0212)
     vial = lathe('vial', prof, loc=vloc, rot=(0, math.radians(90), rz), mat=g); vial.scale = (1.5,) * 3
     corkm, n, l, b = pbsdf('cork', (0.25, 0.15, 0.07, 1), 0.9); add_noise_bump(n, l, b, 500.0, 0.6)
     ax = Vector((math.cos(rz), math.sin(rz), 0))
     cork = lathe('cork', [(0.0001, 0.060), (0.0077, 0.060), (0.0081, 0.076), (0.0001, 0.076)], seg=40, loc=vloc, rot=(0, math.radians(90), rz), mat=corkm, wobble=0.03); cork.scale = (1.5,) * 3
     parts['vial'] = [vial, cork]
     # wax seal on the parchment
-    wax, n, l, b = pbsdf('wax', (0.10, 0.008, 0.006, 1), 0.36)
+    wax, n, l, b = pbsdf('wax', (0.11, 0.008, 0.006, 1), 0.24)
     if 'Subsurface Weight' in b.inputs: b.inputs['Subsurface Weight'].default_value = 0.25; b.inputs['Subsurface Radius'].default_value = (0.004, 0.001, 0.001)
     add_noise_bump(n, l, b, 260.0, 0.25, rough_var=0.08, base_rough=0.33)
-    sp = [(0.0001, 0.0), (0.0235, 0.0), (0.0245, 0.0022), (0.022, 0.0052), (0.0175, 0.0058), (0.0165, 0.0040), (0.0125, 0.0036), (0.0118, 0.0046), (0.006, 0.0048), (0.0001, 0.0044)]
-    parts['seal'] = lathe('seal', [(r * 1.35, h * 1.2) for r, h in sp], seg=96, loc=(0.345, -0.125, T + 0.0045), mat=wax, wobble=0.09, seed=5)
+    sp = [(0.0001, 0.0), (0.0235, 0.0), (0.0248, 0.0022), (0.0225, 0.0056), (0.0180, 0.0064), (0.0168, 0.0036), (0.0150, 0.0034), (0.0143, 0.0046), (0.0128, 0.0046), (0.0122, 0.0034), (0.0085, 0.0033), (0.0078, 0.0048), (0.0040, 0.0050), (0.0034, 0.0036), (0.0001, 0.0036)]
+    parts['seal'] = lathe('seal', [(r * 1.35, h * 1.2) for r, h in sp], seg=96, loc=(0.35, -0.15, T + 0.0045), mat=wax, wobble=0.09, seed=5)
     # dust motes in the lamp light
     random.seed(21); dm = bpy.data.materials.new('dust'); n, l = nodes(dm); b = n['Principled BSDF']; b.inputs['Base Color'].default_value = (1, 0.9, 0.75, 1)
     if 'Emission Color' in b.inputs: b.inputs['Emission Color'].default_value = (1, 0.75, 0.45, 1); b.inputs['Emission Strength'].default_value = 0.6
@@ -303,15 +351,41 @@ def apply(parts):
     bpy.ops.object.light_add(type='POINT', location=(-0.37, 0.22, T + 0.30)); glow = bpy.context.object; glow.name = 'lamp_glow'; glow.data.energy = 5; glow.data.color = (1.0, 0.55, 0.25); glow.data.shadow_soft_size = 0.03
     fill = st.area_light((0.7, -0.8, T + 0.7), (0.05, 0, T), energy=0.7, size=1.2, color=(0.45, 0.6, 1.0)); 
     parts['lights'] = [key, glow, fill]
+    import scene_common as _sc
+    lroot = parts['lamp'][0]
+    while lroot.parent: lroot = lroot.parent
+    lroot.location = (0, 0, 0); bpy.context.view_layer.update(); _sc.place(lroot, parts['lamp'], (-0.275, 0.165), T, scale=0.46)
+    bm_, bn, bl, bb = pbsdf('lamp_brass', (0.6, 0.42, 0.16, 1), 0.35, 1.0)
+    btc = bn.new('ShaderNodeTexCoord'); bz = bn.new('ShaderNodeTexNoise'); bz.inputs['Scale'].default_value = 9; bz.inputs['Detail'].default_value = 10; bz.inputs['Roughness'].default_value = 0.7; bl.new(btc.outputs['Object'], bz.inputs['Vector'])
+    brr = bn.new('ShaderNodeValToRGB'); brr.color_ramp.elements[0].position = 0.32; brr.color_ramp.elements[0].color = (0.13, 0.075, 0.025, 1); brr.color_ramp.elements[1].position = 0.70; brr.color_ramp.elements[1].color = (0.70, 0.50, 0.20, 1)
+    bl.new(bz.outputs['Fac'], brr.inputs['Fac']); bl.new(brr.outputs['Color'], bb.inputs['Base Color'])
+    bmr = bn.new('ShaderNodeMapRange'); bmr.inputs['To Min'].default_value = 0.5; bmr.inputs['To Max'].default_value = 0.2; bl.new(bz.outputs['Fac'], bmr.inputs['Value']); bl.new(bmr.outputs['Result'], bb.inputs['Roughness'])
+    for o in parts['lamp']:
+        for ms in getattr(o, 'material_slots', []):
+            nm_ = ms.material.name.lower(); print('LAMPMAT', o.name, nm_)
+            if 'glass' not in nm_ and 'flame' not in nm_: ms.material = bm_
+    bpy.ops.object.light_add(type='POINT', location=(-0.275, 0.165, T + 0.215)); fl = bpy.context.object; fl.name = 'flame'; fl.data.energy = 8; fl.data.color = (1.0, 0.56, 0.24); fl.data.shadow_soft_size = 0.014
+    key.data.energy = 30; glow.location = (-0.22, 0.08, T + 0.16); glow.data.energy = 1.6; parts['lights'].append(fl)
+    # thin haze so the lamp light has air to sit in
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, T + 0.5)); hz = bpy.context.object; hz.name = 'haze'; hz.scale = (2.4, 2.4, 1.0)
+    hm = bpy.data.materials.new('haze'); hn, hl = nodes(hm)
+    for x in list(hn): hn.remove(x)
+    ho = hn.new('ShaderNodeOutputMaterial'); hv = hn.new('ShaderNodeVolumePrincipled'); hv.inputs['Density'].default_value = float(os.environ.get('HAZE', '0.035')); hv.inputs['Anisotropy'].default_value = 0.45; hv.inputs['Color'].default_value = (1, 0.93, 0.85, 1)
+    hl.new(hv.outputs['Volume'], ho.inputs['Volume']); hz.data.materials.append(hm); hz.visible_shadow = False; parts['haze'] = hz
+    for ob, prop in ((parts['cam'], (0.0, -0.455, T + 0.60)), (parts['tgt'], (0.0, -0.02, T + 0.004))):
+        st.key(ob, 'location', 120, prop)
     # camera: shallow depth of field on the lock
     cam = parts['cam']; f = bpy.data.objects.new('focus', None); sc.collection.objects.link(f); f.location = (0.02, 0.0, T + 0.006)
-    cam.data.dof.use_dof = True; cam.data.dof.focus_object = f; cam.data.dof.aperture_fstop = 3.2
+    cam.data.dof.use_dof = True; cam.data.dof.focus_object = f; cam.data.dof.aperture_fstop = 2.4
     return parts
 
 def render_settings(w, h, samples):
     st.engine('CYCLES', w, h, samples, 30)
     sc = bpy.context.scene; c = sc.cycles
-    c.device = 'CPU'; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.03; c.use_denoising = True
+    c.device = 'CPU'; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.015; c.use_denoising = True
+    try: c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'
+    except Exception as e: print('denoise opts', e)
+    c.volume_bounces = 0; c.volume_step_rate = 2.0
     c.max_bounces = 8; c.transmission_bounces = 10; c.transparent_max_bounces = 12; c.glossy_bounces = 4; c.diffuse_bounces = 3
     c.sample_clamp_indirect = 4.0; c.caustics_reflective = False; c.caustics_refractive = False
     sc.render.use_persistent_data = True
