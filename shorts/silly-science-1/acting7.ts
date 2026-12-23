@@ -145,7 +145,7 @@ export function jug(F: number, camD: V3 = CAMD): JugState {
       const atMouth: M3 = sub(mouth, sc(up, 0.19)) as M3;
       const C = lerp3(belly, atMouth, toMouth) as M3, th = mix(0.25, 0, toMouth);
       const u0 = tilt(th, POUR_DIR), U = norm(lerp3(u0, up, toMouth)) as M3;
-      return { C: lerp3(lerp3(pour, belly, ramp(F, 176, 192)) as M3, C, ramp(F, 190, 196)) as M3, up: F < 190 ? tilt(mix(1.6, 0.25, ramp(F, 176, 192)), POUR_DIR) : U, holder: "tamu", stream: 0 };
+      return { C: lerp3(lerp3(pour, belly, ramp(F, 176, 192)) as M3, C, ramp(F, 190, 196)) as M3, up: norm(lerp3(tilt(mix(1.6, 0.25, ramp(F, 176, 192)), POUR_DIR), U, ramp(F, 176, 204))) as M3, holder: "tamu", stream: 0 };   // O66 F3: the tilt switch blended over f176-204, fully on the mouth by f205 (was one step at f190, 14 deg)
     }
     if (F < 262) { const e = ramp(F, 246, 262); return { C: lerp3(belly, hipJug(F), e) as M3, up: norm(lerp3(tilt(0.25, POUR_DIR), [0, 1, 0], e)) as M3, holder: "tamu", stream: 0 }; }   // eased (C7 review 1)
     return { C: hipJug(F), up: [0, 1, 0], holder: "tamu", stream: 0 };
@@ -632,7 +632,11 @@ export function collar(F: number, camD: V3 = CAMD): { C: M3; up: M3 } | null {
   const d = donkeyPose7(F), hd = toM(donkeyHead(d, camD).head);
   const neck: M3 = [hd[0], hd[1] - 0.24, hd[2] + 0.18];
   if (F < S.B.hit) { const hp = haruPose(S.B.flew), sh = headM(hp, HARU.size), a: M3 = [sh[0], sh[1] - 0.45, sh[2]];
-    const t = (F - S.B.flew) / (S.B.hit - S.B.flew); return { C: S.arc(a, [hd[0], hd[1] + 0.22, hd[2]], t, 1.4), up: norm([Math.sin(t * 9), 1, Math.cos(t * 7)]) as M3 }; }
+    // O66 F1: it was off screen until the last frame (one-frame flash in the donkey close-up). Now it reaches an entry point inside the
+    // close-up's frame (up and to the side of the donkey's head) at f807 and is seen flying the last 8 frames down onto the head
+    const E: M3 = [hd[0] + 0.75, hd[1] + 0.85, hd[2] - 0.1], tgt: M3 = [hd[0], hd[1] + 0.22, hd[2]], mid = 807;
+    if (F < mid) { const t = (F - S.B.flew) / (mid - S.B.flew); return { C: S.arc(a, E, t, 1.2), up: norm([Math.sin(t * 6), 1, Math.cos(t * 5)]) as M3 }; }
+    const t = (F - mid) / (S.B.hit - mid); return { C: S.arc(E, tgt, t, 0.25), up: norm([0.35 * (1 - t), 1, 0.25 * (1 - t)]) as M3 }; }
   if (F < S.B.hit + 6) { const t = (F - S.B.hit) / 6; return { C: lerp3([hd[0], hd[1] + 0.22, hd[2]], neck, t) as M3, up: [0, 1, 0] }; }
   return { C: neck, up: [0.15, 1, 0] };
 }
@@ -641,7 +645,7 @@ export function flag(F: number, camD: V3 = CAMD): { base: M3; up: M3 } | null {
   if (S.inW2(F)) return null;
   const d = donkeyPose7(F), mz = toM(donkeyHead(d, camD).muzzle);
   const mAt = S.mound(S.B.top), top: M3 = [mAt.x, ROAD.rise + mAt.ry, 0];
-  if (F < 1062) return { base: [mz[0], mz[1] - 0.03, mz[2]], up: norm([0.4, 0.5, -0.3]) as M3 };
+  if (F < 1062) return { base: [mz[0] + 0.09, mz[1] - 0.05, mz[2]], up: norm([1, 0.3, -0.15]) as M3 };   // O67 F8: out of the mouth corner, sideways, clear of the face
   if (F < S.B.top) { const t = (F - 1062) / (S.B.top - 1062); return { base: S.arc([mz[0], mz[1], mz[2]], top, t, 0.8), up: norm([Math.sin(t * 6), 1, 0]) as M3 }; }
   const knock = 1409, mm = S.mound(F);
   if (F < knock) return { base: [top[0], ROAD.rise + mm.ry - 0.02, 0], up: [0, 1, 0] };

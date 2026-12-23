@@ -24,7 +24,7 @@ const mats = () => MATS ??= {
   pennant: new THREE.MeshStandardMaterial({ color: "#d8452c", roughness: 0.8, side: THREE.DoubleSide }),
   wetSand: new THREE.MeshStandardMaterial({ color: "#8a6a3e", roughness: 0.5 }), sand: sandMaterial(),
   soup: new THREE.MeshStandardMaterial({ color: "#7a5a34", roughness: 0.18, metalness: 0.05 }),
-  strip: new THREE.MeshStandardMaterial({ color: "#8a6a3e", roughness: 0.42, transparent: true, opacity: 0.55, depthWrite: false }),
+  strip: new THREE.MeshStandardMaterial({ color: "#8a6a3e", roughness: 0.42, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),   // O66 F6: no edge flicker against the sand at grazing angles
   sweat: new THREE.MeshStandardMaterial({ color: "#8fd3f0", roughness: 0.1, transparent: true, opacity: 0.9 }),
   puff: new THREE.MeshBasicMaterial({ color: "#f0d9ab", transparent: true, opacity: 0.5, depthWrite: false }),
 };
@@ -67,7 +67,7 @@ export function buildProps7(F: number, camD: V3): THREE.Group {
   JUG_MESH ??= overFace(buildJug()); orient(JUG_MESH, jugBase(J), J.up); g.add(JUG_MESH);
   // the kit's head ball and face layer stand ~0.45 m in front of the head centre: at the lips (row 4 lick) the jug is drawn on top of them
   // (nothing stands between it and the camera then; the hands holding it go under it, as hands behind a held jug do)
-  { const top = F >= 182 && F < 246; JUG_MESH.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).depthTest = !top; }); }
+  { const top = F >= 182 && F < 250;   /* O66 F2: drawn on top until the cut at f250 (it dropped behind his body at f246) */ JUG_MESH.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).depthTest = !top; }); }
   if (J.stream > 0) {
     const lip = jugLip(J), r = F > 1700 ? 0.03 : 0.036   /* C8 owner: the opening stream 3x thicker */, gy = ROAD.rise + 0.005;
     const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.6, Math.max(0.01, lip[1] - gy), 8), M.water); s.userData.own = true;
@@ -98,7 +98,7 @@ export function buildProps7(F: number, camD: V3): THREE.Group {
     } }
   // ---- the collar (after it flies) ----
   { const c = collar(F, camD); if (c) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 8, 24), M.gold); t.userData.own = true;
-    t.position.set(...c.C); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), v(c.up).normalize()); t.castShadow = true; g.add(t); } }
+    t.position.set(...c.C); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), v(c.up).normalize()); t.castShadow = false; g.add(t); } }   // O67 F7: no ring shadow on the sand apart from the ring
   // ---- the tiny flag ----
   { const f = flag(F, camD); if (f) { const fl = new THREE.Group(); own(fl);
     const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.32, 6), M.stick); st.position.y = 0.16; fl.add(st);

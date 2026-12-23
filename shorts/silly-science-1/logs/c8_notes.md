@@ -66,3 +66,15 @@ Known: the video renderer crashes here for lack of memory (Page crashed, even at
 - O63 mound: camera 1.55 m f960-1094 (clamp hiY in camera8.ts, CHECK-CAMHEIGHT skips f960-1094), keys (-2.55,1.55,-2.05)->(-2.50,1.55,-2.15); top roughness 1.6 -> 1.0 so the peaks sit lower. Result: red-cap eyes clear through f1090; his mouth touches the mound top from about f1080 (geometry: he stands behind the peak; 1.55 m is the waiver's limit). Mound about 21-34 % of the frame.
 - O64 glide: wide held f1384-1418 riding with the line on the -z road edge (statue in frame through "glided" f1391-1415), push-in f1418-1440 (TIGHT), one-eye wink moved to f1440-1452 (acting7.ts), joins the wave close via k1458. Stakes 29-75 px, jars pass (O44 PASS).
 - O65: S6 donkey pulled back, no push (head inside f800-833); S7d k1094 pulled back (ears inside f1094-1101); S7c tilts down from f1180 to tgt y 0.45 so the lying face sits at about y 60 % (band 67-75 %).
+
+## Round 4 (owner answers after C9, 2026-12-24) — what changed
+- F1 collar (acting7 collar): reaches an entry point inside the donkey close-up at f807 and is seen flying 8 frames onto the head (was off screen until one frame at f814).
+- F2 jug (props7): drawn on top of Tamu until the cut at f250 (it dropped behind his body at f246).
+- F3 jug (acting7 jug): the tilt switch at f190 blended over f176-204; worst turn 11.8 deg/frame (new CHECK-F3, limit 12). Lip still on the mouth f205-226 (existing checks pass).
+- F7 ring shadow (props7): the collar casts no shadow, so no ring-shaped shadow appears without the ring.
+- F8 flag (acting7 flag): sticks out of the corner of the donkey's mouth, sideways, clear of the face.
+- F4 wave-to-castle pan (camera8 S9): same path, slowed from 1530-1560 to 1516-1582; worst turn 4.8 deg/frame (was 9.8). Two other routes were tried and dropped: one turned over empty dune, one showed Tamu from behind / let the sledge jars outweigh every character (K1, O26 failed). Limit: the pan still crosses about 1 s of empty dune (f1530-1555).
+- F5 bowl-to-jug swing (camera8 S12): spread from 1895-1912 to 1882-1922; worst turn 2.4 deg/frame (was 4.5), camera move at most 16 cm/frame (was 28). The donkey stays about 2.2 m from the lens.
+- F6 road strip (props7 strip material): polygon offset, so its edge no longer flickers against the sand. The camera move into the line was tried slower and higher, and put back: it held walkers' heads cut by the frame edge for 30 frames (O27).
+- O68 Haru (camera8 S5): slow push-in on his measured head f610-738, then tighter (74 deg lens) from f752 as the flex starts; head whole, the raised fist in frame.
+- Checks: logs/c9_checks_r4.txt RESULT PASS. Approved stills identical: logs/c9r4_set_identity.txt. Stills: stills/c9r4_fixes_sheet.png, stills/c9r4_wave_pan_strip.png, stills/c9r4/.

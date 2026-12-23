@@ -81,6 +81,12 @@ const dTgt = Math.hypot(a.target[0] - b.target[0], a.target[1] - b.target[1], a.
 rline("CHECK-LOOP (O6)", dPos <= 0.6 && dTgt <= 0.25 && Math.abs(a.fov - b.fov) < 0.01,
   `frame 0 vs ${FRAMES - 1}: camera moved ${dPos.toFixed(2)} m (<= 0.60), target ${dTgt.toFixed(2)} m (<= 0.25), fov delta ${Math.abs(a.fov - b.fov).toFixed(2)}`);
 
+// O66 F3: the jug turns at most 12 deg per frame while Tamu drinks (f176-262), seen from the film camera
+{ let worst = 0, at = 0; for (let F = 176; F < 262; F++) { const cd = (f: number) => toD(filmCam(f).pos as [number, number, number]) as [number, number, number];
+    const a = jug(F, cd(F)).up, b = jug(F + 1, cd(F + 1)).up, deg = Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180 / Math.PI;
+    if (deg > worst) { worst = deg; at = F; } }
+  rline("CHECK-F3 jug turn (O66)", worst <= 12, `worst ${worst.toFixed(1)} deg/frame at f${at} (<= 12)`); }
+
 // look_and_light 3: camera height 0.6-0.75 x character height
 let hLo = Infinity, hHi = -Infinity;
 for (let F = 0; F < FRAMES; F++) { if (F >= 960 && F < 1094) continue; const y = filmCam(F).pos[1]; hLo = Math.min(hLo, y); hHi = Math.max(hHi, y); }   // O63: f960-1094 waived by the owner
