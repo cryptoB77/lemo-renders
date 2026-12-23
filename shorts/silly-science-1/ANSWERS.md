@@ -4,10 +4,10 @@ Q1: A. Raise this film's cut limit from 17 to 18. Hold the wave close-up through
 
 Q2: A. All three: the collar slides down the side of the head onto the neck over 3-4 frames; draw the water stream in f2022-2029 so the loop has no pop; make the flag lighter and brighter.
 
-## Q3 (added by the owner): the sand wave itself
+## Q3 (proposed by the web chat, approved by the owner): the sand wave itself
 In the wave close-up (about f1460-1537) the wave in front of the sledge reads as smooth cream cushions or plates, not sand. This is the shot that explains the science. Give it the same grainy sand material as the mound, with a ridged, piled-up shape (heaped against the front of the runners). This is a set-art change and it is approved. Include a still of it for the reviewer.
 
-## Q4 (added by the owner): Haru in the statue shot, f262-378
+## Q4 (proposed by the web chat, approved by the owner): Haru in the statue shot, f262-378
 Small sideways camera nudge so Haru is not hidden behind Tamu and his list check is seen. Camera only.
 
 ## Already yours (agreed)
