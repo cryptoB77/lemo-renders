@@ -12,7 +12,7 @@ const res: [number, string][] = [];
 for (const dx of st) for (const dz of st) for (const px of ps) for (const pz of ps) {
   ks.forEach((i) => { const k = sh.keys[i]; k.tgt = [orig[i].tgt[0] + dx, orig[i].tgt[1], orig[i].tgt[2] + dz] as any; k.pos = [orig[i].pos[0] + px, orig[i].pos[1], orig[i].pos[2] + pz] as any; });
   let sc = 0; const why: Record<string, number> = {};
-  for (let F = A; F < B; F += 3) { const r = rules(F); const add = (k: string, w: number) => { sc += w; why[k] = (why[k] ?? 0) + 1; };
+  for (let F = A; F < B; F += Number(process.env.FSTEP ?? 3)) { const r = rules(F); const add = (k: string, w: number) => { sc += w; why[k] = (why[k] ?? 0) + 1; };
     r.cut.forEach((c: string) => add("cut:" + c, 10)); r.lcBad.forEach((c: string) => add("lc:" + c.split(" ")[0], 10)); r.bigProp.forEach((c: string) => add("big:" + c, 5)); r.band.forEach((c: string) => add("band:" + c, 4)); r.backs.forEach((c: string) => add("back:" + c, 15));
     for (const m of must) if (!r.v.seen.find((s) => s.id === m) || r.hidden.includes(m)) add("miss:" + m, 20); if (r.near < 0.8) add("near", 20); }
   if (process.env.HAND) { const H = JSON.parse(process.env.HAND), a = ACTORS7.find((x) => x.id === H.id)!; let worst = 99;
