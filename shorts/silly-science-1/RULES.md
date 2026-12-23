@@ -70,6 +70,10 @@ Each rule that can be measured becomes a PASS/FAIL check. "Where" says which che
 | C7-13 | (C7 round 2, repeated fault: a prop at the lips hidden by the face) The kit draws the head ball and face layer about 0.45 m in front of the head centre: any prop meant to touch a mouth is placed on the DRAWN mouth (drawnMouth, the face slide included) and drawn on top of the head for that window | yes (CHECK-R2-3, CHECK-R2-5) | C7, C8 |
 | C7-14 | (C7 round 2, repeated fault: a raised hand hidden behind the head card, Haru rows 11/13 and crew3 row 26) A raised hand is placed beside the head as the camera sees it (>= 1.35 head radii from the head centre on screen), never straight above it | yes (CHECK-R2-2, CHECK-R2-4) | C7, C8 |
 | C7-15 | (C7 round 2) The pop easing triggers on legs only for real pops (> 30 cm a frame): a walk cycle is never averaged (it made the feet skate) | yes (CHECK-R2-6, CHECK-C7 pops) | C7 |
+| C8-1 | (C8) O27 is measured on the head box: an exit or entry during a camera move or a walk-past may last 12 f (Tamu, Haru, Bek) or 20 f (crew, donkey); the 74 deg shots are the deliberate close-ups | CHECK-O27 | c8audit.ts, c8checks.ts |
+| C8-2 | (C8, repeated fault: a check measured an undrawn body) Every C8 measure uses the DRAWN body: fall rotation about the pivot, the statue where the glide carried it, occlusion for every character | CHECK-O41, O26, K1 | c8audit.ts |
+| C8-3 | (C8) W2 re-placed cast is measured (heads jumping > 15 cm a frame): Tamu, Haru, Bek; standing crew may show at the edge of the soup insert | CHECK-O42 | c8checks.ts |
+| C8-4 | (C8, repeated fault: the spoken noun out of frame) The beat's noun is in frame on its words: statue in S9 rows 22-23, the wave in S9 row 24, the soup in S11 | stills (C9 stills-first review, O36) | logs/c8_notes.md |
 
 ## CHECK LEDGER (rule -> check -> status)
 | Check | Rule(s) | Added | Status now |

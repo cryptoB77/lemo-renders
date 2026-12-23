@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import type { Shot } from "./layout";
 import { solvePose } from "../../kit/character/skeleton";
-import { ACTORS7, CROWD7, drawnM, toD, donkeyPose7 } from "./acting7";
+import { ACTORS7, CROWD7, drawnM, toD, toM, donkeyPose7 } from "./acting7";
 import { donkeyHead } from "./donkey";
 import { storyF, W1, W2, nose } from "./story";
 import { filmCam, SHOTS, shotAt } from "./camera8";
@@ -48,10 +48,16 @@ export const PROPS: Prop[] = [
 ];
 
 /** every joint of an actor as DRAWN (metres), its head radius, for camera position camD (D units) */
-export function drawn(a: typeof ACTORS7[0], Fs: number, camD: M3) {
+export function drawn(a: typeof ACTORS7[0], Fs: number, camD0: M3) {
+  // C8: a falling / lying hauler is drawn rotated about its fall pivot (Desert.tsx): the camera is seen from the rotated frame and the
+  //   joints are turned back by the same angle, so the boxes, faces and the O41 'lying' test see the drawn body, not the upright pose
+  const fl = a.fall?.(Fs); let q: THREE.Quaternion | null = null, Pm: THREE.Vector3 | null = null, camD = camD0;
+  if (fl && fl.ang > 0.001) { const Dv = new THREE.Vector3(fl.dir[0], 0, fl.dir[1]), nAx = new THREE.Vector3(Dv.z, 0, -Dv.x).normalize(); q = new THREE.Quaternion().setFromAxisAngle(nAx, fl.ang);
+    const P = new THREE.Vector3(...fl.pivot), cl = new THREE.Vector3(...camD0).sub(P).applyQuaternion(q.clone().invert()).add(P); camD = [cl.x, cl.y, cl.z]; const pm = toM([P.x, P.y, P.z]); Pm = new THREE.Vector3(...pm); }
   const p = a.pose(Fs, camD), tc = new THREE.Vector3(camD[0] - p.hips[0], 0, camD[2] - p.hips[2]).normalize(), jt: any = solvePose(p, tc);
   const facing = jt.front ? jt.front.x * tc.x + jt.front.z * tc.z : 1;   // K1: > 0.05 = the face is turned to the camera
-  const o: Record<string, M3> = {}; for (const n of NAMES) { const v = (jt as any)[n] as THREE.Vector3; o[n] = drawnM(p, a.k, [v.x, v.y, v.z]); }
+  const o: Record<string, M3> = {}; for (const n of NAMES) { const v = (jt as any)[n] as THREE.Vector3; o[n] = drawnM(p, a.k, [v.x, v.y, v.z]);
+    if (q && Pm) { const w = new THREE.Vector3(...o[n]).sub(Pm).applyQuaternion(q).add(Pm); o[n] = [w.x, w.y, w.z]; } }
   const r = Math.hypot(o.head[0] - o.chin[0], o.head[1] - o.chin[1], o.head[2] - o.chin[2]);
   return { o, r, facing };
 }
@@ -81,8 +87,16 @@ export function frameView(F: number, over?: Shot, FsOver?: number) {
 export function rules(F: number, over?: Shot, close?: boolean) {
   const v = frameView(F, over), sh0 = shotAt(v.Fs), fovNow = (over ?? filmCam(F)).fov, sh = close === undefined ? { ...sh0, close: fovNow <= 80 } : { ...sh0, close };   // the deliberate close-ups are the 74 deg shots (set_spec 4)
   const named = v.seen.filter((s) => NAMED.includes(s.id));
+  // occlusion: a head behind the statue block or behind a nearer character's body (screen boxes, nearer first); C8: for every character
+  const stX = STATUE.at[0] + (nose(v.Fs) - nose(0));   // C8: the statue block where the glide has carried it (it moves with the sledge)
+  const stBox = boxOf(v.c, boxPts(stX, STATUE.at[1], 1.1, 0.7, 0.4, 5.1)), stD = Math.hypot(stX - v.cp[0], STATUE.at[1] - v.cp[2]) - 0.8;
+  const inB = (b: Box, x: number, y: number) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1;
+  const occluded = v.seen.filter((s) => { const hx = (s.head.x0 + s.head.x1) / 2, hy = (s.head.y0 + s.head.y1) / 2;
+    if (stBox.front && stD < s.dist && inB(stBox, hx, hy)) return true;
+    return v.seen.some((o) => o.id !== s.id && o.dist < s.dist - 0.3 && o.box.front && inB({ ...o.box, x0: o.box.x0 + 0.15 * (o.box.x1 - o.box.x0), x1: o.box.x1 - 0.15 * (o.box.x1 - o.box.x0) }, hx, hy)); }).map((s) => s.id);
+  const hidden = named.filter((s) => occluded.includes(s.id)).map((s) => s.id);
   const biggestHead = Math.max(0, ...named.filter((s) => s.box.front).map((s) => areaPx(s.head)));
-  const tallest = Math.max(0, ...v.seen.filter((s) => s.box.front).map((s) => areaPx(s.box)));
+  const tallest = Math.max(0, ...v.seen.filter((s) => s.box.front && !occluded.includes(s.id)).map((s) => areaPx(s.box)));   // C8: a character hidden behind the statue or a nearer body does not count as in frame
   const LC = { x0: 0.25, x1: 0.75, y0: 0.6, y1: 1.0 };
   const lcBad = v.props.filter((p) => { const q = clip(p.box); return q.x1 > LC.x0 && q.x0 < LC.x1 && q.y1 > LC.y0 && areaPx(p.box) > biggestHead; }).map((p) => `${p.id} ${(areaPx(p.box) / 1000).toFixed(0)}k>${(biggestHead / 1000).toFixed(0)}k`);
   const bigProp = tallest > 0 ? v.props.filter((p) => areaPx(p.box) > tallest).map((p) => p.id) : [];   // O26 applies when a character is in frame
@@ -96,12 +110,6 @@ export function rules(F: number, over?: Shot, close?: boolean) {
   const near = Math.min(9, ...v.seen.map((s) => s.dist));
   // subtitle band (camera_and_cuts 1): no eyes or mouth of a named, readable character inside 67-75 % of the height
   const band = named.filter((s) => s.box.front && s.hPx >= 0.2 * 1920 && (s.head.y0 + s.head.y1) / 2 > 0.62 && (s.head.y0 + s.head.y1) / 2 < 0.78).map((s) => s.id);
-  // occlusion: a named head behind the statue block or behind a nearer character's body (screen boxes, nearer first)
-  const stBox = boxOf(v.c, boxPts(STATUE.at[0], STATUE.at[1], 1.1, 0.7, 0.4, 5.1)), stD = Math.hypot(STATUE.at[0] - v.cp[0], STATUE.at[1] - v.cp[2]) - 0.8;
-  const inB = (b: Box, x: number, y: number) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1;
-  const hidden = named.filter((s) => { const hx = (s.head.x0 + s.head.x1) / 2, hy = (s.head.y0 + s.head.y1) / 2;
-    if (stBox.front && stD < s.dist && inB(stBox, hx, hy)) return true;
-    return v.seen.some((o) => o.id !== s.id && o.dist < s.dist - 0.3 && o.box.front && inB({ ...o.box, x0: o.box.x0 + 0.15 * (o.box.x1 - o.box.x0), x1: o.box.x1 - 0.15 * (o.box.x1 - o.box.x0) }, hx, hy)); }).map((s) => s.id);
   // K1: Tamu, Haru and Bek, in frame and not hidden, never seen from behind
   const backs = named.filter((s) => ["tamu", "haru", "bek"].includes(s.id) && (s.facing ?? 1) < 0.05 && !hidden.includes(s.id) && s.head.x1 > 0.05 && s.head.x0 < 0.95 && s.dist < 10).map((s) => s.id);
   return { v, sh, lcBad, bigProp, cut, bodyCut, behind, near, band, named, hidden, backs };

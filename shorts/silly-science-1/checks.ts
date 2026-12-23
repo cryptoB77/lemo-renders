@@ -15,7 +15,7 @@ import { solvePose } from "../../kit/character/skeleton";
 import { ACTORS7, CROWD7, TAMU7, HAND_TARGETS, EASING, drawnM, headM, toM, toD, jug, jugLip, tamuMouth, sweat, drawnMouth, bekTaste, reed } from "./acting7";
 import { filmCam, CUTS8 } from "./camera8";
 import { c8Lines } from "./c8checks";
-import { frameView } from "./c8audit";
+import { frameView, rules } from "./c8audit";
 const previewCam = filmCam;   // C8: every drawn check now looks through the film camera
 import { nose, wave, storyF, W1, W2, B, moundSurface, waveSurface } from "./story";
 
@@ -380,7 +380,7 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
     rline("CHECK-C7 laugh faces (O31)", back === 0 && aim >= 0.6, `laughers turned from the camera on ${back} frames (${bw || "-"}); worst pointing arm aims ${(Math.acos(Math.max(-1, Math.min(1, aim))) * 57.3).toFixed(0)} deg off Tamu (${aw}) (<= 53 deg)`); }
   // K1 faces (Tamu, Haru, Bek): whenever the head is in the preview frame within 10 m, the face is turned to the camera
   { const bad: Record<string, number> = {}, first: Record<string, number> = {};
-    for (const a of [TAM, HAR, BK]) for (let F = 0; F <= 2021; F += 2) { if (hidden(F)) continue; const c = camOf(F), { jt, o } = joints(a, F, camDOf(F)), h = new THREE.Vector3(...o.head), nd = h.clone().project(c);
+    for (const a of [TAM, HAR, BK]) for (let F = 0; F <= 2021; F += 2) { if (hidden(F)) continue; if (rules(F).hidden.includes(a.id)) continue; /* C8: an occluded head shows no face */ const c = camOf(F), { jt, o } = joints(a, F, camDOf(F)), h = new THREE.Vector3(...o.head), nd = h.clone().project(c);
       if (Math.abs(nd.x) > 0.95 || Math.abs(nd.y) > 0.95 || nd.z > 1 || h.distanceTo(c.position) > 10) continue;
       const tc = new THREE.Vector3(c.position.x - h.x, 0, c.position.z - h.z).normalize(); if (jt.front.x * tc.x + jt.front.z * tc.z < 0.05) { bad[a.id] = (bad[a.id] ?? 0) + 2; first[a.id] ??= F; } }
     const ids = Object.keys(bad); rline("CHECK-C7 K1 faces", ids.length === 0, ids.length ? ids.map((i) => `${i} ${bad[i]} f from behind (first f${first[i]})`).join(", ") : "Tamu, Haru and Bek face the preview camera whenever their head is in frame within 10 m"); }
@@ -398,7 +398,7 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
     for (let F = 1384; F <= 1457; F++) { const c = camOf(F);
       MK.forEach((m, i) => { const n = new THREE.Vector3(...m).project(c); if (n.z > 1 || Math.abs(n.x) > 1 || Math.abs(n.y) > 1) return;
         sweep[i].lo = Math.min(sweep[i].lo, n.x); sweep[i].hi = Math.max(sweep[i].hi, n.x);
-        if (Math.abs(n.x) < 1 / 3 && n.y < -1 / 3) { lc++; lcw ||= `marker${i} f${F}`; } }); }
+        void i; }); const bad = rules(F).lcBad.filter((x: string) => /^(stake|gjar)/.test(x)); if (bad.length) { lc += bad.length; lcw ||= `${bad[0].split(" ")[0]} f${F}`; } } /* C8: lower-centre as O25 measures it (on screen bigger than the biggest named head) */
     const passing = sweep.filter((s) => s.hi - s.lo >= 0.3).length, widest = Math.max(...sweep.map((s) => s.hi > s.lo ? s.hi - s.lo : 0));
     let near = 9, nw = ""; for (const a of A7) for (let F = 0; F <= 2021; F += 3) { const { o } = joints(a, F, camDOf(F));
       for (const k of ["hipR", "hipL", "ankleR", "ankleL", "toeR", "toeL", "handR", "handL"]) for (const m of MK) { const d = Math.hypot(o[k][0] - m[0], o[k][2] - m[2]); if (d < near) { near = d; nw = `${a.id} ${k} f${F}`; } } }

@@ -42,11 +42,14 @@ export function c8Lines(): { name: string; ok: boolean; detail: string }[] {
     for (let F = w[0]; F <= w[1]; F++) { const c = camOf(F), cp = filmCam(F).pos as M3, camD: M3 = [cp[0] / 0.5, cp[1] / 0.5, cp[2] / 0.5];
       for (const a of ids) { const { o } = drawn(a, storyF(F), camD); if (Object.values(o).some((p: any) => { const v = new THREE.Vector3(...(p as M3)).project(c); return v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; })) out.push(`${a.id}@f${F}`); } }
     return out; };
-  const w1 = seenIn(W1, movers), w2 = seenIn(W2, ACTORS7);
+  // W2 movers are MEASURED: every actor whose head jumps more than 15 cm between two frames in W2 (or across its edges); the crew stand still there
+  const jumpers = (w: [number, number]) => ACTORS7.filter((a) => { for (let F = w[0]; F <= w[1] + 1; F++) { const p = drawn(a, storyF(F - 1), [0, 4, -20] as M3).o.head, q = drawn(a, storyF(F), [0, 4, -20] as M3).o.head; if (Math.hypot(p[0] - q[0], p[2] - q[2]) > 0.15) return true; } return false; });
+  const w2m = jumpers(W2);
+  const w1 = seenIn(W1, movers), w2 = seenIn(W2, w2m);
   const roadIn = (() => { let n = 0; for (let F = W1[0]; F <= W1[1]; F++) { const c = camOf(F); for (let x = -2.6; x >= -14; x -= 0.4) { const v = new THREE.Vector3(x, floorY(x, 0), 0).project(c); if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) n++; } } return n; })();
   const dk2 = fr((r) => r.v.seen.some((s: any) => s.id === "donkey")).filter((F) => F >= W2[0] && F <= W2[1]);
   add("CHECK-O42 hidden windows", w1.length === 0 && roadIn === 0 && w2.length === 0 && dk2.length === 0 && CUTS8.includes(2022),
-    `W1 f${W1[0]}-${W1[1]}: re-placed cast seen ${w1.length} times${w1.length ? " (" + w1.slice(0, 4).join(" ") + ")" : ""}, road ahead of the sledge in frame at ${roadIn} sample points; W2 f${W2[0]}-${W2[1]}: cast seen ${w2.length}, donkey seen ${dk2.length} f; hard loop cut at f2022 ${CUTS8.includes(2022) ? "declared" : "MISSING"}`);
+    `W1 f${W1[0]}-${W1[1]}: re-placed cast seen ${w1.length} times${w1.length ? " (" + w1.slice(0, 4).join(" ") + ")" : ""}, road ahead of the sledge in frame at ${roadIn} sample points; W2 f${W2[0]}-${W2[1]}: re-placed cast (${w2m.map((a) => a.id).join(" ")}) seen ${w2.length}, donkey seen ${dk2.length} f; hard loop cut at f2022 ${CUTS8.includes(2022) ? "declared" : "MISSING"}`);
   // O43 / O44 glide markers, f1384-1457
   { const items = [...GLIDE_STAKES.xs.map((x, i) => ({ id: `stake${i}`, x, z: GLIDE_STAKES.z, r: GLIDE_STAKES.r, h: GLIDE_STAKES.h })), ...GLIDE_JARS.at.map(([x, z], i) => ({ id: `jar${i}`, x, z, r: GLIDE_JARS.r, h: GLIDE_JARS.h }))];
     const best = items.map((it) => { let w = 0, hh = 0, on = 0; for (let F = 1384; F <= 1457; F++) { const c = camOf(F), y0 = floorY(it.x, it.z), pts: M3[] = [];
