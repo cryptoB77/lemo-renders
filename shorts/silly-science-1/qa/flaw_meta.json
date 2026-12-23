@@ -56,5 +56,43 @@
   }
  ],
  "xfade": [],
- "planned": []
+ "planned": [
+  [
+   868,
+   876
+  ],
+  [
+   1136,
+   1146
+  ],
+  [
+   1186,
+   1197
+  ],
+  [
+   812,
+   818
+  ],
+  [
+   762,
+   800
+  ],
+  [
+   1712,
+   1745
+  ],
+  [
+   1450,
+   1458
+  ]
+ ],
+ "planned_why": {
+  "868-876": "row 15 faces change to strain (intended)",
+  "1136-1146": "row 18 rope snap and crew stagger (intended)",
+  "1186-1197": "row 19 the fall (intended)",
+  "812-818": "row 14b collar lands, donkey jolt (intended)",
+  "762-800": "row 14 Haru's flex shake and his face change at 'flew' (intended, C7)",
+  "1712-1745": "row 26 walking legs large in the low line shot (walk cycle, intended)",
+  "1450-1458": "row 23 walking line after the wink (walk cycle)"
+ }
 }
