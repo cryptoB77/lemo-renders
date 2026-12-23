@@ -64,9 +64,9 @@ export const SHOTS: ShotDef[] = [
       k(960, [-8.15, 1.15, -4.95], [-5.1, 1.0, 0.3], TIGHT)],
     pushes: [] },
   { id: "S7b mound close", rows: "16-17", a: 960, b: 1094, close: true, keys: [
-      k(960, [-2.50, 1.1, -2.40], [-3.2, 0.85, 1.4], TIGHT),   // the nose, the growing mound and the flag landing on top ("top" f1076)
-      k(1094, [-2.62, 1.1, -2.22], [-3.35, 0.85, 1.4], TIGHT)],
-    pushes: [[1076, 0.10]] },
+      k(960, [-2.50, 1.1, -2.40], [-3.2, 1.00, 1.4], TIGHT),   // the nose, the growing mound and the flag landing on top ("top" f1076)
+      k(1094, [-2.40, 1.1, -2.60], [-3.35, 1.12, 1.4], TIGHT)],   // C8 owner O58: drifts back and up as the mound grows, so it stays <= ~1/3 of the frame and the faces stay big
+    pushes: [] },
   // C8 R1 owner "17th cut (Recommended)": the donkey (new mark, open -z side) sits whole on "enough" f1108, a clean angle with no dressing
   { id: "S7d donkey sit", rows: "18", a: 1094, b: 1126, keys: [
       k(1094, [-4.70, 1.1, -6.10], [-6.0, 0.9, -4.4], TIGHT),

@@ -174,6 +174,13 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, dressing
     story7: (Fs: number) => {
       haul.position.x = STATUE.at[0] + S7.haulX(Fs);
       const md = S7.mound(Fs); mound.visible = md.visible; mound.scale.set(md.rx, Math.max(0.02, md.ry), md.rz); mound.position.set(md.x, ROAD.rise, md.z);
+      if (!(wet.userData as any).soft) {   // C8 owner O55 "dark, soft-edged wet patch present from f0": film only (the set and C6 stills keep theirs)
+        const cv = document.createElement("canvas"); cv.width = cv.height = 128; const cx = cv.getContext("2d")!;
+        const g = cx.createRadialGradient(64, 64, 8, 64, 64, 63); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.55, "rgba(255,255,255,0.92)"); g.addColorStop(1, "rgba(255,255,255,0)");
+        cx.fillStyle = g; cx.fillRect(0, 0, 128, 128); const am = new THREE.CanvasTexture(cv);
+        wet.material = new THREE.MeshStandardMaterial({ color: "#5a3f22", roughness: 1, metalness: 0, transparent: true, opacity: 0, alphaMap: am, depthWrite: false });
+        (wet.userData as any).soft = true;
+      }
       const wp = S7.wetPatch(Fs); (wet.material as THREE.MeshStandardMaterial).opacity = wp.opacity; wet.scale.set(wp.scale, wp.scale, 1); wet.visible = wp.opacity > 0.005;
       ropeGeo.children.forEach((c, i) => { c.visible = i === 2 && !S7.inW1(Fs); });   // the C6 thick ropes: drawn per frame by props7; the thin one lies in the set until W1
       ropes.visible = !S7.roadCleared(Fs); if (berm2Ref) berm2Ref.visible = !S7.roadCleared(Fs);

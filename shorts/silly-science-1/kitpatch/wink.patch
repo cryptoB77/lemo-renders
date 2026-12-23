@@ -1,0 +1,21 @@
+--- a/kit/character/paint.ts	2026-12-23 18:22:51.196632915 +0000
++++ b/kit/character/paint.ts	2026-12-23 18:22:51.209119882 +0000
+@@ -241,7 +241,7 @@
+       x.save(); x.translate(0, -0.118 - face.brows.height); x.rotate(side * face.brows.ang);
+       penStroke(x, -0.085, 0.004, 0, -0.014, 0.085, 0.004, 0.027); x.restore();
+     }
+-    const kind = m === "slash" ? "slash" : blink > 0.92 ? "line" : face.eyes;
++    const kind = m === "slash" ? "slash" : blink > 0.92 ? "line" : face.wink === side ? "arc" : face.eyes;   // silly-science-1 kitpatch: one-eye wink
+     if (kind === "slash") {
+       // closed eye of the slash: lid curved downwards and the long scar, thin and slightly tilted, pushed outwards (a line + a line read as a cross)
+       penStroke(x, -0.092, -0.012, 0, 0.034, 0.092, -0.004, 0.03);
+--- a/kit/character/skeleton.ts	2026-12-23 18:22:51.198007549 +0000
++++ b/kit/character/skeleton.ts	2026-12-23 18:22:51.209453507 +0000
+@@ -31,6 +31,7 @@
+   // eye of the "slashV" mark: open 0-1, red glow 0-1, scale = size
+   cigar?: { t: number; side?: 1 | -1; ang?: number; smoke?: number; ember?: number; nose?: number; kind?: "cigar" | "cigarette"; unlit?: boolean };   // ember 0-1 = glows (a puff); nose 0-1 = smoke out of the nose
+   // cigar in the corner of the mouth: t = frame (moves the smoke), ang = pitch (rad), smoke = 0-1
++  wink?: 1 | -1;      // silly-science-1 kitpatch: this side's eye drawn shut (happy arc), the other eye stays as `eyes`
+   look?: [number, number];                                    // "big" eyes: pupil offset (−1..1)
+ }
+ 

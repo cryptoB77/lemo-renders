@@ -233,7 +233,7 @@ const tamuFace = (F: number): Face => {
   if (F >= 207 && F < 217) f = { ...f, mouth: "talk", talk: TONGUE, blink: 0 };         // row 4: the tongue face, a 10 f hold
   if (F >= 380 && F < 448) f = DEAD(f);                                                  // row 6: deadpan in the middle
   if (F >= 1190 && F < 1290) f = DEAD(f);                                                // row 20: deadpan at the fall
-  if (F >= 1405 && F < 1415) f = { ...f, eyes: "arc", mouth: "smile", blink: 0 };       // row 23: the wink (the kit has no one-eye wink: happy-shut, C7 note)
+  if (F >= 1398 && F < 1411) f = { ...f, wink: 1, mouth: "smile", blink: 0 };       // row 23: the wink. C8 owner O56 "one-eye wink for Tamu only, f1398-1410" (kitpatch/wink.patch)
   if (F >= 1790 && F < 1812) f = GASP(f);                                                // row 27: too much
   return f;
 }

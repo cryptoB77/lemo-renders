@@ -53,8 +53,9 @@ export const travelled = (F: number) => -haulX(F);
 // ---------- the ground the haul crosses ----------
 /** the original wet patch: Tamu pours (f8-44), the sand drinks it "instantly" (shrinks to nothing in 4 f, f166-170) */
 export const wetPatch = (F: number) => {
-  const op = clamp((F - 8) / 36) * 0.72, s = 1 - ramp(F, B.instantly, B.instantly + 4);
-  return { opacity: op * s, scale: Math.max(0.001, s), at: WET.at };
+  // C8 owner O55: present from f0 (the stream lands at f0), dark and soft, grows under the stream to full size by f44; the loop frames (story f0-7) match
+  const g = 0.35 + 0.65 * clamp(F / 44), op = 0.62 + 0.3 * clamp(F / 44), s = 1 - ramp(F, B.instantly, B.instantly + 4);
+  return { opacity: op * s, scale: Math.max(0.001, g * s), at: WET.at };
 };
 /** the WET STRIPS made off camera in W1 (row 23 "over the wet strip"): wet - dry gap (row 24 the wave) - wet again (row 25) */
 export const STRIPS: { x: [number, number]; z: number }[] = [{ x: [-7.4, -3.2], z: 1.1 }, { x: [-5.8 - 18.6, -13.3], z: 1.1 }];
