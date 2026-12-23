@@ -1,3 +1,5 @@
+> **RESUMED 2026-12-23 by the owner ("resume").** Fault 7 built (O39); Q2-Q4 answered (O40-O45); C7 reviewer round 2 (LAST) = PASS WITH CONDITIONS, 6 must-fix items (logs/c7_review_round2.md). Waiting for the owner before any fix or C8.
+
 # silly-science-1 — PAUSED (2026-12-20)
 
 Owner: "PAUSE until the owner returns (after Fri 25 Dec 2026, 6:00 Cairo)." No reviewer, no render, no build work until then.
