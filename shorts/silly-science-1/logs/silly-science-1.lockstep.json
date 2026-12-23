@@ -28,6 +28,7 @@
    "Q4": "\"Approve all\" (C8 camera must cut away during both hidden windows)",
    "fault7": "built: O39, CHECK-O39 x2 PASS, stills/c7f7"
   },
-  "row23-2026-12-23": "\"C8 camera shows speed\" (O43): glide speed kept; Q2 resolved"
+  "row23-2026-12-23": "\"C8 camera shows speed\" (O43): glide speed kept; Q2 resolved",
+  "row23-record-2026-12-23": "\"C8 camera shows the speed. Keep the glide speed and the relaxed haulers.\" + C8 condition (O44): >= 20 px wide, >= 3 passing; show owner before C9 if speed still does not read; never make the haulers jog"
  }
 }
