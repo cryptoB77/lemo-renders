@@ -1,12 +1,16 @@
-# QUESTIONS: Double Take branding, step 1d (the whole cast)
-Written: Friday 25 December 2026, 00:12 Cairo time
+# QUESTIONS: Double Take branding, step 2 (banner and profile picture)
+Written: Friday 25 December 2026, 00:50 Cairo time
 
 ## The owner's latest messages, word for word
 In this chat, newest first:
 > go
 
 From ANSWERS.md (typed in the web chat, quoted there):
-> Okay, number 1 with the highlight. And yes, we'll proceed with Haro and Beck in the same style.
+> I'm okay with everything the way it is... I do approve them, approve the way it is.
+
+> One with Tamu and one with the three together... in some kind of action that's happening... to emphasize a double take.
+
+> I pick 1 and 2. However, for the action, a palm tree action can be one contender. I'd like another action that is maybe in like a city setting or something.
 
 The first message of this chat:
 > HANDOFF silly-science-1 (packaged) -> Double Take channel branding. This is a new chat: everything you need is here and in the repo.
@@ -33,32 +37,31 @@ The first message of this chat:
 > I don't code: plain words. Never publish or upload anything.
 
 ## Look at these pictures
-1. brand/double-take/step1d/cast-sheet.png (Tamu, Boss Haru, Bek: old, new resting, bored first look, double take, 12 mouths, 5 reactions, small circles; then the three together and as black shapes)
-2. brand/double-take/step1d/review.md (the independent review)
+- `brand/double-take/step2/contact-sheet.png` (start here: both banners whole and as phones show them, both profile pictures large and tiny)
+- `brand/double-take/step2/banner-1-desert.png` and `banner-2-city.png` (2560x1440)
+- `brand/double-take/step2/profile-A-tamu.png` and `profile-B-trio.png` (800x800)
+- `brand/double-take/step2/review.md` (the independent review)
 
-## Question 1: are Boss Haru and Bek approved?
-- A. Approve both. **(recommended)**
-- B. Approve with changes: say who and what.
-- C. Redesign one: say who and why.
-Tamu is already approved; this sheet only adds the highlight in the eyes, as asked.
+## Question 1: which banner?
+- **1. Desert.** Tamu pours the jug, a giant palm whips up and lifts Boss Haru by the back of his robe, Bek does the double take. It matches the first Short. In the phone strip the trunk is out of view, so the joke is weaker there.
+- **2. City (recommended).** Bek whacks a hydrant, the water knocks Boss Haru off his feet, Tamu does the double take. Cause and effect is clear even in the phone strip.
+- 3. Change something (say what).
 
-## Question 2: may step 2 (banner and profile picture) start?
-- A. Yes, with Tamu's double-take face on the profile picture. **(recommended: simplest face, the gold wrap stands out when tiny)**
-- B. Yes, with Boss Haru or Bek on the profile picture: say who.
-- C. Not yet.
-Either way there will be two clearly different versions of the banner and of the profile picture, as the first message asks.
+## Question 2: which profile picture?
+- **A. Tamu alone (recommended).** One big shocked face, clean even at 32 px.
+- **B. All three with the splash.** Fun when large, busy when tiny.
+- 3. Change something (say what).
 
 ## What the reviewer said
-Same drawing style as old_cast.png: yes for all three, in both rounds. No rude shapes, no scary eyes. Round 1 found four must-fixes, all fixed: a tuft of Bek's hair that read as an ear, stray thin rings, Haru's mustache hiding his mouths, Haru's resting face equal to his grin. Round 2: READY TO SHOW. Scores: Tamu 9, Haru 8.5, Bek 8.5.
+Round 1 was NOT READY (eight faults, two of them shapes that could look rude when small). All eight were fixed and round 2 said READY TO SHOW. Scores: Banner 1 7.5, Banner 2 8.5, Profile A 8.5, Profile B 7.5. The reviewer also picks Banner 2 and Profile A.
 
 ## Plain facts
-- Resting eyes: all three have white eyes, a dark pupil and a tiny highlight. Haru and Bek also have a light lid. The bored look keeps the squint.
-- Changed on purpose: Haru rests with a closed smile, the toothy grin of the old Haru is now in his mouth set. Bek now has a small sly smile at rest; his old deadpan look is his bored face.
-- Skins: Tamu warm tan, Haru deeper brown, Bek lightest. The reviewer notes the darkest skin is on the boss, as a low risk; the web chat may swap tones if the owner prefers.
-- Small leftovers, not blocking: Haru's double-take eyes sit close to the mustache; faint hair lines at Bek's right temple; Bek's side hair looks bigger in the bored pose.
-- Additions to my copy of the engine: flame hair, curled hairs, mustache, thick brows, collar and scarf, open vest, rope belt, buckle, scroll, mallet, clean eyelid, eye highlight, new mouths, goggles, spyglass eye, steam and sparkles. This copy still has to be put into the next Short's folder.
-- Not started, as told: banner, profile picture.
-- Spent $0. Nothing published. shorts/silly-science-1 was not changed.
+- The characters are as approved: same costumes, hair and Haru's mouth. Only poses and where the eyes look are new.
+- All text and all three shocked faces sit inside the centre strip of 1546x423. The desert palm's trunk and some of the water and legs are outside it, as background.
+- The pale head beside the shocked one is the bored first look, a moment earlier.
+- After round 2, three small touch-ups were made (Haru's legs in Banner 1, a scarf smear, the water edge in Profile B). The reviewer has not seen those.
+- Not done: Bek's grin as a first look in Banner 2. There was no room beside Tamu's; Bek is shown already shocked.
+- Everything is drawn by code: $0 spent. Nothing was published or uploaded, and `shorts/silly-science-1` was not touched.
 
 ## How to answer
-Write brand/double-take/ANSWERS.md on this branch, then the owner types go in the Claude Code chat.
+Write `brand/double-take/ANSWERS.md` on this branch, then the owner types `go` in the Claude Code chat.
