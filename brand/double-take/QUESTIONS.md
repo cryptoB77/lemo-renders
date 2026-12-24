@@ -1,16 +1,14 @@
-# QUESTIONS: Double Take branding, step 2 (banner and profile picture)
-Written: Friday 25 December 2026, 00:50 Cairo time
+# QUESTIONS: Double Take branding, step 2b (city banner redo and logo options)
+Written: Friday 25 December 2026, 01:09 Cairo time
 
 ## The owner's latest messages, word for word
 In this chat, newest first:
 > go
 
 From ANSWERS.md (typed in the web chat, quoted there):
-> I'm okay with everything the way it is... I do approve them, approve the way it is.
+> I'd like to see one with a grin instead of a shock, since it's going to be the logo. So I don't want it to be very startling. Still, I like the one we have, but I'd like to see an option with a grin. And to get a treatment for a logo not to look cut off from a scene... not having elements that are cut... Even if you want to keep the colors of the background, the turquoise colors, they're cool... Just seeing a couple more options would be cool, but I'm fine with this in a way.
 
-> One with Tamu and one with the three together... in some kind of action that's happening... to emphasize a double take.
-
-> I pick 1 and 2. However, for the action, a palm tree action can be one contender. I'd like another action that is maybe in like a city setting or something.
+> the logo is approved. I agree. For the banner, I like the city idea better. However, what I like about the other one is that it is less cluttered, and I like the rays coming out of double take, like the sun. So the layout was cooler... I'd like the buildings to be less pronounced, out of focus kind of feeling, maybe a little bit less colorful, so that we can focus on the main characters... more of a depth of field feeling.
 
 The first message of this chat:
 > HANDOFF silly-science-1 (packaged) -> Double Take channel branding. This is a new chat: everything you need is here and in the repo.
@@ -37,31 +35,34 @@ The first message of this chat:
 > I don't code: plain words. Never publish or upload anything.
 
 ## Look at these pictures
-- `brand/double-take/step2/contact-sheet.png` (start here: both banners whole and as phones show them, both profile pictures large and tiny)
-- `brand/double-take/step2/banner-1-desert.png` and `banner-2-city.png` (2560x1440)
-- `brand/double-take/step2/profile-A-tamu.png` and `profile-B-trio.png` (800x800)
-- `brand/double-take/step2/review.md` (the independent review)
+- `brand/double-take/step2b/contact-sheet.png` (start here: both banners whole, as computers and phones crop them, and the four logos large and tiny)
+- `brand/double-take/step2b/banner-city-soft.png` and `banner-city-softer.png` (2560x1440)
+- `brand/double-take/step2b/logo/L0-shock.png`, `L1-friendly-grin.png`, `L2-flat-ring.png`, `L3-look-again.png` (800x800)
+- `brand/double-take/step2b/review.md` (the independent review)
 
-## Question 1: which banner?
-- **1. Desert.** Tamu pours the jug, a giant palm whips up and lifts Boss Haru by the back of his robe, Bek does the double take. It matches the first Short. In the phone strip the trunk is out of view, so the joke is weaker there.
-- **2. City (recommended).** Bek whacks a hydrant, the water knocks Boss Haru off his feet, Tamu does the double take. Cause and effect is clear even in the phone strip.
-- 3. Change something (say what).
+## Question 1: which background blur?
+- **Soft.** Buildings and their windows can still be made out.
+- **Softer (recommended).** The street is only a hint, so the eye goes to the characters. On phones the two look almost the same.
+- Or change something (say what).
 
-## Question 2: which profile picture?
-- **A. Tamu alone (recommended).** One big shocked face, clean even at 32 px.
-- **B. All three with the splash.** Fun when large, busy when tiny.
-- 3. Change something (say what).
+## Question 2: which logo?
+- **L1. Friendly grin on the sun rays (recommended).** Warm, and it matches the banner's rays.
+- **L2. Grin on flat turquoise with a ring.** The calmest one.
+- **L3. Look again: grin with one brow up.** Fits the channel's idea best, but the raised brow is lost when tiny.
+- **L0. The shock face, nothing cut.** The clearest when tiny, and the most startling.
+- Or change something (say what).
 
 ## What the reviewer said
-Round 1 was NOT READY (eight faults, two of them shapes that could look rude when small). All eight were fixed and round 2 said READY TO SHOW. Scores: Banner 1 7.5, Banner 2 8.5, Profile A 8.5, Profile B 7.5. The reviewer also picks Banner 2 and Profile A.
+Round 1 was NOT READY (two small faults). Round 2 said READY TO SHOW. Scores: soft 8, softer 8.5, L1 8, L2 7.5, L0 7.5, L3 7. The reviewer picks softer and L1.
 
 ## Plain facts
-- The characters are as approved: same costumes, hair and Haru's mouth. Only poses and where the eyes look are new.
-- All text and all three shocked faces sit inside the centre strip of 1546x423. The desert palm's trunk and some of the water and legs are outside it, as background.
-- The pale head beside the shocked one is the bored first look, a moment earlier.
-- After round 2, three small touch-ups were made (Haru's legs in Banner 1, a scarf smear, the water edge in Profile B). The reviewer has not seen those.
-- Not done: Bek's grin as a first look in Banner 2. There was no room beside Tamu's; Bek is shown already shocked.
-- Everything is drawn by code: $0 spent. Nothing was published or uploaded, and `shorts/silly-science-1` was not touched.
+- With the title in the middle, Bek stands too far from the hydrant to hit it. So he throws his mallet at it, and a dashed line shows its path.
+- The water jet hits Haru from the side and the splash is behind him. No water passes between his legs.
+- On phones only a small part of the splash shows; the throw, hydrant, jet and all three shocked faces do show.
+- At 32 px all three grins are softer to read than the shock face.
+- The lamp posts and bushes are gone. Tamu's side tail is hidden behind Bek's hair in the banner.
+- The characters are as approved; only poses and expressions are new.
+- Drawn by code: $0 spent. Nothing was published or uploaded, and `shorts/silly-science-1` was not touched.
 
 ## How to answer
 Write `brand/double-take/ANSWERS.md` on this branch, then the owner types `go` in the Claude Code chat.

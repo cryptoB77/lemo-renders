@@ -12,6 +12,12 @@ const svg = (w, h, b, blur = 10) => `<svg xmlns="http://www.w3.org/2000/svg" wid
 const shadow = (x, y, rx, ry = 18) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#4a293b" opacity="0.3"/>`;
 const cloud = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-150 30C-190 30 -190 -30 -140 -30C-140 -80 -60 -90 -40 -55C-10 -105 80 -90 80 -40C130 -60 170 -10 140 20C130 35 100 30 100 30Z" fill="#FFFDF4" opacity="0.8"/></g>`;
 
+/** cartoon splash: a bubbly heap of foam (ink outline round the whole) and loose drops flying away from the middle */
+function splash(cx, cy, puffs, drops) {
+  const layer = (g, col, dx = 0, dy = 0) => puffs.map(([x, y, r]) => `<circle cx="${cx + x + dx}" cy="${cy + y + dy}" r="${Math.max(0, r + g)}" fill="${col}"/>`).join("");
+  return layer(8, INK) + layer(0, "#4DB3EA") + layer(-9, "#8AD6F7", -5, -7) + layer(-26, "#D6F3FE", -9, -13) + drops.map(([a, l, r]) => drop(cx + Math.cos(a) * l, cy + Math.sin(a) * l, r, (a * 180) / Math.PI + 90)).join("");
+}
+
 function city() {
   const cx = 1332, gy = 1092; let b = `<rect width="2560" height="1440" fill="url(#sky)"/>` + rays(cx, 720, 22, 2300, "#FFF6D0", 0.34) + `<g filter="url(#near)">${cloud(330, 250, 1.1) + cloud(2230, 220, 1.2) + cloud(860, 130, 0.7) + cloud(1810, 110, 0.65)}</g>` + `<circle cx="${cx}" cy="716" r="372" fill="url(#sun)" stroke="#FFFBEA" stroke-width="14"/>`;
   // far: a few low, pale, out-of-focus houses, no outlines
@@ -21,17 +27,17 @@ function city() {
   // the jet and the splash behind Haru
   const H = 1668, nx = H + 62, ny = 888, ix = 2030, iy = 910;
   b += shadow(735, 1212, 92) + shadow(905, 1222, 96) + shadow(H, 1222, 92) + shadow(2080, 1262, 170, 22);
-  b += water(burst(ix + 40, iy - 40, 165, 262, 7, 6, -1.75, 0.62, 0.85), [`M${ix + 176} ${iy - 130}q34 34 40 84`]);
+  b += splash(ix + 20, iy - 40, [[-150, -96, 44], [-96, -190, 40], [-20, -236, 52], [66, -214, 64], [142, -150, 70], [190, -62, 62], [196, 32, 56], [140, 96, 50], [40, -90, 120], [60, 0, 120]], [[-1.9, 345, 17], [-1.52, 330, 14], [-1.2, 368, 21], [-0.92, 318, 15], [-0.7, 372, 24], [-0.42, 322, 16], [-0.2, 366, 20], [0.08, 318, 15], [0.3, 352, 19]]);
   b += water(`M${nx} ${ny - 36}C${nx + 70} ${ny - 58} 1880 ${ny - 60} ${ix} ${iy - 74}V${iy + 74}C1880 ${ny + 76} ${nx + 70} ${ny + 58} ${nx} ${ny + 36}Z`, [`M${nx + 24} ${ny - 24}C${nx + 70} ${ny - 34} ${nx + 110} ${ny - 36} ${nx + 160} ${ny - 34}`, `M${nx + 50} ${ny + 4}H${nx + 130}`, `M${nx + 24} ${ny + 30}C${nx + 60} ${ny + 38} ${nx + 90} ${ny + 42} ${nx + 134} ${ny + 44}`]);
   b += [[22, 80, 112], [70, 106, 84]].map(([x, y, l]) => line(`M${nx + x} ${ny + y}h${l}`, "#FFFFFF", 15) + line(`M${nx + x} ${ny + y}h${l}`, INK, 6)).join("");
   b += spr(11, 1928, 690, 204, -25);
-  b += drop(1868, 985, 13, -110) + drop(1905, 1040, 11, -140) + drop(2300, 770, 15, 50) + drop(2350, 930, 13, 90) + drop(2330, 1010, 13, 110) + drop(2190, 590, 12, 25);
+  b += drop(1822, 640, 14, -40) + drop(1790, 700, 10, -60);
   // hydrant
   const c = "#D8432F"; b += path(`M${H - 62} 1218V1186H${H + 62}V1218Z`, "#8E2A25", 8) + path(`M${H - 44} 1186V900Q${H - 44} 830 ${H} 826Q${H + 44} 830 ${H + 44} 900V1186Z`, c, 8) + path(`M${H + 14} 836Q${H + 44} 846 ${H + 44} 900V1186H${H + 14}Z`, "#8E2A25", 0, 'opacity="0.5"') + line(`M${H - 24} 890V1150`, "#FF9C7E", 10) + path(`M${H - 56} 918H${H + 56}V944H${H - 56}Z`, "#F1B84A", 7) + path(`M${H - 56} 1130H${H + 56}V1156H${H - 56}Z`, "#F1B84A", 7) + path(`M${H - 16} 828V806H${H + 16}V828Z`, "#F1B84A", 7) + path(`M${H + 34} ${ny - 40}H${H + 68}V${ny + 40}H${H + 34}Z`, "#F1B84A", 7) + `<circle cx="${H}" cy="1040" r="28" fill="#F1B84A" stroke="${INK}" stroke-width="7"/><circle cx="${H}" cy="1040" r="10" fill="${INK}"/>`;
   // the mallet Bek has let fly, with its path
-  const arc = "M1092 912Q1260 1050 1456 984"; b += line(arc, "#FFFFFF", 16, 'stroke-dasharray="34 30"') + line(arc, INK, 6, 'stroke-dasharray="34 30"');
-  b += spr(12, 1541, 922, 0.235, -118);
-  const hit = [1632, 850]; b += Array.from({ length: 5 }, (_, i) => { const a = -2.12 + i * 0.3, r1 = i % 2 ? 70 : 84, p = `M${hit[0] + 46 * Math.cos(a)} ${hit[1] + 46 * Math.sin(a)}L${hit[0] + r1 * Math.cos(a)} ${hit[1] + r1 * Math.sin(a)}`; return line(p, "#FFFFFF", 14) + line(p, INK, 6); }).join("");
+  const arc = "M1092 912Q1260 938 1424 924"; b += line(arc, "#FFFFFF", 16, 'stroke-dasharray="34 30"') + line(arc, INK, 6, 'stroke-dasharray="34 30"');
+  b += spr(12, 1537, 903, 0.235, -101);
+  const hit = [1656, 846]; b += Array.from({ length: 5 }, (_, i) => { const a = -1.95 + i * 0.3, r1 = i % 2 ? 70 : 84, p = `M${hit[0] + 46 * Math.cos(a)} ${hit[1] + 46 * Math.sin(a)}L${hit[0] + r1 * Math.cos(a)} ${hit[1] + r1 * Math.sin(a)}`; return line(p, "#FFFFFF", 14) + line(p, INK, 6); }).join("");
   // Tamu (first look, then shock) and Bek
   const gx = 612, gw = 158; b += `<clipPath id="g"><path d="M${gx - gw * 1.3} 742V${742 - gw * 1.6}H${gx + gw * 1.3}V742H${gx + gw * 0.61}A${gw * 0.61} ${gw * 0.47} 0 0 1 ${gx - gw * 0.61} 742Z"/></clipPath><g clip-path="url(#g)" filter="url(#pale)">${spr(6, gx, 742, gw)}</g>`;
   b += [0, 1, 2].map(k => { const q = 150 + k * 17, A = -2.6 + k * 0.05, B = -1.75 - k * 0.09; return line(`M${668 + q * Math.cos(A)} ${726 + q * Math.sin(A)}A${q} ${q} 0 0 1 ${668 + q * Math.cos(B)} ${726 + q * Math.sin(B)}`, "#FFFDF2", 9 - k * 2); }).join("");
@@ -47,7 +53,7 @@ const R = 342, base = (c) => `<rect width="800" height="800" fill="${c}"/>`, dis
 const LOGOS = {
   "L0-shock": base("#149A98") + rays(400, 400, 14, 900, "#5FD0C2", 0.75, 0.1) + head(0, R),
   "L1-friendly-grin": base("#149A98") + rays(400, 400, 14, 900, "#5FD0C2", 0.75, 0.1) + head(1, R),
-  "L2-flat-ring": base("#16A39F") + disc(356, "#7ADBCD", INK, 10) + head(2, 318),
+  "L2-flat-ring": base("#16A39F") + disc(368, "#7ADBCD", INK, 10) + head(2, 332),
   "L3-look-again": base("#0F8583") + disc(376, "#37BDB2") + disc(280, "#6FD8CB") + head(3, R),
 };
 await Promise.all([[7, "soft"], [15, "softer"]].map(([k, n]) => shot(svg(2560, 1440, city(), k), 2560, 1440, `${out}/banner-city-${n}.png`)).concat(Object.entries(LOGOS).map(([n, b]) => shot(svg(800, 800, b), 800, 800, `${out}/logo/${n}.png`))));
