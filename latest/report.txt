@@ -1,0 +1,32 @@
+ricks-shards report: silly-science-1 / DesertFilm112 from ricks-cloud-c4fix @ 255e9d8
+slices joined: 20
+frames in joined file: 1813, (expected 1813)
+codec_name=h264
+width=1080
+height=1920
+r_frame_rate=30/1
+duration=60.433333
+check frame 906: sha256 per slice (all must match)
+     20 27189092023947814ddd447b704c0a33f17825ca5dfdc5788f2ce986f3a41070
+unique check hashes: 1 (must be 1)
+per-slice times (install_s, render_s):
+times_00.txt: install_s=64 render_s=465 frames=90 
+times_01.txt: install_s=59 render_s=422 frames=91 
+times_02.txt: install_s=65 render_s=425 frames=90 
+times_03.txt: install_s=68 render_s=597 frames=91 
+times_04.txt: install_s=39 render_s=321 frames=91 
+times_05.txt: install_s=40 render_s=304 frames=90 
+times_06.txt: install_s=68 render_s=608 frames=91 
+times_07.txt: install_s=67 render_s=540 frames=91 
+times_08.txt: install_s=56 render_s=435 frames=90 
+times_09.txt: install_s=72 render_s=650 frames=91 
+times_10.txt: install_s=60 render_s=442 frames=91 
+times_11.txt: install_s=47 render_s=297 frames=90 
+times_12.txt: install_s=77 render_s=578 frames=91 
+times_13.txt: install_s=49 render_s=299 frames=91 
+times_14.txt: install_s=74 render_s=507 frames=90 
+times_15.txt: install_s=64 render_s=642 frames=91 
+times_16.txt: install_s=76 render_s=556 frames=91 
+times_17.txt: install_s=75 render_s=574 frames=90 
+times_18.txt: install_s=75 render_s=718 frames=91 
+times_19.txt: install_s=64 render_s=419 frames=91 
