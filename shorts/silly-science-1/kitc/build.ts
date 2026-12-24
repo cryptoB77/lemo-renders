@@ -93,7 +93,22 @@ function beanGeo(jt: Joints, extra: number, width = 1, toCam?: THREE.Vector3, se
 
 // ---------- fixed pieces (created once) ----------
 const cache = new Map<string, unknown>();
-function once<T>(key: string, f: () => T): T { if (!cache.has(key)) cache.set(key, f()); return cache.get(key) as T; }
+// silly-science-1 fix round 2026-12-24 (vendored kit): the keys carry env.light, and this Short turns each character's light towards the
+// camera every frame, so the cache grew by a material + canvas texture per character per frame until the browser tab died (the
+// GitHub Actions slices timed out). Now a hit moves the entry to the newest end and, past CACHE_MAX, the oldest entries (from frames
+// long gone: every frame rebuilds its characters) are disposed. Same objects for the same key, so the picture is unchanged.
+const CACHE_MAX = 600;
+const disposeEntry = (v: any) => {
+  if (!v || typeof v !== "object") return;
+  if (v.isMaterial) { for (const u of Object.values(v.uniforms ?? {}) as any[]) if (u?.value?.isTexture) u.value.dispose(); v.map?.dispose?.(); v.dispose(); }
+  else if (v.isBufferGeometry || v.isTexture) v.dispose();
+};
+function once<T>(key: string, f: () => T): T {
+  if (cache.has(key)) { const v = cache.get(key); cache.delete(key); cache.set(key, v); return v as T; }
+  const v = f(); cache.set(key, v);
+  while (cache.size > CACHE_MAX) { const k0 = cache.keys().next().value as string; disposeEntry(cache.get(k0)); cache.delete(k0); }
+  return v;
+}
 const sphere = (r: number, sy = 1) => { const g = new THREE.SphereGeometry(r, 48, 32); if (sy !== 1) { g.scale(1, sy, 1); g.computeVertexNormals(); } return g; };
 
 const CAP_R = 0.508, CAP_RY = 0.462, CAP_THETA = 1.47, CAP_Y = 0.012, CAP_TILT = -0.1;

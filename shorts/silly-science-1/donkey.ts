@@ -29,7 +29,10 @@ export const DONKEY_DIM = { len: 2.3, r: 0.52, hip: 1.22, leg: 1.22, neck: 0.8, 
 const geoCache = new Map<string, THREE.BufferGeometry>();
 const once = (k: string, f: () => THREE.BufferGeometry) => { let g = geoCache.get(k); if (!g) { g = f(); geoCache.set(k, g); } return g; };
 const matCache = new Map<string, THREE.Material>();
-const mat = (k: string, f: () => THREE.Material) => { let m = matCache.get(k); if (!m) { m = f(); matCache.set(k, m); } return m; };
+// fix round 2026-12-24: keys carry the per-frame light, so the cache is kept to the newest 120 and the oldest are disposed (the leak that killed long renders)
+const mat = (k: string, f: () => THREE.Material) => { let m = matCache.get(k);
+  if (m) { matCache.delete(k); matCache.set(k, m); return m; }
+  m = f(); matCache.set(k, m); while (matCache.size > 120) { const k0 = matCache.keys().next().value as string; matCache.get(k0)!.dispose(); matCache.delete(k0); } return m; };
 
 /** eye canvas: two half moons, or rolled-up eyes (a white ring with the pupil at the top) */
 const eyeTex = (roll: number, blink: number) => {
