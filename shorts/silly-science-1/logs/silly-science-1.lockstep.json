@@ -7,7 +7,8 @@
   "C5": "stills/c5_set_1080x1920.png (sha256 b52e97c1..., re-render byte-identical, logs/c5_verify.txt); owner: \"I approve the C5 set still stills/c5_set_1080x1920.png.\" and \"I approve the key light colour change #ffd9a0 -> #fff6e4 (D4 #5).\" (2026-12-20)",
   "C6": "logs/c6_review_round2.md; owner (2026-12-20): \"I approve the C6 cast and line-up.\" D1 \"accept L* 93-94 as is.\" D2 \"keep.\" D3 \"keep the props in the world, with a condition.\" (C8 rules O25-O28 in RULES.md) D4 \"leave as is.\"",
   "C7": "logs/c7_checks_r2fix.txt",
-  "C8": "logs/c8_checks_answers3.txt RESULT PASS; logs/c8_review_round1.md + logs/c8_review_round2.md; owner ANSWERS rounds 1-3 (logs/ANSWERS_round*.md); owner \"Then ... Go on to C9 (test render)\" 2026-12-23"
+  "C8": "logs/c8_checks_answers3.txt RESULT PASS; logs/c8_review_round1.md + logs/c8_review_round2.md; owner ANSWERS rounds 1-3 (logs/ANSWERS_round*.md); owner \"Then ... Go on to C9 (test render)\" 2026-12-23",
+  "C9": "Test render 3 (renders/silly-science-1_c9r5_test_nocaptions_540.mp4, 2030 f), cost measured (10 f at 540 = 17 s; full 1080 about 31 min, $0, logs/c9_report.md), flaw scan qa/flaws_c9r5_scan.txt with sheets looked at and planned events in qa/flaw_meta.json, review logs/c9r5_review.md PASS; owner \"Q1: A. Close C9 now and go to C10\" 2026-12-24"
  },
  "waived": {
   "W1": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
@@ -51,6 +52,7 @@
   "C9-test-2026-12-23": "C9 test render done (no captions, 1080, 2030 frames, local pieces, 1 tab). Render faults: per-frame memory leak (local OOM, 6/20 GitHub slices timed out, run 51431053244) + 66 tiled-sky frames with 2 tabs (fixed by 1 tab). Flaw scan: 6 real faults F1-F6 (logs/c9_report.md); F1-F3 need owner (C7), QUESTIONS.md. C9 stays open until the faults are fixed and the scan reviewed.",
   "C9-answers-2026-12-24": "Owner after C9: \"Q1: A, with additions\" fix F1-F3 (C7) + F4-F6 (camera) + F7 ring shadow without ring + F8 donkey flag through face (C7 approved); Haru 0:20-0:26 slow push-in then tighter when arms go up; skip leak fix, render here in pieces; checks, flaw scan, render, reviewer, push, STOP. RULES O66-O68.",
   "C9-answers-round5-2026-12-24": "Owner: Q1 A (cut limit 18, cut ~f1537 wave -> Bek/castle); Q2 A (collar slide, loop stream f2022-2029, brighter flag); Q3 grainy ridged sand wave (set art approved); Q4 camera nudge Haru f262-378; Haru push 1.35x by f742 + step at f655; remove planned mark f1712-1745. Last polish round. RULES O69-O71.",
-  "C9-round5-review-2026-12-24": "Round 5 applied (O69-O71), checks PASS (logs/c9_checks_r5.txt), test render 3 (2030 f, 30.8 min), flaw scan 555 events, independent review logs/c9r5_review.md PASS, nothing visibly broken. C9 waits for the owner to close it (QUESTIONS.md)."
+  "C9-round5-review-2026-12-24": "Round 5 applied (O69-O71), checks PASS (logs/c9_checks_r5.txt), test render 3 (2030 f, 30.8 min), flaw scan 555 events, independent review logs/c9r5_review.md PASS, nothing visibly broken. C9 waits for the owner to close it (QUESTIONS.md).",
+  "C9-closed-2026-12-24": "Owner: \"Q1: A. Close C9 now and go to C10 (plan-vs-build audit). Captions and sound follow. No more polish renders; leave the nine could be nicer items as they are.\""
  }
 }

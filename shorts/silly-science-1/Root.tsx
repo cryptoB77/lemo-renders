@@ -2,6 +2,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { Desert } from "./Desert";
+import { MechanismInsert } from "./Insert";
 import { FRAMES, FPS, WIDTH, HEIGHT } from "./layout";
 
 export const Root: React.FC = () => (
@@ -14,5 +15,7 @@ export const Root: React.FC = () => (
     <Composition id="DesertActing" component={Desert} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: false, cast: true, c7: true, preview: true }} />
     <Composition id="DesertFilm" component={Desert} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: false, cast: true, c7: true, film: true }} />
     <Composition id="CastMarks" component={Desert} durationInFrames={FRAMES} fps={FPS} width={1920} height={1080} defaultProps={{ captions: false, cast: true, marks: true }} />
+    {/* C10: style pick row 2, the mechanism cutaway, standalone (O4, O5) */}
+    <Composition id="MechanismInsert" component={MechanismInsert} durationInFrames={120} fps={FPS} width={WIDTH} height={HEIGHT} />
   </>
 );
