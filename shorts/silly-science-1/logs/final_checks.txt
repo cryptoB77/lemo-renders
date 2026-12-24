@@ -1,0 +1,25 @@
+PASS size 1080x1920 (1080x1920)
+PASS frame rate 30.0 (30)
+PASS length 67.7 s (55-70)
+PASS integrated loudness -14.2 LUFS (-14 +-1)
+PASS true peak -1.5 dBFS (<= -1.0 after AAC)
+PASS black stretches of 0.4 s or more: none
+PASS frozen picture for 0.8 s or more: none
+PASS frames with over 35 % near-white pixels: none
+PASS longest stretch with nothing new (frame difference under 2.0): 0.0 s (new thing at least every 2.5 s)
+PASS median change between frames 0.5 s apart: 17.5 (0-255 scale)
+WARN loop: last frame differs from the first by 59.1 (under 25 = the ending returns to the hook framing; confirm by looking)
+PASS near-still share of the half-second steps: 0 % (target 8 % or less)
+RESULT: PASS (0 FAIL, 1 WARN)
+men_1       f  630  effect  -33.9 dB  voice  -25.9 dB  effect-voice  -8.1
+men_2       f  663  effect  -29.4 dB  voice  -21.1 dB  effect-voice  -8.3
+flex        f  755  effect  -31.9 dB  voice  -24.1 dB  effect-voice  -7.9
+gasp_jolt   f   96  effect  -33.6 dB  voice  -22.7 dB  effect-voice -10.9
+collar_hit  f  815  effect  -35.8 dB  voice  -23.3 dB  effect-voice -12.5
+dig1        f  905  effect  -37.6 dB  voice  -25.1 dB  effect-voice -12.5
+snap_hit    f 1142  effect  -37.6 dB  voice  -25.6 dB  effect-voice -12.0
+stop        f 1727  effect  -38.6 dB  voice  -26.7 dB  effect-voice -11.9
+pour        f    6  effect  -38.7 dB  voice  -25.5 dB  effect-voice -13.2
+drink       f  150  effect  -35.4 dB  voice  -22.7 dB  effect-voice -12.7
+fall1       f 1197  effect  -32.8 dB  voice  -22.4 dB  effect-voice -10.4
+checks.ts: RESULT: PASS

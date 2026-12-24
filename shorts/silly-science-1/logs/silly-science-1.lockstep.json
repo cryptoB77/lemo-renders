@@ -11,7 +11,8 @@
   "C9": "Test render 3 (renders/silly-science-1_c9r5_test_nocaptions_540.mp4, 2030 f), cost measured (10 f at 540 = 17 s; full 1080 about 31 min, $0, logs/c9_report.md), flaw scan qa/flaws_c9r5_scan.txt with sheets looked at and planned events in qa/flaw_meta.json, review logs/c9r5_review.md PASS; owner \"Q1: A. Close C9 now and go to C10\" 2026-12-24",
   "C10": "logs/c10r7_review.md",
   "C11": "logs/c11_report.md",
-  "C12": "logs/c12_final_review.md"
+  "C12": "logs/c12_final_review.md",
+  "C13": "HANDBACK.md"
  },
  "waived": {
   "W1": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
