@@ -10,7 +10,7 @@ for (const z of ZOOMS) {
   out[z.id] = [];
   for (let f = Math.floor(z.at) - 1; f <= Math.ceil(z.at + z.len) + 1; f++) {
     const a = actorsAt(f).find((x) => x.id === z.who)!, cp = storyCam(f).pos as any, { o } = drawn(a as any, f, toD(cp) as any);
-    out[z.id].push({ f, head: o.head.map((v: number) => +v.toFixed(4)), chin: o.chin.map((v: number) => +v.toFixed(4)) });
+    out[z.id].push({ f, head: o.head.map((v: number) => +v.toFixed(4)), chin: o.chin.map((v: number) => +v.toFixed(4)), handR: o.handR.map((v: number) => +v.toFixed(4)), handL: o.handL.map((v: number) => +v.toFixed(4)) } as any);
   }
 }
 fs.writeFileSync("shorts/silly-science-1/zoom8.json", JSON.stringify(out, null, 0));

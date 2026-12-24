@@ -169,9 +169,9 @@ export function storyCam(Fs: number): Shot {
  *  character's head. The 3D scene is drawn again at the narrow angle, so the characters stay sharp (no picture scaling). */
 const SPD = 1.12, ZIN = 0.3 * 30 * SPD, ZHOLD = 0.7 * 30 * SPD, ZOUT = 0.3 * 30 * SPD;
 export const ZOOMS = [
-  { id: "z1 tamu eyes", who: "tamu", at: 180, len: ZIN + ZHOLD + ZOUT, up: 0.1 },    // 0:06.0 Tamu's surprised eyes
-  { id: "z2 bek smirk", who: "bek", at: 519, len: ZIN + ZHOLD + ZOUT, up: 0.1 },     // 0:17.3 the doubter's smirk
-  { id: "z3 haru flex", who: "haru", at: 759, len: ZIN + ZHOLD + ZOUT, up: 0.6 },   // Haru's face is painted high on his head    // 0:25.3 Haru's flex
+  { id: "z1 tamu eyes", who: "tamu", at: 180, len: ZIN + ZHOLD + ZOUT, up: 0.1, k: 3 },    // 0:06.0 Tamu's surprised eyes
+  { id: "z2 bek smirk", who: "bek", at: 519, len: ZIN + ZHOLD + ZOUT, up: -0.55, k: 3 },   // review: aimed at the mouth (the smirk), so it sits above the caption line     // 0:17.3 the doubter's smirk
+  { id: "z3 haru flex", who: "haru", at: 759, len: ZIN + ZHOLD + ZOUT, up: 0.2, arm: 0.3, side: "R", k: 1.8 },   // review: aimed between the face and the raised fist the camera sees, so the flex is in frame   // Haru's face is painted high on his head    // 0:25.3 Haru's flex
 ];
 const easeOut = (t: number) => 1 - (1 - t) ** 3, easeInOut = (t: number) => t * t * (3 - 2 * t);
 export const zoomAt = (Fs: number) => {
@@ -182,9 +182,11 @@ export const zoomAt = (Fs: number) => {
     const e = u < ZIN ? easeOut(u / ZIN) : u < ZIN + hold ? 1 : 1 - easeInOut((u - ZIN - hold) / ZOUT);
     const L = (ZH as any)[z.id] as { f: number; head: number[]; chin: number[] }[] | undefined; if (!L || !L.length) return null;
     const i = Math.max(0, Math.min(L.length - 2, Math.floor(Fs) - L[0].f)), t = Math.max(0, Math.min(1, Fs - L[i].f));
-    const P = (k: "head" | "chin") => L[i][k].map((v, d) => v + (L[i + 1][k][d] - v) * t);
+    const P = (k: string) => (L[i] as any)[k].map((v: number, d: number) => v + ((L[i + 1] as any)[k][d] - v) * t) as number[];
     const h = P("head"), c = P("chin"), r = Math.hypot(h[0] - c[0], h[1] - c[1], h[2] - c[2]);
-    const face = [h[0], h[1] + z.up * r, h[2]] as V3;   // the head ball's centre, a touch up: the eyes sit there (stills fr1: the chin mid-point aimed too low)
+    let face = [h[0], h[1] + z.up * r, h[2]] as V3;
+    if ((z as any).arm) { const hr = P("handR"), hl = P("handL"), hand = (z as any).side === "L" ? hl : (z as any).side === "R" ? hr : hr[1] > hl[1] ? hr : hl, a = (z as any).arm;   // the raised fist (side: the one the camera sees)
+      face = face.map((v, d) => v + (hand[d] - v) * a) as V3; }   // the head ball's centre, a touch up: the eyes sit there (stills fr1: the chin mid-point aimed too low)
     return { e, face, r, z }; }
   return null;
 };
@@ -193,7 +195,7 @@ export const filmCam = (F: number): Shot => {
   const Fs = storyF(F), s = storyCam(Fs), Z = zoomAt(Fs);
   if (!Z || Z.e <= 0) return s;
   // 3x (the owner's number) onto the eyes: these are already close shots, so at 3x the face fills the frame (an eye-level snap zoom)
-  const t0 = Math.tan((s.fov * Math.PI) / 360), kMax = 3;
+  const t0 = Math.tan((s.fov * Math.PI) / 360), kMax = (Z.z as any).k ?? 3;
   const tgt = s.target.map((v, d) => v + (Z.face[d] - v) * Z.e) as V3, k = 1 + (kMax - 1) * Z.e;
   const fov = 2 * Math.atan(t0 / k) * 180 / Math.PI;
   return { ...s, target: tgt, fov };
