@@ -15,3 +15,9 @@ Owner's words: "The character sheet is out, however, it no longer looks like Rec
 5. SKIN: the same pale cream as the first Short (option A). The B warm tones are dropped.
 6. FIRST show only TAMU: old, new, bored glance, double take, rendered by the engine. No mouth row yet. Put it at brand/double-take/step1b/tamu-test.png. Have the reviewer answer first: "Side by side with old_cast.png, is this the same drawing style?" Any no is a must-fix. Then write QUESTIONS.md and STOP.
 7. Do not start Haru, Bek, the banner or the profile picture until the owner approves Tamu. Budget stays $0.
+
+## Added 24 December, after the owner's next message
+Owner's words: "They look so cool. However, they totally lost Rick Clip's look. And what we needed was more sophisticated design for the characters, yet still maintaining the Rick Clip's look" (message cut off there).
+
+8. Do NOT fall back to the plain old cast. He likes how rich the new ones are. The target is that richness on the old construction: keep the headwraps and hair with volume and highlights, the jewelled collar, mustache, scarf, vest, belts, buttons, patches, trims and held props, each painted on or hung on the ball head and bean body, with soft shading and ink lines. Drop only what changes the body: neck, nose, ears, fingers, detailed irises, shoes, human-shaped torso and legs.
+9. Tamu test: show two strengths side by side, A (rich) and B (richer), both in the old construction, so the owner can pick how far to go.
