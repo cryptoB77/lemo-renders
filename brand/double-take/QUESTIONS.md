@@ -1,14 +1,12 @@
-# QUESTIONS: Double Take branding, step 2b (city banner redo and logo options)
-Written: Friday 25 December 2026, 01:09 Cairo time
+# QUESTIONS: Double Take branding, step 2c (final logo and the two splashes)
+Written: Friday 25 December 2026, 01:18 Cairo time
 
 ## The owner's latest messages, word for word
 In this chat, newest first:
 > go
 
 From ANSWERS.md (typed in the web chat, quoted there):
-> I'd like to see one with a grin instead of a shock, since it's going to be the logo. So I don't want it to be very startling. Still, I like the one we have, but I'd like to see an option with a grin. And to get a treatment for a logo not to look cut off from a scene... not having elements that are cut... Even if you want to keep the colors of the background, the turquoise colors, they're cool... Just seeing a couple more options would be cool, but I'm fine with this in a way.
-
-> the logo is approved. I agree. For the banner, I like the city idea better. However, what I like about the other one is that it is less cluttered, and I like the rays coming out of double take, like the sun. So the layout was cooler... I'd like the buildings to be less pronounced, out of focus kind of feeling, maybe a little bit less colorful, so that we can focus on the main characters... more of a depth of field feeling.
+> I want the L3 logo, but with the L1 background. As for the banner, yes, it's okay, but the buildings are too soft. So I'd like them a bit more clearer or in focus... just a little bit more clear. I'm fine with the water the way it looks like. However, I'd like to see the option you're suggesting to compare.
 
 The first message of this chat:
 > HANDOFF silly-science-1 (packaged) -> Double Take channel branding. This is a new chat: everything you need is here and in the repo.
@@ -35,33 +33,26 @@ The first message of this chat:
 > I don't code: plain words. Never publish or upload anything.
 
 ## Look at these pictures
-- `brand/double-take/step2b/contact-sheet.png` (start here: both banners whole, as computers and phones crop them, and the four logos large and tiny)
-- `brand/double-take/step2b/banner-city-soft.png` and `banner-city-softer.png` (2560x1440)
-- `brand/double-take/step2b/logo/L0-shock.png`, `L1-friendly-grin.png`, `L2-flat-ring.png`, `L3-look-again.png` (800x800)
-- `brand/double-take/step2b/review.md` (the independent review)
+- `brand/double-take/step2c/contact-sheet.png` (start here: both banners whole, as computers and phones crop them, and the logo large and tiny)
+- `brand/double-take/step2c/banner-W1-round.png` and `banner-W2-pointed.png` (2560x1440)
+- `brand/double-take/step2c/logo-final.png` (800x800)
+- `brand/double-take/step2c/review.md` (the independent review)
 
-## Question 1: which background blur?
-- **Soft.** Buildings and their windows can still be made out.
-- **Softer (recommended).** The street is only a hint, so the eye goes to the characters. On phones the two look almost the same.
-- Or change something (say what).
+## Question 1: which splash?
+- **W2. Pointed splash (recommended).** The water looks like it hits him, so the joke is clearer. Biggest risk: at very small size the fan sits a little like wings.
+- **W1. Round splash.** The one the owner already said is fine. Calmer, but it can look like a cloud he sits on.
 
-## Question 2: which logo?
-- **L1. Friendly grin on the sun rays (recommended).** Warm, and it matches the banner's rays.
-- **L2. Grin on flat turquoise with a ring.** The calmest one.
-- **L3. Look again: grin with one brow up.** Fits the channel's idea best, but the raised brow is lost when tiny.
-- **L0. The shock face, nothing cut.** The clearest when tiny, and the most startling.
+## Question 2: is the logo final?
+- **Yes (recommended).** The L3 face on the L1 sun rays, nothing cut.
 - Or change something (say what).
 
 ## What the reviewer said
-Round 1 was NOT READY (two small faults). Round 2 said READY TO SHOW. Scores: soft 8, softer 8.5, L1 8, L2 7.5, L0 7.5, L3 7. The reviewer picks softer and L1.
+Logo 8.5, W1 8.5, W2 8.5. The first W2 was NOT READY: one spike sat at hip height and could look rude when small. It was redrawn and passed. The reviewer picks W2, narrowly.
 
 ## Plain facts
-- With the title in the middle, Bek stands too far from the hydrant to hit it. So he throws his mallet at it, and a dashed line shows its path.
-- The water jet hits Haru from the side and the splash is behind him. No water passes between his legs.
-- On phones only a small part of the splash shows; the throw, hydrant, jet and all three shocked faces do show.
-- At 32 px all three grins are softer to read than the shock face.
-- The lamp posts and bushes are gone. Tamu's side tail is hidden behind Bek's hair in the banner.
-- The characters are as approved; only poses and expressions are new.
+- The buildings are clearer than in the soft version: window panes and roof lines can be read. They are still pale, with no dark outlines.
+- The two banners differ only in the splash and its drops. On phones only a small part of the splash shows, so the two look nearly the same there.
+- At 32 px the logo's head and headwrap are clear, but the raised brow is lost.
 - Drawn by code: $0 spent. Nothing was published or uploaded, and `shorts/silly-science-1` was not touched.
 
 ## How to answer
