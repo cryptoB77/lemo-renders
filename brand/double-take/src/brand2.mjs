@@ -1,0 +1,53 @@
+// Builds step2b: the city banner in the sun-and-rays layout (two blur strengths) and the four logo badges.
+// usage: node brand2.mjs <folder with Sprites and Logo> <out folder>
+import { readFileSync, readdirSync } from "fs"; import { shot } from "./render.mjs"; import * as S from "./scenery.mjs";
+const [, , dir, out] = process.argv, { INK, path, line, curve, lg, water, drop, burst, rays, rnd, poly } = S;
+const load = c => Object.fromEntries(readdirSync(`${dir}/${c}`).filter(f => f.endsWith(".png")).map(f => [+f.match(/(\d+)\.png$/)[1], `data:image/png;base64,${readFileSync(`${dir}/${c}/${f}`).toString("base64")}`]));
+const SP = load("Sprites"), LO = load("Logo"), HEAD = { 4: [891, 911, 1], 5: [891, 880, 280], 6: [852, 900, 280], 10: [926, 768, 324], 11: [900, 486, 396], 12: [900, 955, 1] };
+const spr = (i, x, y, w, rot = 0) => { const [hx, hy, hw] = HEAD[i]; return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${w / hw}) translate(${-hx} ${-hy})"><image href="${SP[i]}" width="1800" height="1800"/></g>`; };
+const T = (x, y, s, z, font, fill, sw = 0) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${font}" font-size="${z}" fill="${fill}" ${sw ? `stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke"` : ""}>${s}</text>`;
+const title = (x, y, s) => [["DOUBLE", 0, s, "#FFF6DF"], ["TAKE", s, s * 1.06, "#FF9A2E"]].map(([t, dy, z, c]) => Array.from({ length: 7 }, (_, k) => T(x + k * 1.6, y + dy + 14 - k * 2, t, z, "Dela", INK, z * 0.17)).join("") + T(x, y + dy, t, z, "Dela", c, z * 0.13)).join("");
+const defs = blur => `<defs>${lg("wat", [[0, "#C9F1FF"], [0.45, "#5CC3F0"], [1, "#2B86D2"]])}${lg("sky", [[0, "#3FA6BF"], [0.55, "#A9DCD3"], [0.8, "#FBEFCB"]])}${lg("walk", [[0, "#EADCC0"], [1, "#D9C5A0"]])}${lg("road", [[0, "#9AA5AC"], [1, "#7C8790"]])}<radialGradient id="sun"><stop offset="0" stop-color="#FFF9DF"/><stop offset="0.72" stop-color="#FFEFB0"/><stop offset="1" stop-color="#FFE08A"/></radialGradient><filter id="far" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="${blur}"/></filter><filter id="near" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="${blur * 0.45}"/></filter><filter id="pale" color-interpolation-filters="sRGB"><feColorMatrix values="0.45 0 0 0 0.5  0 0.45 0 0 0.5  0 0 0.45 0 0.47  0 0 0 1 0"/></filter><filter id="stick" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feComponentTransfer result="a"><feFuncA type="linear" slope="30" intercept="-1.6"/></feComponentTransfer><feFlood flood-color="#FFF6DF"/><feComposite in2="a" operator="in" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+const svg = (w, h, b, blur = 10) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defs(blur)}${b}</svg>`;
+const shadow = (x, y, rx, ry = 18) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#4a293b" opacity="0.3"/>`;
+const cloud = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-150 30C-190 30 -190 -30 -140 -30C-140 -80 -60 -90 -40 -55C-10 -105 80 -90 80 -40C130 -60 170 -10 140 20C130 35 100 30 100 30Z" fill="#FFFDF4" opacity="0.8"/></g>`;
+
+function city() {
+  const cx = 1332, gy = 1092; let b = `<rect width="2560" height="1440" fill="url(#sky)"/>` + rays(cx, 720, 22, 2300, "#FFF6D0", 0.34) + `<g filter="url(#near)">${cloud(330, 250, 1.1) + cloud(2230, 220, 1.2) + cloud(860, 130, 0.7) + cloud(1810, 110, 0.65)}</g>` + `<circle cx="${cx}" cy="716" r="372" fill="url(#sun)" stroke="#FFFBEA" stroke-width="14"/>`;
+  // far: a few low, pale, out-of-focus houses, no outlines
+  const h = (x, w, top, c, win) => `<rect x="${x}" y="${top}" width="${w}" height="${gy - top + 40}" fill="${c}"/><rect x="${x + w * 0.78}" y="${top}" width="${w * 0.22}" height="${gy - top + 40}" fill="#8FA3A6" opacity="0.28"/>` + win.map(([a, y]) => `<rect x="${x + a * w}" y="${y}" width="46" height="66" rx="8" fill="#FFF3CF"/>`).join("");
+  b += `<g filter="url(#far)">` + h(-60, 300, 800, "#DDB9A4", [[0.32, 860], [0.58, 860]]) + h(250, 230, 900, "#E6D3A6", [[0.36, 955]]) + h(490, 270, 850, "#B4CDC4", [[0.24, 910], [0.56, 910]]) + h(770, 180, 950, "#DDBFAE", []) + h(1790, 190, 940, "#E6D3A6", []) + h(1990, 260, 855, "#B7C8D2", [[0.24, 915], [0.55, 915]]) + h(2260, 340, 795, "#DDB9A4", [[0.22, 860], [0.5, 860]]) + `</g>`;
+  b += `<g filter="url(#near)"><rect x="-40" y="${gy}" width="2640" height="230" fill="url(#walk)"/><rect x="-40" y="${gy + 214}" width="2640" height="20" fill="#C4B08B"/><rect x="-40" y="${gy + 234}" width="2640" height="160" fill="url(#road)"/></g>`;
+  // the jet and the splash behind Haru
+  const H = 1668, nx = H + 62, ny = 888, ix = 2030, iy = 910;
+  b += shadow(735, 1212, 92) + shadow(905, 1222, 96) + shadow(H, 1222, 92) + shadow(2080, 1262, 170, 22);
+  b += water(burst(ix + 40, iy - 40, 165, 262, 7, 6, -1.75, 0.62, 0.85), [`M${ix + 176} ${iy - 130}q34 34 40 84`]);
+  b += water(`M${nx} ${ny - 36}C${nx + 70} ${ny - 58} 1880 ${ny - 60} ${ix} ${iy - 74}V${iy + 74}C1880 ${ny + 76} ${nx + 70} ${ny + 58} ${nx} ${ny + 36}Z`, [`M${nx + 24} ${ny - 24}C${nx + 70} ${ny - 34} ${nx + 110} ${ny - 36} ${nx + 160} ${ny - 34}`, `M${nx + 50} ${ny + 4}H${nx + 130}`, `M${nx + 24} ${ny + 30}C${nx + 60} ${ny + 38} ${nx + 90} ${ny + 42} ${nx + 134} ${ny + 44}`]);
+  b += [[22, 80, 112], [70, 106, 84]].map(([x, y, l]) => line(`M${nx + x} ${ny + y}h${l}`, "#FFFFFF", 15) + line(`M${nx + x} ${ny + y}h${l}`, INK, 6)).join("");
+  b += spr(11, 1928, 690, 204, -25);
+  b += drop(1868, 985, 13, -110) + drop(1905, 1040, 11, -140) + drop(2300, 770, 15, 50) + drop(2350, 930, 13, 90) + drop(2330, 1010, 13, 110) + drop(2190, 590, 12, 25);
+  // hydrant
+  const c = "#D8432F"; b += path(`M${H - 62} 1218V1186H${H + 62}V1218Z`, "#8E2A25", 8) + path(`M${H - 44} 1186V900Q${H - 44} 830 ${H} 826Q${H + 44} 830 ${H + 44} 900V1186Z`, c, 8) + path(`M${H + 14} 836Q${H + 44} 846 ${H + 44} 900V1186H${H + 14}Z`, "#8E2A25", 0, 'opacity="0.5"') + line(`M${H - 24} 890V1150`, "#FF9C7E", 10) + path(`M${H - 56} 918H${H + 56}V944H${H - 56}Z`, "#F1B84A", 7) + path(`M${H - 56} 1130H${H + 56}V1156H${H - 56}Z`, "#F1B84A", 7) + path(`M${H - 16} 828V806H${H + 16}V828Z`, "#F1B84A", 7) + path(`M${H + 34} ${ny - 40}H${H + 68}V${ny + 40}H${H + 34}Z`, "#F1B84A", 7) + `<circle cx="${H}" cy="1040" r="28" fill="#F1B84A" stroke="${INK}" stroke-width="7"/><circle cx="${H}" cy="1040" r="10" fill="${INK}"/>`;
+  // the mallet Bek has let fly, with its path
+  const arc = "M1092 912Q1260 1050 1456 984"; b += line(arc, "#FFFFFF", 16, 'stroke-dasharray="34 30"') + line(arc, INK, 6, 'stroke-dasharray="34 30"');
+  b += spr(12, 1541, 922, 0.235, -118);
+  const hit = [1632, 850]; b += Array.from({ length: 5 }, (_, i) => { const a = -2.12 + i * 0.3, r1 = i % 2 ? 70 : 84, p = `M${hit[0] + 46 * Math.cos(a)} ${hit[1] + 46 * Math.sin(a)}L${hit[0] + r1 * Math.cos(a)} ${hit[1] + r1 * Math.sin(a)}`; return line(p, "#FFFFFF", 14) + line(p, INK, 6); }).join("");
+  // Tamu (first look, then shock) and Bek
+  const gx = 612, gw = 158; b += `<clipPath id="g"><path d="M${gx - gw * 1.3} 742V${742 - gw * 1.6}H${gx + gw * 1.3}V742H${gx + gw * 0.61}A${gw * 0.61} ${gw * 0.47} 0 0 1 ${gx - gw * 0.61} 742Z"/></clipPath><g clip-path="url(#g)" filter="url(#pale)">${spr(6, gx, 742, gw)}</g>`;
+  b += [0, 1, 2].map(k => { const q = 150 + k * 17, A = -2.6 + k * 0.05, B = -1.75 - k * 0.09; return line(`M${668 + q * Math.cos(A)} ${726 + q * Math.sin(A)}A${q} ${q} 0 0 1 ${668 + q * Math.cos(B)} ${726 + q * Math.sin(B)}`, "#FFFDF2", 9 - k * 2); }).join("");
+  b += spr(5, 742, 768, 178) + spr(10, 912, 752, 182);
+  b += title(cx, 648, 92) + T(cx, 806, "Look again. It makes sense.", 41, "Lilita", INK) + T(cx, 855, "Science and human behaviour, in cartoons", 26, "Lilita", INK);
+  return b;
+}
+
+// ------------------------------------------------------------------ logo badges: the whole head inside the circle, nothing cut
+const BOX = JSON.parse(readFileSync(`${dir}/logo_circles.json`));   // smallest circle round each head picture: x, y, r
+const head = (i, r) => { const [x, y, q] = BOX[i], k = r / q; return `<g transform="translate(400 400) scale(${k}) translate(${-x} ${-y})"><image href="${LO[i]}" width="1400" height="1400" filter="url(#stick)"/></g>`; };
+const R = 342, base = (c) => `<rect width="800" height="800" fill="${c}"/>`, disc = (r, f, s = "none", w = 0) => `<circle cx="400" cy="400" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+const LOGOS = {
+  "L0-shock": base("#149A98") + rays(400, 400, 14, 900, "#5FD0C2", 0.75, 0.1) + head(0, R),
+  "L1-friendly-grin": base("#149A98") + rays(400, 400, 14, 900, "#5FD0C2", 0.75, 0.1) + head(1, R),
+  "L2-flat-ring": base("#16A39F") + disc(356, "#7ADBCD", INK, 10) + head(2, 318),
+  "L3-look-again": base("#0F8583") + disc(376, "#37BDB2") + disc(280, "#6FD8CB") + head(3, R),
+};
+await Promise.all([[7, "soft"], [15, "softer"]].map(([k, n]) => shot(svg(2560, 1440, city(), k), 2560, 1440, `${out}/banner-city-${n}.png`)).concat(Object.entries(LOGOS).map(([n, b]) => shot(svg(800, 800, b), 800, 800, `${out}/logo/${n}.png`))));

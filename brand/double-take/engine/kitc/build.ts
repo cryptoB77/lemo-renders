@@ -24,7 +24,7 @@ export interface Style3 {
   prop?: { t: "scroll" | "mallet"; hand: "R" | "L"; scale?: number };
   hairThick?: number;                                                         // thicker loose hairs with curled ends
   jugOnHead?: boolean;                                                       // reaction kit: the jug worn as a hat
-  jugR?: { left?: boolean; rich?: boolean; scale?: number };                                // jug hanging from the right hand
+  headOnly?: boolean; jugR?: { left?: boolean; rich?: boolean; scale?: number };                                // jug hanging from the right hand
   stripeA: string; stripeB: string;    // shirt (sheet §8)
   bandana: string; dots: string;
   skin: string; skinShade: [number, number, number];
@@ -294,6 +294,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   // --- head: white ball, pushed towards the camera so it covers the top of the torso (closed ink ring, no neck) ---
   const toCam = cam.clone().sub(jt.head); const dist = toCam.length(); toCam.normalize();
   const BIAS = 0.42, kc = 1 - BIAS / dist;
+  if (sty.headOnly) g.children.forEach((c) => (c.visible = false));   // logo: the head without the body
   const head = new THREE.Group();
   head.position.copy(jt.head).addScaledVector(toCam, BIAS); head.scale.setScalar(kc);
   const headTurn = pose.head?.turn ?? pose.turn;
