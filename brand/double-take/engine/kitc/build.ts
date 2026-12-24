@@ -24,7 +24,7 @@ export interface Style3 {
   prop?: { t: "scroll" | "mallet"; hand: "R" | "L"; scale?: number };
   hairThick?: number;                                                         // thicker loose hairs with curled ends
   jugOnHead?: boolean;                                                       // reaction kit: the jug worn as a hat
-  jugR?: { rich?: boolean; scale?: number };                                // jug hanging from the right hand
+  jugR?: { left?: boolean; rich?: boolean; scale?: number };                                // jug hanging from the right hand
   stripeA: string; stripeB: string;    // shirt (sheet §8)
   bandana: string; dots: string;
   skin: string; skinShade: [number, number, number];
@@ -255,7 +255,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   if (sty.buckle) { const k = sty.buckle, b = onBean(k.s, 0, 0.05), c = onBean(k.s, 0, 0.1); g.add(knobPair([b.p.x, b.p.y, b.p.z], [0.125, 0.115, 0.045], k.color, env.light), knobPair([c.p.x, c.p.y, c.p.z], [0.058, 0.054, 0.03], k.gem, env.light, 0.018)); }
   if (sty.prop) { const k = sty.prop, o = (k.t === "scroll" ? scroll : mallet)(env.light); o.scale.setScalar(k.scale ?? 1); if (pose.jugFree) { o.position.set(...pose.jugFree.p); o.rotation.z = pose.jugFree.rot; } else { o.position.copy(k.hand === "R" ? jt.handR : jt.handL); o.rotation.z = pose.propRot ?? 0; if (k.t === "scroll") o.position.z -= 0.24; } g.add(o); }
   if (sty.gourd) { const b = onBean(sty.gourd.s, sty.gourd.ang, 0.07), o = gourd(sty.gourd.color, env.light); o.position.copy(b.p); o.rotation.z = 0.12 + 0.6 * (pose.coat ?? 0); g.add(o); }
-  if (sty.jugR && !pose.jugFree) { const o = jug(env.light, !!sty.jugR.rich); o.scale.setScalar(sty.jugR.scale ?? 1); o.position.copy(jt.handR); o.rotation.z = pose.jugSwing ?? 0.06; g.add(o); }
+  if (sty.jugR && !pose.jugFree) { const o = jug(env.light, !!sty.jugR.rich); o.scale.setScalar(sty.jugR.scale ?? 1); o.position.copy(sty.jugR.left ? jt.handL : jt.handR); o.rotation.z = pose.jugSwing ?? 0.06; g.add(o); }
   if (pose.jugFree && sty.jugR) { const o = jug(env.light, !!sty.jugR?.rich); o.scale.setScalar(sty.jugR?.scale ?? 1); o.position.set(...pose.jugFree.p); o.rotation.z = pose.jugFree.rot; g.add(o); }
   if (sty.hook) {   // hook: comes out of the forearm and its curve lies flat to the camera
     const o = hook(env.light, sty.hook.color), ey = jt.handL.clone().sub(jt.elbowL).normalize(), ez = toCam0.clone().addScaledVector(ey, -toCam0.dot(ey)).normalize(), ex = new THREE.Vector3().crossVectors(ey, ez);
