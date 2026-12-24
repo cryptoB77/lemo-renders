@@ -59,6 +59,7 @@
   "C9-round5-review-2026-12-24": "Round 5 applied (O69-O71), checks PASS (logs/c9_checks_r5.txt), test render 3 (2030 f, 30.8 min), flaw scan 555 events, independent review logs/c9r5_review.md PASS, nothing visibly broken. C9 waits for the owner to close it (QUESTIONS.md).",
   "C9-closed-2026-12-24": "Owner: \"Q1: A. Close C9 now and go to C10 (plan-vs-build audit). Captions and sound follow. No more polish renders; leave the nine could be nicer items as they are.\"",
   "C10-answers-2026-12-24": "Owner ANSWERS round 7: Q1 \"A\" (insert wet half f1537-1583, cut limit 19), Q2 \"A\" (laugh-shot nudge + CHECK-O27 fixed), Q3 \"A\" (no music), plus \"make sure the biggest swipe risk is fixed as well\" (row 12 haulers behind Haru, hits on the arm raises, captions clear). RULES O72-O76.",
-  "C11-bek-pushin-2026-12-24": "Owner ANSWERS round 8 (after C11): push-in on the stirring shot f447-584 before the C12 review; done camera-only (S4b keys, pulses removed), pieces f420-599 re-rendered and spliced (unchanged frames PSNR 47.6/56.9 dB), captions and the same mix put back. RULES O77."
+  "C11-bek-pushin-2026-12-24": "Owner ANSWERS round 8 (after C11): push-in on the stirring shot f447-584 before the C12 review; done camera-only (S4b keys, pulses removed), pieces f420-599 re-rendered and spliced (unchanged frames PSNR 47.6/56.9 dB), captions and the same mix put back. RULES O77.",
+  "C12-S1-mound-2026-12-24": "Owner ANSWERS round 9 (after C12): reviewer S1 fixed camera-only (S7b keys: start (-2.45,1.55,-2.75) -> end (-2.00,1.55,-1.70), target to (-3.60,1.15,1.4)); flag over a face 0 % (was 52 %); pieces f960-1139 re-rendered, unchanged frames PSNR 47.9 dB; same captions and mix. RULES O78."
  }
 }

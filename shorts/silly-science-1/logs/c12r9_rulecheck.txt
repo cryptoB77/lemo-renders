@@ -1,0 +1,13 @@
+PASS size 1080x1920 (1080x1920)
+PASS frame rate 30.0 (30)
+PASS length 67.7 s (55-70)
+PASS integrated loudness -14.2 LUFS (-14 +-1)
+PASS true peak -1.5 dBFS (<= -1.0 after AAC)
+PASS black stretches of 0.4 s or more: none
+PASS frozen picture for 0.8 s or more: none
+PASS frames with over 35 % near-white pixels: none
+PASS longest stretch with nothing new (frame difference under 2.0): 0.0 s (new thing at least every 2.5 s)
+PASS median change between frames 0.5 s apart: 17.5 (0-255 scale)
+WARN loop: last frame differs from the first by 59.1 (under 25 = the ending returns to the hook framing; confirm by looking)
+PASS near-still share of the half-second steps: 0 % (target 8 % or less)
+RESULT: PASS (0 FAIL, 1 WARN)
