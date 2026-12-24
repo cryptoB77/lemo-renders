@@ -1,0 +1,14 @@
+"""silly-science-1 C12: timed .srt from words_en.json (the voice clock). One cue per phrase: break at . ! ? , or after 8 words."""
+import json, sys
+W = json.load(open(sys.argv[1])); out = open(sys.argv[2], "w")
+def ts(s): h, r = divmod(s, 3600); m, r = divmod(r, 60); return f"{int(h):02d}:{int(m):02d}:{int(r):02d},{int(round((r - int(r)) * 1000)):03d}"
+cues, cur = [], []
+for w in W:
+    cur.append(w)
+    if w["w"].rstrip('"').endswith((".", "!", "?", ",")) or len(cur) >= 8: cues.append(cur); cur = []
+if cur: cues.append(cur)
+for i, c in enumerate(cues, 1):
+    a, b = c[0]["a"], c[-1]["b"]
+    if i < len(cues): b = min(b + 0.25, cues[i][0]["a"])
+    out.write(f"{i}\n{ts(a)} --> {ts(b)}\n{' '.join(x['w'] for x in c)}\n\n")
+print(len(cues), "cues")
