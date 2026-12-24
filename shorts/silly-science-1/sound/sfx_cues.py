@@ -6,9 +6,9 @@ import json
 FPS = 30
 # (id, kind, contact frame, x px, y px, w px, h px, extra)
 EVENTS = [
-    ("pour",       "air",    6,    540, 1150, 300, 500, {"dur": 1.4, "gain": -10}),   # row 1: the stream onto the sand
+    ("pour",       "air",    6,    540, 1150, 300, 500, {"dur": 1.4, "gain": 2}),    # row 1: the stream onto the sand
     ("gasp_jolt",  "thud",   96,   540, 1100, 500, 300, {"gain": -8}),                # row 2: the crew jolt back (no voice)
-    ("drink",      "air",    150,  540, 1300, 200, 200, {"dur": 0.5, "gain": -14}),   # row 3: the sand drinks it
+    ("drink",      "air",    150,  540, 1300, 200, 200, {"dur": 0.5, "gain": -2}),    # row 3: the sand drinks it
     ("lick_tick",  "tick",   205,  480, 700,  80, 80,   {"gain": -6}),                # row 4: tongue on the empty jug
     ("sunset_air", "air",    300,  540, 500, 900, 400,  {"dur": 1.2, "gain": -16}),   # row 5: low sun, a soft swell
     ("stir1",      "tick",   452,  600, 1500, 80, 80,   {"gain": -8}),                # row 7: reed in the sand
@@ -26,9 +26,9 @@ EVENTS = [
     ("flag",       "tick",   1076, 540, 600,  80, 80,   {"gain": -4}),                # the donkey plants the flag on top
     ("snap",       "zip",    1140, 540, 900,  900, 200, {"gain": -2}),                # the rope snaps ...
     ("snap_hit",   "impact", 1142, 540, 900,  900, 600, {"gain": -4}),
-    ("fall1",      "land",   1197, 300, 1300, 500, 300, {"gain": -4}),                # ... and everyone falls flat
-    ("fall2",      "land",   1200, 700, 1350, 500, 300, {"gain": -6}),
-    ("fall3",      "land",   1204, 500, 1400, 600, 300, {"gain": -5}),
+    ("fall1",      "land",   1197, 300, 1300, 500, 300, {"gain": -10}),                # ... and everyone falls flat
+    ("fall2",      "land",   1200, 700, 1350, 500, 300, {"gain": -12}),
+    ("fall3",      "land",   1204, 500, 1400, 600, 300, {"gain": -11}),
     ("wet",        "air",    1285, 540, 1300, 300, 400, {"dur": 0.8, "gain": -12}),   # row 21: water on the sand ahead
     ("glide",      "whoosh", 1400, 540, 1100, 900, 400, {"dur": 1.4, "gain": -8}),    # row 23: the statue glides
     ("wave",       "air",    1480, 540, 1300, 800, 500, {"dur": 1.6, "gain": -10}),   # row 24: dry sand piles up like a wave
@@ -44,8 +44,23 @@ EVENTS = [
     ("step2",      "tick",   1932, 700, 1500, 80, 80,   {"gain": -14}),
     ("jug",        "tick",   1945, 540, 900,  100, 100, {"gain": -8}),                # row 30: the jug
 ]
+# C12 fix (final review M2, 2026-12-24): phone speakers barely play below about 200 Hz. Every thud gets its body moved up
+# (pitch 300 Hz), and every thud, impact and pop also gets a short mid "land" layer (about 1 kHz) plus a click (the noise
+# burst), so the hit is heard in the 300 Hz-4 kHz band; the 60 Hz part is cut 6 dB at the mix (lowshelf in the mix command).
+# The O76 hits (men_1, men_2, flex) get the strongest layers. Pour and drink raised 12 dB, the falls lowered 6 dB.
+O76 = {"men_1": 0, "men_2": 0, "flex": 0}
+# measured trims (tools8/band_check.py): the three O76 hits 6-10 dB under the voice in 300 Hz-4 kHz, other thuds 10-14 dB under
+TRIM = {"men_1": -10, "men_2": -9, "flex": -9, "gasp_jolt": -2, "dig1": -8, "dig2": -8, "dig3": -8, "snap": -10, "snap_hit": -10,
+        "stop": -9, "grab": -4, "fall1": -4, "fall2": -4, "fall3": -4, "pour": 2, "drink": 9}
 cues = []
 for id_, kind, f, x, y, w, h, extra in EVENTS:
     c = {"id": id_, "kind": kind, "t": round(f / FPS, 3), "x": x, "y": y, "w": w, "h": h}
-    c.update(extra); cues.append(c)
+    c.update(extra)
+    if kind == "thud": c.setdefault("pitch", 300)
+    cues.append(c)
+    if id_ in TRIM: c["gain"] = c.get("gain", 0) + TRIM[id_]
+    if kind in ("thud", "impact", "pop"):
+        g = c.get("gain", 0); lift = 4 if id_ in O76 else 0
+        cues.append({"id": id_ + "_mid", "kind": "land", "t": c["t"], "x": x, "y": y, "w": min(w, 400), "h": min(h, 300), "gain": g - 4 + lift})
+        cues.append({"id": id_ + "_burst", "kind": "click", "t": c["t"], "x": x, "y": y, "w": 200, "h": 200, "gain": g + 6 + lift})
 print(json.dumps({"canvas": {"w": 1080, "h": 1920}, "fps": FPS, "duration": 2030 / FPS, "cues": cues}, indent=1))

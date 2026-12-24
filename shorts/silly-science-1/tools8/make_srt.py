@@ -1,6 +1,9 @@
-"""silly-science-1 C12: timed .srt from words_en.json (the voice clock). One cue per phrase: break at . ! ? , or after 8 words."""
+"""silly-science-1 C12: timed .srt from words_en.json (the voice clock); cue starts follow caption_times.json (measured voice onsets, M1). One cue per phrase: break at . ! ? , or after 8 words."""
 import json, sys
 W = json.load(open(sys.argv[1])); out = open(sys.argv[2], "w")
+CT = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else None
+if CT:
+    for w, c in zip(W, CT): w["a"] = min(w["a"], c["f0"] / 30)
 def ts(s): h, r = divmod(s, 3600); m, r = divmod(r, 60); return f"{int(h):02d}:{int(m):02d}:{int(r):02d},{int(round((r - int(r)) * 1000)):03d}"
 cues, cur = [], []
 for w in W:

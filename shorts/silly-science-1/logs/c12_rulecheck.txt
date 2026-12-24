@@ -1,8 +1,8 @@
 PASS size 1080x1920 (1080x1920)
 PASS frame rate 30.0 (30)
 PASS length 67.7 s (55-70)
-PASS integrated loudness -14.4 LUFS (-14 +-1)
-PASS true peak -1.6 dBFS (<= -1.0 after AAC)
+PASS integrated loudness -14.2 LUFS (-14 +-1)
+PASS true peak -1.5 dBFS (<= -1.0 after AAC)
 PASS black stretches of 0.4 s or more: none
 PASS frozen picture for 0.8 s or more: none
 PASS frames with over 35 % near-white pixels: none

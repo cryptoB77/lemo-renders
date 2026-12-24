@@ -3,7 +3,7 @@
 Tamu poured his last water onto the sand.
 
 2
-00:00:02,900 --> 00:00:04,270
+00:00:02,700 --> 00:00:04,270
 Two hundred men gasped!
 
 3
@@ -11,15 +11,15 @@ Two hundred men gasped!
 The sand drank it instantly!
 
 4
-00:00:06,480 --> 00:00:08,050
+00:00:06,467 --> 00:00:08,050
 Tamu licked the empty jug.
 
 5
-00:00:08,320 --> 00:00:08,830
+00:00:08,300 --> 00:00:08,830
 You see,
 
 6
-00:00:08,900 --> 00:00:10,360
+00:00:08,867 --> 00:00:10,360
 the statue had to reach the temple by
 
 7
@@ -27,51 +27,51 @@ the statue had to reach the temple by
 sunset or nobody got dinner.
 
 8
-00:00:12,620 --> 00:00:13,090
+00:00:12,500 --> 00:00:13,090
 Soon,
 
 9
-00:00:13,280 --> 00:00:14,510
+00:00:13,167 --> 00:00:14,510
 nobody would be laughing.
 
 10
-00:00:14,900 --> 00:00:16,650
+00:00:14,733 --> 00:00:16,650
 Bek stirred the sand with a reed.
 
 11
-00:00:16,920 --> 00:00:17,930
+00:00:16,800 --> 00:00:17,930
 Water in the desert?
 
 12
-00:00:18,080 --> 00:00:19,110
+00:00:18,067 --> 00:00:19,110
 Are we making soup?
 
 13
-00:00:19,500 --> 00:00:20,650
+00:00:19,467 --> 00:00:20,650
 Boss Haru's plan.
 
 14
-00:00:20,880 --> 00:00:21,630
+00:00:20,833 --> 00:00:21,630
 More men.
 
 15
-00:00:21,820 --> 00:00:23,550
+00:00:21,820 --> 00:00:23,533
 And then even more men!
 
 16
-00:00:23,620 --> 00:00:24,550
+00:00:23,533 --> 00:00:24,550
 That's engineering!
 
 17
-00:00:24,840 --> 00:00:27,000
+00:00:24,833 --> 00:00:27,000
 He flexed so hard his collar flew off
 
 18
-00:00:27,000 --> 00:00:27,780
+00:00:27,000 --> 00:00:27,767
 and hit the donkey.
 
 19
-00:00:27,780 --> 00:00:30,100
+00:00:27,767 --> 00:00:30,100
 A whole crew grabbed the rope and pulled
 
 20
@@ -79,11 +79,11 @@ A whole crew grabbed the rope and pulled
 the wooden sledge.
 
 21
-00:00:31,200 --> 00:00:32,940
+00:00:31,200 --> 00:00:32,933
 It dug in and a mountain of sand
 
 22
-00:00:32,940 --> 00:00:34,110
+00:00:32,933 --> 00:00:34,110
 grew in front of it.
 
 23
@@ -91,15 +91,15 @@ grew in front of it.
 The donkey planted a tiny flag on top.
 
 24
-00:00:36,480 --> 00:00:37,470
+00:00:36,467 --> 00:00:37,470
 It had seen enough.
 
 25
-00:00:37,640 --> 00:00:38,690
+00:00:37,633 --> 00:00:38,690
 The rope snapped.
 
 26
-00:00:38,920 --> 00:00:40,990
+00:00:38,833 --> 00:00:40,990
 Two hundred men fell flat on their backs.
 
 27
@@ -107,19 +107,19 @@ Two hundred men fell flat on their backs.
 The statue hadn't moved an inch.
 
 28
-00:00:43,780 --> 00:00:45,380
+00:00:43,600 --> 00:00:45,367
 Tamu and a hundred friends took a thinner
 
 29
-00:00:45,380 --> 00:00:45,890
+00:00:45,367 --> 00:00:45,890
 rope.
 
 30
-00:00:46,120 --> 00:00:47,710
+00:00:46,067 --> 00:00:47,710
 The statue glided.
 
 31
-00:00:48,580 --> 00:00:50,000
+00:00:48,300 --> 00:00:50,000
 Dry sand piles up in front of a
 
 32
@@ -127,19 +127,19 @@ Dry sand piles up in front of a
 sledge like a wave.
 
 33
-00:00:51,560 --> 00:00:53,810
+00:00:51,400 --> 00:00:53,810
 Wet sand sticks together like a sandcastle.
 
 34
-00:00:54,020 --> 00:00:54,830
+00:00:54,020 --> 00:00:54,767
 In a lab,
 
 35
-00:00:54,900 --> 00:00:57,340
+00:00:54,767 --> 00:00:57,333
 scientists found the right dampness roughly halves the
 
 36
-00:00:57,340 --> 00:00:57,560
+00:00:57,333 --> 00:00:57,560
 pull.
 
 37
@@ -151,7 +151,7 @@ But too much water and you really do
 get soup.
 
 39
-00:01:00,980 --> 00:01:01,790
+00:01:00,700 --> 00:01:01,790
 Bek got a bowl.
 
 40
@@ -159,7 +159,7 @@ Bek got a bowl.
 He didn't say a word.
 
 41
-00:01:03,660 --> 00:01:05,520
+00:01:03,467 --> 00:01:05,520
 Boss Haru carried Tamu's jug for the rest
 
 42

@@ -1,0 +1,11 @@
+men_1       f  630  effect  -33.9 dB  voice  -25.9 dB  effect-voice  -8.1
+men_2       f  663  effect  -29.4 dB  voice  -21.1 dB  effect-voice  -8.3
+flex        f  755  effect  -31.9 dB  voice  -24.1 dB  effect-voice  -7.9
+gasp_jolt   f   96  effect  -33.6 dB  voice  -22.7 dB  effect-voice -10.9
+collar_hit  f  815  effect  -35.8 dB  voice  -23.3 dB  effect-voice -12.5
+dig1        f  905  effect  -37.6 dB  voice  -25.1 dB  effect-voice -12.5
+snap_hit    f 1142  effect  -37.6 dB  voice  -25.6 dB  effect-voice -12.0
+stop        f 1727  effect  -38.6 dB  voice  -26.7 dB  effect-voice -11.9
+pour        f    6  effect  -38.7 dB  voice  -25.5 dB  effect-voice -13.2
+drink       f  150  effect  -35.4 dB  voice  -22.7 dB  effect-voice -12.7
+fall1       f 1197  effect  -32.8 dB  voice  -22.4 dB  effect-voice -10.4
