@@ -1,4 +1,4 @@
-// Double Take · Tamu test: one cell per frame (0 old · 1-3 A rest, bored, shock · 4-6 B). Same camera, light and floor for all, so only the character changes.
+// Double Take · Tamu test: one cell per frame (0 old · 1-3 A rest, bored, shock · 4-6 B · 7-10 B with the resting-eye options 1-4). Same camera, light and floor for all, so only the character changes.
 import React, { useLayoutEffect } from "react";
 import { AbsoluteFill, Composition, registerRoot, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
@@ -8,7 +8,7 @@ import { buildCharacter, disposeCharacter, type Env } from "./kitc/build";
 import { drop } from "./kitc/props_dt";
 import { applySiteLight } from "./kitc/paint";
 import { DIM, local, type Pose3, type V3, type Face } from "./kitc/skeleton";
-import { OLD, A, B, FACES } from "./cast_dt";
+import { OLD, A, B, FACES, EYES } from "./cast_dt";
 export const W = 960, H = 1500;
 const CAM: V3 = [0, 2.3, 17], L: V3 = [0.5, 0.42, 0.76];
 const T = 0.45, dl = (g: number, r: number, u: number, f: number): V3 => local([0, 0, 0], g, r, u, f);
@@ -28,11 +28,11 @@ const Scene: React.FC = () => {
   const F = useCurrentFrame(), { scene, camera, invalidate } = useThree(), cam = camera as THREE.PerspectiveCamera;
   useLayoutEffect(() => {
     cam.position.set(...CAM); cam.fov = 15.6; cam.near = 1; cam.far = 60; cam.lookAt(0, 2.05, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    const strong = F > 3, sty = F === 0 ? OLD.style : strong ? B : A, fc = FACES(strong ? 1.42 : 1.28), m = F === 0 ? 0 : (F - 1) % 3;
+    const strong = F > 3, sty = F === 0 ? OLD.style : strong ? B : A, fc = FACES(strong ? 1.42 : 1.28), m = F === 0 || F > 6 ? 0 : (F - 1) % 3;
     const env: Env = { cam: CAM, light: L, ground: 0, shadow: "#4a293b", shadowStrength: 0.5, shadowLength: 1.7 };
     const hip: V3 = [-0.47, 0.5, 0.06];
     const pose = F === 0 ? stance(0, [0.42, 0.3, 0.12], [-0.42, 0.3, 0.12], OLD.face)
-      : m === 0 ? stance(0, [0.72, 0.38, 0.15], hip, fc.rest, { lean: [0.03, 0], head: { tilt: -0.04 } })
+      : m === 0 ? stance(0, [0.72, 0.38, 0.15], hip, F > 6 ? EYES[F - 7] : fc.rest, { lean: [0.03, 0], head: { tilt: -0.04 } })
       : m === 1 ? stance(0.42, [0.62, 0.3, 0.25], [-0.44, 0.4, 0.1], fc.bored, { lean: [-0.09, 0], bend: [0.11, 0], head: { tilt: -0.2, dy: -0.05, dx: 0.05, turn: 0.5 }, jugSwing: 0.02 })
       : shock(fc.shock, strong ? 1.5 : 1);
     const g = buildCharacter(pose, sty, env), all = new THREE.Group(); all.add(g);
@@ -57,4 +57,4 @@ const Back: React.FC<{ hot: boolean }> = ({ hot }) => {
   </svg>;
 };
 const Cell: React.FC = () => <AbsoluteFill><Back hot={[3, 6].includes(useCurrentFrame())} /><ThreeCanvas width={W} height={H} gl={{ antialias: true, alpha: true }}><Scene /></ThreeCanvas></AbsoluteFill>;
-registerRoot(() => <Composition id="Tamu" component={Cell} durationInFrames={7} fps={30} width={W} height={H} />);
+registerRoot(() => <Composition id="Tamu" component={Cell} durationInFrames={11} fps={30} width={W} height={H} />);

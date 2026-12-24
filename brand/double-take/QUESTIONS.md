@@ -1,14 +1,12 @@
-# QUESTIONS: Double Take branding, step 1b (Tamu test, Rick's Clips look)
-Written: Thursday 24 December 2026, 23:38 Cairo time
+# QUESTIONS: Double Take branding, step 1c (Tamu's resting eyes)
+Written: Thursday 24 December 2026, 23:54 Cairo time
 
 ## The owner's latest messages, word for word
 In this chat, newest first:
 > go
 
 From ANSWERS.md (typed in the web chat, quoted there):
-> The character sheet is out, however, it no longer looks like Reclipse anymore.
-
-> They look so cool. However, they totally lost Rick Clip's look. And what we needed was more sophisticated design for the characters, yet still maintaining the Rick Clip's look
+> Much better now. And I would choose option B, not A. Option B is cooler. However, there is an issue. The black eyes are a bit scary. In the board look, it's fine. It's as if he's squinting. But the huge black eyes in the normal B one look a bit scary, so need to be revised somehow. Whether to revert to normal eyes or to make them smaller. So yeah, let's see options. However, the bored look with the squint eyes is fine.
 
 The first message of this chat:
 > HANDOFF silly-science-1 (packaged) -> Double Take channel branding. This is a new chat: everything you need is here and in the repo.
@@ -35,30 +33,24 @@ The first message of this chat:
 > I don't code: plain words. Never publish or upload anything.
 
 ## Look at these pictures
-1. brand/double-take/step1b/tamu-test.png (row A = rich, row B = richer; each row: old, new, bored first look, double take)
-2. brand/double-take/refs/old_cast.png (the old cast, to compare the style)
-3. brand/double-take/step1b/review.md (the independent review)
+1. brand/double-take/step1c/eye-options.png (four options: full body, close-up, small circles, and the same double-take face under each)
+2. brand/double-take/step1c/review.md (the independent review)
 
-## Question: how rich should Tamu be?
-- A. Rich: knotted headwrap, V-neck with gold trim, wave hem, sash with a tied knot, patch, painted jug (6 details).
-  For: cleanest shape, reads fastest when small. Against: closer to the simple old cast.
-- B. Richer: bigger wrap with side tails, V-neck, stitched strap, buttoned pouch, diamond hem, sash, bracelets, fancier jug (9 details). **(recommended)**
-  For: closest to the richness the owner liked, and the side tails give the profile picture a shape of its own. Against: a little busy at the right hip.
-- C. Change something: say what.
-The reviewer would pick A (8.5 against 8). I recommend B because the owner asked for the richness to stay.
-The chosen strength is then used for Boss Haru and Bek too.
+## Question: which resting eyes?
+- 1. Old Tamu's eyes, a bit bigger. For: friendly, matches the first Short. Against: weakest double take, the shocked eyes are the same eyes made bigger.
+- 2. Black half-moons at about 60% size. For: closest to the bored look you like. Against: smug and sleepy, almost the bored face when small.
+- 3. Small round black eyes with a tiny highlight. **(recommended, also the reviewer's pick)** For: friendliest, clearest at 48 px, strongest jump from tiny dots to huge white eyes. Against: a new eye type, less like the first Short.
+- 4. White eyes with a pupil and a relaxed lid. For: between friendly and cool. Against: a bit tired, muddy when small.
+Second choice: 1.
 
-## What the reviewer said
-First question, "Side by side with old_cast.png, is this the same drawing style?": A yes, B yes, in both rounds.
-Round 1 found three must-fixes, all fixed. The worst: in the jump, the sash made a rude-looking shape. Round 2: READY TO SHOW, no must-fix left.
+## Second decision, in the same answer
+If you approve Tamu now, may Boss Haru and Bek be made next in the same way (strength B, warm skin)? Recommended: yes. Their resting eyes should be picked to suit each of them, not copied from Tamu.
 
 ## Plain facts
-- Built with the video engine's own card character, copied to brand/double-take/engine. "Old" is drawn from the first Short's own Tamu data. This copy still has to be put into the next Short's folder.
-- The engine could not do these, so my copy was extended: the headwrap, sash ribbons, bracelets, jug, V-neck, strap, pouch, patch, hem patterns, bigger eyes and brows, white in the open eyes, a jaw-drop mouth, sweat and water drops.
-- Hands: ANSWERS.md says both "dark ball hands" and "tinted to match". They are ball hands in a deep brown from the skin's family.
-- Resting eyes are now black half-moons, as ANSWERS.md asks. The old Tamu had round eyes at rest, so the new one looks a little more smug.
-- Tamu stays 3.2 to 3.4 heads tall, the same as the old one (the brief says about 3.3 to 3.6).
-- Not started, as told: Boss Haru, Bek, mouth row, banner, profile picture.
+- Reviewer: no option looks scary, all four keep the house style, no must-fix.
+- Checked: costume, jug, wrap, body, bored face and double take did not change.
+- Options 3 and 4 needed two small additions to my copy of the engine (a dot eye with a highlight, and an upper lid).
+- Not started, as told: Boss Haru, Bek, banner, profile picture.
 - Spent $0. Nothing published. shorts/silly-science-1 was not changed.
 
 ## How to answer

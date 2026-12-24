@@ -296,6 +296,12 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
       // wide-open eyes: tall narrow oval with a thin stroke and a big low pupil (round thick rings read as glasses)
       x.lineWidth = 0.015; x.fillStyle = white; x.beginPath(); x.ellipse(0, 0, 0.068, 0.098 * Math.max(ab, 0.1), 0, 0, Math.PI * 2); x.fill(); x.stroke();
       x.fillStyle = FACE_INK; x.beginPath(); x.ellipse(gz[0], 0.018 * ab + gz[1], 0.036 * (face.pupil ?? 1), 0.046 * ab * (face.pupil ?? 1), 0, 0, Math.PI * 2); x.fill();
+      if (face.upperLid) {   // Double Take: soft lid, skin a tone deeper, with the kit's lid line on its edge
+        const ly = -0.098 + 0.196 * face.upperLid; x.save(); x.beginPath(); x.ellipse(0, 0, 0.068, 0.098 * Math.max(ab, 0.1), 0, 0, Math.PI * 2); x.clip(); x.fillStyle = face.lidColor ?? skin; x.beginPath(); x.moveTo(-0.1, -0.12); x.lineTo(0.1, -0.12); x.lineTo(0.1, ly + 0.012); x.quadraticCurveTo(0, ly - 0.014, -0.1, ly + 0.012); x.closePath(); x.fill(); x.lineWidth = 0.015; x.beginPath(); x.moveTo(-0.1, ly + 0.012); x.quadraticCurveTo(0, ly - 0.014, 0.1, ly + 0.012); x.stroke(); x.restore();
+        x.beginPath(); x.ellipse(0, 0, 0.068, 0.098 * Math.max(ab, 0.1), 0, 0, Math.PI * 2); x.stroke();
+      }
+    } else if (kind === "bead") {
+      x.beginPath(); x.ellipse(0, 0, 0.046, 0.056 * Math.max(ab, 0.1), 0, 0, Math.PI * 2); x.fill(); x.fillStyle = "#FFF9EF"; x.beginPath(); x.arc(0.015, -0.02 * ab, 0.0125, 0, Math.PI * 2); x.fill(); x.fillStyle = FACE_INK;
     } else if (kind === "arc") {
       penStroke(x, -0.09, 0.035 * ab, 0, -0.105 * ab, 0.09, 0.035 * ab, 0.032);
     } else if (kind === "blank") {

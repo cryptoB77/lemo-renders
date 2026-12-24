@@ -8,7 +8,8 @@ export type V3 = [number, number, number];
 /** Foot: p = ankle (end of the leg stroke), heading = where the hook points (rad, 0 = +z), toe = hook pitch (rad, + = toe down). */
 export interface Foot { p: V3; heading: number; toe?: number }
 
-export type Eyes = "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big";   // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
+export type Eyes = "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big" | "bead";   // bead: Double Take, small round black eye with a tiny highlight
+    // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
 export type Mouth = "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk" | "gasp";   // gasp: Double Take, tall wide-open shock mouth
 /** Mouth shape while talking (sheet §6): width and height in D; teeth, tongue, round = flags. */
 export interface MouthShape { w: number; h: number; teeth?: number; tongue?: number; round?: number }
@@ -35,6 +36,7 @@ export interface Face {
   // --- Double Take pieces; when missing the face is the standard one ---
   eyeScale?: number; browScale?: number; browThick?: number; sep?: number;   // bigger eyes / brows, distance between the eyes (D)
   eyeWhite?: string; teethColor?: string;                // needed on warm skin: the kit fills open eyes and teeth with the skin colour
+  upperLid?: number; lidColor?: string;                  // 0..1: relaxed upper lid over the "O" eye
   pupil?: number;                                        // pupil size of the "O" eye (1 = kit)
   mouthY?: number;                                       // D, + = lower (room for bigger eyes)
   glance?: [number, number];                             // D, slides the dark part of "moon" and "O" eyes sideways / down

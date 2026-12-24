@@ -28,3 +28,11 @@ export const FACES = (k: number): Record<"rest" | "bored" | "shock", Face> => ({
   bored: { ...base(k), eyes: "moon", lid: 0.36, glance: [0.03, 0], mouth: "line", mouthScale: 1.7, mouthTilt: 0.14, mouthY: 0.035, eyesY: 0.02, brows: { ang: -0.1, height: -0.005 } },
   shock: { ...base(k), eyes: "O", eyeScale: 1.42 + 0.25 * k, browScale: 1.25, browThick: 1.8, sep: 0.35, pupil: 0.4, mouth: "gasp", mouthOpen: 1.02, mouthScale: 1.12, mouthY: 0.085, eyesY: -0.008, brows: { ang: 0.16, height: 0.115 } },
 });
+/** step 1c: four resting-eye options on B; brows relaxed, warm smile, everything else as approved */
+const calm = { ...base(1.42), mouth: "smile" as const, mouthScale: 1.35, mouthY: 0.05, eyesY: 0.015 };
+export const EYES: Face[] = [
+  { ...calm, eyes: "O", eyeScale: 1.25, sep: 0.3, pupil: 1.05, brows: { ang: 0.12, height: 0.075 } },
+  { ...calm, eyes: "moon", lid: 0.92, eyeScale: 0.85, sep: 0.3, brows: { ang: 0.14, height: 0.045 } },
+  { ...calm, eyes: "bead", eyeScale: 1.05, sep: 0.28, brows: { ang: 0.12, height: 0.03 } },
+  { ...calm, eyes: "O", eyeScale: 1.25, sep: 0.3, pupil: 1.05, upperLid: 0.24, lidColor: "#C98856", brows: { ang: 0.12, height: 0.08 } },
+];
