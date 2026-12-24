@@ -4,9 +4,9 @@
 // hands = small dark balls; feet = a hook of the same stroke; bandana and knot = volumes; face = a layer that slides inside the circle (k = 0.5).
 import * as THREE from "three";
 import { DIM, solvePose, type Joints, type Pose3, type V3 } from "./skeleton";
-import { HAND_INK, applySiteLight, paintMat, inkMat, cigarTip, faceTex, bandanaTex, stripesTex, clothesTex, blobTex, INK, type Layer, type SiteLight, type Mark } from "./paint";
-import { backness, edgeGeo, capGeo, makeHat, makeHair, clothStrip, blobPair, type Hat, type Hair } from "./hats";
-import { jug, gourd } from "./props_dt";
+import { collarTex, HAND_INK, applySiteLight, paintMat, inkMat, cigarTip, faceTex, bandanaTex, stripesTex, clothesTex, blobTex, INK, type Layer, type SiteLight, type Mark } from "./paint";
+import { backness, edgeGeo, capGeo, makeHat, makeHair, clothStrip, blobPair, knobPair, type Hat, type Hair } from "./hats";
+import { jug, gourd, scroll, mallet } from "./props_dt";
 import { sword, hook } from "./props3";
 
 /** 3D object attached to the torso, which turns with it: s = height (D), ang = angle around (rad, + = the character's left), out = gap, el = grip elevation, az = outward opening. */
@@ -18,6 +18,12 @@ export interface Style3 {
   bangles?: string;                                                         // a ring at each wrist
   sashKnot?: { color: string; dark: string; ang: number; s: number; size: number };   // knot with two short tails hung on the bean
   gourd?: { color: string; ang: number; s: number };                        // small gourd hung at the hip
+  collar?: { kind: "jewels" | "dots"; color: string; second: string; s0: number; s1: number; flare: number; point?: number };   // ring of cloth or jewels round the shoulders; point = drops to a point at the front
+  scarfKnot?: { color: string; dark: string; ang: number; s: number };
+  buckle?: { color: string; gem: string; s: number };
+  prop?: { t: "scroll" | "mallet"; hand: "R" | "L"; scale?: number };
+  hairThick?: number;                                                         // thicker loose hairs with curled ends
+  jugOnHead?: boolean;                                                       // reaction kit: the jug worn as a hat
   jugR?: { rich?: boolean; scale?: number };                                // jug hanging from the right hand
   stripeA: string; stripeB: string;    // shirt (sheet §8)
   bandana: string; dots: string;
@@ -180,7 +186,7 @@ function curveJ(h: THREE.Vector3, c: THREE.Vector3, m: THREE.Vector3): THREE.Vec
 /** Curved ink stroke through root → joint → tip (a smooth curve, never a corner), with round ends. */
 function stroke(g: THREE.Group, trash: THREE.BufferGeometry[], pts: THREE.Vector3[], radius: number, mat: THREE.Material) {
   const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
-  const geo = new THREE.TubeGeometry(curve, pts.length > 2 ? 28 : 6, radius, 8, false);
+  const geo = new THREE.TubeGeometry(curve, pts.length > 10 ? 60 : pts.length > 2 ? 28 : 6, radius, 8, false);
   trash.push(geo); g.add(new THREE.Mesh(geo, mat));
   const ball = once("ball", () => new THREE.SphereGeometry(1, 12, 8));
   for (const p of [pts[0], pts[pts.length - 1]]) { const m = new THREE.Mesh(ball, mat); m.position.copy(p); m.scale.setScalar(radius); g.add(m); }
@@ -232,9 +238,25 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
       g.add(clothStrip([at(0, 0, 0), at(X(0.35), Y(0.35), 0.03), at(X(0.72), Y(0.72), 0.03), at(X(1), Y(1), 0.02)], (t) => 0.062 * k.size * (0.55 + 0.6 * t), 0.024, b.rad, k.color, k.dark, env.light)); }
     g.add(blobPair([b.p.x, b.p.y, b.p.z], [0.078 * k.size, 0.07 * k.size, 0.06], k.color, env.light));
   }
+  if (sty.collar) {
+    const q = sty.collar, a = frame(jt, q.s1), b = frame(jt, q.s0), w = sty.width ?? 1, r1 = M.rtop * w + 0.03, r0 = r1 + q.flare, NA = 60, NR = 5;
+    const make = (e: number) => { const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+      for (let j = 0; j <= NR; j++) { const t = j / NR; for (let i = 0; i <= NA; i++) { const f = (i / NA - 0.5) * Math.PI * 2, dr = (q.point ?? 0) * Math.pow(Math.max(0, Math.cos(f)), q.kind === "jewels" ? 1.6 : 7) * (q.kind === "jewels" ? 0.35 + 0.65 * t : t), r = r1 + (r0 - r1) * Math.sin((t * Math.PI) / 2) + e * (j === 0 ? 0.3 : 1); const c = a.p.clone().lerp(b.p, t).addScaledVector(a.tan, -dr + (j === 0 ? e : j === NR ? -e : 0)); c.addScaledVector(a.e1, Math.cos(f) * r).addScaledVector(a.e2, Math.sin(f) * r); pos.push(c.x, c.y, c.z); uv.push(i / NA, 1 - t); } }
+      for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const u = j * (NA + 1) + i, v = u + NA + 1; idx.push(u, v, u + 1, u + 1, v, v + 1); }
+      const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(idx); ge.computeVertexNormals(); trash.push(ge); return ge; };
+    const mt = once(`collar|${q.kind}|${q.color}|${q.second}|${kl}`, () => paintMat({ map: collarTex(q.kind, q.color, q.second), shade: [0.7, 0.56, 0.64], bright: 0.05, rim: 0.1, paint: 0.8, light: env.light, side: THREE.DoubleSide }));
+    g.add(new THREE.Mesh(make(0), mt), new THREE.Mesh(make(0.034), inkInner));
+  }
+  if (sty.scarfKnot) {
+    const k = sty.scarfKnot, b = onBean(k.s, k.ang, 0.1), f = pose.coat ?? 0, sd = Math.sign(k.ang) || 1, at = (x: number, y: number): V3 => [b.p.x + sd * x, b.p.y + y, b.p.z + 0.05];
+    for (const [x, y, fx, fy] of [[0.3, -0.12, 0.42, 0.26], [0.14, -0.3, 0.46, 0.02]]) { const X = x + (fx - x) * f, Y = y + (fy - y) * f; g.add(clothStrip([at(0, 0), at(X * 0.4, Y * 0.3 + 0.02), at(X * 0.75, Y * 0.7), at(X, Y)], (t) => 0.075 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.2 + 0.78 * t)), 0.7), 0.028, new THREE.Vector3(0, 0, 1), k.color, k.dark, env.light)); }
+    g.add(knobPair([b.p.x, b.p.y, b.p.z + 0.12], [0.066, 0.07, 0.05], k.color, env.light));
+  }
+  if (sty.buckle) { const k = sty.buckle, b = onBean(k.s, 0, 0.05), c = onBean(k.s, 0, 0.1); g.add(knobPair([b.p.x, b.p.y, b.p.z], [0.125, 0.115, 0.045], k.color, env.light), knobPair([c.p.x, c.p.y, c.p.z], [0.058, 0.054, 0.03], k.gem, env.light, 0.018)); }
+  if (sty.prop) { const k = sty.prop, o = (k.t === "scroll" ? scroll : mallet)(env.light); o.scale.setScalar(k.scale ?? 1); if (pose.jugFree) { o.position.set(...pose.jugFree.p); o.rotation.z = pose.jugFree.rot; } else { o.position.copy(k.hand === "R" ? jt.handR : jt.handL); o.rotation.z = pose.propRot ?? 0; if (k.t === "scroll") o.position.z -= 0.24; } g.add(o); }
   if (sty.gourd) { const b = onBean(sty.gourd.s, sty.gourd.ang, 0.07), o = gourd(sty.gourd.color, env.light); o.position.copy(b.p); o.rotation.z = 0.12 + 0.6 * (pose.coat ?? 0); g.add(o); }
   if (sty.jugR && !pose.jugFree) { const o = jug(env.light, !!sty.jugR.rich); o.scale.setScalar(sty.jugR.scale ?? 1); o.position.copy(jt.handR); o.rotation.z = pose.jugSwing ?? 0.06; g.add(o); }
-  if (pose.jugFree) { const o = jug(env.light, !!sty.jugR?.rich); o.scale.setScalar(sty.jugR?.scale ?? 1); o.position.set(...pose.jugFree.p); o.rotation.z = pose.jugFree.rot; g.add(o); }
+  if (pose.jugFree && sty.jugR) { const o = jug(env.light, !!sty.jugR?.rich); o.scale.setScalar(sty.jugR?.scale ?? 1); o.position.set(...pose.jugFree.p); o.rotation.z = pose.jugFree.rot; g.add(o); }
   if (sty.hook) {   // hook: comes out of the forearm and its curve lies flat to the camera
     const o = hook(env.light, sty.hook.color), ey = jt.handL.clone().sub(jt.elbowL).normalize(), ez = toCam0.clone().addScaledVector(ey, -toCam0.dot(ey)).normalize(), ex = new THREE.Vector3().crossVectors(ey, ez);
     o.position.copy(jt.handL); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, ey, ez)); o.rotateY(pose.hook ?? 0); g.add(o);
@@ -308,7 +330,13 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   }
   // --- loose hairs, ponytail and the eye-patch strap: they hang from the head and turn with it ---
   const swing = pose.head?.swing ?? 0;
-  if (sty.hairs) for (let i = 0; i < sty.hairs; i++) {
+  if (sty.jugOnHead) { const o = jug(env.light, true); o.children.slice(1).forEach((c) => (c.visible = false)); o.rotation.z = 0.1; o.position.set(-0.06, 1.17, 0.3); o.scale.setScalar(0.8); head.add(o); }
+  if (sty.hairs && sty.hairThick) for (let i = 0; i < sty.hairs; i++) {   // Double Take: fat loose hairs, each ending in a round curl; flare = they shoot straight up
+    const u = i - (sty.hairs - 1) / 2, d = u < 0 ? -1 : 1, f = pose.head?.flare ?? 0, x0 = u * 0.13, y0 = 0.46 - Math.abs(u) * 0.03, P = (x: number, y: number) => new THREE.Vector3(x, y, 0.05 + 0.03 * i), pts: THREE.Vector3[] = [];
+    if (f > 0.5) { const L = 0.36 + 0.06 * (1 - Math.abs(u)); for (let k = 0; k <= 8; k++) pts.push(P(x0 + u * 0.12 * (k / 8) + 0.035 * Math.sin((k / 8) * Math.PI * 2 + i), y0 + (L * k) / 8)); }
+    else { const R = u ? 0.085 : 0.1, h = u ? 0.09 : 0.17, cx = x0 + d * R + u * 0.03, cy = y0 + h; pts.push(P(x0, y0 - 0.03)); for (let k = 0; k <= 18; k++) { const a = (k / 18) * Math.PI * 1.75, r = R * (1 - 0.5 * (k / 18)); pts.push(P(cx - d * r * Math.cos(a), cy + r * Math.sin(a))); } }
+    stroke(head, bg, pts, sty.hairThick, ink);
+  } else if (sty.hairs) for (let i = 0; i < sty.hairs; i++) {
     const a = (i - (sty.hairs - 1) / 2) * 0.34, d = i % 2 ? 1 : -1, x0 = Math.sin(a) * 0.2, y0 = 0.455 * Math.cos(a * 0.9), L = 0.2 + 0.1 * randS(seed, 30 + i);
     stroke(head, bg, [new THREE.Vector3(x0, y0 - 0.03, 0.05), new THREE.Vector3(x0 + d * 0.02, y0 + L * 0.7, 0.05), new THREE.Vector3(x0 + d * (0.1 + 0.25 * L) + swing * 0.1, y0 + L, 0.05), new THREE.Vector3(x0 + d * (0.2 + 0.5 * L) + swing * 0.2, y0 + L * 0.55 - Math.abs(swing) * 0.03, 0.05)], 0.0125, ink);
   }

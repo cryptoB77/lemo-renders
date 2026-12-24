@@ -8,7 +8,9 @@ export type Hat =
   | { t: "straw"; color: string; band: string }
   | { t: "tricorn"; color: string; trim: string }
   // Double Take headwrap: folded cap with a rolled edge and a front knot; ends = size of the two upright ends; tail = side knot with hanging tails; bead = stone on the roll
-  | { t: "headwrap"; color: string; dark: string; light: string; ends: number; vol?: number; theta?: number; tail?: number; bead?: string; rich?: boolean };
+  | { t: "headwrap"; color: string; dark: string; light: string; ends: number; vol?: number; theta?: number; tail?: number; bead?: string; rich?: boolean }
+  // Double Take flame hair: big painted spikes over the hair cap (use with `hair`)
+  | { t: "flame"; color: string; light: string };
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
 export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number } }
 
@@ -64,6 +66,10 @@ export function clothStrip(pts: V3[], w: (t: number) => number, th: number, face
 export const blobPair = (p: V3, r: V3, color: string, light: V3, ink = 0.03): THREE.Group => {
   const g = new THREE.Group(), s = new THREE.SphereGeometry(1, 28, 20), a = new THREE.Mesh(s, painted(color, light)), b = new THREE.Mesh(s, inkMat(INK, THREE.BackSide)); a.scale.set(...r); b.scale.set(r[0] + ink, r[1] + ink, r[2] + ink); g.add(a, b); g.position.set(...p); return g;
 };
+/** Same, with a flat ink disc behind it: for knobs sitting ON the clothes, where the bean would hide most of the outline and leave a hairline ring. */
+export const knobPair = (p: V3, r: V3, color: string, light: V3, ink = 0.03): THREE.Group => {
+  const g = blobPair(p, r, color, light, ink), d = new THREE.Mesh(new THREE.CircleGeometry(1, 40), inkMat(INK, THREE.DoubleSide)); d.scale.set(r[0] + ink, r[1] + ink, 1); g.add(d); return g;
+};
 /** flare 0 = resting ends and tails, 1 = blown straight up / out (shock). */
 function headwrap(o: Extract<Hat, { t: "headwrap" }>, light: V3, flare: number): THREE.Group {
   const g = new THREE.Group(), vol = o.vol ?? 0.05, R = 0.54 - vol, RY = 0.47, th = o.theta ?? 1.1, lim = (phi: number) => th + 0.12 * backness(phi), inner = inkMat(INK, THREE.BackSide);
@@ -91,6 +97,15 @@ function headwrap(o: Extract<Hat, { t: "headwrap" }>, light: V3, flare: number):
 }
 
 export function makeHat(o: Hat, light: V3, flare = 0): THREE.Object3D {
+  if (o.t === "flame") {
+    const kh = JSON.stringify([o, light, flare]), yh = cache.get(kh); if (yh) return yh.clone(); const g = new THREE.Group(), F = new THREE.Vector3(0, 0, 1);
+    // angle from vertical (+ = image right), length, half-width, depth; uneven on purpose; the outer ones sit behind
+    for (const [a, len, w, z] of [[-1.2, 0.3, 0.1, -0.46], [1.2, 0.32, 0.105, -0.46], [-0.76, 0.42, 0.13, -0.44], [0.86, 0.46, 0.13, -0.44], [-0.32, 0.55, 0.145, 0.08], [0.46, 0.6, 0.145, 0.1], [0.06, 0.68, 0.15, 0.16]]) {
+      const l = len * (1 + 0.28 * flare), b = a * (1 - 0.18 * flare), bx = Math.sin(a) * 0.4, by = Math.cos(a) * 0.36, bend = (1 - flare) * (a < -0.6 ? -0.05 : 0.16), dx = Math.sin(b), dy = Math.cos(b);
+      g.add(clothStrip([[bx - dx * 0.1, by - dy * 0.1, z], [bx + dx * l * 0.35, by + dy * l * 0.35, z], [bx + dx * l * 0.7 + bend * 0.3, by + dy * l * 0.72, z], [bx + dx * l + bend, by + dy * l, z]], (t) => w * Math.pow(1 - t, 0.72) * (t < 0.12 ? 0.8 + 1.6 * t : 1), 0.07, F, o.color, o.light, light));
+    }
+    cache.set(kh, g); return g.clone();
+  }
   if (o.t === "headwrap") { const kh = JSON.stringify([o, light, flare]), yh = cache.get(kh); if (yh) return yh.clone(); const gh = headwrap(o, light, flare); cache.set(kh, gh); return gh.clone(); }
   const k = JSON.stringify([o, light]); const y = cache.get(k); if (y) return y.clone();
   const g = new THREE.Group(), inner = inkMat(INK, THREE.BackSide), ink = inkMat(INK);

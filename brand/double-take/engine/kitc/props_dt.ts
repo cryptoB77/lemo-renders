@@ -37,6 +37,36 @@ export function gourd(color: string, light: V3): THREE.Object3D {
   const c = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.05, 16), inkMat("#5A3219")); c.position.y = 0.015; g.add(c);
   cache.set(k, g); return g.clone();
 }
+const tube = (g: THREE.Object3D, r0: number, r1: number, len: number, y: number, mat: THREE.Material, T = 0.03, rotZ = 0) => { const o = new THREE.Group(); o.add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 28), mat), new THREE.Mesh(new THREE.CylinderGeometry(r1 + T, r0 + T, len + 2 * T, 28), inkMat(INK, THREE.BackSide))); o.position.y = y; o.rotation.z = rotZ; g.add(o); return o; };
+/** Building plan: a thick roll, a short open sheet and a thin roll at its end, so it reads as a scroll in black too. The ball hand holds the thick roll at the origin. */
+export function scroll(light: V3): THREE.Object3D {
+  const k = `scroll|${light}`, y = cache.get(k); if (y) return y.clone();
+  const g = new THREE.Group(), p = (color: string) => paintMat({ color, shade: [0.74, 0.62, 0.66], bright: 0.04, rim: 0.08, paint: 0.7, light });
+  tube(g, 0.072, 0.072, 0.62, 0.12, p("#F6E2B8")); for (const s of [-0.21, 0.45]) tube(g, 0.09, 0.09, 0.05, s, p("#D8432F")); tube(g, 0.036, 0.036, 0.6, 0.12, p("#E9CD95")).position.x = 0.3;
+  const box = (w: number, h: number, x: number, yy: number, z: number, m: THREE.Material) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, yy, z); g.add(o); };
+  box(0.26, 0.5, 0.17, 0.12, 0.03, p("#FFF1D2")); box(0.26, 0.56, 0.17, 0.12, 0.024, inkMat(INK, THREE.DoubleSide));
+  for (const [w, h, x, yy] of [[0.12, 0.014, 0.175, 0.28], [0.12, 0.014, 0.175, 0.1], [0.014, 0.19, 0.12, 0.19], [0.014, 0.19, 0.23, 0.19], [0.12, 0.012, 0.175, 0.02], [0.08, 0.012, 0.155, -0.04]]) box(w, h, x, yy, 0.034, inkMat("#2B64CF"));
+  cache.set(k, g); return g.clone();
+}
+/** Long wooden mallet. Origin = top of the handle, where the ball hand rests; the head is at the bottom (−1.34 D). */
+export function mallet(light: V3): THREE.Object3D {
+  const k = `mallet|${light}`, y = cache.get(k); if (y) return y.clone();
+  const g = new THREE.Group(), p = (color: string) => paintMat({ color, shade: [0.7, 0.58, 0.64], bright: 0.05, rim: 0.1, sheen: 0.25, paint: 1, light });
+  tube(g, 0.036, 0.036, 1.2, -0.6, p("#D9A05C")); const h = tube(g, 0.15, 0.15, 0.46, -1.24, p("#A8652F"), 0.034, Math.PI / 2);
+  for (const s of [-0.17, 0.17]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.156, 0.156, 0.045, 28), p("#E9A62F")); b.position.y = s; h.add(b); for (const e of [-0.026, 0.026]) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.154, 0.007, 6, 40).rotateX(Math.PI / 2), inkMat(INK)); l.position.y = s + e; h.add(l); } }
+  cache.set(k, g); return g.clone();
+}
+/** Steam puff: three round lobes with one shared ink outline. */
+export function puff(r: number, light: V3): THREE.Object3D {
+  const g = new THREE.Group(), s = new THREE.SphereGeometry(1, 24, 18), m = paintMat({ color: "#FFFDF8", shade: [0.82, 0.82, 0.94], bright: 0.02, rim: 0, light }), i = inkMat(INK, THREE.BackSide);
+  for (const [x, y, q] of [[0, 0, 1], [0.95, 0.25, 0.78], [0.75, -0.5, 0.62], [-0.8, -0.1, 0.55]]) for (const [mt, e] of [[m, 0], [i, 0.026]] as const) { const o = new THREE.Mesh(s, mt); o.position.set(x * r, y * r, 0); o.scale.setScalar(q * r + e); g.add(o); }
+  return g;
+}
+/** Four-point sparkle, flat to the camera. */
+export function sparkle(r: number): THREE.Object3D {
+  const f = (q: number) => { const s = new THREE.Shape(); s.moveTo(0, q); for (let i = 0; i < 4; i++) { const a = Math.PI / 2 - ((i + 1) * Math.PI) / 2; s.quadraticCurveTo(0.12 * q * Math.cos(a + Math.PI / 4), 0.12 * q * Math.sin(a + Math.PI / 4), q * Math.cos(a), q * Math.sin(a)); } return new THREE.ShapeGeometry(s, 10); };
+  const g = new THREE.Group(), a = new THREE.Mesh(f(r), inkMat("#FFD23F", THREE.DoubleSide)), b = new THREE.Mesh(f(r * 1.42 + 0.02), inkMat(INK, THREE.DoubleSide)); b.position.z = -0.01; g.add(a, b); return g;
+}
 /** Water or sweat drop: round bottom, pointed top. Origin at its centre. */
 export function drop(r: number, light: V3): THREE.Object3D {
   const g = new THREE.Group(), P: P2[] = [[0, -1], [0.62, -0.82], [0.86, -0.25], [0.55, 0.4], [0.2, 1.05], [0, 1.6]].map(([a, b]) => [a * r, b * r] as P2);

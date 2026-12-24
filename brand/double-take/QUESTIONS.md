@@ -1,12 +1,12 @@
-# QUESTIONS: Double Take branding, step 1c (Tamu's resting eyes)
-Written: Thursday 24 December 2026, 23:54 Cairo time
+# QUESTIONS: Double Take branding, step 1d (the whole cast)
+Written: Friday 25 December 2026, 00:12 Cairo time
 
 ## The owner's latest messages, word for word
 In this chat, newest first:
 > go
 
 From ANSWERS.md (typed in the web chat, quoted there):
-> Much better now. And I would choose option B, not A. Option B is cooler. However, there is an issue. The black eyes are a bit scary. In the board look, it's fine. It's as if he's squinting. But the huge black eyes in the normal B one look a bit scary, so need to be revised somehow. Whether to revert to normal eyes or to make them smaller. So yeah, let's see options. However, the bored look with the squint eyes is fine.
+> Okay, number 1 with the highlight. And yes, we'll proceed with Haro and Beck in the same style.
 
 The first message of this chat:
 > HANDOFF silly-science-1 (packaged) -> Double Take channel branding. This is a new chat: everything you need is here and in the repo.
@@ -33,24 +33,31 @@ The first message of this chat:
 > I don't code: plain words. Never publish or upload anything.
 
 ## Look at these pictures
-1. brand/double-take/step1c/eye-options.png (four options: full body, close-up, small circles, and the same double-take face under each)
-2. brand/double-take/step1c/review.md (the independent review)
+1. brand/double-take/step1d/cast-sheet.png (Tamu, Boss Haru, Bek: old, new resting, bored first look, double take, 12 mouths, 5 reactions, small circles; then the three together and as black shapes)
+2. brand/double-take/step1d/review.md (the independent review)
 
-## Question: which resting eyes?
-- 1. Old Tamu's eyes, a bit bigger. For: friendly, matches the first Short. Against: weakest double take, the shocked eyes are the same eyes made bigger.
-- 2. Black half-moons at about 60% size. For: closest to the bored look you like. Against: smug and sleepy, almost the bored face when small.
-- 3. Small round black eyes with a tiny highlight. **(recommended, also the reviewer's pick)** For: friendliest, clearest at 48 px, strongest jump from tiny dots to huge white eyes. Against: a new eye type, less like the first Short.
-- 4. White eyes with a pupil and a relaxed lid. For: between friendly and cool. Against: a bit tired, muddy when small.
-Second choice: 1.
+## Question 1: are Boss Haru and Bek approved?
+- A. Approve both. **(recommended)**
+- B. Approve with changes: say who and what.
+- C. Redesign one: say who and why.
+Tamu is already approved; this sheet only adds the highlight in the eyes, as asked.
 
-## Second decision, in the same answer
-If you approve Tamu now, may Boss Haru and Bek be made next in the same way (strength B, warm skin)? Recommended: yes. Their resting eyes should be picked to suit each of them, not copied from Tamu.
+## Question 2: may step 2 (banner and profile picture) start?
+- A. Yes, with Tamu's double-take face on the profile picture. **(recommended: simplest face, the gold wrap stands out when tiny)**
+- B. Yes, with Boss Haru or Bek on the profile picture: say who.
+- C. Not yet.
+Either way there will be two clearly different versions of the banner and of the profile picture, as the first message asks.
+
+## What the reviewer said
+Same drawing style as old_cast.png: yes for all three, in both rounds. No rude shapes, no scary eyes. Round 1 found four must-fixes, all fixed: a tuft of Bek's hair that read as an ear, stray thin rings, Haru's mustache hiding his mouths, Haru's resting face equal to his grin. Round 2: READY TO SHOW. Scores: Tamu 9, Haru 8.5, Bek 8.5.
 
 ## Plain facts
-- Reviewer: no option looks scary, all four keep the house style, no must-fix.
-- Checked: costume, jug, wrap, body, bored face and double take did not change.
-- Options 3 and 4 needed two small additions to my copy of the engine (a dot eye with a highlight, and an upper lid).
-- Not started, as told: Boss Haru, Bek, banner, profile picture.
+- Resting eyes: all three have white eyes, a dark pupil and a tiny highlight. Haru and Bek also have a light lid. The bored look keeps the squint.
+- Changed on purpose: Haru rests with a closed smile, the toothy grin of the old Haru is now in his mouth set. Bek now has a small sly smile at rest; his old deadpan look is his bored face.
+- Skins: Tamu warm tan, Haru deeper brown, Bek lightest. The reviewer notes the darkest skin is on the boss, as a low risk; the web chat may swap tones if the owner prefers.
+- Small leftovers, not blocking: Haru's double-take eyes sit close to the mustache; faint hair lines at Bek's right temple; Bek's side hair looks bigger in the bored pose.
+- Additions to my copy of the engine: flame hair, curled hairs, mustache, thick brows, collar and scarf, open vest, rope belt, buckle, scroll, mallet, clean eyelid, eye highlight, new mouths, goggles, spyglass eye, steam and sparkles. This copy still has to be put into the next Short's folder.
+- Not started, as told: banner, profile picture.
 - Spent $0. Nothing published. shorts/silly-science-1 was not changed.
 
 ## How to answer

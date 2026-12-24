@@ -107,6 +107,14 @@ export function stripesTex(a: string, b: string, len: number, button?: string): 
 
 const rand = (i: number) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 
+/** Double Take collar cloth: "jewels" = gold with coloured triangles and studs, "dots" = polka-dot scarf. u around, v = 1 at the neck. */
+export function collarTex(kind: "jewels" | "dots", color: string, second: string): THREE.Texture {
+  const W = 2048, H = 256, c = canvas2d(W, H), x = c.getContext("2d")!; x.fillStyle = color; x.fillRect(0, 0, W, H);
+  if (kind === "jewels") { const n = 26, cols = [second, "#D8432F", "#2B64CF"]; x.lineWidth = 7; x.strokeStyle = INK; for (let i = 0; i < n; i++) { const a = (W * i) / n, w = W / n; x.fillStyle = cols[i % 3]; x.beginPath(); x.moveTo(a + 8, 92); x.lineTo(a + w - 8, 92); x.lineTo(a + w / 2, 200); x.closePath(); x.fill(); x.stroke(); x.fillStyle = "#FFF0B8"; x.beginPath(); x.arc(a, 226, 9, 0, 7); x.fill(); } x.beginPath(); x.moveTo(0, 74); x.lineTo(W, 74); x.stroke(); }
+  else { x.fillStyle = second; for (let r = 0; r < 3; r++) for (let i = 0; i < 20; i++) { x.beginPath(); x.ellipse(((i + 0.5 * (r % 2)) * W) / 20, 50 + r * 78, 17, 15, 0, 0, 7); x.fill(); } }
+  return canvasTex(c);
+}
+
 /** Double Take headwrap cloth: folds that fan out from the front knot, light and dark brush strokes, optional woven trim near the edge. u = 0.5 at the face. */
 export function wrapTex(color: string, dark: string, light: string, rich: boolean): THREE.Texture {
   const W = 2048, H = 1024, c = canvas2d(W, H), x = c.getContext("2d")!; x.fillStyle = color; x.fillRect(0, 0, W, H);
@@ -160,6 +168,8 @@ export type Layer =
   | { t: "buttons"; ang: number; s0: number; s1: number; n: number; r: number; color: string }
   // --- Double Take layers: still big painted shapes on the bean texture ---
   | { t: "vneck"; s0: number; a: number; inner: string; trim: string; w: number }          // V opening with a coloured trim (w, D)
+  | { t: "vest"; color: string; a0: number; a1: number; lapel: string; stitch: string }   // open sleeveless vest: covers all but a gap at the front (half-width a0 bottom, a1 top)
+  | { t: "rope"; s0: number; s1: number; color: string; dark: string }                     // twisted rope belt
   | { t: "pouch"; ang: number; s: number; w: number; h: number; color: string; flap: string; button: string }   // flat pouch with a buttoned flap
   | { t: "wave"; s: number; amp: number; n: number; w: number; color: string }             // wavy trim line all round
   | { t: "strap"; a0: number; s0: number; a1: number; s1: number; w: number; color: string; stitch?: string }   // strap across the chest
@@ -194,6 +204,14 @@ export function clothesTex(layers: Layer[], len: number): THREE.Texture {
     } else if (k.t === "vneck") {
       const path = (d: number) => { x.beginPath(); x.moveTo(X(-k.a) - d * PX, Y(len)); x.quadraticCurveTo(X(-k.a * 0.6) - d * PX, Y(k.s0 + 0.16), X(0), Y(k.s0 - d * 1.35)); x.quadraticCurveTo(X(k.a * 0.6) + d * PX, Y(k.s0 + 0.16), X(k.a) + d * PX, Y(len)); x.closePath(); };
       path(k.w); x.fillStyle = k.trim; x.fill(); x.stroke(); path(0); x.fillStyle = k.inner; x.fill(); x.lineWidth = T * 0.7; x.stroke(); x.lineWidth = T;
+    } else if (k.t === "vest") {
+      const top = 1.12; for (const s of [-1, 1]) {
+        x.fillStyle = k.color; x.beginPath(); x.moveTo(X(s * k.a0), Y(0)); x.quadraticCurveTo(X(s * (k.a0 + 0.02)), Y(0.5), X(s * k.a1), Y(top)); x.lineTo(X(s * Math.PI) + s * 20, Y(len)); x.lineTo(X(s * Math.PI) + s * 20, H + 20); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = k.lapel; x.beginPath(); x.moveTo(X(s * k.a1) - s * 4, Y(top)); x.lineTo(X(s * (k.a1 + 0.42)), Y(top)); x.lineTo(X(s * (k.a1 + 0.36)), Y(0.8)); x.lineTo(X(s * (k.a1 + 0.2)), Y(0.77)); x.lineTo(X(s * (k.a0 + 0.02)), Y(0.62)); x.closePath(); x.fill(); x.lineWidth = T * 0.8; x.stroke(); x.lineWidth = T;
+        x.save(); x.strokeStyle = k.stitch; x.lineWidth = T * 0.5; x.setLineDash([T * 1.4, T * 1.3]); x.beginPath(); x.moveTo(X(s * (k.a0 + 0.1)), Y(0.3)); x.lineTo(X(s * (k.a0 + 0.1)), Y(0.58)); x.stroke(); x.restore(); }
+    } else if (k.t === "rope") {
+      x.fillStyle = k.color; x.fillRect(0, Y(k.s1), W, Y(k.s0) - Y(k.s1)); x.save(); x.strokeStyle = k.dark; x.lineWidth = T * 0.6; for (let i = 0; i < 46; i++) { const q = (W * i) / 46; x.beginPath(); x.moveTo(q, Y(k.s0)); x.quadraticCurveTo(q + 26, (Y(k.s0) + Y(k.s1)) / 2 + 6, q + 34, Y(k.s1)); x.stroke(); } x.restore();
+      for (const s of [k.s0, k.s1]) { x.beginPath(); x.moveTo(-9, Y(s)); x.lineTo(W + 9, Y(s)); x.stroke(); }
     } else if (k.t === "pouch") {
       const w = k.w * PX, h = (k.h * H) / len, r = w * 0.2; x.save(); x.translate(X(k.ang), Y(k.s)); x.fillStyle = k.color; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, r); x.fill(); x.stroke();
       x.fillStyle = k.flap; x.beginPath(); x.moveTo(-w * 0.56, -h * 0.5); x.lineTo(w * 0.56, -h * 0.5); x.lineTo(w * 0.52, -h * 0.12); x.quadraticCurveTo(0, h * 0.34, -w * 0.52, -h * 0.12); x.closePath(); x.fill(); x.stroke();
@@ -277,8 +295,9 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     const ab = 1 - blink;
     if (m === "slashV") { slashEye(x, face, side); x.restore(); continue; }
     if (face.brows && m !== "slash") { // no brow over the slash: brow + lid + scar read as a double cross
-      x.save(); x.translate(0, -0.118 - face.brows.height); x.rotate(side * face.brows.ang); x.scale(face.browScale ?? 1, face.browScale ?? 1);
-      penStroke(x, -0.085, 0.004, 0, -0.014, 0.085, 0.004, 0.027 * (face.browThick ?? 1)); x.restore();
+      x.save(); const bw = side === 1 && face.browsL ? face.browsL : face.brows; x.translate(0, -0.118 - bw.height); x.rotate(side * bw.ang); x.scale(face.browScale ?? 1, face.browScale ?? 1);
+      if (face.bushy) { const s = side; x.fillStyle = "#3B2027"; x.lineWidth = 0.014; x.beginPath(); x.moveTo(-s * 0.078, 0.022); x.quadraticCurveTo(-s * 0.1, -0.012, -s * 0.066, -0.026); x.quadraticCurveTo(s * 0.02, -0.052, s * 0.108, 0.01); x.quadraticCurveTo(s * 0.02, 0.0, -s * 0.078, 0.022); x.closePath(); x.fill(); x.stroke(); }
+      else penStroke(x, -0.085, 0.004, 0, -0.014, 0.085, 0.004, 0.027 * (face.browThick ?? 1)); x.restore();
     }
     x.scale(es, es);
     const kind = m === "slash" ? "slash" : blink > 0.92 ? "line" : face.wink === side ? "arc" : face.eyes;   // silly-science-1 kitpatch: one-eye wink
@@ -296,7 +315,11 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
       // wide-open eyes: tall narrow oval with a thin stroke and a big low pupil (round thick rings read as glasses)
       x.lineWidth = 0.015; x.fillStyle = white; x.beginPath(); x.ellipse(0, 0, 0.068, 0.098 * Math.max(ab, 0.1), 0, 0, Math.PI * 2); x.fill(); x.stroke();
       x.fillStyle = FACE_INK; x.beginPath(); x.ellipse(gz[0], 0.018 * ab + gz[1], 0.036 * (face.pupil ?? 1), 0.046 * ab * (face.pupil ?? 1), 0, 0, Math.PI * 2); x.fill();
-      if (face.upperLid) {   // Double Take: soft lid, skin a tone deeper, with the kit's lid line on its edge
+      if (face.glint) { x.save(); x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(gz[0] - 0.0125, 0.018 * ab + gz[1] - 0.017, 0.0115 * face.glint, 0, Math.PI * 2); x.fill(); x.restore(); }
+      if (face.upperLid && !face.lidColor) {   // clean lid: the eye is simply cut by ONE line, no cap outline above it (it blurred when small)
+        const ly = -0.098 + 0.196 * face.upperLid; x.save(); x.globalCompositeOperation = "destination-out"; x.beginPath(); x.rect(-0.1, -0.13, 0.2, 0.13 + ly); x.fill(); x.restore();
+        x.save(); x.fillStyle = FACE_INK; x.strokeStyle = FACE_INK; penStroke(x, -0.082, ly + 0.004, 0, ly - 0.012, 0.082, ly + 0.004, 0.022); x.restore();
+      } else if (face.upperLid) {   // Double Take: soft lid, skin a tone deeper, with the kit's lid line on its edge
         const ly = -0.098 + 0.196 * face.upperLid; x.save(); x.beginPath(); x.ellipse(0, 0, 0.068, 0.098 * Math.max(ab, 0.1), 0, 0, Math.PI * 2); x.clip(); x.fillStyle = face.lidColor ?? skin; x.beginPath(); x.moveTo(-0.1, -0.12); x.lineTo(0.1, -0.12); x.lineTo(0.1, ly + 0.012); x.quadraticCurveTo(0, ly - 0.014, -0.1, ly + 0.012); x.closePath(); x.fill(); x.lineWidth = 0.015; x.beginPath(); x.moveTo(-0.1, ly + 0.012); x.quadraticCurveTo(0, ly - 0.014, 0.1, ly + 0.012); x.stroke(); x.restore();
         x.beginPath(); x.ellipse(0, 0, 0.068, 0.098 * Math.max(ab, 0.1), 0, 0, Math.PI * 2); x.stroke();
       }
@@ -357,20 +380,45 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     x.strokeStyle = "rgba(255,255,255,0.2)"; x.lineWidth = 0.011; x.beginPath(); x.moveTo(-0.075, -0.035); x.quadraticCurveTo(-0.02, -0.062, 0.05, -0.05); x.stroke();
     x.restore();
   }
+  if (face.lens) {   // looks through the rolled plan: paper ring, big eye inside
+    const l = face.lens; x.save(); x.translate(dx + (l.side * sep) / 2, ey); x.scale(comp * 1.2, 1.2); x.beginPath(); x.arc(0, 0, 0.17, 0, 7); x.fillStyle = FACE_INK; x.fill(); x.beginPath(); x.arc(0, 0, 0.152, 0, 7); x.fillStyle = l.color; x.fill(); x.beginPath(); x.arc(0, 0, 0.118, 0, 7); x.fillStyle = FACE_INK; x.fill(); x.beginPath(); x.arc(0, 0, 0.102, 0, 7); x.fillStyle = white; x.fill(); x.fillStyle = FACE_INK; x.beginPath(); x.arc(0, 0.01, 0.056, 0, 7); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(-0.02, -0.014, 0.016, 0, 7); x.fill(); x.restore();
+  }
+  if (face.specs) {   // wooden sand goggles with a slit each, strap to the edge of the head
+    x.save(); x.translate(dx, ey); x.scale(comp * 1.2, 1.3); x.lineWidth = 0.03; x.beginPath(); x.moveTo(-0.6, -0.02); x.lineTo(0.6, -0.02); x.stroke();
+    for (const s of [-1, 1]) { x.fillStyle = face.specs; x.lineWidth = 0.02; x.beginPath(); x.roundRect(s * 0.152 - 0.13, -0.085, 0.26, 0.16, 0.06); x.fill(); x.stroke(); x.fillStyle = FACE_INK; x.beginPath(); x.roundRect(s * 0.152 - 0.085, -0.022, 0.17, 0.03, 0.015); x.fill(); x.strokeStyle = "rgba(255,230,180,0.6)"; x.lineWidth = 0.011; x.beginPath(); x.moveTo(s * 0.152 - 0.07, -0.058); x.lineTo(s * 0.152 + 0.02, -0.06); x.stroke(); x.strokeStyle = FACE_INK; }
+    x.restore();
+  }
+  if (face.cheeks) for (const s of [-1, 1]) { const cx = dx + s * 0.25 * comp, cy = ey + 0.155, g = x.createRadialGradient(cx, cy, 0.01, cx, cy, 0.1); g.addColorStop(0, face.cheeks); g.addColorStop(1, face.cheeks.slice(0, 7) + "00"); x.save(); x.fillStyle = g; x.fillRect(cx - 0.1, cy - 0.1, 0.2, 0.2); x.restore(); }
   // mouth: slides 1.43 times as far as the eyes
-  const w0: Record<string, number> = { smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1, gasp: 0.27 };
+  const w0: Record<string, number> = { smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1, gasp: 0.27, sly: 0.19, frown: 0.17, grit: 0.21, blep: 0.17 };
   const w = w0[face.mouth] * (face.mouthScale ?? 1), open = face.mouthOpen ?? 1;
   x.save(); x.translate(1.43 * dx + (face.mouthX ?? 0) * comp, 0.158 + (face.mouthY ?? 0) + dy * 1.1); x.rotate(face.mouthTilt ?? 0); x.scale(comp, 1);
   if (mark && mark.t === "mustache") for (const sg of [-1, 1]) { // handlebar mustache: works as the nose (sheet §6)
     x.beginPath(); x.moveTo(0, -0.08); x.bezierCurveTo(sg * 0.06, -0.105, sg * 0.15, -0.06, sg * 0.2, -0.112); x.bezierCurveTo(sg * 0.19, -0.03, sg * 0.08, -0.022, 0, -0.048); x.closePath(); x.fill();
   }
+  if (face.mustache) {   // thick handlebar with curled tips; works as the nose, no other face mark
+    const l = face.mustache.lift ?? 0; x.save(); x.translate(0, -0.07); x.scale(face.mustache.scale, face.mustache.scale); x.fillStyle = "#3B2027"; x.strokeStyle = FACE_INK; x.lineWidth = 0.008;
+    for (const s of [-1, 1]) { x.beginPath(); x.moveTo(0, -0.088); x.bezierCurveTo(s * 0.05, -0.122, s * 0.13, -0.1, s * 0.18, -0.066 - l * 0.4); x.bezierCurveTo(s * 0.215, -0.045 - l * 0.5, s * 0.246, -0.07 - l * 0.7, s * 0.222, -0.112 - l); x.bezierCurveTo(s * 0.29, -0.09 - l, s * 0.275, -0.004 - l * 0.6, s * 0.2, 0.002 - l * 0.3); x.bezierCurveTo(s * 0.12, 0.01, s * 0.05, -0.012, 0, -0.04); x.closePath(); x.fill(); x.stroke(); }
+    x.strokeStyle = "rgba(255,205,170,0.35)"; x.lineWidth = 0.009; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(s * 0.05, -0.085); x.quadraticCurveTo(s * 0.11, -0.082, s * 0.16, -0.05 - l * 0.3); x.stroke(); }
+    x.restore();
+  }
   x.fillStyle = "#5C2027"; x.lineWidth = 0.024;
-  if (face.mouth === "smirk") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0.008, 0, -0.018, w / 2, 0.01, 0.028); }
+  if (face.mouth === "sly") {   // one-sided grin: flat on one side, curls up on the other, small dimple
+    x.fillStyle = FACE_INK; x.lineWidth = 0.023; x.beginPath(); x.moveTo(-w / 2, 0.012); x.quadraticCurveTo(w * 0.12, 0.052, w / 2, -0.04); x.stroke(); x.lineWidth = 0.015; x.beginPath(); x.moveTo(w / 2 - 0.018, -0.06); x.quadraticCurveTo(w / 2 + 0.012, -0.044, w / 2 + 0.016, -0.018); x.stroke();
+  }
+  else if (face.mouth === "smirk") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0.008, 0, -0.018, w / 2, 0.01, 0.028); }
   else if (face.mouth === "line") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0, 0, 0.003, w / 2, 0, 0.026); }
   else if (face.mouth === "smile") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, -0.01, 0, 0.07, w / 2, -0.02, 0.026); }
   else if (face.mouth === "wavy") {
     x.beginPath(); x.moveTo(-w / 2, 0.01); x.bezierCurveTo(-w * 0.3, -0.05, -w * 0.15, -0.05, 0, 0); x.bezierCurveTo(w * 0.15, 0.05, w * 0.3, 0.05, w / 2, -0.01); x.stroke();
   } else if (face.mouth === "o") { x.beginPath(); x.ellipse(0, 0.01, w / 2, 0.045 * open, 0, 0, Math.PI * 2); x.fill(); x.stroke(); }
+  else if (face.mouth === "frown") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0.035, 0, -0.045, w / 2, 0.035, 0.026); }
+  else if (face.mouth === "grit") {   // clenched teeth
+    const h = 0.085, shape = () => { x.beginPath(); x.roundRect(-w / 2, -0.03, w, h, 0.032); }; x.fillStyle = teethC; shape(); x.fill(); x.save(); shape(); x.clip(); x.lineWidth = 0.009; x.beginPath(); x.moveTo(-w / 2, h / 2 - 0.03); x.lineTo(w / 2, h / 2 - 0.03); for (let i = 1; i < 5; i++) { x.moveTo(-w / 2 + (w * i) / 5, -0.04); x.lineTo(-w / 2 + (w * i) / 5, h); } x.stroke(); x.restore(); x.lineWidth = 0.02; shape(); x.stroke();
+  }
+  else if (face.mouth === "blep") {   // tongue out at the corner
+    x.fillStyle = "#E69A9C"; x.lineWidth = 0.014; x.beginPath(); x.moveTo(0.012, 0.018); x.bezierCurveTo(0.012, 0.095, 0.078, 0.095, 0.074, 0.008); x.closePath(); x.fill(); x.stroke(); x.fillStyle = FACE_INK; penStroke(x, -w / 2, -0.008, 0, 0.055, w / 2, -0.018, 0.026);
+  }
   else if (face.mouth === "gasp") {   // Double Take: jaw dropped, upper teeth and tongue; same brown inside and ink line as the kit's mouths
     const h = 0.25 * open, a = w / 2, y0 = -0.055, shape = () => { x.beginPath(); x.moveTo(-a * 0.8, y0 + 0.012); x.quadraticCurveTo(0, y0 - 0.03, a * 0.8, y0 + 0.004); x.bezierCurveTo(a * 1.12, y0 + h * 0.5, a * 0.8, y0 + h, 0, y0 + h); x.bezierCurveTo(-a * 0.85, y0 + h, -a * 1.08, y0 + h * 0.5, -a * 0.8, y0 + 0.012); x.closePath(); };
     shape(); x.fill(); x.save(); shape(); x.clip();

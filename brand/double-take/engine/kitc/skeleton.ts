@@ -10,7 +10,7 @@ export interface Foot { p: V3; heading: number; toe?: number }
 
 export type Eyes = "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big" | "bead";   // bead: Double Take, small round black eye with a tiny highlight
     // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
-export type Mouth = "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk" | "gasp";   // gasp: Double Take, tall wide-open shock mouth
+export type Mouth = "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk" | "gasp" | "frown" | "grit" | "blep" | "sly";   // gasp: Double Take, tall wide-open shock mouth
 /** Mouth shape while talking (sheet §6): width and height in D; teeth, tongue, round = flags. */
 export interface MouthShape { w: number; h: number; teeth?: number; tongue?: number; round?: number }
 export interface Face {
@@ -36,6 +36,12 @@ export interface Face {
   // --- Double Take pieces; when missing the face is the standard one ---
   eyeScale?: number; browScale?: number; browThick?: number; sep?: number;   // bigger eyes / brows, distance between the eyes (D)
   eyeWhite?: string; teethColor?: string;                // needed on warm skin: the kit fills open eyes and teeth with the skin colour
+  glint?: number;                                        // tiny white highlight, up and left in each pupil (size, 1 = normal)
+  browsL?: { ang: number; height: number };              // a different brow over the character's left eye (image right)
+  bushy?: boolean;                                       // thick wedge brows (Haru)
+  mustache?: { scale: number; lift?: number };           // Double Take handlebar mustache; lift = curled tips fly up (shock)
+  specs?: string; lens?: { side: 1 | -1; color: string };   // reaction swaps: slit goggles / eye behind a rolled plan
+  cheeks?: string;
   upperLid?: number; lidColor?: string;                  // 0..1: relaxed upper lid over the "O" eye
   pupil?: number;                                        // pupil size of the "O" eye (1 = kit)
   mouthY?: number;                                       // D, + = lower (room for bigger eyes)
@@ -52,7 +58,7 @@ export interface Pose3 {
   footR: Foot; footL: Foot;   // R = the character's right, L = left
   handR: V3; handL: V3;
   jugFree?: { p: V3; rot: number };   // Double Take: the jug thrown in the air (D)
-  jugSwing?: number;
+  jugSwing?: number; propRot?: number;   // held prop: tilt in the picture plane
   coat?: number;              // −1..1: sideways swing of the coat tail and fur collar (what the motion drags)
   hook?: number;              // rad: spin of the hook around the forearm (style with `hook`)
   /** RUBBER arm: that side's arm leaves the shoulder and passes through these points (D); the last one is the hand. When missing = normal IK arm. */
