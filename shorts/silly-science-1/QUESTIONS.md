@@ -13,7 +13,7 @@ The five full files are in shorts/silly-science-1/deliver/ on branch ricks-cloud
 | deliver/silly-science-1_fr_effects_only.wav | effects track alone, from 0:00 | 10660484 | 2c7bfa175d21be7d57f62feb0ec68f8a445a1abf00e367d26dcb3856c469da5e |
 | deliver/silly-science-1_en.srt | subtitles, 43 cues | 2551 | fa3bc86dac38bc657f1e426f54f1749404cf365fba42fed76534b8440e428d55 |
 
-Commit: the commit that adds deliver/ (its hash is given in the Claude Code reply and in the line below once pushed).
+Commit that added deliver/: 9c78d105afbadd6589751aebcc3c71c05eb8e2a0
 
 ## Shot start times (new cut, 60.4 s, 1813 frames)
 0:00.0 pour | 0:02.6 gasp | 0:04.1 patch-drink | 0:07.4 statue | 0:11.3 laugh | 0:13.3 Bek | 0:17.4 Haru | 0:23.8 donkey | 0:24.8 haul wide | 0:28.6 mound close | 0:32.6 donkey sits | 0:33.5 rope snap and fall | 0:36.2 whole statue | 0:38.4 statue and Haru | 0:39.1 glide | 0:45.7 wet-sand insert | 0:47.1 castle | 0:48.2 line and soup | 0:53.9 soup close | 0:54.4 bowl to jug | 1:00.2 loop cut back to the opening.
