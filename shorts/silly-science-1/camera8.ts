@@ -27,10 +27,10 @@ export const SHOTS: ShotDef[] = [
       k(138, [-8.05, 1.2, -3.65], [-5.6, 0.9, -0.5], TIGHT)],
     pushes: [[110, 0.12]] },
   { id: "S1b patch-drink", rows: "3-4", a: 138, b: 250, keys: [
-      k(138, [-1.95, 1.15, -1.15], [-3.6, 0.8, 0.9]),
-      k(164, [-2.10, 1.12, -0.98], [-3.10, 0.62, 0.72], TIGHT),
-      k(195, [-2.40, 1.1, -0.6], [-2.98, 1.05, 0.48], TIGHT),
-      k(250, [-2.47, 1.09, -0.46], [-2.95, 1.12, 0.5], TIGHT)],
+      k(138, [-1.95, 1.15, -1.15], [-3.6, 0.8, 0.8]),   // C10 O27: targets 0.1 m to -z so crew1 is not cut by the edge for 46 f
+      k(164, [-2.10, 1.12, -0.98], [-3.10, 0.62, 0.62], TIGHT),
+      k(195, [-2.40, 1.1, -0.6], [-2.98, 1.05, 0.38], TIGHT),
+      k(250, [-2.47, 1.09, -0.46], [-2.95, 1.12, 0.4], TIGHT)],
     pushes: [[205, 0.15]] },
   // C8 R1 owner Q3 "B, Front, Bek side": the carved front, lit by the low sun behind the camera, Tamu and Bek below it
   //   (the sun itself is behind the camera here: it cannot be in frame and show the front)
@@ -40,8 +40,8 @@ export const SHOTS: ShotDef[] = [
     pushes: [[311, 0.10]] },
   // C8 R1 owner Q1 "A, Medium" then "Smaller, more laughers": Tamu centred (~105 px), Bek and crew1 laughing whole in frame
   { id: "S4a laugh", rows: "6", a: 379, b: 447, keys: [
-      k(379, [-8.05, 1.15, 0.45], [-3.0, 1.0, 0.5], TIGHT),
-      k(447, [-7.75, 1.15, 0.45], [-3.0, 1.0, 0.5], TIGHT)],
+      k(379, [-7.85, 1.15, 0.25], [-3.0, 1.0, 0.3], TIGHT),   // C10 owner Q2 "A": nudged 0.2 m so the purple hauler (crew2) is fully out of frame, not cut by the right edge
+      k(447, [-7.55, 1.15, 0.25], [-3.0, 1.0, 0.3], TIGHT)],
     pushes: [] },
   { id: "S4b bek", rows: "7-9", a: 447, b: 585, keys: [
       k(447, [-3.05, 1.24, -1.84], [-1.35, 1.2, -1.42], TIGHT),
@@ -99,8 +99,13 @@ export const SHOTS: ShotDef[] = [
       k(1530, [-14.2, 1.0, -1.65], [-12.6, 0.25, 0.0], TIGHT),   // O69 owner: hold the wave close-up through "wave." (f1520-1528) ...
       k(1537, [-14.25, 1.0, -1.66], [-12.65, 0.25, 0.0], TIGHT)],
     pushes: [[1520, 0.16]] },
-  { id: "S9c castle", rows: "24b-25", a: 1537, b: 1621, line: true, keys: [   // ... then cut (the 18th, owner O69) straight to Bek and the castle: no empty frames
-      k(1537, [-18.80, 1.12, 1.45], [-21.4, 0.65, 1.25], TIGHT),
+  // C10 owner Q1 "A": the mechanism insert covers f1537-1583 (Desert.tsx draws Insert.tsx over the film); the camera behind it is never seen
+  { id: "S9i insert (hidden)", rows: "25a", a: 1537, b: 1583, close: true, keys: [
+      k(1537, [-14.00, 1.30, 4.20], [-21.4, 0.65, 1.25], TIGHT),
+      k(1583, [-14.00, 1.30, 4.20], [-21.4, 0.65, 1.25], TIGHT)],
+    pushes: [] },
+  { id: "S9c castle", rows: "24b-25", a: 1583, b: 1621, line: true, keys: [   // ... then cut (19th, owner O72) from the insert straight to Bek and the castle on "like a sandcastle"
+      k(1583, [-18.94, 1.11, 1.48], [-21.43, 0.65, 1.25], TIGHT),
       k(1621, [-19.05, 1.1, 1.5], [-21.45, 0.65, 1.25], TIGHT)],
     pushes: [[1600, 0.15]] },
   { id: "S10 line-soup", rows: "26-27", a: 1621, b: 1810, line: true, keys: [
@@ -114,12 +119,15 @@ export const SHOTS: ShotDef[] = [
       k(1829, [-22.3, 1.0, -1.2], [-22.7, 0.02, -0.25], TIGHT)] },
   { id: "S12 bowl-jug", rows: "28-31", a: 1829, b: 2022, closeFrom: 9999, keys: [
       k(1829, [-19.8, 1.12, 1.75], [-21.55, 0.85, 0.9], TIGHT),   // C8 R1 fault 5: tilted down so the bowl sits at y 50-60 %, above the caption word (y 70 %), both faces above it
-      k(1882, [-19.8, 1.12, 1.6], [-21.55, 0.85, 0.85], TIGHT),   // O66 F5: the swing to the jug spread over 1882-1922 (was 4.5 deg/f, donkey near the lens)
-      k(1922, [-18.8, 1.15, -1.9], [-21.9, 1.0, -0.3]),
+      k(1882, [-19.6, 1.12, 1.6], [-21.55, 0.85, 0.85], TIGHT),   // C10 O27: the swing 0.2 m to +x so Bek is not cut by the edge for 22 f   // O66 F5: the swing to the jug spread over 1882-1922 (was 4.5 deg/f, donkey near the lens)
+      k(1922, [-18.6, 1.15, -1.9], [-21.9, 1.0, -0.3]),
       k(1942, [-20.95, 1.13, -3.4], [-21.9, 0.9, -0.9]),
       k(2022, [-21.0, 1.14, -3.6], [-22.0, 0.9, -0.9])],
     pushes: [[1844, 0.14], [1880, 0.13], [1945, 0.14], [2018, 0.15]] },
 ];
+/** C10 owner Q1 "A": the wet half of the mechanism insert (Insert.tsx, offset 58) covers the film at f1537-1583, then the castle shot resumes (cut 19) */
+export const INSERT8: [number, number] = [1537, 1583];
+export const inInsert = (F: number) => F >= INSERT8[0] && F < INSERT8[1];
 export const CUTS8 = [...SHOTS.slice(1).map((s) => s.a), 2022];
 
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

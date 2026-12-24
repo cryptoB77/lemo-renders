@@ -12,7 +12,10 @@ import { mountWorld } from "./world";
 import { desertCam, LINEUP, MARKS_VIEW, D_SCALE } from "./layout";
 import { SCENE, LINEUP_ACTORS, DONKEY_SCENE, LINEUP_DONKEY, donkeyPose, floorD, type Actor } from "./acting";
 import { buildDonkey, disposeDonkey } from "./donkey";
-import { ACTORS7, donkeyPose7, type Actor7 } from "./acting7";
+import { actorsAt, donkeyPose7, type Actor7 } from "./acting7";
+import { Sequence } from "remotion";
+import { MechanismInsert } from "./Insert";
+import { INSERT8 } from "./camera8";
 import { buildProps7, disposeProps7 } from "./props7";
 import { storyF } from "./story";
 import { previewCam } from "./preview";
@@ -82,7 +85,7 @@ const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks, c7,
     if (c7) {   // C7: the animated cast (story frame Fs), the props in motion, the falls rotated about their pivots
       const camV = new THREE.Vector3(camD.x, camD.y, camD.z), cD: [number, number, number] = [camD.x, camD.y, camD.z];
       const built: THREE.Object3D[] = [], chars: THREE.Object3D[] = [];
-      ACTORS7.forEach((a: Actor7) => {
+      actorsAt(Fs).forEach((a: Actor7) => {   // C10: the row-12 haulers join inside shot S5
         const at = a.at(Fs), base = { at, ground: groundD(at) }, ce = charEnv(base), pose = a.pose(Fs, cD), st = a.style(Fs), fl = a.fall?.(Fs);
         if (fl && fl.ang > 0.001) {
           const Dv = new THREE.Vector3(fl.dir[0], 0, fl.dir[1]), n = new THREE.Vector3(Dv.z, 0, -Dv.x).normalize();
@@ -118,6 +121,8 @@ export const Desert: React.FC<DesertProps> = ({ debug = "none", cast = false, li
     <ThreeCanvas width={width} height={height} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 50, near: 0.05, far: 2500 }}>
       <Inner debug={debug} cast={cast} lineup={lineup} skeleton={skeleton} marks={marks} c7={c7} preview={preview} look={look} film={film} />
     </ThreeCanvas>
+    {/* C10 owner Q1 "A": the wet half of the mechanism insert over the film at f1537-1583 (hard cuts in and out) */}
+    {film && <Sequence from={INSERT8[0]} durationInFrames={INSERT8[1] - INSERT8[0]} layout="none"><AbsoluteFill><MechanismInsert offset={58} /></AbsoluteFill></Sequence>}
     {/* very soft vignette, corner/centre ~0.95 (look_and_light 4) */}
     {debug === "none" &&
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 48%, rgba(0,0,0,0) 64%, rgba(74,41,59,0.17) 100%)", pointerEvents: "none" }} />}

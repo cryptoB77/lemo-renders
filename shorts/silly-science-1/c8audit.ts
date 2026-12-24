@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import type { Shot } from "./layout";
 import { solvePose } from "../../kit/character/skeleton";
-import { ACTORS7, CROWD7, drawnM, toD, toM, donkeyPose7 } from "./acting7";
+import { ACTORS7, actorsAt, CROWD7, drawnM, toD, toM, donkeyPose7 } from "./acting7";
 import { donkeyHead } from "./donkey";
 import { storyF, W1, W2, nose } from "./story";
 import { filmCam, SHOTS, shotAt } from "./camera8";
@@ -65,7 +65,7 @@ export type Seen = { id: string; box: Box; head: Box; hPx: number; part: boolean
 /** what frame F shows: actors (named + extras, the donkey) and dressing props */
 export function frameView(F: number, over?: Shot, FsOver?: number) {
   const Fs = FsOver ?? storyF(F), c = camOf(F, over), cp = (over ?? filmCam(F)).pos as M3, camD = toD(cp) as M3, seen: Seen[] = [];
-  for (const a of ACTORS7) {
+  for (const a of actorsAt(Fs)) {   // C10: the row-12 haulers inside shot S5 are measured too
     const { o, r, facing } = drawn(a, Fs, camD), pts = Object.values(o), box = boxOf(c, pts, 0.09);
     const head = boxOf(c, [o.head], 2 * r), lying = o.head[1] < 0.5;
     if (!visible(box) && !(box.front === false && visible(box))) { if (!visible(box)) continue; }
@@ -85,7 +85,8 @@ export function frameView(F: number, over?: Shot, FsOver?: number) {
 
 /** the per-frame rule numbers (C8) */
 export function rules(F: number, over?: Shot, close?: boolean) {
-  const v = frameView(F, over), sh0 = shotAt(v.Fs), fovNow = (over ?? filmCam(F)).fov, sh = close === undefined ? { ...sh0, close: fovNow <= 80 } : { ...sh0, close };   // the deliberate close-ups are the 74 deg shots (set_spec 4)
+  const v = frameView(F, over), sh0 = shotAt(v.Fs), fovNow = (over ?? filmCam(F)).fov, sh = close === undefined ? { ...sh0, close: sh0.close === true || (sh0.closeFrom !== undefined && v.Fs >= sh0.closeFrom) } : { ...sh0, close };   // C10 review (O27 gap): only the shots marked close: true are deliberate close-ups; a 74 deg lens alone is not (fovNow kept for reference)
+  void fovNow;
   const named = v.seen.filter((s) => NAMED.includes(s.id));
   // occlusion: a head behind the statue block or behind a nearer character's body (screen boxes, nearer first); C8: for every character
   const stX = STATUE.at[0] + (nose(v.Fs) - nose(0));   // C8: the statue block where the glide has carried it (it moves with the sledge)
@@ -103,7 +104,8 @@ export function rules(F: number, over?: Shot, close?: boolean) {
   // O27: a character cut by a frame edge (not on a deliberate close-up; distant extras under 12 % of the height may leave the frame)
   // O27 as measured: a character (>= 12 % of the frame height) whose HEAD crosses a frame edge, outside the 74 deg close-ups.
   // Bodies cut at the knees by the bottom edge (a medium shot) are reported apart as bodyCut, not failed.
-  const headOut = (b: Box) => b.x0 < 0 || b.x1 > 1 || b.y0 < 0 || b.y1 > 1;
+  // C10: a head is CUT when it straddles an edge (part in, part out); a head wholly outside the frame is not cut
+  const headOut = (b: Box) => { const inX = b.x1 > 0 && b.x0 < 1, inY = b.y1 > 0 && b.y0 < 1; return inX && inY && (b.x0 < 0 || b.x1 > 1 || b.y0 < 0 || b.y1 > 1); };
   const cut = v.seen.filter((s) => s.box.front && !sh.close && s.hPx >= 0.12 * 1920 && headOut(s.head)).map((s) => s.id);
   const bodyCut = v.seen.filter((s) => s.part && s.box.front && !sh.close && s.hPx >= 0.12 * 1920 && !headOut(s.head)).map((s) => s.id);
   const behind = v.seen.filter((s) => !s.box.front && s.dist < 3).map((s) => s.id);

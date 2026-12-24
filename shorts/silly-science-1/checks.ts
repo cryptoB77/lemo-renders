@@ -3,7 +3,7 @@
 // Exit 0 = all PASS, 1 = something FAILS. It only reports: fix the numbers in layout.ts and run it again.
 // NOTE: imports layout.ts ONLY. desert.ts / world.ts / lights.ts paint canvas textures and need a browser.
 // C6: the cast stands on marks (CHECK-CAST, CHECK-DRESS); hands on objects and air in motion are measured at C7.
-import { readFileSync } from "fs";
+import { readFileSync, existsSync } from "fs";
 import { checkCamera } from "../../checkers/camera_check";
 import * as THREE from "three";
 type M3 = [number, number, number];
@@ -13,7 +13,7 @@ import { SCENE, LINEUP_ACTORS, donkeyPose, floorD } from "./acting";
 import { donkeyHooves, HOOF_H, donkeyTail } from "./donkey";
 import { solvePose } from "../../kit/character/skeleton";
 import { ACTORS7, CROWD7, TAMU7, HAND_TARGETS, EASING, drawnM, headM, toM, toD, jug, jugLip, tamuMouth, sweat, drawnMouth, bekTaste, reed } from "./acting7";
-import { filmCam, CUTS8 } from "./camera8";
+import { filmCam, CUTS8, INSERT8, inInsert } from "./camera8";
 import { c8Lines } from "./c8checks";
 import { frameView, rules } from "./c8audit";
 const previewCam = filmCam;   // C8: every drawn check now looks through the film camera
@@ -30,7 +30,7 @@ Usage: npm run check:silly-science-1   (exit 0 = all PASS, 1 = something FAILS)`
 // RULE K11: at most 12 cuts (O46, owner 2026-12-23: "For this film only, the cut limit is raised to 16."), roll <= 2 deg/frame, still frames <= 8 %
 const CUTS: number[] = CUTS8;
 const cam = checkCamera({ frames: FRAMES, height: HEIGHT, shot: filmCam, cuts: CUTS,
-  limits: { maxCuts: 18, maxRollStep: 2, maxStillPct: 8 } });   // O46 (16) + owner "17th cut (Recommended)" 2026-12-23 + O69 owner 18th cut 2026-12-24
+  limits: { maxCuts: 19, maxRollStep: 2, maxStillPct: 8 } });   // O46 (16) + owner "17th cut (Recommended)" 2026-12-23 + O69 owner 18th cut 2026-12-24 + O72 owner C10 Q1 "Cut limit 18 -> 19"
 
 // ---------------- RULES (RULES.md) ----------------
 const RL: string[] = []; let rpass = true;
@@ -71,7 +71,11 @@ rline("CHECK-WORDTIMES", wordsJson.length === 211 && wordsJson[wordsJson.length 
 
 // D2 / K5: no on-screen text is built - no sign geometry anywhere in the set
 const setSrc = readFileSync(here + "set.ts", "utf8") + readFileSync(here + "world.ts", "utf8");
-const drawsText = /fillText|strokeText|TextGeometry|troika/.test(setSrc);
+const drawsText = /fillText|strokeText|TextGeometry|troika|<text/.test(setSrc + readFileSync(here + "Insert.tsx", "utf8"));   // C10: the insert is textless too
+// O4/O5 (C10 owner Q1 "A"): the insert is the wet half (47 f <= 4 s), placed at f1537-1583 on "Wet sand sticks together", standalone clip looked at first
+{ const insLen = INSERT8[1] - INSERT8[0], wet = wordsJson.find((x) => x.w.toLowerCase().startsWith("wet") && x.a * 30 > 1500);
+  rline("CHECK-INSERT (O4, O5)", insLen <= 120 && !!wet && Math.abs(wet.a * 30 - INSERT8[0]) <= 15 && existsSync(here + "clips/silly-science-1_c10_mechanism_insert_wet_1080.mp4"),
+    `insert f${INSERT8[0]}-${INSERT8[1]} = ${(insLen / 30).toFixed(2)} s (<= 4 s); "wet" at f${wet ? Math.round(wet.a * 30) : "?"}; standalone clip present`); }
 rline("CHECK-NOTEXT (D2, K5)", !drawsText, drawsText ? "the set draws text (forbidden by D2)" : "no text drawn anywhere in the set");
 
 // O6: the loop - frame 0 and the last frame share the framing
@@ -388,7 +392,7 @@ rline("CHECK-HERO", heroX >= 2 && heroX <= 4, `statue ${STATUE.height} m = ${her
     rline("CHECK-C7 laugh faces (O31)", back === 0 && aim >= 0.6, `laughers turned from the camera on ${back} frames (${bw || "-"}); worst pointing arm aims ${(Math.acos(Math.max(-1, Math.min(1, aim))) * 57.3).toFixed(0)} deg off Tamu (${aw}) (<= 53 deg)`); }
   // K1 faces (Tamu, Haru, Bek): whenever the head is in the preview frame within 10 m, the face is turned to the camera
   { const bad: Record<string, number> = {}, first: Record<string, number> = {};
-    for (const a of [TAM, HAR, BK]) for (let F = 0; F <= 2021; F += 2) { if (hidden(F)) continue; if (rules(F).hidden.includes(a.id)) continue; /* C8: an occluded head shows no face */ const c = camOf(F), { jt, o } = joints(a, F, camDOf(F)), h = new THREE.Vector3(...o.head), nd = h.clone().project(c);
+    for (const a of [TAM, HAR, BK]) for (let F = 0; F <= 2021; F += 2) { if (hidden(F) || inInsert(F)) continue; if (rules(F).hidden.includes(a.id)) continue; /* C8: an occluded head shows no face */ const c = camOf(F), { jt, o } = joints(a, F, camDOf(F)), h = new THREE.Vector3(...o.head), nd = h.clone().project(c);
       if (Math.abs(nd.x) > 0.95 || Math.abs(nd.y) > 0.95 || nd.z > 1 || h.distanceTo(c.position) > 10) continue;
       const tc = new THREE.Vector3(c.position.x - h.x, 0, c.position.z - h.z).normalize(); if (jt.front.x * tc.x + jt.front.z * tc.z < 0.05) { bad[a.id] = (bad[a.id] ?? 0) + 2; first[a.id] ??= F; } }
     const ids = Object.keys(bad); rline("CHECK-C7 K1 faces", ids.length === 0, ids.length ? ids.map((i) => `${i} ${bad[i]} f from behind (first f${first[i]})`).join(", ") : "Tamu, Haru and Bek face the preview camera whenever their head is in frame within 10 m"); }

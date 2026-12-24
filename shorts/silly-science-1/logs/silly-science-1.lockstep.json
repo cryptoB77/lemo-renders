@@ -53,6 +53,7 @@
   "C9-answers-2026-12-24": "Owner after C9: \"Q1: A, with additions\" fix F1-F3 (C7) + F4-F6 (camera) + F7 ring shadow without ring + F8 donkey flag through face (C7 approved); Haru 0:20-0:26 slow push-in then tighter when arms go up; skip leak fix, render here in pieces; checks, flaw scan, render, reviewer, push, STOP. RULES O66-O68.",
   "C9-answers-round5-2026-12-24": "Owner: Q1 A (cut limit 18, cut ~f1537 wave -> Bek/castle); Q2 A (collar slide, loop stream f2022-2029, brighter flag); Q3 grainy ridged sand wave (set art approved); Q4 camera nudge Haru f262-378; Haru push 1.35x by f742 + step at f655; remove planned mark f1712-1745. Last polish round. RULES O69-O71.",
   "C9-round5-review-2026-12-24": "Round 5 applied (O69-O71), checks PASS (logs/c9_checks_r5.txt), test render 3 (2030 f, 30.8 min), flaw scan 555 events, independent review logs/c9r5_review.md PASS, nothing visibly broken. C9 waits for the owner to close it (QUESTIONS.md).",
-  "C9-closed-2026-12-24": "Owner: \"Q1: A. Close C9 now and go to C10 (plan-vs-build audit). Captions and sound follow. No more polish renders; leave the nine could be nicer items as they are.\""
+  "C9-closed-2026-12-24": "Owner: \"Q1: A. Close C9 now and go to C10 (plan-vs-build audit). Captions and sound follow. No more polish renders; leave the nine could be nicer items as they are.\"",
+  "C10-answers-2026-12-24": "Owner ANSWERS round 7: Q1 \"A\" (insert wet half f1537-1583, cut limit 19), Q2 \"A\" (laugh-shot nudge + CHECK-O27 fixed), Q3 \"A\" (no music), plus \"make sure the biggest swipe risk is fixed as well\" (row 12 haulers behind Haru, hits on the arm raises, captions clear). RULES O72-O76."
  }
 }

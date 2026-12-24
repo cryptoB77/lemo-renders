@@ -701,8 +701,51 @@ const eased = (a: Actor7): Actor7 => {
     return out;
   } };
 };
+// ================= C10 owner (2026-12-24): row 12 as planned - "the haulers behind him shuffle in (2 f apart)" =================
+/** three background haulers (the N-crowd designs) who shuffle in behind Haru on "And then even more men!" (f655+) and stay through the flex (to f799).
+ *  They exist only inside shot S5 (film f585-800, story = film there): before f655 they wait outside the frame, at the cut (f800) they are no longer drawn.
+ *  They stand 2-3 m behind him, so they can never cover his head or raised hands; two at his right, one at his left (screen). */
+export const HARU_CROWD_WIN: [number, number] = [585, 800];
+const HC_CAM: XZ = [3.5, -0.3];   // shot S5's camera (camera8.ts), so their cards face it
+const HC: { id: string; design: number; from: XZ; to: XZ; f0: number; show: number }[] = [
+  // two shuffle in from the left edge of the frame (screen left = world +x) ...
+  { id: "hc0", design: 0, from: [4.70, 4.60], to: [2.30, 4.30], f0: 655, show: 585 },
+  { id: "hc2", design: 2, from: [4.50, 3.90], to: [1.95, 3.70], f0: 657, show: 585 },
+  // ... and one steps out from behind Haru (hidden behind his body on the camera line until he moves: drawn from his first step).
+  //   A fourth was tried and stood hidden behind Haru or behind hc1 the whole time, so it was left out.
+  { id: "hc1", design: 1, from: [1.10, 3.50], to: [-0.45, 3.45], f0: 659, show: 659 },
+];
+function haruCrowdActor(h: (typeof HC)[number], order: number): Actor7 {
+  const steps = Math.hypot(h.to[0] - h.from[0], h.to[1] - h.from[1]) > 1.5 ? 5 : 3, st = EXTRA_STYLES[h.design], k = st.size ?? 1, base = EXTRA_FACES[h.design], plan = stepPlan(h.from, h.to, h.f0, steps), seed = 40 + order;
+  const end = h.f0 + steps * 11 + 2, at = (F: number): XZ => (F < h.f0 ? h.from : F >= end ? h.to : (() => { const w = stepWalk(plan, F).hips; return [w[0] * D_SCALE, w[2] * D_SCALE] as XZ; })());
+  const face = (F: number): Face => { const f: Face = { ...base, blink: blinkAt(F, blinks(seed)) }; return F >= h.f0 + 20 ? HAPPY(f) : f; };
+  const pose = (F: number): Pose3 => {
+    const fc = face(F), tc = towards(at(F), HC_CAM);
+    if (F >= h.f0 && F < end) {                                                             // the shuffle in: four short steps, the card turned half to the camera
+      const w = stepWalk(plan, F), turn = mixAng(plan.heading, tc, 0.5);
+      const p: Pose3 = { hips: w.hips, turn, footR: w.footR, footL: w.footL, lean: [0, 0.04 * w.env], handR: [0, 0, 0], handL: [0, 0, 0], face: fc,
+        elbowPoleR: dl(turn, 1, -0.3, -0.4), elbowPoleL: dl(turn, -1, -0.3, -0.4), kneePoleR: dl(turn, 0.2, 0, 1), kneePoleL: dl(turn, -0.2, 0, 1) };
+      feetTo(p, k); p.handR = local(p.hips, turn, 0.4, 0.42, 0.1); p.handL = local(p.hips, turn, -0.4, 0.42, 0.1); return p;
+    }
+    const p = stance({ at: at(F), turn: tc, weight: 1, open: 0.1, handR: [0.4, 0.42, 0.2], handL: [-0.4, 0.42, 0.2], face: fc,
+      elbowR: dl(tc, 1, -0.2, -0.3), elbowL: dl(tc, -1, -0.2, -0.3) });
+    p.hips = add(p.hips, [0.03 * Math.sin(F * 0.07 + order), 0.02 * Math.sin(F * 0.11 + order), 0]);   // breathing + a weight shift (O35)
+    const cheer = ramp(F, end - 4, end + 4) * (1 - ramp(F, 740, 748)) * 0.6 + ramp(F, 751 + order, 757 + order);   // arms up with Haru: a small cheer, then fists up on the flex
+    const bob = 0.06 * Math.sin(F * 0.5 + order * 1.3);
+    p.handR = lerp3(local(p.hips, tc, 0.4, 0.42, 0.2), local(p.hips, tc, 0.42, 1.55 + bob, 0.15), cheer);
+    p.handL = lerp3(local(p.hips, tc, -0.4, 0.42, 0.2), local(p.hips, tc, -0.42, 1.55 - bob, 0.15), cheer);
+    if (cheer > 0) { p.elbowPoleR = dl(tc, 1, -0.3, -0.3); p.elbowPoleL = dl(tc, -1, -0.3, -0.3); }
+    return p;
+  };
+  return { id: h.id, k, style: () => st, at, pose };
+}
+export const HARU_CROWD7: Actor7[] = HC.map((h, i) => haruCrowdActor(h, i));
+const HC_SHOW = new Map(HC.map((h) => [h.id, h.show]));
+/** the actors drawn at story frame Fs (the row-12 haulers only inside shot S5) */
+export const actorsAt = (Fs: number): Actor7[] => (Fs >= HARU_CROWD_WIN[0] && Fs < HARU_CROWD_WIN[1] ? [...ACTORS7, ...HARU_CROWD7_E.filter((a) => Fs >= (HC_SHOW.get(a.id) ?? 0))] : ACTORS7);
 export const ACTORS7_RAW: Actor7[] = [TAMU7, HARU7, BEK7, ...CROWD7];
 export const ACTORS7: Actor7[] = ACTORS7_RAW.map(eased);
+export const HARU_CROWD7_E: Actor7[] = HARU_CROWD7.map(eased);
 void CREW_AT; void floorD; void BACK_TURN;
 
 /** row 27: the soup puddle sits where the over-poured stream lands (the jug lip at f1790), so the stream always hits it */

@@ -3,13 +3,14 @@ import * as THREE from "three";
 import { rules, frameView, camOf, drawn, boxOf, visible, inside } from "./c8audit";
 import { DONKEY_C7 } from "./story";
 import { ACTORS7 } from "./acting7";
-import { filmCam, SHOTS, shotAt, CUTS8 } from "./camera8";
+import { filmCam, SHOTS, shotAt, CUTS8, inInsert } from "./camera8";
 import { storyF, W1, W2 } from "./story";
 import { FRAMES, STATUE, GLIDE_STAKES, GLIDE_JARS, floorY } from "./layout";
 type M3 = [number, number, number];
 export function c8Lines(): { name: string; ok: boolean; detail: string }[] {
   const L: { name: string; ok: boolean; detail: string }[] = [], add = (name: string, ok: boolean, detail: string) => L.push({ name, ok, detail });
-  const R = Array.from({ length: FRAMES }, (_, F) => rules(F));
+  // C10: the insert frames (f1537-1583) show the 2D cutaway, not the 3D world: nothing of the world is measured there
+  const R = Array.from({ length: FRAMES }, (_, F) => { const r: any = rules(F); if (inInsert(F)) { r.lcBad = []; r.bigProp = []; r.cut = []; r.bodyCut = []; r.band = []; r.backs = []; r.near = 9; } return r; });
   const fr = (pred: (r: any) => boolean) => R.map((r, F) => (pred(r) ? F : -1)).filter((F) => F >= 0);
   const span = (fs: number[]) => (fs.length ? `${fs.length} f (first f${fs[0]}, last f${fs[fs.length - 1]})` : "0 f");
   // O25 / O26
