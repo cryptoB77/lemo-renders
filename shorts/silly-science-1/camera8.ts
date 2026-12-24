@@ -44,9 +44,9 @@ export const SHOTS: ShotDef[] = [
       k(447, [-7.55, 1.15, 0.25], [-3.0, 1.0, 0.3], TIGHT)],
     pushes: [] },
   { id: "S4b bek", rows: "7-9", a: 447, b: 585, keys: [
-      k(447, [-3.05, 1.24, -1.84], [-1.35, 1.2, -1.42], TIGHT),
-      k(585, [-3.0, 1.22, -1.74], [-1.35, 1.22, -1.42], TIGHT)],
-    pushes: [[455, 0.13], [525, 0.14], [560, 0.15]] },
+      k(447, [-3.05, 1.24, -1.84], [-1.35, 1.2, -1.42], TIGHT),   // owner 2026-12-24 (after C11): a slow, clearly visible push-in on Bek across the shot,
+      k(585, [-2.42, 1.21, -1.63], [-1.33, 1.22, -1.42], TIGHT)],   //   camera only; face, mouth and the reed stay in frame (the pulses removed: they read as grow-and-shrink)
+    pushes: [] },
   { id: "S5 haru", rows: "10-14a", a: 585, b: 800, keys: [
       k(585, [3.65, 1.2, -1.35], [2.40, 1.68, 1.15]),
       k(610, [3.75, 1.2, -0.95], [2.62, 1.66, 1.30]),   // O68/O71 owner: Haru alone 0:20-0:26, a steady push-in, no pull-back ...
