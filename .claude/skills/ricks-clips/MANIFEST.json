@@ -1,11 +1,11 @@
 {
  "skill": "ricks-clips",
  "files": {
-  "SKILL.md": "1ad4d20c48df849c555c4e4f27750487788be17fde88f76e630bdba3a7200b4f",
+  "SKILL.md": "3815c5458f50b48d401cc55d711138f12a8a183445d6d395ee5fecc605f8805f",
   "channels/_TEMPLATE.md": "21ecb106d7e8b31b3af313d3c47251b051c78eccb6727449637a0ed5053a4fcc",
   "engine.tar.gz": "49332d1c86787990074cc35e8a444829c7e748222188632cf55c9130802c4651",
-  "install.sh": "6a21e0d26fe6ea5dd38c6517d50d7eb8ed7ee79a1668f944000c3de1428d2ae4",
-  "lockstep/ricks-clips.steps.json": "15cebc5a6ac80d371546d0f63762b7df9410a907c8e3235c388b104b67c87137",
+  "install.sh": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lockstep/ricks-clips.steps.json": "35a1b0c14c59d16256fab2fa5980750858c640d9d4e90d005bb7751fcd02c6d8",
   "references/acting_and_poses.md": "03a516e373fc959675fa9b0c86b47689213a3edf6a55706687737c214eb16b2f",
   "references/camera_and_cuts.md": "12e13d03fc2c8a4c4e6c97772d6f38701d68a2078261c354c2a5ffd73d6d1c02",
   "references/character_sheet.md": "934d6f3bee1a6f3321d955a7c11cb62655fbe90466b9472c8e776eb407c97150",
@@ -18,6 +18,10 @@
   "tools/handoff.py": "3f13aba1b21eef2534cbbf7a307b10dfc807de19d8e96992d7ce575536d13bd4",
   "tools/lockstep.py": "65b5d08349bd796a3356629adb62e647278bdf44a0e0f0574126dff9be46e77b",
   "tools/rulecheck.py": "29ca97d60cc1fb96cb86a494873fb033d2f4d2c1e3e8b5172346c3221a5ba819",
-  "tools/selftest.py": "c9c1a3229e01932d65d11a2d4c57889461d35bc03ef9930093c01dd0799424bd"
+  "tools/selftest.py": "c9c1a3229e01932d65d11a2d4c57889461d35bc03ef9930093c01dd0799424bd",
+  "tools/benchmark.py": "cdd592ef18d4bfa4e441a1dae0ddecde07300f2f034db47a96f0ad24eab369f3",
+  "references/benchmark.md": "ecd2a8e7a3ea47c62b04086635d01451da6c9373b0c9b95a12bf937a0e20ad04",
+  "references/camera_style.md": "961e49952e221fa3fbbbe5551d4e7c12afaaab8f67f4ed8d2e244c5835925f24",
+  "references/camera_moves.json": "a0bef5dd044a41d8247dff537c80992ba23be4a223bbe7fc7f632e5c6b09d59a"
  }
 }
