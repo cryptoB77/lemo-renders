@@ -12,7 +12,8 @@
   "C10": "logs/c10r7_review.md",
   "C11": "logs/c11_report.md",
   "C12": "logs/c12_final_review.md",
-  "C13": "HANDBACK.md"
+  "C13": "HANDBACK.md",
+  "A1": "\"A1 fine. Although this short is very mediocre, to be honest.\" (owner, 2026-12-24 22:03 Cairo)"
  },
  "waived": {
   "W1": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
@@ -22,7 +23,10 @@
   "W5": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
   "W6": "\"W1 to W8 were done in the web chat on 2026-12-20\"; W6 owner said \"yes\" (production sheet and style pick), 2026-12-20",
   "W7": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
-  "W8": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20"
+  "W8": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
+  "W7B": "\"for all the points for the next short approved, however, match the benchmark\" (owner, 2026-12-24 18:58: benchmark gates apply from the next Short)",
+  "C6B": "\"for all the points for the next short approved, however, match the benchmark\" (owner, 2026-12-24 18:58: benchmark gates apply from the next Short)",
+  "C11B": "\"for all the points for the next short approved, however, match the benchmark\" (owner, 2026-12-24 18:58: benchmark gates apply from the next Short)"
  },
  "notes": {
   "C7-sheet": "owner (2026-12-20): \"I approve production_sheet.md with four changes, plus the crowd (N-crowd), the rope change (N-rope), the new props and the new faces.\" Changes in production_sheet.md rows 5, 6, 20, 23, 24; RULES O30-O35.",
@@ -60,9 +64,6 @@
   "C9-closed-2026-12-24": "Owner: \"Q1: A. Close C9 now and go to C10 (plan-vs-build audit). Captions and sound follow. No more polish renders; leave the nine could be nicer items as they are.\"",
   "C10-answers-2026-12-24": "Owner ANSWERS round 7: Q1 \"A\" (insert wet half f1537-1583, cut limit 19), Q2 \"A\" (laugh-shot nudge + CHECK-O27 fixed), Q3 \"A\" (no music), plus \"make sure the biggest swipe risk is fixed as well\" (row 12 haulers behind Haru, hits on the arm raises, captions clear). RULES O72-O76.",
   "C11-bek-pushin-2026-12-24": "Owner ANSWERS round 8 (after C11): push-in on the stirring shot f447-584 before the C12 review; done camera-only (S4b keys, pulses removed), pieces f420-599 re-rendered and spliced (unchanged frames PSNR 47.6/56.9 dB), captions and the same mix put back. RULES O77.",
-  "C12-S1-mound-2026-12-24": "Owner ANSWERS round 9 (after C12): reviewer S1 fixed camera-only (S7b keys: start (-2.45,1.55,-2.75) -> end (-2.00,1.55,-1.70), target to (-3.60,1.15,1.4)); flag over a face 0 % (was 52 %); pieces f960-1139 re-rendered, unchanged frames PSNR 47.9 dB; same captions and mix. RULES O78.",
-  "fix-round-2026-12-24": "Owner fix round F1-F8 (Claude Code, $0): words recorded in RULES O79-O87; O1 overridden for this round only by F4 (1.12x, 60.4 s).",
-  "fix-round-2026-12-24-delivery": "Fix round delivered: GHA run 51645739259 (1813 f, one hash, no glitches); review logs/fr_review.md PASS WITH CONDITIONS, must-fix 1-2 fixed (O90); question waiting: near-white in Bek zoom (QUESTIONS.md Q1).",
-  "fix-round-q1": "Owner \"A\" (2026-12-24 21:39 Cairo): near-white rule waived for the Bek snap zoom only (O91)."
+  "C12-S1-mound-2026-12-24": "Owner ANSWERS round 9 (after C12): reviewer S1 fixed camera-only (S7b keys: start (-2.45,1.55,-2.75) -> end (-2.00,1.55,-1.70), target to (-3.60,1.15,1.4)); flag over a face 0 % (was 52 %); pieces f960-1139 re-rendered, unchanged frames PSNR 47.9 dB; same captions and mix. RULES O78."
  }
 }
