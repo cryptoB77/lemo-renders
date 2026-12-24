@@ -5,7 +5,7 @@ PASS integrated loudness -14.2 LUFS (-14 +-1)
 PASS true peak -1.4 dBFS (<= -1.0 after AAC)
 PASS black stretches of 0.4 s or more: none
 PASS frozen picture for 0.8 s or more: none
-FAIL frames with over 35 % near-white pixels: 15.5s=44%, 16.0s=46%, 22.5s=38%, 23.0s=38%
+FAIL frames with over 35 % near-white pixels: 15.5s=42%, 16.0s=41%
 PASS longest stretch with nothing new (frame difference under 2.0): 0.0 s (new thing at least every 2.5 s)
 PASS median change between frames 0.5 s apart: 21.1 (0-255 scale)
 PASS loop: last frame differs from the first by 14.1 (under 25 = the ending returns to the hook framing; confirm by looking)
