@@ -194,3 +194,11 @@ The rows marked "see evidence" above are placeholders. The reviewer's statuses b
 | O1, O2 | PASS on the ledger; re-run CHECK-VOICE-SHA at the C11 mux | - |
 | CB1, D4 | CLOSED | owner C5: "I approve the key light colour change #ffd9a0 -> #fff6e4 (D4 #5)." |
 | K4, O13, O14, O23 | pending C11-C13 (captions, music, face crop) | - |
+
+## 5. Round 7 (owner answers 2026-12-24), status after the build
+| Item | Status | Evidence |
+|---|---|---|
+| O4/O5 insert | BUILT and CUT IN at f1537-1583 (wet half), 19 cuts | stills/c10r7_insert_cutin.png, CHECK-INSERT PASS |
+| O27 | MEASURED PASS after the check fix (close-ups = shots marked close only; a head wholly outside is not cut) and camera nudges | logs/c10r7_checks.txt |
+| O75 row 12 | BUILT: three haulers behind Haru f680-799, heads clear (CHECK-O75) | stills/c10r7_haru_row12.png, logs/c10r7_review.md (must-fix 1 fixed: hc2 moved 0.2 m screen-left) |
+| O74 / O76 | pending C11 (no music; hits on the arm raises; captions clear of Haru) | - |

@@ -709,11 +709,11 @@ export const HARU_CROWD_WIN: [number, number] = [585, 800];
 const HC_CAM: XZ = [3.5, -0.3];   // shot S5's camera (camera8.ts), so their cards face it
 const HC: { id: string; design: number; from: XZ; to: XZ; f0: number; show: number }[] = [
   // two shuffle in from the left edge of the frame (screen left = world +x) ...
-  { id: "hc0", design: 0, from: [4.70, 4.60], to: [2.30, 4.30], f0: 655, show: 585 },
-  { id: "hc2", design: 2, from: [4.50, 3.90], to: [1.95, 3.70], f0: 657, show: 585 },
+  { id: "hc0", design: 0, from: [4.70, 4.60], to: [2.45, 4.35], f0: 642, show: 585 },
+  { id: "hc2", design: 2, from: [4.50, 3.95], to: [2.15, 3.80], f0: 645, show: 585 },
   // ... and one steps out from behind Haru (hidden behind his body on the camera line until he moves: drawn from his first step).
   //   A fourth was tried and stood hidden behind Haru or behind hc1 the whole time, so it was left out.
-  { id: "hc1", design: 1, from: [1.10, 3.50], to: [-0.45, 3.45], f0: 659, show: 659 },
+  { id: "hc1", design: 1, from: [1.10, 3.50], to: [-0.45, 3.45], f0: 648, show: 648 },
 ];
 function haruCrowdActor(h: (typeof HC)[number], order: number): Actor7 {
   const steps = Math.hypot(h.to[0] - h.from[0], h.to[1] - h.from[1]) > 1.5 ? 5 : 3, st = EXTRA_STYLES[h.design], k = st.size ?? 1, base = EXTRA_FACES[h.design], plan = stepPlan(h.from, h.to, h.f0, steps), seed = 40 + order;

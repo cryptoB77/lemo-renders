@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { rules, frameView, camOf, drawn, boxOf, visible, inside } from "./c8audit";
 import { DONKEY_C7 } from "./story";
-import { ACTORS7 } from "./acting7";
+import { ACTORS7, HARU_CROWD7_E, actorsAt, toD } from "./acting7";
 import { filmCam, SHOTS, shotAt, CUTS8, inInsert } from "./camera8";
 import { storyF, W1, W2 } from "./story";
 import { FRAMES, STATUE, GLIDE_STAKES, GLIDE_JARS, floorY } from "./layout";
@@ -28,6 +28,15 @@ export function c8Lines(): { name: string; ok: boolean; detail: string }[] {
     for (const id of now) if (open[id] === undefined) open[id] = F; }
   const named = ["tamu", "haru", "bek"], badRuns = runs.filter((r) => r.n > (named.includes(r.id) ? 12 : 20)), longest = [...runs].sort((a, b) => b.n - a.n).slice(0, 4);
   add("CHECK-O27 edge cuts", badRuns.length === 0, `head crossing a frame edge (exits and entries while the camera moves or a line walks past): ${runs.length} crossings, longest ${longest.map((r) => `${r.id} f${r.a} ${r.n} f`).join(", ")}; limit 12 f for Tamu/Haru/Bek, 20 f for crew and the donkey${badRuns.length ? "; OVER: " + badRuns.map((r) => `${r.id} f${r.a} ${r.n} f (${r.shot})`).join(", ") : ""}`);
+  // O75 (C10 review r7 must-fix 1): the row-12 haulers' heads are not covered by Haru's body (torso: shoulders to hips, padded 0.22 m) f705-799,
+  //   and do not sit on each other (head boxes overlap < 25 %)
+  { const bad: string[] = []; const HAR = ACTORS7.find((a) => a.id === "haru")!;
+    for (let F = 705; F < 800; F++) { const v = frameView(F), c = v.c, camD = toD(v.cp as M3) as M3, ho = drawn(HAR, storyF(F), camD).o;
+      const torso = boxOf(c, [ho.shoulderR, ho.shoulderL, ho.hipR, ho.hipL], 0.22);
+      const heads = actorsAt(storyF(F)).filter((a) => HARU_CROWD7_E.some((h) => h.id === a.id)).map((a) => { const { o, r } = drawn(a, storyF(F), camD); return { id: a.id, b: boxOf(c, [o.head], 2 * r) }; });
+      const ov = (a: any, b: any) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)) / ((a.x1 - a.x0) * (a.y1 - a.y0));
+      for (const h of heads) { if (ov(h.b, torso) > 0.1) bad.push(`${h.id}@f${F} behind Haru`); for (const g of heads) if (g.id < h.id && ov(h.b, g.b) > 0.25) bad.push(`${h.id}/${g.id}@f${F} overlap`); } }
+    add("CHECK-O75 row-12 haulers clear", bad.length === 0, bad.length ? `${bad.length} frame-hits, first ${bad.slice(0, 4).join(", ")}` : "f705-799: every row-12 hauler's head clear of Haru's torso and of each other"); }
   // camera never closer than 0.8 m to a character
   const nr = R.map((r) => r.near), nmin = Math.min(...nr), nF = nr.indexOf(nmin);
   add("CHECK-C8 camera distance", nmin >= 0.8, `closest camera-to-character distance ${nmin.toFixed(2)} m at f${nF} (>= 0.80)`);

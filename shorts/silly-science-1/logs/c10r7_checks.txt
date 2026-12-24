@@ -63,6 +63,7 @@ PASS  CHECK-C7 sweat + Haru arms: sweat drop behind the head on 0 frames (0); Ha
 PASS  CHECK-O25 lower-centre: frames with a dressing prop larger than the biggest named head in the lower-centre (x 25-75 %, y 60-100 %): 0 f
 PASS  CHECK-O26 characters largest: frames where a dressing prop covers more screen than the largest character: 0 f (hand props and set pieces - statue, sledge, mound - not counted)
 PASS  CHECK-O27 edge cuts: head crossing a frame edge (exits and entries while the camera moves or a line walks past): 27 crossings, longest crew2 f1437 19 f, xm0 f1200 16 f, crew5 f1649 16 f, crew2 f1607 14 f; limit 12 f for Tamu/Haru/Bek, 20 f for crew and the donkey
+PASS  CHECK-O75 row-12 haulers clear: f705-799: every row-12 hauler's head clear of Haru's torso and of each other
 PASS  CHECK-C8 camera distance: closest camera-to-character distance 0.80 m at f266 (>= 0.80)
 PASS  CHECK-C8 faces clear of captions: frames with a named face centred in the caption zone (y 62-78 %): 0 f (<= 5 % of the film)
 PASS  CHECK-O32 statue on the word: f268 ("statue"): the statue covers 29 % of the frame (>= 8 %), shot S3 statue
