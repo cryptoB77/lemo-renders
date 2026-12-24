@@ -1,0 +1,2 @@
+frames 20  mean saturation 99.3 (min 72, max 128)  clipped sky pixels 6.54 % (max 39.93 %)
+frames 20  mean saturation 80.5 (min 57, max 105)  clipped sky pixels 6.75 % (max 39.50 %)
