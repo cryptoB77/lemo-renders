@@ -1,7 +1,7 @@
 // silly-science-1 · C10 style pick row 2 (O4, O5): the mechanism cutaway, built as a STANDALONE clip first.
 // Flat animated SVG (the animated-svg look, drawn here in React SVG so it renders in the same Remotion pipeline), textless (D2),
 // desert palette with the film's ink outline. 120 frames = 4 s (O4: 4 s maximum).
-//   f0-12    iris in on a cross-section under the sledge (blue deck + wooden runner, as in the film)
+//   f0-12    a cross-section under the sledge (blue deck + wooden runner, as in the film); hard cut in and out (C10 review)
 //   f12-52   DRY: loose grains roll; the runner shoves them into a growing heap (the wave) and judders
 //   f52-64   water drops fall into the sand
 //   f64-104  WET: water bridges form between grains, the grains lock into a firm flat bed, the runner glides
@@ -21,8 +21,8 @@ const GRAINS = (() => { const g: { x: number; y: number; i: number }[] = []; let
     g.push({ x: col * R * 1.98 + (row % 2) * R + (rnd(i) - 0.5) * 22, y: TOP + row * R * 1.72 + (rnd(i + 99) - 0.5) * 16, i }); i++; }
   return g; })();
 
-export const MechanismInsert: React.FC = () => {
-  const F = useCurrentFrame();
+export const MechanismInsert: React.FC<{ offset?: number }> = ({ offset = 0 }) => {
+  const F = useCurrentFrame() + offset;   // offset 58: the wet half only (C10 review option)
   const dry = 1 - ease(F, 58, 76), wet = ease(F, 64, 92);
   // runner: dry 12-52 shoves right-to-left slowly with a judder; wet 64-104 glides fast
   const judder = F < 56 ? 7 * Math.sin(F * 1.9) * clamp((F - 12) / 8) : 0;
@@ -30,7 +30,7 @@ export const MechanismInsert: React.FC = () => {
     : interpolate(F, [56, 66, 104], [560, 560, 40], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.quad) });
   const runY = TOP - 110 + (F < 56 ? 26 * clamp((F - 12) / 30) : 26 * (1 - wet));   // dry: it sinks a little; wet: it rides on top
   const heap = clamp((F - 14) / 38) * dry;      // the wave in front of the runner (dry only)
-  const iris = Math.min(ease(F, 0, 12), 1 - ease(F, 108, 120));
+  const iris = 1;   // C10 review: no iris (hard cuts in and out)
 
   const grains = GRAINS.map((g) => {
     const front = runX - g.x;                     // > 0: in front of the runner (it moves -x)
@@ -57,7 +57,7 @@ export const MechanismInsert: React.FC = () => {
       L ${B[0] - nx * w} ${B[1] - ny * w} Q ${mx - nx * pinch} ${my - ny * pinch} ${A[0] - nx * w} ${A[1] - ny * w} Z`} fill={WATER} opacity={0.9} />);
   }
   const drops = [0, 1, 2, 3, 4].map((k) => { const t0 = 52 + k * 2.2, y = interpolate(F, [t0, t0 + 10], [380, TOP - 30], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.quad) });
-    const on = F >= t0 && F < t0 + 11, x = 150 + k * 190;
+    const on = F >= t0 && F < t0 + 11, x = 90 + k * 95;   // C10 review: the drops fall in front of the runner, not on the deck
     return on ? <path key={k} transform={`translate(${x}, ${y}) scale(2.4)`} d="M 0 -46 C 20 -14 34 0 0 6 C -34 0 -20 -14 0 -46 Z" fill={WATER} stroke={INK} strokeWidth={3} /> : null; });
   const speed = F > 70 && F < 104 ? [0, 1, 2].map((k) => <line key={k} x1={runX + 790} y1={runY - 60 + k * 50} x2={runX + 1000 + k * 40} y2={runY - 60 + k * 50} stroke={INK} strokeWidth={7} strokeLinecap="round" opacity={0.55} />) : null;
 

@@ -55,7 +55,7 @@ Checks: `logs/c9_checks_r5.txt` RESULT PASS. Row stills: `stills/c10/rowNN_fFRAM
 | K3 | Varied colour; no sepia cast, no purple or dirty-pink cast on walls and skies | see evidence (owner decision, process or visual) | flaw_scan.py colour cast, C9 |
 | K4 | Word-by-word subtitles always on: one white word, black outline, centred at y = 1344 | C11/C12 (captions not built yet) | CHECK-CAP (captions y), C11/C12 |
 | K5 | No on-screen text except signs that belong to the world | MEASURED PASS | CHECK-NOTEXT PASS |
-| K6 | Music very low; no sound effect that sounds like a voice | see evidence (owner decision, process or visual) | music = none (owner rule O16) |
+| K6 | Music very low; no sound effect that sounds like a voice | pending C11 (owner: O14 "none" vs O45 channel default) | O14, O45 |
 | K7 | Nothing placed 'in the air' by eye: contacts come from numbers | see evidence (owner decision, process or visual) | checks.ts checkContacts (C7) |
 | K8 | Anything laid over a surface sits at least 4 cm above it | see evidence (owner decision, process or visual) | checks.ts clear/air (C7) |
 | K9 | Something new at least every 2.5 s (1 fps alike-frame test) | see evidence (owner decision, process or visual) | flaw_scan.py alike frames, C9 |
@@ -147,9 +147,9 @@ Checks: `logs/c9_checks_r5.txt` RESULT PASS. Row stills: `stills/c10/rowNN_fFRAM
 | CHECK-VOICE-SHA | O1, O2 | see evidence (owner decision, process or visual) | PASS (sha256 528774d9...040be matches; mp3 untouched) |
 | CHECK-DUR | O8 | see evidence (owner decision, process or visual) | PASS (67.67 s = 2030 f, inside 55-70) |
 | CHECK-INSERT | O4, O5 | standalone length 4.0 s PASS; placement waits for the owner | clips/silly-science-1_c10_mechanism_insert_1080.mp4 |
-| CHECK-LOOP | O6 | see evidence (owner decision, process or visual) | not yet built |
+| CHECK-LOOP | O6 | MEASURED PASS | logs/c9_checks_r5.txt |
 | CHECK-NOMUSIC | O14 | see evidence (owner decision, process or visual) | not yet run |
-| CHECK-NOTEXT | D2, K5 | see evidence (owner decision, process or visual) | not yet run (no signs built, captions only) |
+| CHECK-NOTEXT | D2, K5 | MEASURED PASS | logs/c9_checks_r5.txt |
 | CHECK-HAUL | CB2, K8 | see evidence (owner decision, process or visual) | PASS: one haul direction (-x); mound 5 cm ahead of the nose, <= 1.35 m; rope-to-mound air  |
 | CHECK-PROPS | M1 (C5 reviewer), K8 | see evidence (owner decision, process or visual) | PASS: least rope-to-prop air 22.7 cm (basket 3 moved z -1.06 -> -1.45; it was 3 cm inside  |
 | D1 | words/s band 3.4-4.0 | see evidence (owner decision, process or visual) | "1" (keep the take as is), web chat 2026-12-20 |
@@ -177,3 +177,20 @@ Checks: `logs/c9_checks_r5.txt` RESULT PASS. Row stills: `stills/c10/rowNN_fFRAM
 | C7-10 | Tamu side-steps two steps at f800 from his mark to (-2.75, 1.25) and stands there until W1 | see evidence (owner decision, process or visual) | acting7.ts TAMU_SIDESTEP, tamuInAt |
 | C7-11 | Poses are eased over +-6 frames, but ONLY where a drawn joint jumps (> 0.8 of the pop limit in one frame); fee | see evidence (owner decision, process or visual) | acting7.ts eased, EASING |
 | C7-12 | handsTo: a free hand moves with the body; a hand folded onto its shoulder (< 0.45 D) moves the body away (side | see evidence (owner decision, process or visual) | acting7.ts handsTo |
+
+## 4. Corrections after the independent review (logs/c10_review.md), 2026-12-24
+The rows marked "see evidence" above are placeholders. The reviewer's statuses below replace them; logs/c10_review.md section 3 has the frames.
+| Rule | Status | Evidence |
+|---|---|---|
+| O27, C8-1, O49 | NOT MET in one shot (owner question) | laugh shot f379-446: the purple hauler's head is cut by the right edge for 67 f (limit 20); CHECK-O27 counts only heads that cross an edge, not one that stays cut (check gap, K13) |
+| O4, CHECK-INSERT | BUILT standalone, placement = owner question | clips/silly-science-1_c10_mechanism_insert_1080.mp4 (120 f) and ..._wet_1080.mp4 (47 f), stills/c10_insert_sheet.png; iris removed, drops clear of the deck (review) |
+| K11 | owner-raised to 18 cuts (O69); rest MEASURED PASS | CUTS 18, cut gap 19 f, roll 0, still 0.4 % |
+| O25, O26, O31, O32, O34, O35, O41, O42, O69, O33, O40, O43, O44, K7, K8 | MEASURED PASS | the CHECK lines in logs/c9_checks_r5.txt (see review section 3) |
+| O47 | PARTLY; later owner words O51 stand | laugh shot f379-446 |
+| O50, O52 | PARTLY; superseded by O59, O64 | f0-68, f1340-1446 |
+| O58 | superseded by O61, O63 | mound f960-1092 |
+| O55, O56, O60, O61, O63-O68, O70, O71, O16, O19, O20, K2, K5 | BUILT, seen | review section 3 frames |
+| K3, K9, K10 | MEASURED by the reviewer | near-white at most 15 % (f1095; limit 35 %); no 2.5 s alike stretch |
+| O1, O2 | PASS on the ledger; re-run CHECK-VOICE-SHA at the C11 mux | - |
+| CB1, D4 | CLOSED | owner C5: "I approve the key light colour change #ffd9a0 -> #fff6e4 (D4 #5)." |
+| K4, O13, O14, O23 | pending C11-C13 (captions, music, face crop) | - |
