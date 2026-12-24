@@ -62,6 +62,7 @@
   "C11-bek-pushin-2026-12-24": "Owner ANSWERS round 8 (after C11): push-in on the stirring shot f447-584 before the C12 review; done camera-only (S4b keys, pulses removed), pieces f420-599 re-rendered and spliced (unchanged frames PSNR 47.6/56.9 dB), captions and the same mix put back. RULES O77.",
   "C12-S1-mound-2026-12-24": "Owner ANSWERS round 9 (after C12): reviewer S1 fixed camera-only (S7b keys: start (-2.45,1.55,-2.75) -> end (-2.00,1.55,-1.70), target to (-3.60,1.15,1.4)); flag over a face 0 % (was 52 %); pieces f960-1139 re-rendered, unchanged frames PSNR 47.9 dB; same captions and mix. RULES O78.",
   "fix-round-2026-12-24": "Owner fix round F1-F8 (Claude Code, $0): words recorded in RULES O79-O87; O1 overridden for this round only by F4 (1.12x, 60.4 s).",
-  "fix-round-2026-12-24-delivery": "Fix round delivered: GHA run 51645739259 (1813 f, one hash, no glitches); review logs/fr_review.md PASS WITH CONDITIONS, must-fix 1-2 fixed (O90); question waiting: near-white in Bek zoom (QUESTIONS.md Q1)."
+  "fix-round-2026-12-24-delivery": "Fix round delivered: GHA run 51645739259 (1813 f, one hash, no glitches); review logs/fr_review.md PASS WITH CONDITIONS, must-fix 1-2 fixed (O90); question waiting: near-white in Bek zoom (QUESTIONS.md Q1).",
+  "fix-round-q1": "Owner \"A\" (2026-12-24 21:39 Cairo): near-white rule waived for the Bek snap zoom only (O91)."
  }
 }
