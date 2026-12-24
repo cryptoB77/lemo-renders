@@ -1,7 +1,16 @@
-# QUESTIONS: Double Take branding, step 1 (character upgrade)
-Written: Thursday 24 December 2026, 23:05 Cairo time
+# QUESTIONS: Double Take branding, step 1b (Tamu test, Rick's Clips look)
+Written: Thursday 24 December 2026, 23:38 Cairo time
 
 ## The owner's latest messages, word for word
+In this chat, newest first:
+> go
+
+From ANSWERS.md (typed in the web chat, quoted there):
+> The character sheet is out, however, it no longer looks like Reclipse anymore.
+
+> They look so cool. However, they totally lost Rick Clip's look. And what we needed was more sophisticated design for the characters, yet still maintaining the Rick Clip's look
+
+The first message of this chat:
 > HANDOFF silly-science-1 (packaged) -> Double Take channel branding. This is a new chat: everything you need is here and in the repo.
 > Use the ricks-clips skill. Job: the channel's branding with its own characters (not a video).
 >
@@ -26,38 +35,31 @@ Written: Thursday 24 December 2026, 23:05 Cairo time
 > I don't code: plain words. Never publish or upload anything.
 
 ## Look at these pictures
-1. brand/double-take/step1/double-take-cast-upgrade-sheet.png (the whole sheet)
-2. brand/double-take/step1/skin-options-A-B.png (needed for question 2)
-3. Bigger views: brand/double-take/step1/row-tamu.png, row-haru.png, row-bek.png
-4. brand/double-take/step1/silhouette-test.png (the three as black shapes)
-5. Reviews: brand/double-take/step1/review-round1.md and review-round2.md
+1. brand/double-take/step1b/tamu-test.png (row A = rich, row B = richer; each row: old, new, bored first look, double take)
+2. brand/double-take/refs/old_cast.png (the old cast, to compare the style)
+3. brand/double-take/step1b/review.md (the independent review)
 
-## Question 1: are the new characters approved?
-- A. Approve all three. **(recommended)**
-- B. Approve with changes: name the character and what to change.
-- C. Redesign one or more: say which and why.
+## Question: how rich should Tamu be?
+- A. Rich: knotted headwrap, V-neck with gold trim, wave hem, sash with a tied knot, patch, painted jug (6 details).
+  For: cleanest shape, reads fastest when small. Against: closer to the simple old cast.
+- B. Richer: bigger wrap with side tails, V-neck, stitched strap, buttoned pouch, diamond hem, sash, bracelets, fancier jug (9 details). **(recommended)**
+  For: closest to the richness the owner liked, and the side tails give the profile picture a shape of its own. Against: a little busy at the right hip.
+- C. Change something: say what.
+The reviewer would pick A (8.5 against 8). I recommend B because the owner asked for the richness to stay.
+The chosen strength is then used for Boss Haru and Bek too.
 
-## Question 2: which skin?
-- A. The same cream skin as the first Short.
-  For: matches the finished Short. Against: the faces are pale and the hands look like white gloves.
-- B. Three warm skin tones, a different one for each. **(recommended, the reviewer also picked B)**
-  For: eyes and teeth stand out more, clearer in a tiny profile picture, fits a desert story. Against: the skin will not match the first Short.
-- Everything else is identical in A and B. The big sheet shows A.
-
-## What the reviewer found
-Independent reviewer (Fable 5.2), 2 rounds. Every benchmark character rule passes for all three. Final scores: Tamu 9, Boss Haru 8.5, Bek 8. Verdict: ready to show, no must-fix left.
-Round 1 found four must-fixes, all fixed: two hands that read as a rude finger gesture, Tamu's jug tangled in the headwrap, Tamu's brows lost in the hair.
-After round 2 only two small things changed and were not reviewed again: Tamu's sweat drops moved, and Haru's option B skin went one step lighter.
-Small leftovers, not blocking: four of Haru's quiet mouths are thin; tiny shading slivers beside Tamu's cuffs in the glance pose.
+## What the reviewer said
+First question, "Side by side with old_cast.png, is this the same drawing style?": A yes, B yes, in both rounds.
+Round 1 found three must-fixes, all fixed. The worst: in the jump, the sash made a rude-looking shape. Round 2: READY TO SHOW, no must-fix left.
 
 ## Plain facts
-- Biggest risk: the new cast looks different from the first Short, so a viewer coming from that Short sees older versions. The next Short should use the new cast.
-- These are still drawings made by code. They are not yet connected to the video engine: that is work for the next Short, not done here.
-- Tamu is the best face for the profile picture (reviewer's 32 px test).
-- Preflight: every needed host opened. remotion.media was refused; the skill's own notes say that is expected and never needed.
-- Self-test said LIMITED, not OK, for one reason: the skill's checksum list (MANIFEST.json) holds the fingerprint of an empty file for install.sh. The script itself is unchanged from the earlier version. With that one line corrected in a scratch copy, the result is VERDICT: OK. The skill in the repo was not edited; the web chat should fix that line.
-- Model: this session is set to Opus 5.6, not Opus 5.5. The reviewer ran on Fable 5.2.
-- Spent: $0. Nothing published. shorts/silly-science-1 was not changed.
+- Built with the video engine's own card character, copied to brand/double-take/engine. "Old" is drawn from the first Short's own Tamu data. This copy still has to be put into the next Short's folder.
+- The engine could not do these, so my copy was extended: the headwrap, sash ribbons, bracelets, jug, V-neck, strap, pouch, patch, hem patterns, bigger eyes and brows, white in the open eyes, a jaw-drop mouth, sweat and water drops.
+- Hands: ANSWERS.md says both "dark ball hands" and "tinted to match". They are ball hands in a deep brown from the skin's family.
+- Resting eyes are now black half-moons, as ANSWERS.md asks. The old Tamu had round eyes at rest, so the new one looks a little more smug.
+- Tamu stays 3.2 to 3.4 heads tall, the same as the old one (the brief says about 3.3 to 3.6).
+- Not started, as told: Boss Haru, Bek, mouth row, banner, profile picture.
+- Spent $0. Nothing published. shorts/silly-science-1 was not changed.
 
 ## How to answer
 Write brand/double-take/ANSWERS.md on this branch, then the owner types go in the Claude Code chat.
