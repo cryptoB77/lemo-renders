@@ -13,7 +13,8 @@
   "C11": "logs/c11_report.md",
   "C12": "logs/c12_final_review.md",
   "C13": "HANDBACK.md",
-  "A1": "\"A1 fine. Although this short is very mediocre, to be honest.\" (owner, 2026-12-24 22:03 Cairo)"
+  "A1": "\"A1 fine. Although this short is very mediocre, to be honest.\" (owner, 2026-12-24 22:03 Cairo)",
+  "A2": "\"A the channel is not phone verified yet, so we will not be able to use a custom cover.\" (owner, 2026-12-24 22:07 Cairo): cover A picked; frame 0 stands in until verification; rulecheck cover PASS"
  },
  "waived": {
   "W1": "\"W1 to W8 were done in the web chat on 2026-12-20\", 2026-12-20",
