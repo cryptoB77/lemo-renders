@@ -1,12 +1,9 @@
-# QUESTIONS: Double Take branding, step 2c (final logo and the two splashes)
-Written: Friday 25 December 2026, 01:18 Cairo time
+# Double Take branding: APPROVED, no open questions
+Written: Friday 25 December 2026, 01:20 Cairo time
 
 ## The owner's latest messages, word for word
 In this chat, newest first:
-> go
-
-From ANSWERS.md (typed in the web chat, quoted there):
-> I want the L3 logo, but with the L1 background. As for the banner, yes, it's okay, but the buildings are too soft. So I'd like them a bit more clearer or in focus... just a little bit more clear. I'm fine with the water the way it looks like. However, I'd like to see the option you're suggesting to compare.
+> Logo approved and W2 pointed splash approved.
 
 The first message of this chat:
 > HANDOFF silly-science-1 (packaged) -> Double Take channel branding. This is a new chat: everything you need is here and in the repo.
@@ -32,28 +29,10 @@ The first message of this chat:
 > Questions and reports go through the file loop, no question cards: write brand/double-take/QUESTIONS.md (date and time Cairo, your latest messages word for word, the question with options and your recommendation, the file paths to look at), commit and push it with the pictures, give me the branch and commit, and tell me to type check in the web chat. When I type go, read brand/double-take/ANSWERS.md from that branch first and say in one line what you read.
 > I don't code: plain words. Never publish or upload anything.
 
-## Look at these pictures
-- `brand/double-take/step2c/contact-sheet.png` (start here: both banners whole, as computers and phones crop them, and the logo large and tiny)
-- `brand/double-take/step2c/banner-W1-round.png` and `banner-W2-pointed.png` (2560x1440)
-- `brand/double-take/step2c/logo-final.png` (800x800)
-- `brand/double-take/step2c/review.md` (the independent review)
+## Look at these pictures (the approved files)
+- `brand/double-take/final/double-take-youtube-banner-2560x1440.png` (W2, the pointed splash)
+- `brand/double-take/final/double-take-youtube-logo-800x800.png`
 
-## Question 1: which splash?
-- **W2. Pointed splash (recommended).** The water looks like it hits him, so the joke is clearer. Biggest risk: at very small size the fan sits a little like wings.
-- **W1. Round splash.** The one the owner already said is fine. Calmer, but it can look like a cloud he sits on.
-
-## Question 2: is the logo final?
-- **Yes (recommended).** The L3 face on the L1 sun rays, nothing cut.
-- Or change something (say what).
-
-## What the reviewer said
-Logo 8.5, W1 8.5, W2 8.5. The first W2 was NOT READY: one spike sat at hip height and could look rude when small. It was redrawn and passed. The reviewer picks W2, narrowly.
-
-## Plain facts
-- The buildings are clearer than in the soft version: window panes and roof lines can be read. They are still pale, with no dark outlines.
-- The two banners differ only in the splash and its drops. On phones only a small part of the splash shows, so the two look nearly the same there.
-- At 32 px the logo's head and headwrap are clear, but the raised brow is lost.
-- Drawn by code: $0 spent. Nothing was published or uploaded, and `shorts/silly-science-1` was not touched.
-
-## How to answer
-Write `brand/double-take/ANSWERS.md` on this branch, then the owner types `go` in the Claude Code chat.
+## What is left
+- Uploading both to the channel. That happens outside this chat, with the owner's go. Nothing has been published or uploaded.
+- The next Short needs the approved cast put into its own folder: `brand/double-take/engine/` holds the drawing code. The first Short still shows the older versions of the characters.
