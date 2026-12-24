@@ -1,16 +1,10 @@
-# ANSWERS: step 1b, B chosen, fix the resting eyes
-Written: Thursday 24 December 2026, about 23:50 Cairo, by the web chat.
+# ANSWERS: eyes chosen, now Boss Haru and Bek
+Written: Friday 25 December 2026, about 00:01 Cairo, by the web chat.
 
-Owner's words: "Much better now. And I would choose option B, not A. Option B is cooler. However, there is an issue. The black eyes are a bit scary. In the board look, it's fine. It's as if he's squinting. But the huge black eyes in the normal B one look a bit scary, so need to be revised somehow. Whether to revert to normal eyes or to make them smaller. So yeah, let's see options. However, the bored look with the squint eyes is fine." ("board" = bored)
+Owner's words: "Okay, number 1 with the highlight. And yes, we'll proceed with Haro and Beck in the same style."
 
-1. APPROVED: strength B (richer), warm skin, the drawing style. Do not change costume, jug, headwrap or body.
-2. KEEP AS IS: the bored squint eyes and the double-take face.
-3. CHANGE ONLY the resting eyes (the NEW B panel). The big black half-moons look scary. This overrides the earlier "black half-moons at rest" line.
-4. Show four options on the B Tamu, same pose, side by side, numbered:
-   1. the old Tamu's eyes: white with a dark pupil, friendly (a little bigger than old);
-   2. the current black half-moons at about 60% size;
-   3. small round black eyes with a tiny highlight;
-   4. white eyes with a pupil and a soft relaxed upper lid, between friendly and cool.
-   Keep the brows relaxed and the mouth a warm smile, so no option reads as smug or sinister.
-5. In the same picture: a large close-up of each option's face, and each at 48 px in a circle (profile-picture test). Under each, the unchanged double-take face, so the jump from resting to shocked can be judged. The reviewer says which options look scary and which make the double take weakest.
-6. Save as brand/double-take/step1c/eye-options.png. Write QUESTIONS.md and STOP. Do not start Haru, Bek, the banner or the profile picture. Budget $0.
+1. TAMU IS APPROVED: strength B, warm skin, resting eyes = option 1 (white with a dark pupil, the old Tamu's eyes a bit bigger) PLUS a tiny white highlight in each pupil, as on option 3, placed up and to the left. Bored squint and double take unchanged. Draw it in the engine, not painted on.
+2. Now make BOSS HARU and BEK the same way: old-cast construction, strength B richness, each his own warm skin tone, clearly different silhouettes, 4+ costume details, one held prop each (reuse scroll and mallet ideas).
+3. Resting eyes: the same family (white, dark pupil, highlight). Give personality with brows and a light lid, never big solid black eyes at rest (the owner finds them scary). Bored squint is fine for the bored look.
+4. Show one sheet for all three: old, new resting, bored first look, double take; then a row of 8+ mouth shapes and the reaction kit for each; then a line-up of the three together and a black silhouette test; each resting face at 48 px in a circle.
+5. Save in brand/double-take/step1d/. Independent reviewer first answers "same drawing style as old_cast.png?" and checks for rude-looking shapes and scary eyes. Write QUESTIONS.md and STOP. Do not start the banner or profile picture. Budget $0.
