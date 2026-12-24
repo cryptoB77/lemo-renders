@@ -11,7 +11,7 @@ import { desertCam, FRAMES, HEIGHT, FPS, LOOP, STATUE, CHAR_H, FOV_BASE, CAM_H, 
   BASKETS, PAPYRUS, PAPYRUS_SIZE, CREW_AT, CREW_GAP, ropeZ, DONKEY_AT, D_SCALE, tuftSpots, floorY, COILS, BERM2, CLOTH_BASKET, SECTIONS, WATER, SLEDGE_LOAD, GLIDE_STAKES, GLIDE_JARS } from "./layout";
 import { SCENE, LINEUP_ACTORS, donkeyPose, floorD } from "./acting";
 import { donkeyHooves, HOOF_H, donkeyTail } from "./donkey";
-import { solvePose } from "../../kit/character/skeleton";
+import { solvePose } from "./kitc/skeleton";
 import { ACTORS7, CROWD7, TAMU7, HAND_TARGETS, EASING, drawnM, headM, toM, toD, jug, jugLip, tamuMouth, sweat, drawnMouth, bekTaste, reed } from "./acting7";
 import { filmCam, CUTS8, INSERT8, inInsert } from "./camera8";
 import { c8Lines } from "./c8checks";

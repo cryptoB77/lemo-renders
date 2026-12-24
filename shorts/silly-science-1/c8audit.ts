@@ -3,11 +3,11 @@
 //   npx esbuild shorts/silly-science-1/c8audit.ts --bundle --platform=node --outfile=out/c8audit.cjs && node out/c8audit.cjs
 import * as THREE from "three";
 import type { Shot } from "./layout";
-import { solvePose } from "../../kit/character/skeleton";
+import { solvePose } from "./kitc/skeleton";
 import { ACTORS7, actorsAt, CROWD7, drawnM, toD, toM, donkeyPose7 } from "./acting7";
 import { donkeyHead } from "./donkey";
 import { storyF, W1, W2, nose } from "./story";
-import { filmCam, SHOTS, shotAt } from "./camera8";
+import { filmCam, SHOTS, shotAt, zoomAt } from "./camera8";
 import { FRAMES, CORNER_BASKETS, BASKETS, BASKET, COILS, PAPYRUS, PAPYRUS_SIZE, WATER, GLIDE_STAKES, GLIDE_JARS, tuftSpots, SLEDGE_LOAD, STATUE, floorY } from "./layout";
 
 type M3 = [number, number, number];
@@ -85,7 +85,7 @@ export function frameView(F: number, over?: Shot, FsOver?: number) {
 
 /** the per-frame rule numbers (C8) */
 export function rules(F: number, over?: Shot, close?: boolean) {
-  const v = frameView(F, over), sh0 = shotAt(v.Fs), fovNow = (over ?? filmCam(F)).fov, sh = close === undefined ? { ...sh0, close: sh0.close === true || (sh0.closeFrom !== undefined && v.Fs >= sh0.closeFrom) } : { ...sh0, close };   // C10 review (O27 gap): only the shots marked close: true are deliberate close-ups; a 74 deg lens alone is not (fovNow kept for reference)
+  const v = frameView(F, over), sh0 = shotAt(v.Fs), fovNow = (over ?? filmCam(F)).fov, sh = close === undefined ? { ...sh0, close: sh0.close === true || (sh0.closeFrom !== undefined && v.Fs >= sh0.closeFrom) || (zoomAt(v.Fs)?.e ?? 0) > 0 } : { ...sh0, close };   // fix round F8: a snap zoom is a deliberate close-up   // C10 review (O27 gap): only the shots marked close: true are deliberate close-ups; a 74 deg lens alone is not (fovNow kept for reference)
   void fovNow;
   const named = v.seen.filter((s) => NAMED.includes(s.id));
   // occlusion: a head behind the statue block or behind a nearer character's body (screen boxes, nearer first); C8: for every character

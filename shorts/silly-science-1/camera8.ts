@@ -7,6 +7,7 @@
 // O43/O44 (the glide camera runs low beside the haulers, the stakes pass the lens). Every number is measured by checks.ts (C8 block).
 import type { Shot } from "./layout";
 import { storyF } from "./story";
+import ZH from "./zoom8.json";   // fix round F8: the zoomed heads (tools8/zoom_heads.ts)
 
 type V3 = [number, number, number];
 export type Key = { f: number; pos: V3; tgt: V3; fov?: number };
@@ -64,7 +65,7 @@ export const SHOTS: ShotDef[] = [
   //   back to the line by f1130 for the snap and the fall (the dressed corner is not moved)
   { id: "S7a haul wide", rows: "15-16", a: 833, b: 960, keys: [
       k(833, [-8.45, 1.15, -5.20], [-5.1, 1.0, 0.3], TIGHT),
-      k(960, [-8.15, 1.15, -4.95], [-5.1, 1.0, 0.3], TIGHT)],
+      k(960, [-7.30, 1.15, -4.40], [-5.4, 1.05, 0.3], TIGHT)],   // fix round 2026-12-24 F1 (owner): pushes in on the straining faces, 0:27.8-0:32 (heads about 1.3x)
     pushes: [] },
   { id: "S7b mound close", rows: "16-17", a: 960, b: 1094, close: true, keys: [
       k(960, [-2.45, 1.55, -2.75], [-3.25, 1.05, 1.4], TIGHT),   // owner S1: starts further back for the push-in; the nose, the growing mound and the flag landing on top ("top" f1076)
@@ -81,7 +82,13 @@ export const SHOTS: ShotDef[] = [
       k(1194, [-8.40, 1.15, -5.15], [-5.1, 0.45, 0.3], TIGHT),   // O65 owner should-fix: tilts down as the crew land so the lying face sits above the caption band (f1196-1215)
       k(1216, [-8.45, 1.15, -5.20], [-5.1, 0.45, 0.3], TIGHT)],
     pushes: [] },
-  { id: "S8 statue-haru", rows: "20b-21 (W1)", a: 1216, b: 1313, keys: [
+  // fix round 2026-12-24 F3 (owner): 0:41-0:43.5 the WHOLE statue, head in frame, from its sunlit side (every view that also shows Haru's face looks at the shaded side and has dressing in the lower-centre),
+  // so "hadn't moved" reads; at W1 (f1290) a cut to the old close on Haru (his blank face), which keeps the hidden re-dress hidden (O42)
+  { id: "S8a statue whole", rows: "20b-21", a: 1216, b: 1290, keys: [
+      k(1216, [-2.62, 1.23, 4.55], [-0.5, 2.45, 0.6], TIGHT),   // from the SUNLIT side (sun behind camera-left): the stone is bright; no lying hauler, no prop in the lower-centre
+      k(1290, [-2.45, 1.23, 4.20], [-0.5, 2.45, 0.6], TIGHT)],
+    pushes: [] },
+  { id: "S8 statue-haru", rows: "20b-21 (W1)", a: 1290, b: 1313, keys: [
       k(1216, [1.0, 1.15, -3.2], [1.3, 2.2, 0.3]),
       k(1313, [1.2, 1.12, -2.9], [1.4, 2.1, 0.4])],
     pushes: [[1280, 0.15]] },
@@ -157,5 +164,37 @@ export function storyCam(Fs: number): Shot {
   pos = [pos[0], Math.min(hiY, Math.max(1.0, pos[1])), pos[2]];   // CHECK-CAMHEIGHT band 0.99-1.24 m elsewhere (a push or a Hermite overshoot never leaves it)
   return { pos, target: tgt, fov: Math.min(BASE, Math.max(TIGHT, fov)), roll: 0 };
 }
-/** the film camera on the VIDEO clock */
-export const filmCam = (F: number): Shot => storyCam(storyF(F));
+/** fix round 2026-12-24 F8 (owner): three snap zooms, story-clock frames (times given in the old cut x 30). In 0.3 s (ease-out),
+ *  hold 0.7 s, back 0.3 s, all on the VIDEO clock (x 1.12 on the story clock); about 3x (the view angle's tangent / 3) onto the
+ *  character's head. The 3D scene is drawn again at the narrow angle, so the characters stay sharp (no picture scaling). */
+const SPD = 1.12, ZIN = 0.3 * 30 * SPD, ZHOLD = 0.7 * 30 * SPD, ZOUT = 0.3 * 30 * SPD;
+export const ZOOMS = [
+  { id: "z1 tamu eyes", who: "tamu", at: 180, len: ZIN + ZHOLD + ZOUT, up: 0.1 },    // 0:06.0 Tamu's surprised eyes
+  { id: "z2 bek smirk", who: "bek", at: 519, len: ZIN + ZHOLD + ZOUT, up: 0.1 },     // 0:17.3 the doubter's smirk
+  { id: "z3 haru flex", who: "haru", at: 759, len: ZIN + ZHOLD + ZOUT, up: 0.6 },   // Haru's face is painted high on his head    // 0:25.3 Haru's flex
+];
+const easeOut = (t: number) => 1 - (1 - t) ** 3, easeInOut = (t: number) => t * t * (3 - 2 * t);
+export const zoomAt = (Fs: number) => {
+  for (const z of ZOOMS) { const u = Fs - z.at; if (u < 0 || u > z.len) continue;
+    // the zoom stays inside its shot: when the shot ends sooner (Haru's flex, cut at f800), the hold is shortened so it is back by the cut
+    const end = shotAt(z.at).b, hold = Math.max(0, Math.min(ZHOLD, end - z.at - ZIN - ZOUT - 0.5));
+    if (u > ZIN + hold + ZOUT || Fs >= end) continue;
+    const e = u < ZIN ? easeOut(u / ZIN) : u < ZIN + hold ? 1 : 1 - easeInOut((u - ZIN - hold) / ZOUT);
+    const L = (ZH as any)[z.id] as { f: number; head: number[]; chin: number[] }[] | undefined; if (!L || !L.length) return null;
+    const i = Math.max(0, Math.min(L.length - 2, Math.floor(Fs) - L[0].f)), t = Math.max(0, Math.min(1, Fs - L[i].f));
+    const P = (k: "head" | "chin") => L[i][k].map((v, d) => v + (L[i + 1][k][d] - v) * t);
+    const h = P("head"), c = P("chin"), r = Math.hypot(h[0] - c[0], h[1] - c[1], h[2] - c[2]);
+    const face = [h[0], h[1] + z.up * r, h[2]] as V3;   // the head ball's centre, a touch up: the eyes sit there (stills fr1: the chin mid-point aimed too low)
+    return { e, face, r, z }; }
+  return null;
+};
+/** the film camera on the VIDEO clock (F may be fractional: the 1.12x film) */
+export const filmCam = (F: number): Shot => {
+  const Fs = storyF(F), s = storyCam(Fs), Z = zoomAt(Fs);
+  if (!Z || Z.e <= 0) return s;
+  // 3x (the owner's number) onto the eyes: these are already close shots, so at 3x the face fills the frame (an eye-level snap zoom)
+  const t0 = Math.tan((s.fov * Math.PI) / 360), kMax = 3;
+  const tgt = s.target.map((v, d) => v + (Z.face[d] - v) * Z.e) as V3, k = 1 + (kMax - 1) * Z.e;
+  const fov = 2 * Math.atan(t0 / k) * 180 / Math.PI;
+  return { ...s, target: tgt, fov };
+};

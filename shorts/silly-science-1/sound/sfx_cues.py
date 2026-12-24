@@ -2,8 +2,10 @@
 Times come from the animation's own frames (story.ts B and acting7.ts ramps): contact frame / 30, never typed seconds.
 Edit EVENTS and re-run when picture timing moves:  python3 -I sound/sfx_cues.py > sound/cues.json
 Owner rules: no music (O74); a clear hit on each of Haru's arm raises (O76); nothing that sounds like a voice; effects 6-12 dB under the voice."""
-import json
+import json, sys
 FPS = 30
+# fix round 2026-12-24 F4: the film 1.12x faster; every cue time (and length) is divided by the speed. python3 -I sound/sfx_cues.py 1.12
+SPEED = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
 # (id, kind, contact frame, x px, y px, w px, h px, extra)
 EVENTS = [
     ("pour",       "air",    6,    540, 1150, 300, 500, {"dur": 1.4, "gain": 2}),    # row 1: the stream onto the sand
@@ -54,8 +56,9 @@ TRIM = {"men_1": -10, "men_2": -9, "flex": -9, "gasp_jolt": -2, "dig1": -8, "dig
         "stop": -9, "grab": -4, "fall1": -4, "fall2": -4, "fall3": -4, "pour": 2, "drink": 9}
 cues = []
 for id_, kind, f, x, y, w, h, extra in EVENTS:
-    c = {"id": id_, "kind": kind, "t": round(f / FPS, 3), "x": x, "y": y, "w": w, "h": h}
+    c = {"id": id_, "kind": kind, "t": round(f / FPS / SPEED, 3), "x": x, "y": y, "w": w, "h": h}
     c.update(extra)
+    if "dur" in c: c["dur"] = round(c["dur"] / SPEED, 3)
     if kind == "thud": c.setdefault("pitch", 300)
     cues.append(c)
     if id_ in TRIM: c["gain"] = c.get("gain", 0) + TRIM[id_]
@@ -63,4 +66,4 @@ for id_, kind, f, x, y, w, h, extra in EVENTS:
         g = c.get("gain", 0); lift = 4 if id_ in O76 else 0
         cues.append({"id": id_ + "_mid", "kind": "land", "t": c["t"], "x": x, "y": y, "w": min(w, 400), "h": min(h, 300), "gain": g - 4 + lift})
         cues.append({"id": id_ + "_burst", "kind": "click", "t": c["t"], "x": x, "y": y, "w": 200, "h": 200, "gain": g + 6 + lift})
-print(json.dumps({"canvas": {"w": 1080, "h": 1920}, "fps": FPS, "duration": 2030 / FPS, "cues": cues}, indent=1))
+print(json.dumps({"canvas": {"w": 1080, "h": 1920}, "fps": FPS, "duration": round(-(-2030 // SPEED)) / FPS if SPEED != 1 else 2030 / FPS, "cues": cues}, indent=1))

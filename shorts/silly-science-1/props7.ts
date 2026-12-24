@@ -9,7 +9,7 @@ import { ROAD, REED, JUG, floorY, GLIDE_STAKES, GLIDE_JARS } from "./layout";
 import * as S from "./story";
 import { jug, jugLip, jugBase, bowl, reed, scroll, collar, flag, sweat, soupAt } from "./acting7";
 import { thickRope, thinRope } from "./ropes7";
-import type { V3 } from "../../kit/character/skeleton";
+import type { V3 } from "./kitc/skeleton";
 
 type M3 = [number, number, number];
 const v = (p: M3) => new THREE.Vector3(...p);

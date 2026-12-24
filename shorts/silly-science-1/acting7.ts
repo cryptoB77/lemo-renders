@@ -3,9 +3,9 @@
 // Hand contacts are computed from the OBJECT (jug, bowl, reed, scroll, rope): the object is placed first, the hands go on it,
 // converted through the kit's size scaling (build.ts scales a character by k about (hips.x, ys, hips.z)).
 import * as THREE from "three";
-import { local, DIM, solvePose, type Pose3, type V3, type Face, type Foot } from "../../kit/character/skeleton";
-import { blinkAt, talk, swingFoot, stepWalk, type Word, type StepPlan } from "../../kit/character/motion";
-import type { Style3 } from "../../kit/character/build";
+import { local, DIM, solvePose, type Pose3, type V3, type Face, type Foot } from "./kitc/skeleton";
+import { blinkAt, talk, swingFoot, stepWalk, type Word, type StepPlan } from "./kitc/motion";
+import type { Style3 } from "./kitc/build";
 import { TAMU, HARU, BEK, CREW, type CastMember } from "./cast";
 import { stance, CAM_FIX, groundD, floorD } from "./acting";
 import { TAMU_AT, HARU_AT, BEK_AT, HAUL, ROAD, D_SCALE, m2D, JUG, BOWL, BOWL_AT, REED, floorY, CREW_AT } from "./layout";
@@ -371,9 +371,9 @@ export function fallOf(slot: S.Slot, F: number, k: number): Fall | null {
 function crowdStyle(slot: S.Slot): Style3 { return slot.extra ? EXTRA_STYLES[slot.design] : CREW[slot.design].style; }
 /** the twenty background haulers: three designs reused at a distance (sheet N-crowd), cool tunics */
 const EXTRA_STYLES: Style3[] = [
-  { ...CREW[0].style, size: 0.98, clothes: [{ t: "plain", color: "#2F7FA8" }, { t: "band", s0: 0, s1: 0.3, color: "#F3EBDD" }] },
-  { ...CREW[3].style, size: 1.0, clothes: [{ t: "plain", color: "#3E8E5A" }, { t: "band", s0: 0, s1: 0.3, color: "#F3EBDD" }] },
-  { ...CREW[1].style, size: 1.02, clothes: [{ t: "plain", color: "#5B5FB0" }, { t: "band", s0: 0, s1: 0.3, color: "#F3EBDD" }] },
+  { ...CREW[0].style, size: 0.98, clothes: [{ t: "plain", color: "#2F7FA8" }, { t: "band", s0: 0, s1: 0.3, color: "#7A4A2A" }] },
+  { ...CREW[3].style, size: 1.0, clothes: [{ t: "plain", color: "#3E8E5A" }, { t: "band", s0: 0, s1: 0.3, color: "#8E3A2E" }] },
+  { ...CREW[1].style, size: 1.02, clothes: [{ t: "plain", color: "#5B5FB0" }, { t: "band", s0: 0, s1: 0.3, color: "#9A6A2A" }] },   // fix round F6: coloured lower garments (were white)
 ];
 const EXTRA_FACES: Face[] = [{ eyes: "moon", lid: 0.45, mouth: "smile", eyesY: 0.02 }, { eyes: "O", mouth: "line", eyesY: 0.02 }, { eyes: "arc", mouth: "smirk", eyesY: 0.02 }];
 function crowdActor(slot: S.Slot, order: number): Actor7 {

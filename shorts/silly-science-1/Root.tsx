@@ -5,6 +5,8 @@ import { Desert } from "./Desert";
 import { MechanismInsert } from "./Insert";
 import { Captions } from "./Captions";
 import { FRAMES, FPS, WIDTH, HEIGHT } from "./layout";
+/** fix round 2026-12-24 F4: the film 1.12x faster (owner; overrides O1 for this round): 2030 story frames -> 1813 video frames (60.4 s) */
+export const SPEED = 1.12, FRAMES112 = Math.ceil(FRAMES / SPEED);
 
 export const Root: React.FC = () => (
   <>
@@ -22,5 +24,8 @@ export const Root: React.FC = () => (
     <Composition id="MechanismInsert" component={MechanismInsert} durationInFrames={120} fps={FPS} width={WIDTH} height={HEIGHT} />
     {/* C11: the word-by-word captions alone, transparent, laid over the film with ffmpeg (K4) */}
     <Composition id="Captions" component={Captions} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
+    {/* fix round 2026-12-24: the 1.12x film and its captions (F4, F5) */}
+    <Composition id="DesertFilm112" component={Desert} durationInFrames={FRAMES112} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: false, cast: true, c7: true, film: true, speed: SPEED }} />
+    <Composition id="Captions112" component={Captions} durationInFrames={FRAMES112} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ speed: SPEED }} />
   </>
 );

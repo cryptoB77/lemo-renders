@@ -21,8 +21,8 @@ const GRAINS = (() => { const g: { x: number; y: number; i: number }[] = []; let
     g.push({ x: col * R * 1.98 + (row % 2) * R + (rnd(i) - 0.5) * 22, y: TOP + row * R * 1.72 + (rnd(i + 99) - 0.5) * 16, i }); i++; }
   return g; })();
 
-export const MechanismInsert: React.FC<{ offset?: number }> = ({ offset = 0 }) => {
-  const F = useCurrentFrame() + offset;   // offset 58: the wet half only (C10 review option)
+export const MechanismInsert: React.FC<{ offset?: number; at?: number }> = ({ offset = 0, at }) => {
+  const cf = useCurrentFrame(), F = (at ?? cf) + offset;   // at: the insert frame given by the film (fix round F4: the 1.12x film samples it at fractional frames)   // offset 58: the wet half only (C10 review option)
   const dry = 1 - ease(F, 58, 76), wet = ease(F, 64, 92);
   // runner: dry 12-52 shoves right-to-left slowly with a judder; wet 64-104 glides fast
   const judder = F < 56 ? 7 * Math.sin(F * 1.9) * clamp((F - 12) / 8) : 0;

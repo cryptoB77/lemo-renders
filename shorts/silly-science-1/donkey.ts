@@ -3,8 +3,8 @@
 //   a HEAD THAT ALWAYS FACES THE CAMERA with two flat half-moon eyes (sheet §1 "it never turns"), ears and tail as ink-edged shapes.
 // The pose is a pure function of the frame (acting.ts); this file only draws it. Units: D (the characters' group).
 import * as THREE from "three";
-import { paintMat, inkMat, INK, HAND_INK, stripesTex, blobTex } from "../../kit/character/paint";
-import { DIM, type V3 } from "../../kit/character/skeleton";
+import { paintMat, inkMat, INK, HAND_INK, stripesTex, blobTex } from "./kitc/paint";
+import { DIM, type V3 } from "./kitc/skeleton";
 import { DONKEY_STYLE as S } from "./cast";
 
 export interface DonkeyPose {

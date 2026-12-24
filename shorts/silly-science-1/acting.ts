@@ -1,9 +1,9 @@
 // silly-science-1 · THE ACTING (C6: resting stances on the marks; C7 animates them). A pose is a PURE function of the frame.
 // Units: D (1 D = D_SCALE m) in the space of the characters' group (world.ts `chars`: on the road top, y = ROAD.rise).
 // Feet: on the floor at the mark (floorY), never by eye. Bodies turn towards a FIXED point (the loop camera), so they don't spin with the camera.
-import { local, DIM, type Pose3, type V3, type Face } from "../../kit/character/skeleton";
-import { blinkAt } from "../../kit/character/motion";
-import type { Style3 } from "../../kit/character/build";
+import { local, DIM, type Pose3, type V3, type Face } from "./kitc/skeleton";
+import { blinkAt } from "./kitc/motion";
+import type { Style3 } from "./kitc/build";
 import { TAMU, HARU, BEK, CREW, type CastMember } from "./cast";
 import { TAMU_AT, HARU_AT, BEK_AT, DONKEY_AT, CREW_AT, LINEUP, HAUL, desertCam, floorY, ROAD, m2D, D_SCALE } from "./layout";
 import type { DonkeyPose } from "./donkey";

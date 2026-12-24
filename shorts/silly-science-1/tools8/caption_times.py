@@ -4,7 +4,7 @@ measured voice onset (10 ms RMS above -38 dBFS, searched back up to 0.45 s, neve
 shows for at least 5 frames (a short word pushes the next one's start, never the other way).  Writes caption_times.json:
 [{"t": word, "f0": first frame, "f1": end frame (exclusive)}].   python3 -I tools8/caption_times.py"""
 import json, numpy as np
-FPS, MIN_F, THR = 30, 5, 10 ** (-38 / 20)
+FPS, MIN_F, THR = 30, 6, 10 ** (-38 / 20)
 W = json.load(open("words_en.json"))
 import subprocess
 sr, ch = 48000, 1

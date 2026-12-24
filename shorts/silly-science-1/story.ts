@@ -42,8 +42,9 @@ const CUM: number[] = (() => { const c = [0]; for (let f = 1; f <= FRAMES; f++) 
 /** the haul offset at frame F (<= 0). Pure. */
 export const haulX = (F: number) => {
   if (F <= 0) return 0;
-  const i = Math.min(FRAMES, Math.floor(F)), lurch = -0.02 * ramp(F, B.dug, B.dug + 4);
-  return lurch - CUM[i];
+  // fix round 2026-12-24 (F4, 1.12x): the film is sampled at fractional frames, so the haul is read between whole frames (linear), never stepped
+  const i = Math.min(FRAMES, Math.floor(F)), j = Math.min(FRAMES, i + 1), u = F - Math.floor(F), lurch = -0.02 * ramp(F, B.dug, B.dug + 4);
+  return lurch - (CUM[i] + (CUM[j] - CUM[i]) * u);
 };
 export const nose = (F: number) => HAUL.nose + haulX(F);
 export const N_END = nose(FRAMES - 1);

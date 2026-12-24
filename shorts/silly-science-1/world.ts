@@ -7,7 +7,7 @@ import { staticFile } from "remotion";
 import { inkOutline, INK } from "../../kit/ink";
 import { texBase, texturesReady } from "../../kit/materials";
 import { Ropes, ropeMat, ropeTime } from "../../kit/rope";
-import { applySiteLight } from "../../kit/character/paint";
+import { applySiteLight } from "./kitc/paint";
 import { flatPaint } from "../../kit/painted_wood";
 import * as S7 from "./story";
 import { mountLights, skyUrl, type Lights, type CharacterLight } from "./lights";

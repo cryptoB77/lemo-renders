@@ -6,8 +6,8 @@ import { AbsoluteFill, continueRender, delayRender, useCurrentFrame, useVideoCon
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/build";
-import { addSkeletonOverlay } from "../../kit/character/debug";
+import { buildCharacter, disposeCharacter, type Env } from "./kitc/build";
+import { addSkeletonOverlay } from "./kitc/debug";
 import { mountWorld } from "./world";
 import { desertCam, LINEUP, MARKS_VIEW, D_SCALE } from "./layout";
 import { SCENE, LINEUP_ACTORS, DONKEY_SCENE, LINEUP_DONKEY, donkeyPose, floorD, type Actor } from "./acting";
@@ -37,12 +37,13 @@ export type DesertProps = { captions?: boolean; debug?: "none" | "keyoff" | "mas
   /** C6 placement still: the scene cast seen from high above every mark */ marks?: boolean;
   /** C7: the animated film world (story clock, acting, props); preview = the C7 still camera (NOT the C8 camera) */ c7?: boolean; preview?: boolean;
   /** verification stills only (C7 round 2 fixes): a fixed look camera, metres; never used by the film */ look?: { pos: [number, number, number]; target: [number, number, number]; fov: number };
-  /** C8: the film camera (camera8.ts filmCam), the real shot list */ film?: boolean };
+  /** C8: the film camera (camera8.ts filmCam), the real shot list */ film?: boolean;
+  /** fix round 2026-12-24 F4: video frame n shows story-clock frame n x speed (1.12 = the film 1.12x faster, fractional frames, nothing dropped or blended) */ speed?: number };
 // debug is a MEASUREMENT aid only (CB1): "keyoff" = sun off, every surface as it looks in shadow; "mask" = flat ids (sand red, statue green)
 
-type InnerProps = { debug: NonNullable<DesertProps["debug"]>; cast: boolean; lineup: boolean; skeleton: boolean; marks: boolean; c7: boolean; preview: boolean; look?: DesertProps["look"]; film: boolean };
-const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks, c7, preview, look, film }) => {
-  const F = useCurrentFrame(), Fs = c7 ? storyF(F) : F;
+type InnerProps = { debug: NonNullable<DesertProps["debug"]>; cast: boolean; lineup: boolean; skeleton: boolean; marks: boolean; c7: boolean; preview: boolean; look?: DesertProps["look"]; film: boolean; speed: number };
+const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks, c7, preview, look, film, speed }) => {
+  const F = useCurrentFrame() * speed, Fs = c7 ? storyF(F) : F;
   const { camera, scene, gl, advance } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const W = useMemo(() => mountWorld(scene, gl, cast), [scene, gl, cast]);
   const [handle] = useState(() => delayRender("sky and textures"));
@@ -114,15 +115,16 @@ const Inner: React.FC<InnerProps> = ({ debug, cast, lineup, skeleton, marks, c7,
   return null;
 };
 
-export const Desert: React.FC<DesertProps> = ({ debug = "none", cast = false, lineup = false, skeleton = false, marks = false, c7 = false, preview = false, look, film = false }) => {
-  const { width, height } = useVideoConfig();
+export const Desert: React.FC<DesertProps> = ({ debug = "none", cast = false, lineup = false, skeleton = false, marks = false, c7 = false, preview = false, look, film = false, speed = 1 }) => {
+  const { width, height } = useVideoConfig(), Fv = useCurrentFrame() * speed;
   return (
   <AbsoluteFill style={{ backgroundColor: "#cfe3f2" }}>
     <ThreeCanvas width={width} height={height} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 50, near: 0.05, far: 2500 }}>
-      <Inner debug={debug} cast={cast} lineup={lineup} skeleton={skeleton} marks={marks} c7={c7} preview={preview} look={look} film={film} />
+      <Inner debug={debug} cast={cast} lineup={lineup} skeleton={skeleton} marks={marks} c7={c7} preview={preview} look={look} film={film} speed={speed} />
     </ThreeCanvas>
     {/* C10 owner Q1 "A": the wet half of the mechanism insert over the film at f1537-1583 (hard cuts in and out) */}
-    {film && <Sequence from={INSERT8[0]} durationInFrames={INSERT8[1] - INSERT8[0]} layout="none"><AbsoluteFill><MechanismInsert offset={58} /></AbsoluteFill></Sequence>}
+    {film && speed === 1 && <Sequence from={INSERT8[0]} durationInFrames={INSERT8[1] - INSERT8[0]} layout="none"><AbsoluteFill><MechanismInsert offset={58} /></AbsoluteFill></Sequence>}
+    {film && speed !== 1 && Fv >= INSERT8[0] && Fv < INSERT8[1] && <AbsoluteFill><MechanismInsert offset={58} at={Fv - INSERT8[0]} /></AbsoluteFill>}
     {/* very soft vignette, corner/centre ~0.95 (look_and_light 4) */}
     {debug === "none" &&
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 48%, rgba(0,0,0,0) 64%, rgba(74,41,59,0.17) 100%)", pointerEvents: "none" }} />}
