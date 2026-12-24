@@ -1,0 +1,5 @@
+import { createRequire } from "module"; import { execSync } from "child_process"; import { readFileSync } from "fs";
+const require = createRequire(import.meta.url); let pw; try { pw = require("playwright"); } catch { pw = require(execSync("npm root -g").toString().trim() + "/playwright"); }
+const F = process.env.FONT_DIR ?? "/tmp/rw/fonts/node_modules/@fontsource"; const b64 = p => { try { return readFileSync(`${F}/${p}`).toString("base64"); } catch { return ""; } };
+export const css = `@font-face{font-family:Dela;src:url(data:font/woff2;base64,${b64("dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2")})}@font-face{font-family:Lilita;src:url(data:font/woff2;base64,${b64("lilita-one/files/lilita-one-latin-400-normal.woff2")})}body{margin:0}svg{display:block}`;
+export async function shot(body, w, h, out, scale = 1) { const b = await pw.chromium.launch(); const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale }); await p.setContent(`<style>${css}</style>${body}`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: out }); await b.close(); }
