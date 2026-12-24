@@ -1,10 +1,13 @@
-# ANSWERS: eyes chosen, now Boss Haru and Bek
-Written: Friday 25 December 2026, about 00:01 Cairo, by the web chat.
+# ANSWERS: cast approved as is, now step 2 (banner and profile pictures)
+Written: Friday 25 December 2026, about 00:40 Cairo, by the web chat. The owner typing go approves this.
 
-Owner's words: "Okay, number 1 with the highlight. And yes, we'll proceed with Haro and Beck in the same style."
+Owner's words: "I'm okay with everything the way it is... I do approve them, approve the way it is." / "One with Tamu and one with the three together... in some kind of action that's happening... to emphasize a double take." / "I pick 1 and 2. However, for the action, a palm tree action can be one contender. I'd like another action that is maybe in like a city setting or something."
 
-1. TAMU IS APPROVED: strength B, warm skin, resting eyes = option 1 (white with a dark pupil, the old Tamu's eyes a bit bigger) PLUS a tiny white highlight in each pupil, as on option 3, placed up and to the left. Bored squint and double take unchanged. Draw it in the engine, not painted on.
-2. Now make BOSS HARU and BEK the same way: old-cast construction, strength B richness, each his own warm skin tone, clearly different silhouettes, 4+ costume details, one held prop each (reuse scroll and mallet ideas).
-3. Resting eyes: the same family (white, dark pupil, highlight). Give personality with brows and a light lid, never big solid black eyes at rest (the owner finds them scary). Bored squint is fine for the bored look.
-4. Show one sheet for all three: old, new resting, bored first look, double take; then a row of 8+ mouth shapes and the reaction kit for each; then a line-up of the three together and a black silhouette test; each resting face at 48 px in a circle.
-5. Save in brand/double-take/step1d/. Independent reviewer first answers "same drawing style as old_cast.png?" and checks for rude-looking shapes and scary eyes. Write QUESTIONS.md and STOP. Do not start the banner or profile picture. Budget $0.
+1. CAST APPROVED exactly as in step1d. Do NOT change any character, Haru's mouth included.
+2. BANNER, two versions, 2560x1440, everything important inside the centre 1546x423. That strip is short and wide, so stage the action SIDEWAYS.
+   - Banner 1, desert: Tamu pours his jug on the sand, a giant palm whips up sideways and hoists Boss Haru by the back of his collar, scroll flying; Bek, leaning on his mallet, bored glance then huge double take; Tamu gapes.
+   - Banner 2, city street: Bek mischievously whacks a fire hydrant with his mallet; a sideways jet of water sweeps Boss Haru off his feet across the street, scroll flying; Tamu, jug in hand, does a huge double take; Bek's grin turns to shock. Original city, no real brands, signs or lettering.
+   - Text on both: "DOUBLE TAKE", "Look again. It makes sense.", "Science and human behaviour, in cartoons". Dela Gothic One and Lilita One.
+3. LAYOUT REFERENCES the owner picked (ideas only, copy nothing): (a) a layered scenery banner: foreground, middle and far layers, big title in the middle, characters beside it, never covering it; (b) a group all reacting to one thing: large faces close together, wide eyes, open mouths, all looking the same way. Big readable faces beat small full bodies.
+4. PROFILE PICTURES, 800x800, readable at 32 px in a circle: A = Tamu's double-take face; B = all three shocked faces squeezed together with a splash of water between them, no background clutter.
+5. Contact sheet: both banners with the safe strip marked AND cropped to the strip, both profiles at full size, 96 px and 32 px circles. Save in brand/double-take/step2/. Independent reviewer first. Then QUESTIONS.md and STOP. Budget $0, publish nothing.
