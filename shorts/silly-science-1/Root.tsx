@@ -3,6 +3,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { Desert } from "./Desert";
 import { MechanismInsert } from "./Insert";
+import { Captions } from "./Captions";
 import { FRAMES, FPS, WIDTH, HEIGHT } from "./layout";
 
 export const Root: React.FC = () => (
@@ -19,5 +20,7 @@ export const Root: React.FC = () => (
     {/* C10 review option: only the wet half (insert f58-104, 47 f) */}
     <Composition id="MechanismInsertWet" component={MechanismInsert} durationInFrames={47} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ offset: 58 }} />
     <Composition id="MechanismInsert" component={MechanismInsert} durationInFrames={120} fps={FPS} width={WIDTH} height={HEIGHT} />
+    {/* C11: the word-by-word captions alone, transparent, laid over the film with ffmpeg (K4) */}
+    <Composition id="Captions" component={Captions} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
   </>
 );
