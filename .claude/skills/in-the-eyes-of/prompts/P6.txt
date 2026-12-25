@@ -1,0 +1,1 @@
+Render the full film at 1920 by 1080, 30 frames a second, with every frame saved as a separate image. Work in batches of 50 frames. Skip frames that already exist, check for black frames, and draw those again. When all frames are done, join them into one MP4.

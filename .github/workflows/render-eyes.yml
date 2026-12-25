@@ -1,0 +1,77 @@
+name: render-eyes
+# In the Eyes Of: Blender (bpy, Cycles CPU) film rendered in slices on free runners. Frames are kept as artifacts,
+# so a failed run is resumed (input resume_run) instead of redrawn. films/<film>/scene.py takes "A B OUT W H SAMPLES".
+# Picture only. Public repo: no keys, nothing private.
+on:
+  workflow_dispatch:
+    inputs:
+      film: { description: "folder in films/", required: true }
+      frames: { description: "total frames", required: true }
+      shards: { description: "slices 1-20 (keep the same number when resuming)", default: "20" }
+      width: { default: "540" }
+      height: { default: "960" }
+      samples: { default: "16" }
+      resume_run: { description: "run id whose frames to reuse (same film, size, samples, scene code)", default: "" }
+permissions: { contents: write, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - id: m
+        env: { N: "${{ inputs.shards }}" }
+        run: python3 -c "import json,os;n=int(os.environ['N']);assert 1<=n<=20;print('matrix='+json.dumps({'i':list(range(n))}))" >> "$GITHUB_OUTPUT"
+  slice:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Install Blender (bpy) and ffmpeg
+        run: |
+          pip install --quiet bpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxkbcommon0 libsm6 libgl1 >/dev/null
+      - name: Restore frames from the earlier run
+        if: inputs.resume_run != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with: { name: "frames-${{ matrix.i }}", path: frames, run-id: "${{ inputs.resume_run }}", github-token: "${{ github.token }}" }
+      - name: Render this slice
+        timeout-minutes: 320
+        env: { FILM: "${{ inputs.film }}", T: "${{ inputs.frames }}", N: "${{ inputs.shards }}", I: "${{ matrix.i }}", W: "${{ inputs.width }}", H: "${{ inputs.height }}", S: "${{ inputs.samples }}" }
+        run: |
+          PER=$(( (T + N - 1) / N )); A=$(( I * PER )); B=$(( A + PER )); [ $B -gt $T ] && B=$T
+          [ $A -ge $B ] && exit 0
+          mkdir -p out; START=$(date +%s)
+          python "films/$FILM/scene.py" $A $B frames $W $H $S
+          echo "slice $I frames $A-$B took $(( $(date +%s) - START )) s"
+          ffmpeg -y -loglevel error -framerate 30 -start_number $A -i frames/f%04d.png -frames:v $(( B - A )) \
+            -c:v libx264 -crf 12 -preset slow -pix_fmt yuv420p -bf 0 -g 30 "out/part_$(printf %02d $I).mp4"
+      - name: Keep the frames (also when the render failed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "frames-${{ matrix.i }}", path: frames/f*.png, retention-days: 5, compression-level: 0, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.i }}", path: out/*.mp4, retention-days: 3, if-no-files-found: ignore }
+  join:
+    needs: slice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: part-*, merge-multiple: true }
+      - name: Join and check the frame count
+        env: { T: "${{ inputs.frames }}" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls parts | sort | sed "s/^/file 'parts\//; s/$/'/" > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy picture.mp4
+          G=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 picture.mp4)
+          echo "frames $G expected $T"; [ "$G" = "$T" ]
+      - name: Temporary release (delete after download and check)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "render-${{ github.run_id }}" picture.mp4 -R "${{ github.repository }}" --title "render ${{ github.run_id }} (temporary)" --notes "Picture only." --prerelease

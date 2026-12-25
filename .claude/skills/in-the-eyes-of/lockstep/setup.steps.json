@@ -1,0 +1,26 @@
+{
+ "gates": [
+  {
+   "id": "S1",
+   "place": "CODE",
+   "what": "Cloud preflight: bpy imports (5.1 or newer), ffmpeg works, git push works, the series folder exists"
+  },
+  {
+   "id": "S2",
+   "place": "CODE",
+   "what": "Prompt 1 (connection test) run word for word on the headless scene: scene listed, one mossy rock added, picture shown and pushed",
+   "prompt": "P1"
+  },
+  {
+   "id": "S3",
+   "place": "CODE",
+   "what": "Prompt 9 (read the squirrel code) run word for word on a fresh read-only clone of the public MIT project; its code is never run; notes saved",
+   "prompt": "P9"
+  },
+  {
+   "id": "S4",
+   "place": "GITHUB",
+   "what": "render-blender workflow smoke test at vertical size: all frames present, one frame looked at, temporary release downloaded then deleted"
+  }
+ ]
+}

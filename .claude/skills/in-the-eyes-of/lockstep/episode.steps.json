@@ -1,0 +1,186 @@
+{
+ "gates": [
+  {
+   "id": "E1",
+   "place": "WEB-BEFORE",
+   "what": "Preflight: skills loaded and named; setup gates S1-S4 done or scheduled first; channel slot (Sakina) and format (vertical Short, 30-60 s) stated; model said aloud"
+  },
+  {
+   "id": "E2",
+   "place": "WEB-BEFORE",
+   "what": "Prompt 8 (episode writer) run word for word: animal wants one thing, obstacle, ending revealed in the last 5 s, 30-60 s, shot list with lengths, sounds, one real fact",
+   "prompt": "P8"
+  },
+  {
+   "id": "E3",
+   "place": "WEB-BEFORE",
+   "what": "Idea check: YouTube search BEFORE rating; rating 1-10 with biggest swipe risk and fix; fact checked in 2 sources; own story (place, goal and ending differ from the series log, the public squirrel film and search hits)"
+  },
+  {
+   "id": "E4",
+   "place": "WEB-BEFORE",
+   "what": "Independent reviewer read the shot list (references/reviewer.md); report ends VERDICT: PASS; MUST-FIX applied",
+   "reviewer": true
+  },
+  {
+   "id": "E5",
+   "place": "WEB-BEFORE",
+   "what": "Owner approved the shot list",
+   "owner": true
+  },
+  {
+   "id": "E6",
+   "place": "WEB-BEFORE",
+   "what": "Style pick (lemo-opuscar): Blender nature is the main picture, at least one supporting library style, scored with risk and fix; owner voted",
+   "owner": true
+  },
+  {
+   "id": "E7",
+   "place": "WEB-BEFORE",
+   "what": "Cloud handoff written with the shot list, fact, placeholder fills and style pick; owner has one paste prompt"
+  },
+  {
+   "id": "C1",
+   "place": "CODE",
+   "what": "Cloud preflight repeated; series and episode folder restored from the pushed branch"
+  },
+  {
+   "id": "C2a",
+   "place": "CODE",
+   "what": "Prompt 2 run word for word; still 1 of 5: ground and big shapes, shown in 9:16 and 16:9 framing",
+   "prompt": "P2"
+  },
+  {
+   "id": "C2b",
+   "place": "CODE",
+   "what": "Still 2 of 5: plants (9:16 and 16:9)"
+  },
+  {
+   "id": "C2c",
+   "place": "CODE",
+   "what": "Still 3 of 5: paws (9:16 and 16:9)"
+  },
+  {
+   "id": "C2d",
+   "place": "CODE",
+   "what": "Still 4 of 5: light and mist (9:16 and 16:9)"
+  },
+  {
+   "id": "C2e",
+   "place": "CODE",
+   "what": "Still 5 of 5: camera movement, shown as a frame strip (9:16 and 16:9)"
+  },
+  {
+   "id": "C3",
+   "place": "CODE",
+   "what": "Owner said yes to the stills. Nothing beyond single stills and strips was rendered before this",
+   "owner": true
+  },
+  {
+   "id": "C4",
+   "place": "CODE",
+   "what": "Prompt 3 (nature photographer) word for word: ten give-aways listed worst first, first three fixed, same shot re-shown",
+   "prompt": "P3"
+  },
+  {
+   "id": "C5",
+   "place": "CODE",
+   "what": "Prompt 4 (imperfection) word for word, sent after C4 was checked; still shown",
+   "prompt": "P4"
+  },
+  {
+   "id": "C6",
+   "place": "CODE",
+   "what": "Prompt 5 (animal camera) word for word: breathing, stop to look, landing shake, late turn, motion blur, near focus; strip shown",
+   "prompt": "P5"
+  },
+  {
+   "id": "C7",
+   "place": "CODE",
+   "what": "Independent reviewer on the stills after P3, P4, P5 against the reference checklist; VERDICT: PASS",
+   "reviewer": true
+  },
+  {
+   "id": "C8",
+   "place": "CODE",
+   "what": "Owner approved the look",
+   "owner": true
+  },
+  {
+   "id": "C9",
+   "place": "CODE",
+   "what": "All remaining shots of the approved shot list built, one still per shot (9:16 and 16:9); opening frame already in motion; project committed before every big change"
+  },
+  {
+   "id": "C10",
+   "place": "GITHUB",
+   "what": "Small rough film of the WHOLE episode: half size (540x960), low samples"
+  },
+  {
+   "id": "C11",
+   "place": "CODE",
+   "what": "Watched three separate times; every wrong second written down (watch.md), fixed, and re-checked"
+  },
+  {
+   "id": "C12",
+   "place": "CODE",
+   "what": "Independent reviewer on the small film; VERDICT: PASS",
+   "reviewer": true
+  },
+  {
+   "id": "C13",
+   "place": "CODE",
+   "what": "Owner said yes to the small film",
+   "owner": true
+  },
+  {
+   "id": "C14",
+   "place": "GITHUB",
+   "what": "One or two full-size frames timed on a GitHub runner; total hours stated. Free route if it fits, else GPU priced in dollars and owner asked"
+  },
+  {
+   "id": "C15",
+   "place": "GITHUB",
+   "what": "Prompt 6 (full render) word for word (vertical size for Shorts): every frame a separate image, batches of 50, existing frames skipped, black frames redrawn, joined into one MP4; frame count checked",
+   "prompt": "P6"
+  },
+  {
+   "id": "C16",
+   "place": "CODE",
+   "what": "Prompt 7 (sound) word for word: wind, distant birds, close breathing, claws on bark, leaves on landing, matched to the frame; no music; joined; -14 LUFS, peak -1 dB",
+   "prompt": "P7"
+  },
+  {
+   "id": "C17",
+   "place": "CODE",
+   "what": "Independent reviewer watched the whole final film; VERDICT: PASS",
+   "reviewer": true
+  },
+  {
+   "id": "C18",
+   "place": "CODE",
+   "what": "Film, .srt, cover candidates pushed; web-chat handback prompt printed"
+  },
+  {
+   "id": "A1",
+   "place": "WEB-AFTER",
+   "what": "QC: whole film watched end to end; owner notes applied"
+  },
+  {
+   "id": "A2",
+   "place": "WEB-AFTER",
+   "what": "Package: title + 2-3 fallbacks, description with fact and sources, hashtags, tags, SEO filename, .srt, 9:16 cover, playlist, pinned comment, community post"
+  },
+  {
+   "id": "A3",
+   "place": "WEB-AFTER",
+   "what": "Safety: AI use switch ON for a realistic film; YPP rules re-checked; this episode differs in place, goal and ending; owner said go; uploaded and scheduled",
+   "owner": true
+  },
+  {
+   "id": "A4",
+   "place": "WEB-AFTER",
+   "what": "Series log and registers updated; stayed-to-watch review date set; long-video trigger checked"
+  }
+ ]
+}

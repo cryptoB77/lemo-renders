@@ -1,0 +1,38 @@
+{
+ "P1": {
+  "title": "Connection test",
+  "sha256": "bd5e20b36adad39eea30c3cbcfe971124d4683d9f64b88200e546f26101aeb3e"
+ },
+ "P2": {
+  "title": "First 8 seconds",
+  "sha256": "f588c291aedbabfc0eb6f63ab39df544e071a793346dfb254491c86899d70f47"
+ },
+ "P3": {
+  "title": "Nature photographer check",
+  "sha256": "fc300a44d429ddae8068cecfcc690095d019adcf1a9de18d32b9d2c4333cd464"
+ },
+ "P4": {
+  "title": "Imperfection",
+  "sha256": "c41b7e7d69e1faffd44999bdb2517b077699514e1cd6549fada93e881a0cee88"
+ },
+ "P5": {
+  "title": "Animal camera",
+  "sha256": "3b673f7d54af403a3120ea30e30e3aa5270cc87b01f990275251fa89a5f5b4cb"
+ },
+ "P6": {
+  "title": "Full render",
+  "sha256": "f89575cc0a3f4eb528c7da49365d61233f0b9dafd97de291ed0eeb8e43226064"
+ },
+ "P7": {
+  "title": "Sound",
+  "sha256": "907896565306bbf54c22472f0112016f7b5e6d3fe439f0d365fb4644d46940f0"
+ },
+ "P8": {
+  "title": "Episode writer",
+  "sha256": "b21765548ac7009d8fb64d93de6197c6ed92bbedc157a85ce6459317e5724d13"
+ },
+ "P9": {
+  "title": "Read the squirrel code",
+  "sha256": "af561169fb83faa6aa2cca128af9f53b3a715ee3a03e4bce43ca31ce9b463fad"
+ }
+}

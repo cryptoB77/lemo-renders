@@ -1,0 +1,12 @@
+Make an 8-second nature film in Blender with code only. No downloaded models, no photos and no video AI.
+
+The idea: we see the world through the eyes of a [squirrel]. The camera is the animal's head, close to the ground, with a wide lens.
+
+The story in three beats:
+1. It looks out of [a hollow in an oak tree] in early morning light.
+2. It runs along [a mossy branch] and jumps.
+3. It lands in [autumn leaves] and picks up [an acorn] with its own furry paws.
+
+Build it in this order and show me one still picture after each step: the ground and the big shapes, then the plants, then the paws, then the light and mist, then the camera movement.
+
+Do not render the full film until I say yes to the stills.
