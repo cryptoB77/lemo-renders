@@ -31,6 +31,13 @@ def p3(x, y, z=0.): x, y, z = np.broadcast_arrays(np.asarray(x, float), y, z); r
 # ---------------------------------------------------------------- layout
 HOLE = dict(z=1.52, a=.066, b=.078, depth=.30)          # hollow mouth on the +x side of the home oak (half width, half height)
 LAND = np.array([4.02, .10]); ACORN = np.array([4.30, .13])   # where it lands, where the acorn lies
+STEPS = np.array([(LAND[0] + .088, LAND[1] + .026), (LAND[0] + .088, LAND[1] - .026), (LAND[0] + .150, LAND[1] + .026), (LAND[0] + .150, LAND[1] - .026), (ACORN[0] - .040, ACORN[1] + .031), (ACORN[0] - .040, ACORN[1] - .031)])      # where the paws come down on the leaves: landing, hop, at the nut; left then right
+BED = {}                                                 # height of the leaf bed there, filled by plants.press
+def bed(x, y):
+    """Top of the fallen leaves at points close to the footfalls; elsewhere a mean height."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    if "H" not in BED: return ground(x, y) + .030
+    H, i, j = BED["H"], np.floor((x - BED["lo"][0]) / BED["D"]).astype(int), np.floor((y - BED["lo"][1]) / BED["D"]).astype(int); ok = (i >= 0) & (i < H.shape[0]) & (j >= 0) & (j < H.shape[1]); return np.where(ok, H[np.clip(i, 0, H.shape[0] - 1), np.clip(j, 0, H.shape[1] - 1)], ground(x, y) + .02)
 def trunk_R(z): return .40 + .24 * np.exp(-np.clip(z, 0, None) / .30) - .004 * np.asarray(z, float)
 def limb_axis(s):
     """Centre line of the mossy limb, s = metres from the trunk axis."""
@@ -44,6 +51,11 @@ def limb_disp(s, ph):
     s = np.asarray(s, float); ph = np.asarray(ph, float); r = limb_r(s); c, w = np.sin(ph), -np.cos(ph); d = .0045 * (ridged(p3(s * 7., c * r * 62, w * r * 62), 41, 4) - .45) * np.clip(r / .05, .25, 1) + .012 * (fbm(p3(s * 2.5, c, w), 43, 3) - .5)
     for k, a in ((.95, .020), (1.72, .016), (2.44, .014), (2.92, .010)): d = d + a * np.exp(-((s - k) / .05) ** 2) * (.5 + .5 * (c * np.cos(k * 5) + w * np.sin(k * 5)))
     return d + limb_lump(s, ph)
+def limb_gap(p, h=0.):
+    """How far points p (n,3) are above the surface of the branch (raised by h), measured square to its centre line; negative = inside."""
+    p = np.atleast_2d(np.asarray(p, float)); s = p[:, 0].copy()
+    for _ in range(4): a = limb_axis(s); T = unit(limb_axis(s + .01) - a); s = s + ((p - a) * T).sum(1)
+    a = limb_axis(s); T = unit(limb_axis(s + .01) - a); A = unit(np.cross(T, Z)); up = np.cross(A, T); d = p - a; u, v = (d * up).sum(1), -(d * A).sum(1); return np.hypot(u, v) - (limb_r(s) + h + limb_disp(s, np.arctan2(v, u)))
 def ground(x, y):
     x = np.asarray(x, float); y = np.asarray(y, float); q = p3(x, y)
     z = .9 * (fbm(q * .05, 3, 3) - .5) + .34 * (fbm(q * .33, 7, 4) - .5) + .06 * (fbm(q * 2.1, 11, 4) - .5)

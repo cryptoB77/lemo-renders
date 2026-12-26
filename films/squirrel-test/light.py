@@ -31,6 +31,16 @@ def dust(n=16000, seed=90):
     m = Mat("dust"); d = m.n("ShaderNodeBsdfDiffuse", {"Color": (1., .93, .80, 1)}); mat = m.out(m.n("ShaderNodeMixShader", {0: .5, 1: d, 2: m.n("ShaderNodeBsdfTranslucent", {"Color": (1., .9, .75, 1)})})); proto = mesh("mote", V, F, mat)
     P = p3(g.uniform(-.4, 7., n), g.uniform(-2.2, 2.2, n), g.uniform(.02, 2.6, n)); E = track.eye(np.linspace(0, 8, 400)); P = P[np.sqrt(((P[:, None] - E[None]) ** 2).sum(2)).min(1) > .07]; k = len(P)
     o = scatter("dust", [proto], P, g.uniform(0, 6.28, (k, 3)), g.uniform(.0004, .0013, k) * np.where(g.random(k) < .08, 1.8, 1.), np.zeros(k, int)); o.visible_shadow = False; return o
+def bib():
+    """The squirrel's own pale chest, lit by the low sun, throws a soft warm light on whatever its hands hold. After extras.belly of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md)."""
+    d = bpy.data.lights.new("bib", "AREA"); d.shape = "ELLIPSE"; d.size, d.size_y = .070, .090; d.color = (1., .86, .68); d.energy = 0; o = link(bpy.data.objects.new("bib", d)); o.visible_camera = False; o.cycles.use_motion_blur = False
+def bib_at(t):
+    """Its strength (sun x slope x white fur) and place at time t: weak while the chest is over the branch, full when it sits up."""
+    import numpy as np, track; from world import ss; from mathutils import Matrix, Vector
+    o = bpy.data.objects.get("bib")
+    if not o: return
+    e, q = track.eye(np.array([t]))[0], track.eye(np.array([t - .03, t + .03])); f = q[1] - q[0]; f[2] = 0; w = min(1., float(np.linalg.norm(f)) / .02); f = f / (np.linalg.norm(f) + 1e-9) * w + np.array([1., 0, 0]) * (1 - w); f /= np.linalg.norm(f)
+    o.data.energy = .032 * float(.15 + .40 * ss(1.4, 2.3, t) + .45 * ss(track.T_LAND, track.T_LAND + .5, t)); o.matrix_world = Matrix.Translation(Vector(e - f * .018 - np.array([0, 0, .060]))) @ Vector((-f[0], -f[1], -.22)).to_track_quat("Z", "Y").to_matrix().to_4x4()
 def morning():
     """Step 4: a low, warm sun from the front left, a soft blue sky for the shade, and mist that turns the sun into shafts."""
-    _world(.25, SUN_EL); _sun(17., (1., .72, .43), 1.3); mist(); dust(); bpy.context.scene.view_settings.exposure = 1.36
+    _world(.25, SUN_EL); _sun(17., (1., .72, .43), 1.3); mist(); dust(); bib(); bpy.context.scene.view_settings.exposure = 1.36

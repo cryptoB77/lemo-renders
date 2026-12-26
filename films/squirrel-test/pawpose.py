@@ -3,7 +3,7 @@ Adapted from pawpose.py of the public squirrel film (MIT, see THIRD-PARTY-NOTICE
 all times solved at once instead of one by one."""
 import numpy as np
 from world import unit
-UPPER, FORE, PALM = .042, .050, .012                                                                  # metres: upper arm, forearm, wrist to knuckles
+UPPER, FORE, PALM = .042, .050, .0150                                                                  # metres: upper arm, forearm, wrist to knuckles
 def rotm(ax, a):
     """Turn by a (number or array) about one axis."""
     x, y, z = unit(np.asarray(ax, float)); a = np.asarray(a, float); c, s = np.cos(a), np.sin(a); C = 1 - c

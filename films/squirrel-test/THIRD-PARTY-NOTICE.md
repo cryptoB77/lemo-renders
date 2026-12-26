@@ -1,9 +1,18 @@
 # Third-party notice
 
-This film's code is our own. Some methods and numeric values were adapted from the public project
-"squirrel-view-opus-5-6" (github.com/Zambrini/squirrel-view-opus-5-6, read at commit 58a137c), which is MIT licensed.
-The adapted parts are marked in the code where they are used (fur colours and banding in `paws.py`; more may be added
-and will be marked the same way). Nothing from that project was run, and none of its files are copied here.
+The story, camera path, timing and layout of this film are our own. Methods, shapes and numeric values in the files below
+were adapted from the public project "squirrel-view-opus-5-6" (github.com/Zambrini/squirrel-view-opus-5-6, read at commit
+58a137c), which is MIT licensed. None of its pictures, sounds or film is used.
+
+| Our file | Adapted from | What was taken, and what is ours |
+|---|---|---|
+| `pawmesh.py` | `geo_paw.py` | one skin blended round the bones, bone weights, claws, fur in locks; our sizes, hair lengths, longer hand |
+| `pawpose.py` | `pawpose.py` | two-bone arm, shoulder blade, finger poses, coat that follows the skin; our finger angles |
+| `paws.py` | `rig.py`, `film.py`, `mats.py` | coat cut into pieces that are blurred as a whole, materials for skin, claw and fur; our colours, steps, contact solver |
+| `leafart.py` | `tex_leaf.py`, `leafshape.py`, `noise.py`, `meshlib.py` | painted leaf sheet, leaf outline, curled leaf; our colours, beech leaves, eaten holes |
+| `plants.py` (acorn, press) | `geo_floor.py`, `mats.py`, `soil.py` | acorn shape with spiral scales, its materials, leaves pressed under a resting paw; our proportions and colours |
+| `mats.py`, `shapes.py` (rim of the hollow) | `mats.py`, `geo_hero.py` | healed lip and soft dark heartwood |
+| `camera.py` | `film.py` | curve of the quick looks |
 
 MIT License
 
