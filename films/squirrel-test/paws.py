@@ -17,7 +17,7 @@ def skin_mat():
     return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .46, "Specular IOR Level": .45, "Subsurface Weight": .10, "Subsurface Scale": .0012, "Normal": m.bump(n, .00010, .6, m.bump(m.step(v, 0, .15), .00012, .7))}))
 def claw_mat():
     """Horn: near black at the root, a paler, slightly clear tip."""
-    m = Mat("claw"); col = m.ramp(m.attr("c"), [(0, (.018, .011, .008)), (.6, (.026, .017, .012)), (.9, (.055, .037, .025)), (1, (.105, .075, .052))]); return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .40, "Specular IOR Level": .38}))
+    m = Mat("claw"); col = m.ramp(m.attr("c"), [(0, (.020, .013, .010)), (.6, (.034, .024, .018)), (.9, (.080, .058, .042)), (1, (.150, .112, .082))]); return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .52, "Specular IOR Level": .20}))
 def fur_mat():
     """Red-squirrel coat. Along a hair: slate root, russet band, on some a pale tip, a few near black. The hand is a deeper rust than the arm, the fingers deeper still, the underside of the arm is cream.
     Deep orange pigment under mostly soft shading: a glossy hair alone turns the low sun into pink."""
@@ -60,8 +60,10 @@ def limb_paw(s, lat):
     p, n, T = limb_pt(s, lat); f = unit(limb_pt(s + .014, lat)[0] - p); l = unit(limb_pt(s + .007, lat + .006)[0] - limb_pt(s + .007, lat - .006)[0]); n = unit(unit(np.cross(f, l)) + .3 * Z); f = unit(f - n * (f @ n))
     return p - n * float(limb_gap(p + np.outer([0, .005, .010, .015], f), MOSS).min()), n, f, "moss"
 def leaf_paw(k, sd):
-    """Palm on the pressed leaves of footfall k (0 landing, 1 hop, 2 at the nut)."""
-    i = 2 * k + (0 if sd > 0 else 1); x, y = STEPS[i]; return np.array([x, y, BED["paw"][i] if "paw" in BED else float(ground(x, y)) + .030]), np.array([0, 0, 1.]), np.array([1., 0, 0]), "leaf"
+    """Palm on the pressed leaves of footfall k (0 landing, 1 hop, 2 at the nut): lowered until it touches the highest leaf under it."""
+    i = 2 * k + (0 if sd > 0 else 1); x, y = STEPS[i]; p = np.array([x, y, BED["paw"][i] if "paw" in BED else float(ground(x, y)) + .030]); q = (p + np.array([[a, b, 0] for a in (.002, .007, .012) for b in (-.004, 0, .004)])) if "paw" in BED else None
+    if q is not None: p[2] -= max(0., float((q[:, 2] - bed(q[:, 0], q[:, 1])).min()))
+    return p, np.array([0, 0, 1.]), np.array([1., 0, 0]), "leaf"
 _TREE = {}
 def gap(kind, p, n):
     """Height of points above what the paw stands on: moss of the branch, wood of the hollow's rim, fallen leaves."""
@@ -124,7 +126,7 @@ def perform(sd):
     k = np.clip(np.searchsorted(t0, T, "right") - 1, 0, len(E) - 1); k2 = np.minimum(k + 1, len(E) - 1); sw = np.clip((T - t1[k]) / np.maximum(t0[k2] - t1[k], 1e-3), 0, 1) * (k2 > k); a = ss(0, .88, sw)[:, None]
     nn = unit(N[k] * (1 - a) + N[k2] * a); ff = unit(Fw[k] * (1 - a) + Fw[k2] * a); far = np.linalg.norm(P[k2] - P[k], axis=1); arc = np.minimum(.028, .22 * far + .004) * np.sin(np.pi * sw ** .8) ** 1.2; W = P[k] * (1 - a) + P[k2] * a + nn * (.0042 + arc)[:, None]
     pre = (T < t0[0])[:, None]; hid = e + f * .012 + l * sd * .02 - u * .075; a0 = ss(t0[0] - .32, t0[0], T)[:, None]; W = np.where(pre, hid * (1 - a0) + (P[0] + N[0] * .0042) * a0, W); sw = np.where(pre[:, 0], 1 - a0[:, 0] * .999, sw)
-    pit = np.radians(-38) * np.exp(-((sw - .12) / .13) ** 2) + np.radians(20) * np.exp(-((sw - .74) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; X = unit(ff - np.cross(nn, ff) * sd * .10) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
+    pit = np.radians(-38) * np.exp(-((sw - .12) / .13) ** 2) + np.radians(20) * np.exp(-((sw - .74) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; X = unit(ff + np.cross(nn, ff) * sd * .16) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
     w = dict(press=(sw <= 0) * 1. + ss(.90, 1, sw), tuck=ss(.02, .22, sw) * (1 - ss(.38, .62, sw)), reach=ss(.40, .66, sw) * (1 - ss(.92, 1, sw)), relax=ss(0, .08, sw) * (1 - ss(.1, .25, sw)) + .02, hook=0 * T, grip=0 * T)
     grab = (ss(track.T_TIP, track.T_TIP + .08, T) * (1 - ss(4.96, 5.0, T)) + ss(.8, .95, T) * (1 - ss(1.6, 1.72, T))) * (sw <= 0); dig = grab * np.where(T < 2, .30, .75); w["hook"] = dig; w["press"] = w["press"] * (1 - dig)        # fingers dig in at the hollow's rim and at the tip of the branch
     # in the air: arms forward, hands open

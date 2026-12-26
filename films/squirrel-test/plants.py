@@ -62,6 +62,15 @@ def understory(seed=23, n=1500):
         H = g.uniform(1.2, 5.5); p, rad = shapes.bough(g, (x, y, float(ground(x, y)) - .1), (g.normal(0, .15), g.normal(0, .15), 1), H, .012 + .006 * H, .004, .35, .07, .0); parts.append(tube(p, rad, 5, (1, 0, 0))[:3])
         m = int(8 + 7 * H); f = g.uniform(.3, 1., m); c = np.stack([np.interp(f * (len(p) - 1), np.arange(len(p)), p[:, j]) for j in range(3)], 1); d = g.normal(0, 1, (m, 3)) * [1, 1, .35]
         P.append(c + d * (.25 + .16 * H) * (1.1 - f)[:, None]); X.append(d + g.normal(0, .4, (m, 3))); S.append(g.uniform(1.1, 2.0, m) * (1 + r / 90))
+    ca, sa = math.cos(light_az), math.sin(light_az)
+    for i in range(300):                                                                                    # low growth right under the sun. It rises only as far as the sun's line to the landing allows: it shades nothing the squirrel treads on, and the glare gets something to shine through
+        d = 6 + 46 * g.random() ** 1.3; w = g.uniform(-.34, .34) * (d + 5); H = min(g.uniform(.45, 1.) * ((d - 1.) * .404 * .93 - .15), 7.)
+        if H < .5: continue
+        x, y = LAND[0] + d * ca - w * sa, LAND[1] + d * sa + w * ca; H = min(H, (d - 1.) * .404 * .93 - .15 - float(ground(x, y)) + float(ground(*LAND)))
+        if H < .5 or any(math.hypot(x - u, y - v) < r_ + .25 for u, v, r_ in shapes.FOREST["spots"] if r_ > 0): continue
+        for q in range(int(g.integers(1, 4))):                                                              # one to three stems from one foot
+            h_ = H * (1 if q == 0 else g.uniform(.5, .9)); p, rad = shapes.bough(g, (x + g.normal(0, .06), y + g.normal(0, .06), float(ground(x, y)) - .1), (g.normal(0, .22), g.normal(0, .22), 1), h_ * .93, .008 + .005 * h_, .003, .30, .08, .0); parts.append(tube(p, rad, 5, (1, 0, 0))[:3]); m = int(9 + 8 * h_); f = g.uniform(.22, 1., m)
+            c = np.stack([np.interp(f * (len(p) - 1), np.arange(len(p)), p[:, j]) for j in range(3)], 1); e = g.normal(0, 1, (m, 3)) * [1, 1, .30]; P.append(c + e * (.20 + .12 * h_) * (1.1 - f)[:, None]); X.append(e + g.normal(0, .4, (m, 3))); S.append(g.uniform(.9, 1.7, m) * (1 + d / 90))
     V, F, U = merge(parts); mesh("understory_wood", V, F, bpy.data.materials["bark_wood"], U); P, X, S = map(np.concatenate, (P, X, S)); k = len(P)
     return scatter("understory", sprays(6, 25), P, frame_euler(X, Z + g.normal(0, .35, (k, 3))), S, g.integers(0, 6, k))
 
@@ -78,7 +87,7 @@ def limb_twigs(seed=24):
 
 def litter(seed=30):
     """Fallen leaves: three rings, thick where it lands, thinning with distance. Each leaf has its own curl, size, turn and colour."""
-    g = np.random.default_rng(seed); lm = leafart.mat("litter", .24); protos = []
+    g = np.random.default_rng(seed); lm = leafart.mat("litter", .26, 1.25); protos = []
     for k, age in enumerate(FLOOR):                                                                          # the first eight lie flatter: used where the head passes; the old ones are the most crumpled
         c = (.35 if k < 8 else 1.) * (1. if age >= 4 else .55); V, F, U = leafart.leaf(g, age, 46, 10, g.uniform(.05, .30), c * g.uniform(-1.3, 1.5), c * g.uniform(-.9, 1.25), c * g.uniform(-1.1, 1.1), c * g.uniform(.03, .06)); protos.append(mesh("fallen", V - [.5, 0, 0], F, lm, U, dict(hue=np.zeros(len(V)))))
     X, Y, T = [], [], []
@@ -90,14 +99,14 @@ def litter(seed=30):
     for cx, cy in np.concatenate([STEPS, [ACORN]]): u_, w_ = (x - cx) * math.cos(az) + (y - cy) * math.sin(az), (y - cy) * math.cos(az) - (x - cx) * math.sin(az); lane = np.maximum(lane, ss(-.06, .0, u_) * (1 - ss(.22, .40, u_)) * (1 - ss(.035, .07, np.abs(w_))))
     by = np.maximum(by, .92 * lane); tilt = tilt * (1 - .75 * by)      # none stands up in front of the lens
     N = unit(gnormal(x, y) + g.normal(0, 1, (n, 3)) * tilt[:, None] * [1, 1, .3]); sc = g.uniform(.06, .115, n) * np.where(np.hypot(x - LAND[0], y - LAND[1]) > 13, 1.5, 1) * (1 - .48 * by)
-    wm = leafart.mat("litter_wet", .06, .50, False, .6); wet = []                                          # the dark, damp layer below
+    wm = leafart.mat("litter_wet", .06, .64, False, .6); wet = []                                          # the dark, damp layer below
     for k in range(10): V, F, U = leafart.leaf(g, (5, 4, 7, 2, 5)[k % 5], 24, 6, .05, g.uniform(-.15, .3), g.uniform(-.1, .2), g.uniform(-.2, .2), .02); wet.append(mesh("wet", V - [.5, 0, 0], F, wm, U, dict(hue=np.zeros(len(V)))))
     m = 30000; r = np.sqrt(g.uniform(0, 3.2 ** 2, m)); a = g.uniform(0, 6.28, m); wx, wy = LAND[0] + r * np.cos(a), LAND[1] + r * np.sin(a); scatter("litter_wet", wet, p3(wx, wy, ground(wx, wy) + g.uniform(.0, .006, m)), normal_euler(unit(gnormal(wx, wy) + g.normal(0, .10, (m, 3))), g.uniform(0, 6.28, m)), g.uniform(.07, .115, m), g.integers(0, 10, m))
     m = 26; s = np.linspace(.75, 3.3, m) + g.uniform(-.04, .04, m); ph = np.where(np.arange(m) % 2, 1, -1) * g.uniform(.10, .95, m); ax = limb_axis(s); T_ = unit(limb_axis(s + .01) - ax); A_ = unit(np.cross(T_, Z)); D = np.cross(A_, T_) * np.cos(ph)[:, None] + A_ * np.sin(ph)[:, None]; caught = []      # a few leaves caught on the branch
     for age in (1, 10, 0, 11, 4, 9, 5): V, F, U = leafart.leaf(g, age, 40, 8, .15, g.uniform(-.8, -.2), g.uniform(-.5, -.1), g.uniform(-.5, .5), .04); caught.append(mesh("caught", V - [.5, 0, 0], F, lm, U, dict(hue=np.zeros(len(V)))))
     scatter("limb_fallen", caught, ax + D * (limb_r(s) + limb_disp(s, ph) + .0045)[:, None], normal_euler(D + g.normal(0, .12, (m, 3)), g.uniform(0, 6.28, m)), g.uniform(.035, .062, m), g.integers(0, 7, m))
     P = p3(x, y, ground(x, y) + g.uniform(.002, .020, n) * (1 - .5 * by)); eul = normal_euler(N, g.uniform(0, 6.28, n)); ix = np.where(by > .05, g.integers(0, 8, n), g.integers(0, 24, n))
-    for age in (0, 10, 1): V, F, U = leafart.leaf(g, age, 46, 10, .06, .25, .15, g.uniform(-.2, .2), .02); protos.append(mesh("fallen", V - [.5, 0, 0], F, lm, U, dict(hue=np.zeros(len(V)))))      # under every hand that comes down lies a wide, bright leaf: fingers and claws stand out on it
+    for age in (0, 10, 1): V, F, U = leafart.leaf(g, age, 46, 10, .02, .05, .06, g.uniform(-.06, .06), .014); protos.append(mesh("fallen", V - [.5, 0, 0], F, lm, U, dict(hue=np.zeros(len(V)))))      # under every hand that comes down lies a wide, bright leaf: fingers and claws stand out on it
     k = len(STEPS); yaw = np.array([.5, -.7, 2.3, -2.6, 1.1, -1.5]); P = np.concatenate([P, p3(STEPS[:, 0] + .031, STEPS[:, 1] * 1.04 - .04 * np.repeat([LAND[1], LAND[1], ACORN[1]], 2), ground(STEPS[:, 0], STEPS[:, 1]) + .050)]); eul = np.concatenate([eul, normal_euler(np.tile([[.05, 0, 1.]], (k, 1)), yaw)]); sc = np.append(sc, [.098, .092, .088, .096, .100, .094]); ix = np.append(ix, [24, 26, 25, 24, 25, 24])
     return scatter("litter", protos, press(P, eul, sc, ix, protos, k), eul, sc, ix)
 def press(P, eul, sc, ix, protos, top=0, D=.0015):

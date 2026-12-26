@@ -23,7 +23,7 @@ def elbow(S, W, pole):
     d = W - S; L = np.linalg.norm(d, axis=-1, keepdims=True); k = np.maximum(1., L / (.97 * (UPPER + FORE))); U, F = UPPER * k, FORE * k; L2 = np.clip(L, np.abs(U - F) + 1e-4, U + F - 1e-4); d = d / (L + 1e-9)
     a = (U ** 2 - F ** 2 + L2 ** 2) / (2 * L2); return S + d * a + unit(pole - d * (pole * d).sum(-1, keepdims=True)) * np.sqrt(np.clip(U ** 2 - a * a, 0, None))
 # finger poses in degrees: three joints for each of the four fingers (index first), then the spread of the four. They add to the slight curl of the rest pose.
-FLEX = dict(press=[(-6, 8, 5), (-6, 9, 5), (-6, 9, 5), (-6, 8, 4)], reach=[(-15, 5, 6), (-17, 4, 5), (-16, 5, 5), (-12, 7, 6)], tuck=[(32, 44, 28)] * 4, relax=[(12, 24, 16)] * 4, hook=[(0, 30, 32), (0, 32, 34), (0, 32, 34), (0, 30, 30)],
+FLEX = dict(press=[(-12, 0, -24), (-12, 0, -25), (-12, 0, -25), (-12, 0, -23)], reach=[(-15, 5, 6), (-17, 4, 5), (-16, 5, 5), (-12, 7, 6)], tuck=[(32, 44, 28)] * 4, relax=[(12, 24, 16)] * 4, hook=[(0, 30, 32), (0, 32, 34), (0, 32, 34), (0, 30, 30)],
             grip=[(10, 24, 20), (12, 26, 20), (12, 26, 20), (10, 24, 18)])
 SPREAD = dict(press=(10, 3, -4, -12), reach=(12, 4, -4, -15), tuck=(-4, -1, 1, 5), relax=(0, 0, 0, 0), hook=(12, 4, -5, -14), grip=(9, 3, -3, -10))
 def fingers(**w):

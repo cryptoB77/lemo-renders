@@ -29,8 +29,8 @@ def dust(n=16000, seed=90):
     from world import p3
     g = np.random.default_rng(seed); a = np.linspace(0, 2 * np.pi, 7)[:-1]; V = np.array([(0, 0, 1.)] + [(np.cos(t), np.sin(t), 0) for t in a] + [(0, 0, -1.)]); F = np.array([(0, i + 1, (i + 1) % 6 + 1, (i + 1) % 6 + 1) for i in range(6)] + [(7, (i + 1) % 6 + 1, i + 1, i + 1) for i in range(6)])
     m = Mat("dust"); d = m.n("ShaderNodeBsdfDiffuse", {"Color": (1., .93, .80, 1)}); mat = m.out(m.n("ShaderNodeMixShader", {0: .5, 1: d, 2: m.n("ShaderNodeBsdfTranslucent", {"Color": (1., .9, .75, 1)})})); proto = mesh("mote", V, F, mat)
-    P = p3(g.uniform(-.4, 7., n), g.uniform(-2.2, 2.2, n), g.uniform(.02, 2.6, n)); E = track.eye(np.linspace(0, 8, 400)); P = P[np.sqrt(((P[:, None] - E[None]) ** 2).sum(2)).min(1) > .07]; k = len(P)
-    o = scatter("dust", [proto], P, g.uniform(0, 6.28, (k, 3)), g.uniform(.0004, .0013, k) * np.where(g.random(k) < .08, 1.8, 1.), np.zeros(k, int)); o.visible_shadow = False; return o
+    P = p3(g.uniform(-.4, 7., n), g.uniform(-2.2, 2.2, n), g.uniform(.02, 2.6, n)); E = track.eye(np.linspace(0, 8, 400)); P = P[np.sqrt(((P[:, None] - E[None]) ** 2).sum(2)).min(1) > .22]; k = len(P)
+    o = scatter("dust", [proto], P, g.uniform(0, 6.28, (k, 3)), g.uniform(.0003, .0008, k) * np.where(g.random(k) < .08, 1.6, 1.), np.zeros(k, int)); o.visible_shadow = False; return o
 def bib():
     """The squirrel's own pale chest, lit by the low sun, throws a soft warm light on whatever its hands hold. After extras.belly of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md)."""
     d = bpy.data.lights.new("bib", "AREA"); d.shape = "ELLIPSE"; d.size, d.size_y = .070, .090; d.color = (1., .86, .68); d.energy = 0; o = link(bpy.data.objects.new("bib", d)); o.visible_camera = False; o.cycles.use_motion_blur = False

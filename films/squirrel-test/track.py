@@ -15,7 +15,7 @@ def eye(t):
     hol = interp(t, [(0, (.275, .012, 1.512)), (.55, (.318, .006, 1.520)), (1.1, (.372, -.004, 1.530)), (T_OUT, (.47, 0, 1.530)), (T_RUN, tuple(limb_top(np.array([S0]), .060)[0]))])
     s = S0 + (S1 - S0) * ss(0, 1, (t - T_RUN) / (T_TIP - T_RUN)) ** .9 + .05 * ss(T_TIP, T_JUMP, t); run = limb_top(s, .060 - .012 * ss(T_TIP, T_JUMP - .05, t))
     q = np.clip(t - T_JUMP, 0, TF)[:, None]; fly = A + V0 * q - Z * .5 * 9.81 * q * q
-    gr = interp(t, [(T_LAND, tuple(B)), (6.0, (LAND[0] + .05, LAND[1], G0 + .070)), (6.75, (ACORN[0] - .094, ACORN[1] - .002, G0 + .070)), (7.2, (ACORN[0] - .094, ACORN[1], G0 + .072)), (8.0, (ACORN[0] - .125, ACORN[1], G0 + .112))])
+    gr = interp(t, [(T_LAND, tuple(B)), (6.0, (LAND[0] + .05, LAND[1], G0 + .070)), (6.75, (ACORN[0] - .094, ACORN[1] - .006, G0 + .070)), (7.2, (ACORN[0] - .094, ACORN[1] - .004, G0 + .072)), (8.0, (ACORN[0] - .125, ACORN[1], G0 + .112))])
     return np.where((t < T_RUN)[:, None], hol, np.where((t < T_JUMP)[:, None], run, np.where((t < T_LAND)[:, None], fly, gr)))
 def turn(t):
     """Sitting up with the nut it turns a little to the right, away from the glare: the sun then falls on its hands from the side (radians, left +)."""

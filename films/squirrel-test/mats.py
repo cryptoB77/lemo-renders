@@ -1,21 +1,19 @@
-"""Materials. No image files: every pattern is a procedural node texture."""
+"""Materials. No image files: bark comes from a sheet painted at set-up (barkart.py), everything else is a procedural node texture."""
 from bl import Mat
+import barkart
 MOSS_A, MOSS_B = (.030, .060, .010), (.150, .200, .030)
 
 def bark(name="bark", moss=.0, hollow=False, damp=0.):
-    """Plated oak bark from the mesh UVs (u metres round, v metres along). moss: 0..1 moss on upward faces."""
-    m = Mat(name); uv = m.n("ShaderNodeUVMap"); st = m.mapping(uv, (1, .16, 1)); ob = m.coord()
-    warp = m.noise(st, 9., 3, .5, out=1); st2 = m.n("ShaderNodeVectorMath", {0: st, 1: m.n("ShaderNodeVectorMath", {0: warp, "Scale": .035}, operation="SCALE")}, operation="ADD")
-    edge = m.voro(st2, 58., "DISTANCE_TO_EDGE", Randomness=.9); plate = m.voro(st2, 58., "F1", out=1); fine = m.noise(m.mapping(uv, (1, .3, 1)), 260., 5, .65); big = m.noise(ob, 2.2, 4, .6)
-    crack = m.ramp(m.math("ADD", edge, m.math("MULTIPLY", fine, .10)), [(.05, (0, 0, 0)), (.22, (1, 1, 1))]); tone = m.math("ADD", m.math("MULTIPLY", m.n("ShaderNodeSeparateColor", {0: plate}), .45), m.math("MULTIPLY", fine, .55))
-    col = m.ramp(tone, [(.15, (.050, .038, .030)), (.5, (.135, .110, .088)), (.85, (.250, .225, .190))]); col = m.mix(m.math("ADD", m.math("MULTIPLY", crack, .80), .12), (.016, .011, .008, 1), col)
-    col = m.mix(m.ramp(big, [(.60, (0, 0, 0)), (.74, (.6, .6, .6))]), col, m.mix(fine, (.12, .14, .10, 1), (.24, .26, .19, 1)))                      # pale lichen
+    """Oak bark from the mesh UVs (u metres round, v metres along): painted ridges and plates, then weather on top. moss: 0..1 moss on upward faces."""
+    m = Mat(name); uv = m.n("ShaderNodeUVMap"); ob = m.coord(); ci, hi, top = barkart.sheets(); st = m.mapping(uv, (1 / barkart.SX, 1 / barkart.SY, 1)); fine = m.noise(m.mapping(uv, (1, .3, 1)), 260., 5, .65); big = m.noise(ob, 2.2, 4, .6)
+    hgt = m.n("ShaderNodeSeparateColor", {0: m.n("ShaderNodeTexImage", {0: st}, image=hi, interpolation="Cubic")}); crack = m.step(hgt, .16, .42); col = m.n("ShaderNodeTexImage", {0: st}, image=ci)
+    col = m.mix(m.math("MULTIPLY", m.step(big, .40, .66), .8), col, m.n("ShaderNodeHueSaturation", {"Color": col, "Value": 1.42, "Saturation": .85}))                      # no two sides of a trunk are the same: broad paler zones break up the repeat
     wp = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeNewGeometry", None, "Position")}, 2); run = m.noise(m.mapping(uv, (1, .045, 1)), 34., 4, .6); col = m.mix(m.math("MULTIPLY", m.step(run, .52, .70), .55), col, (.026, .020, .015, 1))             # dirt: dark wet streaks down the bark
     foot = m.math("MULTIPLY", m.step(wp, 2.2, .1), m.step(m.noise(ob, 3.1, 4, .6), .40, .62)); col = m.mix(m.math("MULTIPLY", foot, .6), col, m.mix(fine, (.035, .050, .020, 1), (.085, .105, .040, 1)))                                         # green film near the ground
     if damp: col = m.mix(damp, col, m.mix(fine, (.022, .017, .011, 1), (.062, .052, .028, 1)))                      # damp, dark wood under the moss: no pale patch
     dot = m.voro(ob, 16., "F1", Randomness=1.); col = m.mix(m.math("MULTIPLY", m.math("MULTIPLY", m.math("LESS_THAN", dot, .11), m.step(big, .35, .55)), 1. - damp), col, m.mix(m.noise(ob, 60., 2, .5), (.21, .23, .17, 1), (.34, .30, .12, 1)))                              # lichen dots, grey and yellow
     col = m.mix(m.math("MULTIPLY", m.step(m.noise(ob, 140., 3, .7), .58, .76), .5), col, (.020, .015, .012, 1))                                                                                                           # fine dirt
-    grit = m.noise(m.mapping(uv, (1, .5, 1)), 900., 4, .7); h = m.math("ADD", m.math("MULTIPLY", crack, .8), m.math("ADD", m.math("MULTIPLY", fine, .45), m.math("MULTIPLY", grit, .2))); nor = m.bump(h, .012, 1.)
+    grit = m.noise(m.mapping(uv, (1, .5, 1)), 900., 4, .7); nor = m.bump(m.math("ADD", hgt, m.math("ADD", m.math("MULTIPLY", fine, .07), m.math("MULTIPLY", grit, .03))), top, 1.)
     if moss:
         up = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeNewGeometry", None, "Normal")}, 2); mn = m.noise(ob, 7., 5, .6)
         k = m.math("MULTIPLY", m.step(m.math("ADD", m.math("MULTIPLY", up, .6), m.math("ADD", mn, m.math("MULTIPLY", m.noise(ob, 1.3, 2, .5), .5))), 1.42 - .34 * moss, 1.56 - .34 * moss), m.math("ADD", m.math("MULTIPLY", crack, .5), .5))

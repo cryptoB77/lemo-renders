@@ -7,8 +7,8 @@ NEAR = None
 from bl import drive
 T3 = ((np.arange(track.NF)[:, None] + np.array([-.25, 0, .25])) / track.FPS).ravel(); F3 = T3 * track.FPS
 # quick looks: (time, turn left +, look up +) in degrees; a squirrel's head jumps between fixed looks, it does not pan
-LOOKS = [(0, 0, 0), (.34, 0, 0), (.42, 24, 5), (.80, 24, 5), (.87, -16, -26), (1.18, -16, -26), (1.26, 3, -16), (1.52, 3, -16), (1.62, 0, 0),
-         (3.05, 0, 0), (3.12, -13, 2), (3.36, -13, 2), (3.44, 0, 0), (4.64, 0, 0), (4.71, 8, -9), (4.84, 8, -9), (4.90, -6, -11), (5.00, -6, -11), (5.06, 0, 0), (5.80, 0, 0), (5.87, 26, 9), (6.02, 26, 9), (6.09, -15, 5), (6.20, -15, 5), (6.28, 0, 0),
+LOOKS = [(0, 0, 0), (.34, 0, 0), (.42, 24, 5), (.80, 24, 5), (.87, -15, -32), (1.18, -15, -32), (1.26, 3, -16), (1.52, 3, -16), (1.62, 0, 0),
+         (3.05, 0, 0), (3.12, -13, 2), (3.36, -13, 2), (3.44, 0, 0), (4.64, 0, 0), (4.71, 8, -9), (4.84, 8, -9), (4.90, -6, -11), (5.00, -6, -11), (5.06, 0, 0), (5.80, 0, 0), (5.87, 26, 9), (6.02, 26, 9), (6.09, -15, 5), (6.20, -15, 5), (6.28, -3, 0), (6.95, -3, 0), (7.15, 0, 0),
          (7.60, 0, 0), (7.66, 4, 7), (7.80, 4, 7), (7.88, 0, 0), (8.1, 0, 0)]
 FULL = False                                 # True from Prompt 5 on: breathing, landing shake, late turn, tremble
 def mj(x): x = np.clip(x, 0, 1); return x ** 3 * (10 - 15 * x + 6 * x * x)        # smooth eye-jump curve, as in film.py of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md)
@@ -29,6 +29,7 @@ def pose(t):
 def bake(cam, full=False):
     global FULL, NEAR; FULL = full; NEAR = paws.near() if full else None; e, M, _ = pose(T3); drive(cam, F3, e, M)
 def shutter(t):
-    """Open part of the frame time. In the run the moss passes 6 cm under the eye at 4 cm a frame: a daylight-short shutter keeps the paws readable."""
-    return .34 - .25 * float(ss(track.T_RUN - .1, track.T_RUN + .2, t) * (1 - ss(track.T_TIP - .15, track.T_TIP + .05, t)))
+    """Open part of the frame time. In the run the moss passes 6 cm under the eye at 4 cm a frame: a daylight-short shutter keeps the paws readable. In a quick look the head turns up to 20 degrees a frame: open only while it sweeps 3.5."""
+    s = .34 - .25 * float(ss(track.T_RUN - .1, track.T_RUN + .2, t) * (1 - ss(track.T_TIP - .15, track.T_TIP + .05, t))); e, M, _ = pose(np.array([t - .17 / track.FPS, t + .17 / track.FPS])); a = math.degrees(math.acos(min(1., float((M[0, :, 2] * M[1, :, 2]).sum()))))
+    go = math.degrees(float(np.linalg.norm(e[1] - e[0])) / .085); s = min(s, .34 * 3.5 / max(a, 1e-6), .34 * 1.2 / max(go, 1e-6) + 1. - float(ss(track.T_LAND, track.T_LAND + .12, t))); return max(s, .09)            # hopping over the leaves: the planted paws, 8 cm away, may smear 1.2 degrees
 def focus(t): return float(pose(np.array([t]))[2][0])
