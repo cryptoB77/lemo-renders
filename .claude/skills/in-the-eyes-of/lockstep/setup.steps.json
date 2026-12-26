@@ -20,7 +20,8 @@
   {
    "id": "S4",
    "place": "GITHUB",
-   "what": "render-eyes workflow smoke test at vertical size: all frames present, one frame looked at, picture fetched from branch eyes-film-out"
+   "what": "render-eyes workflow smoke test at half size 540x960 (evidence is the video file): all frames present, one frame looked at, picture fetched from branch eyes-film-out",
+   "size": "half"
   }
  ]
 }

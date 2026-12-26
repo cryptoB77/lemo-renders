@@ -16,7 +16,7 @@
   "references/script.md": "5ef1b0a1ebac8eb1209ef5f45e1643374f40eb2366d0202a23f4217569cec73b",
   "references/sound_and_subtitles.md": "4d6c63d52c01962ea4302e1e579497c084adc5369cfc8c61db1108c0d90fa21d",
   "tools/handoff.py": "3f13aba1b21eef2534cbbf7a307b10dfc807de19d8e96992d7ce575536d13bd4",
-  "tools/lockstep.py": "65b5d08349bd796a3356629adb62e647278bdf44a0e0f0574126dff9be46e77b",
+  "tools/lockstep.py": "5ff6d379dc4df3dcb07bf714c66c910cbe756abcde25f8b1d138e98cae16814f",
   "tools/rulecheck.py": "29ca97d60cc1fb96cb86a494873fb033d2f4d2c1e3e8b5172346c3221a5ba819",
   "tools/selftest.py": "c9c1a3229e01932d65d11a2d4c57889461d35bc03ef9930093c01dd0799424bd",
   "tools/benchmark.py": "cdd592ef18d4bfa4e441a1dae0ddecde07300f2f034db47a96f0ad24eab369f3",

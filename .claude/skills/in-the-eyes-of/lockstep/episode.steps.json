@@ -123,7 +123,8 @@
    "id": "C10",
    "place": "GITHUB",
    "what": "Small rough film of the WHOLE episode: half size (540x960), low samples; evidence is the video file itself",
-   "size": "half"
+   "size": "half",
+   "frames": 900
   },
   {
    "id": "C11",

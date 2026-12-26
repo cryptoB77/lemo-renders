@@ -39,6 +39,11 @@ def video_size(path):
                         "-of", "csv=p=0", path], capture_output=True, text=True)
     return r.stdout.strip()
 
+def video_frames(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
+                        "stream=nb_read_frames", "-of", "csv=p=0", path], capture_output=True, text=True)
+    return int(r.stdout.strip()) if r.stdout.strip().isdigit() else 0
+
 def main(a):
     if len(a) < 3 or a[0] not in ("setup", "test", "episode"):
         sys.exit(__doc__)
@@ -84,7 +89,7 @@ def main(a):
         if g.get("prompt") or g.get("file") or g.get("size"):
             if not isfile:
                 sys.exit("REFUSED: this gate needs the output file itself as evidence (still, list or film)")
-            if any(v.split()[0] == first for k, v in d["done"].items()):
+            if any(os.path.realpath(v.split()[0]) == os.path.realpath(first) for k, v in d["done"].items()):
                 sys.exit("REFUSED: that file already closed another gate")
         if g.get("size"):
             w, h = (540, 960) if g["size"] == "half" else (1080, 1920)
@@ -93,6 +98,8 @@ def main(a):
             got = video_size(first)
             if got != "%d,%d" % (w, h):
                 sys.exit("REFUSED: needs a %dx%d video, this file is %s" % (w, h, got or "not a video"))
+        if g.get("frames") and video_frames(first) < g["frames"]:
+            sys.exit("REFUSED: the WHOLE film needs at least %d frames" % g["frames"])
         note = os.path.join(run, "animal-note.md")
         if g.get("owner") and os.path.isfile(note):
             bad = [l for l in open(note, encoding="utf-8").read().splitlines()

@@ -106,6 +106,8 @@ def main(argv):
         run, gate, words = argv[1], argv[2], argv[3]
         if gate not in by_id:
             sys.exit("unknown gate")
+        if gate == "C10H":
+            sys.exit("REFUSED: the half-size approval cannot be waived")
         if not re.search(r"[\"“”].{3,}[\"“”]", words):
             sys.exit("REFUSED: a waiver is the owner's words in quotes, with the date")
         d = load(run)
