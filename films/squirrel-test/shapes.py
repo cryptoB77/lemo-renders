@@ -22,7 +22,7 @@ def home_oak():
 
 def limb():
     s = np.linspace(.22, 3.86, 760); n = 80; P = limb_axis(s); R = limb_r(s); V, F, uv, D = tube(P, R, n); S = np.repeat(s, n); ph = np.tile(np.linspace(0, 2 * np.pi, n, endpoint=False), len(s)); r = np.repeat(R, n)
-    a_ = limb_axis(s); T_ = unit(limb_axis(s + .01) - a_); A_ = unit(np.cross(T_, Z)); U_ = np.cross(A_, T_); d = limb_disp(S, np.arctan2((D * np.repeat(A_, n, 0)).sum(1), (D * np.repeat(U_, n, 0)).sum(1)))
+    a_ = limb_axis(s); T_ = unit(limb_axis(s + .01) - a_); A_ = unit(np.cross(T_, Z)); U_ = np.cross(A_, T_); an = np.arctan2((D * np.repeat(A_, n, 0)).sum(1), (D * np.repeat(U_, n, 0)).sum(1)); d = limb_disp(S, an) - .0034 * ss(1.60, 1.10, np.abs(an)) * ss(.46, .56, S) * (1 - ss(3.3, 3.7, S))          # under the moss the bark lies a little lower than the surface the moss and the paws use, so no ridge ever breaks through
     return mesh("limb", V + D * d[:, None], F, mats.bark("bark_limb", moss=1.15, damp=.88), uv)
 
 def bough(g, p, d, L, r0, r1, seg, wander, lift):

@@ -166,13 +166,23 @@ def limb_skin(s, ph):
     """Point on the branch (moss cushions, ridges and all) and its true outward normal."""
     def at(s, ph): a = limb_axis(s); T = unit(limb_axis(s + .01) - a); A = unit(np.cross(T, Z)); return a + (np.cross(A, T) * np.cos(ph)[:, None] + A * np.sin(ph)[:, None]) * (limb_r(s) + limb_disp(s, ph))[:, None]
     r = limb_r(s); e = .0055; q = [at(s + e, ph), at(s - e, ph), at(s, ph + e / r), at(s, ph - e / r)]; return (sum(q) + at(s, ph)) / 5, unit(np.cross(q[2] - q[3], q[0] - q[1]))
+def moss_fill(Q, D, ph, size, seed=46, R=.0092):
+    """Closes every hole on top of the branch: small cushions (places Q, normals D, angle ph, size) are added until no spot is further from a cushion than that cushion is wide. No bare bark where the run goes."""
+    from scipy.spatial import cKDTree; g = np.random.default_rng(seed); a, b = [q.ravel() for q in np.meshgrid(np.arange(.44, 3.45, .003), np.linspace(-1.25, 1.25, 54), indexing="ij")]; k = np.abs(b) < 1.25 - .5 * ss(3.1, 3.45, a); a, b = a[k], b[k]; C, N = limb_skin(a, b)
+    for _ in range(9):
+        d, j = cKDTree(Q).query(C, k=8); i = np.nonzero((d > .74 * R * size[j]).all(1))[0]
+        if not len(i): break
+        p = g.random(len(i)); nb = cKDTree(C[i]).query_ball_point(C[i], .0055); i = i[[p[q] == p[w].max() for q, w in enumerate(nb)]]                  # of all bare spots close together the one with the highest lot is planted
+        Q, D, ph, size = np.concatenate([Q, C[i]]), np.concatenate([D, N[i]]), np.concatenate([ph, b[i]]), np.concatenate([size, g.uniform(.60, .86, len(i))])
+    return Q, D, ph, size
 def moss(seed=42):
     g = np.random.default_rng(seed); P, N = [], []; T = tufts()
     # the branch: a jittered net of cushions, dense on top, thinner down the flanks
     L = []; s = .30
     while s < 3.84: r = float(limb_r(s)); m = max(int(2 * np.pi * r / .0100), 6); L.append(np.stack([s + g.uniform(-.0045, .0045, m), (np.arange(m) + g.uniform(-.45, .45, m)) * 2 * np.pi / m - np.pi], 1)); s += .0100
-    s, ph = np.concatenate(L).T; k = (fbm(p3(s * 3.2, ph * 1.6, 0), 71, 4) + .46 * np.cos(ph) > .56 + .45 * ss(3.0, 3.6, s)) & (g.random(len(s)) < 1.9 * np.exp(-.5 * (ph / .95) ** 2)); s, ph = s[k], ph[k]; n = len(s); Q, D = limb_skin(s, ph); import paws; feet = np.array([e[2] + e[4] * .016 for sd in (1, -1) for e in paws.events(sd) if e[5] == "moss"]); press_ = 1 - .45 * np.exp(-(np.linalg.norm(Q[:, None] - feet[None], axis=2).min(1) / .017) ** 4)          # its daily path: pressed down where the hands always land
-    scatter("moss_limb", cushions(T), Q - D * .0018, normal_euler(D + g.normal(0, .10, (n, 3)), g.uniform(0, 6.28, n)), (.52 + 1.36 * fbm(Q * 9., 79, 2) ** 1.5) * press_, np.where(g.random(n) < 1.7 * np.exp(-.5 * (ph / .95) ** 2) - .35, g.integers(0, 12, n), g.integers(12, 18, n)))
+    s, ph = np.concatenate(L).T; k = (fbm(p3(s * 3.2, ph * 1.6, 0), 71, 4) + .46 * np.cos(ph) > .56 + .45 * ss(3.0, 3.6, s)) & (g.random(len(s)) < 1.9 * np.exp(-.5 * (ph / .95) ** 2)); s, ph = s[k], ph[k]; Q, D = limb_skin(s, ph); size = .52 + 1.36 * fbm(Q * 9., 79, 2) ** 1.5; Q, D, ph, size = moss_fill(Q, D, ph, size); n = len(ph)
+    import paws; feet = np.array([e[2] + e[4] * .016 for sd in (1, -1) for e in paws.events(sd) if e[5] == "moss"]); press_ = 1 - .30 * np.exp(-(np.linalg.norm(Q[:, None] - feet[None], axis=2).min(1) / .017) ** 4)          # its daily path: pressed down where the hands always land, never down to the bark
+    scatter("moss_limb", cushions(T), Q - D * (.0018 * press_ ** 3)[:, None], normal_euler(D + g.normal(0, .10, (n, 3)), g.uniform(0, 6.28, n)), size * press_, np.where(g.random(n) < 1.7 * np.exp(-.5 * (ph / .95) ** 2) - .35, g.integers(0, 12, n), g.integers(12, 18, n)))
     # the fallen log, the ground, the foot of the home oak: single tufts
     n = 90000; t = g.uniform(0, 1, n); ph = g.normal(0, .8, n); lg = lambda t: p3(5.5 + .5 * (t - .5) + .1 * np.sin(t * 5), -1.5 + 3.6 * t, ground(5.5 + .5 * (t - .5) + .1 * np.sin(t * 5), -1.5 + 3.6 * t) + (.15 - .05 * t) * .72); a = lg(t); T_ = unit(lg(t + .01) - a); A = unit(np.cross(T_, Z)); D = np.cross(A, T_) * np.cos(ph)[:, None] + A * np.sin(ph)[:, None]; k = fbm(p3(t * 3.2, ph * 1.6, 0), 73, 4) + .46 * np.cos(ph) > .50; P.append((a + D * (.148 - .05 * t)[:, None])[k]); N.append(D[k])
     n = 260000; r = np.sqrt(g.uniform(.01, 14 ** 2, n)); a = g.uniform(0, 6.28, n); x, y = LAND[0] + r * np.cos(a), LAND[1] + r * np.sin(a); k = fbm(p3(x * .9, y * .9), 75, 4) > .60; P.append(p3(x, y, ground(x, y) - .002)[k]); N.append(gnormal(x, y)[k])

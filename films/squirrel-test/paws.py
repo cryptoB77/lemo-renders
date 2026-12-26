@@ -140,15 +140,29 @@ def perform(sd):
     for key in w: w[key] = w[key] * (1 - fly) * (1 - gr)
     w["reach"] = w["reach"] + fly + gr * opn * .75; w["relax"] = w["relax"] + gr * opn * .25; w["grip"] = gr * (1.02 - opn); down = (w["press"] + w["hook"]) / (sum(w.values()) + 1e-9); flex, spread = fingers(**w)
     # shoulder, reach limit (a paw never outruns the arm: it waits at full reach), elbow
-    held = ss(6.84, 7.05, T); S = e + f * .002 + l * sd * .019 - u * .044; d = W - S; L = np.linalg.norm(d, axis=1); lim = np.where(L > .100, .100 + .008 * (1 - np.exp(-(L - .100) / .008)), L); W = S + d * (lim / L)[:, None]; S = shoulder(S, W, f, u, 1 - held)
+    held = ss(6.84, 7.05, T); S = e + f * .002 + l * sd * .019 - u * .044; h = np.clip(.013 - under(T, S[:, None] + f[:, None] * np.array([0, .012])[None, :, None]).min(1), 0, .024); h = np.convolve(np.pad(h, 9, "edge"), KERN, "valid"); S = S + u * h[:, None]; d = W - S; L = np.linalg.norm(d, axis=1); lim = np.where(L > .100, .100 + .008 * (1 - np.exp(-(L - .100) / .008)), L); W = S + d * (lim / L)[:, None]; S = shoulder(S, W, f, u, 1 - held)
     Rw = frame(X, Zn)                                                                                          # planted: every claw is brought down on the moss, the wood or the leaves under it
     for j in range(len(E)):
         i = int(np.argmin(np.abs(T - (t0[j] + min(t1[j], t0[j] + .5)) / 2))); q = settle(j, sd, E[j][5], N[j], W[i], Rw[i], flex[i], spread[i]); m = down * (k == j) + down * (k2 == j) * (k != j) * (sw > .5); flex[:, :, 0] += m[:, None] * q; flex[:, :, 1] += m[:, None] * q * .5
     hold = gr * np.clip(1.05 - opn, 0, 1); i = np.nonzero(hold > .02)[0]; q = np.zeros((len(T), 4))                                                         # holding the nut: every finger pad on its skin
     for j in i[::3]: q[j] = clasp(sd, ac[j], A[j], W[j], Rw[j], flex[j], spread[j])
     if len(i): q[i] = np.stack([np.interp(i, i[::3], q[i[::3], n]) for n in range(4)], 1); flex[:, :, 0] += hold[:, None] * q; flex[:, :, 1] += hold[:, None] * q * .5
-    return dict(S=S, C=e - f * .021 + l * sd * .0065 - u * .052, E=elbow(S, W, -f * .4 + l * sd * .6 - u * .9), W=W, R=Rw, flex=flex, spread=spread), ac
+    return dict(S=S, C=e - f * .021 + l * sd * .0065 - u * .052, E=elbow_out(T, S, W, -f * .4 + l * sd * .6 - u * .9, sd), W=W, R=Rw, flex=flex, spread=spread), ac
 
+KERN = np.exp(-.5 * (np.arange(-9, 10) / 3.2) ** 2); KERN = KERN / KERN.sum()                             # evens out one frame either way
+def under(T, P):
+    """Height of points P (n,k,3) at times T above what lies under the arm then: wood of the hollow, moss of the branch, leaves. Nothing in the air: a metre."""
+    n, k = P.shape[:2]; r = np.full((n, k), 1.); a = (T > .55) & (T < 1.62); b = (T >= 1.62) & (T < 5.03); c = T > track.T_LAND - .04
+    if a.any(): r[a] = gap("rim", P[a].reshape(-1, 3), Z).reshape(-1, k)
+    if b.any(): r[b] = np.where(P[b][..., 0] > .46, limb_gap(P[b].reshape(-1, 3), MOSS).reshape(-1, k), 1.)
+    if c.any(): r[c] = P[c][..., 2] - bed(P[c][..., 0].ravel(), P[c][..., 1].ravel()).reshape(-1, k)
+    return r
+def elbow_out(T, S, W, pole, sd):
+    """The elbow hangs down while there is room under it and swings outwards, no further than needed and never above the shoulder, where moss or leaves are in the way: a forearm may brush through soft moss, it never dives into it."""
+    d = unit(W - S); b1 = unit(pole - d * (pole * d).sum(-1, keepdims=True)); b2 = sd * np.cross(d, b1); th = np.radians(np.arange(0, 86, 5.)); a = np.array([0, .15, .3, .45, .6, .75, .88]); need = .0060 - .0020 * a; c = np.array([.45, .7]); G = []
+    for q in th: E = elbow(S, W, b1 * np.cos(q) + b2 * np.sin(q)); G.append(np.minimum((under(T, E[:, None] + (W - E)[:, None] * a[None, :, None]) - need).min(1), (under(T, S[:, None] + (E - S)[:, None] * c[None, :, None]) - .004).min(1)))
+    G = np.array(G); ok = G >= 0; i = np.where(ok.any(0), ok.argmax(0), G.argmax(0)); q = th[i]; q = np.array([q[max(0, j - 2):j + 3].max() for j in range(len(q))]); q = np.convolve(np.pad(q, 9, "edge"), KERN, "valid")
+    return elbow(S, W, b1 * np.cos(q)[:, None] + b2 * np.sin(q)[:, None])
 def near():
     """Distance from the eye to what the paws are doing (knuckles of the nearer paw, then the acorn), smoothed: Prompt 5 focuses here."""
     e = track.eye(T3); d = []

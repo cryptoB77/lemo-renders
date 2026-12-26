@@ -17,7 +17,8 @@ def bark(name="bark", moss=.0, damp=0.):
     if moss:
         up = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeNewGeometry", None, "Normal")}, 2); mn = m.noise(ob, 7., 5, .6)
         k = m.math("MULTIPLY", m.step(m.math("ADD", m.math("MULTIPLY", up, .6), m.math("ADD", mn, m.math("MULTIPLY", m.noise(ob, 1.3, 2, .5), .5))), 1.42 - .34 * moss, 1.56 - .34 * moss), m.math("ADD", m.math("MULTIPLY", crack, .5), .5))
-        col = m.mix(k, col, m.mix(m.noise(ob, 90., 3, .6), (*MOSS_A, 1), (*MOSS_B, 1))); rough = m.math("ADD", m.math("MULTIPLY", k, .25), .62)
+        under = damp > 0; col = m.mix(k, col, m.mix(m.noise(ob, 90., 3, .6), (.010, .017, .004, 1) if under else (*MOSS_A, 1), (.034, .052, .010, 1) if under else (*MOSS_B, 1)));      # where real moss stands on it the wood is deep green: a gap between two cushions reads as shade, not as a pale patch
+        rough = m.math("ADD", m.math("MULTIPLY", k, .25), .62)
     else: rough = .72
     p = m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": rough, "Normal": nor, "Specular IOR Level": .25}); return m.out(p)
 
