@@ -91,12 +91,13 @@ def settle(k, sd, kind, n, W, R, flex, spread):
         for i in range(4): c = np.nonzero((g[:-1, i] > rest) & (g[1:, i] <= rest))[0]; j = c[np.argmin(np.abs(a[c]))] if len(c) else None; out[i] = a[np.argmin(np.abs(g[:, i] - rest))] if j is None else a[j] + (a[j + 1] - a[j]) * (g[j, i] - rest) / (g[j, i] - g[j + 1, i])
         _SET[key] = out
     return _SET[key]
+STEP = .066                                                                                                # how far ahead of the eye a hand lands in the run: near enough to look down on its fingers
 RUN = [2.44 + .36 * k for k in range(6)]                                                                   # touch of the right paw in each bound; the left follows .03 s later
 def events(sd):
     """Footfalls of one paw: (touch, lift, point, normal, forward, what it stands on)."""
     late = .03 if sd > 0 else 0.; E = [(.74 + 5 * late, 1.60 + 2 * late, *rim_paw(*RIM[0 if sd > 0 else 1]))]
     E.append((1.96 + 4 * late, 2.30 + 2 * late, *limb_paw(.605, sd * .020)))
-    for t in RUN: t = t + late; E.append((t, t + .125, *limb_paw(float(track.eye(np.array([t]))[0, 0]) + .084 + .1 * late, sd * .0185)))
+    for t in RUN: t = t + late; E.append((t, t + .125, *limb_paw(float(track.eye(np.array([t]))[0, 0]) + STEP + .1 * late, sd * .0145)))
     E.append((4.60 + late, 5.0, *limb_paw(track.S1 + (.064 if sd > 0 else .074), sd * .019)))            # planted for the whole stop before the leap
     E.append((track.T_LAND + .02 + .5 * late, 5.94 + late, *leaf_paw(0, sd))); E.append((6.14 + late, 6.36 + late, *leaf_paw(1, sd)))
     E.append((6.53 + late, 6.84 + 2 * late, *leaf_paw(2, sd))); return E
@@ -122,12 +123,12 @@ HOLD = [.80, .50, .04, .95, -.28, .05, .0155]                                   
 def perform(sd):
     """Everything one forelimb does, three times per frame: shoulder, elbow, wrist, palm frame, finger bend and spread."""
     T = T3; e, f, u, l = body(T); E = events(sd); t0, t1 = (np.array([q[k] for q in E]) for k in (0, 1)); P, N, Fw = (np.array([q[k] for q in E]) for k in (2, 3, 4))
-    # the step: held still on the ground; then heel up, fingers folded, forward in a low arc, fingers thrown open, down
+    # the step: held still on the ground; then heel up, fingers folded for a moment under the chest, forward in a low arc with the fingers already open (a folded hand in view reads as a fist), down
     k = np.clip(np.searchsorted(t0, T, "right") - 1, 0, len(E) - 1); k2 = np.minimum(k + 1, len(E) - 1); sw = np.clip((T - t1[k]) / np.maximum(t0[k2] - t1[k], 1e-3), 0, 1) * (k2 > k); a = ss(0, .88, sw)[:, None]
     nn = unit(N[k] * (1 - a) + N[k2] * a); ff = unit(Fw[k] * (1 - a) + Fw[k2] * a); far = np.linalg.norm(P[k2] - P[k], axis=1); arc = np.minimum(.028, .22 * far + .004) * np.sin(np.pi * sw ** .8) ** 1.2; W = P[k] * (1 - a) + P[k2] * a + nn * (.0042 + arc)[:, None]
     pre = (T < t0[0])[:, None]; hid = e + f * .012 + l * sd * .02 - u * .075; a0 = ss(t0[0] - .32, t0[0], T)[:, None]; W = np.where(pre, hid * (1 - a0) + (P[0] + N[0] * .0042) * a0, W); sw = np.where(pre[:, 0], 1 - a0[:, 0] * .999, sw)
-    pit = np.radians(-38) * np.exp(-((sw - .12) / .13) ** 2) + np.radians(20) * np.exp(-((sw - .74) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; toe = np.array([.42 if q[5] == "leaf" else .16 for q in E]); X = unit(ff + np.cross(nn, ff) * sd * (toe[k][:, None] * (1 - a) + toe[k2][:, None] * a)) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
-    w = dict(press=(sw <= 0) * 1. + ss(.90, 1, sw), tuck=ss(.02, .22, sw) * (1 - ss(.38, .62, sw)), reach=ss(.40, .66, sw) * (1 - ss(.92, 1, sw)), relax=ss(0, .08, sw) * (1 - ss(.1, .25, sw)) + .02, hook=0 * T, grip=0 * T)
+    pit = np.radians(-38) * np.exp(-((sw - .12) / .13) ** 2) + np.radians(20) * np.exp(-((sw - .74) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; toe = np.array([dict(leaf=.42, moss=.36, rim=.16)[q[5]] for q in E]); X = unit(ff + np.cross(nn, ff) * sd * (toe[k][:, None] * (1 - a) + toe[k2][:, None] * a)) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
+    w = dict(press=(sw <= 0) * 1. + ss(.90, 1, sw), tuck=ss(.02, .15, sw) * (1 - ss(.20, .42, sw)), reach=ss(.22, .46, sw) * (1 - ss(.92, 1, sw)), relax=ss(0, .08, sw) * (1 - ss(.1, .25, sw)) + .02, hook=0 * T, grip=0 * T)
     grab = (ss(track.T_TIP, track.T_TIP + .08, T) * (1 - ss(4.96, 5.0, T)) + ss(.8, .95, T) * (1 - ss(1.6, 1.72, T))) * (sw <= 0); dig = grab * np.where(T < 2, .30, .15); w["hook"] = dig; w["press"] = w["press"] * (1 - dig)        # fingers dig in at the hollow's rim and at the tip of the branch
     # in the air: arms forward, hands open
     fly = ss(5.0, 5.14, T) * (1 - ss(track.T_LAND - .07, track.T_LAND - .02, T)); r2 = ss(5.05, 5.4, T)[:, None]; Wf = e + f * (.042 + .040 * r2) + l * sd * (.023 + .011 * r2) - u * (.058 - .018 * r2); Xf = unit(f * .95 + u * .20 + l * sd * .10); Zf = unit(u * .95 - f * .18 + l * sd * .16)

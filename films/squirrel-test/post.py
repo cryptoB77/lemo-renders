@@ -1,7 +1,7 @@
 """The camera's own look, done by Blender's compositor on every frame: some of the real light noise back over the denoised picture (no painted look), a soft glow round the brightest sky, a gentle ceiling that keeps the sun's glow from turning into flat white, a trace of colour fringe at the edges.
-Same aims as render.py of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md); built with our own nodes. Nothing gets darker."""
+Same aims as render.py of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md); built with our own nodes. The picture as a whole keeps its brightness; only the white of the sky becomes a warm cream."""
 import bpy
-def build(grain=.16, glow=.10, fringe=.006, roll=(.9, 2.2), gold=(1.14, .97, .70, 1)):
+def build(grain=.16, glow=.10, fringe=.006, roll=(.6, 1.0), gold=(1.30, .93, .48, 1)):
     s = bpy.context.scene; s.view_layers[0].cycles.denoising_store_passes = True; t = bpy.data.node_groups.new("post", "CompositorNodeTree"); t.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor"); N, L = t.nodes.new, t.links.new
     def mix(f, a, b, kind="MIX"):
         n = N("ShaderNodeMix"); n.data_type = "RGBA"; n.blend_type = kind; n.clamp_result = False; n.inputs[0].default_value = f; L(a, n.inputs[6]); 
