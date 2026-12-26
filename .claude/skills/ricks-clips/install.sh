@@ -42,6 +42,7 @@ echo "== 2/7 unpack engine =="
 if [ ! -f "$WORK/my-shorts/package.json" ]; then
   mkdir -p "$WORK/my-shorts"; tar -xzf "$SKILL_DIR/engine.tar.gz" -C "$WORK/my-shorts" || fail "unpack engine" npm_install.log
 fi
+cp -R "$SKILL_DIR/overlay/." "$WORK/my-shorts/" || fail "copy overlay (shot checks, joins, render lock)" npm_install.log
 mkdir -p "$WORK/ricks-tools"; cp -R "$SKILL_DIR/tools/." "$WORK/ricks-tools/"; mkdir -p "$WORK/lockstep"; cp "$SKILL_DIR/lockstep/"*.json "$WORK/lockstep/"
 cd "$WORK/my-shorts" || exit 1
 

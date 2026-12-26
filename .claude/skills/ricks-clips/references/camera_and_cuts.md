@@ -3,7 +3,7 @@
 Purpose: the measured lens, framing, camera-move and transition numbers of the target style. px/f at 1080 px width; f = frame at 30 fps.
 
 ## 1. Lens and framing
-- **Rectilinear wide angle, camera close.** Vertical field of view base **87.7°**; fisheye 100-113° (1-3 shots, camera at 0.6-1.0 m, straight lines must not bend); tight 74°. Never below 70° unless chosen on purpose. In three.js the camera `fov` is already vertical: write it as is.
+- **Rectilinear wide angle, camera close** (checked: under 70° needs `lens:` with a reason). Vertical field of view base **87.7°**; fisheye 100-113° (1-3 shots, camera at 0.6-1.0 m, straight lines must not bend); tight 74°. Never below 70° unless chosen on purpose. In three.js the camera `fov` is already vertical: write it as is.
 - **Everything sharp:** no depth of field, no motion blur (`look_and_light.md` §3).
 - **Base shot:** camera at chest height, 0.6-0.75 × the character's height (≈ 0.9-1.1 m), tilted 0-15° down; ground fills 35-65 % of the frame with a story object in front.
 - **Face to camera** at 45 % of the height; no eyes or mouth inside the subtitle band (67-75 % of the height).
@@ -35,18 +35,17 @@ Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-
 - On the start of the 2nd sentence, a pull-back that reveals the world.
 - A sound hit on f0.
 
-## 4. Transitions
-Each video picks one family (cuts, cross-fades or trips) and keeps it. Transitions land on the word that opens the clause or names the new image (−2 to +8 f), never pinned to just any word.
+## 4. Joins (re-measured frame by frame on 4 Shorts, 2026-12-27; replaces the older hard-cut table)
+A new framing arrives on a **short cross-fade**, about 5 frames (5-8; up to 16 only when the voice says time jumped), on the
+start of a spoken word (within 4 f), often mid-sentence. In `shots.ts` this is `join: "fade"` (kit/joins.tsx draws it).
 
-| Transition | Number |
+| Join | Use |
 |---|---|
-| Hard cut (the main one) | 7-15 per video; 63 % of them INSIDE the same place (reverse shot, insert, axial jump, POV ↔ face); the new shot enters already moving |
-| Cross-fade (jump in time or light) | 6 f of blend (5-8); 13-16 f only if the voice says the time jump; 2-3 per video |
-| Match cut / shape cross-fade | 6 f; the shapes match (plate → car wheel): same position and size in frame for both objects |
-| Trip through a frame (window, door) | scale ×0.21 in 16 f; the camera crosses the frame centred (optional) |
-| Screen that turns out to be a monitor | pull-back of 20-27 f (optional) |
+| `fade` | the default |
+| `move` | the camera flies or glides straight on into the next framing (fly-through past or through something: 1.0-1.6 s, slow start, fastest at 65-80 %, motion blur; 2-4 per Short, inside a place or into the next) |
+| `cut` | a punch or a reply only, at most 2 a minute (his 4 videos hold 6 true one-frame cuts in all) |
 
-Build each place at its own world offset (e.g. 200 m apart), so a change of place is a cut or a cross-fade, never a camera trip.
+Videos MIX these joins. A camera trip into a new place is allowed (it is one of his main moves).
 
 ## 5. Loop
 The last shot ends with the same subject, centre, size and camera speed as f0. Check it with a strip of the last 12 f + the first 6 (one ~800 px sheet) and the mean per-pixel difference between the last frame and f0.
@@ -58,4 +57,4 @@ The last shot ends with the same subject, centre, size and camera speed as f0. C
 - The camera never inside a mesh nor less than 8 cm above the ground; nothing shiny (garlands, branches) within 2 m of the lens: it makes huge blotches at the edge.
 
 ## 7. Check (once, on the plan, before rendering)
-Count on the plan: % of still time (≤ 10 %), pushes per minute (25-45), transitions per minute (10-18), scales per beat (3), another scale before f40.
+`python3 -I ricks-tools/render.py check <slug>` counts it from the real camera path (checkers/shot_check.ts).

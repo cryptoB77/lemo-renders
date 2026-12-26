@@ -20,7 +20,7 @@ Where an older line below shows a full-size test clip or goes straight to the fu
 Not clips, so unchanged: single approval stills, thumbnails and covers, and the one timed full-size frame used to
 quote a render. Proof with the gate: `ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 FILE`.
 Keep half-size frames and chunks in their OWN folder, so a resumed full render can never pick them up.
-Rick's Clips: add `--scale=0.5` to `npx remotion render`. Gate C10H holds his yes; ask through QUESTIONS.md from a cloud session.
+Rick's Clips: `render.py render ... --scale 0.5`. Gate C10H holds his yes; ask through QUESTIONS.md from a cloud session.
 
 ## The owner's standing rules for this skill (2026-12-19)
 1. **Split of work:** the **web chat** does everything before the render (gates W1-W8) and after it (A1-A7). **Claude Code** does ONLY the video (C1-C13). Every hand-over ends with a ready paste prompt; he never writes one. A paste prompt carries everything inline: never "see the attached file".
@@ -48,6 +48,34 @@ Rick's Clips: add `--scale=0.5` to `npx remotion render`. Gate C10H holds his ye
 **Look lock for any character redesign or upgrade (owner 2026-12-24):** the card construction in `references/character_sheet.md` never changes (ball head with no neck, nose or ears; bean torso; ink stick limbs; hook feet; ball hands; simple ink face). Upgrades are added on top of it and drawn with the engine's own card character, never a new drawing kit. Every handoff that touches characters says this. The reviewer's first question, before any costume rule: side by side with the previous cast, is this the same drawing style? A no is a MUST-FIX. Show one character for the owner's approval before doing the rest.
 
 **Resting eyes (owner 2026-12-25, overrides the black half-moons of `character_sheet.md` section 6 for resting faces):** white eyes with a dark pupil and a tiny white highlight up and to the left. Large solid black eyes at rest read as scary. Black squint half-moons stay for the bored look. The reviewer checks every resting face for this. The example set is one outdoor scene: many places need the concept-image plus CC0-pack route, after its 10-second pilot.
+
+## SHOT CHECKS AND RENDER LOCK (owner 2026-12-27; code refuses, not memory)
+Every Short has `shorts/<slug>/shots.ts` and `index.tsx` (copy `examples/shot_demo/`). `shots.ts` exports `film`:
+camera(F) {pos, target, fov, roll in degrees}, shots (a, b, type, why, beat, light, join, fade, move, push, hold, lens, twist),
+people(F) {feet x,y,z and height}, words (frames), cues (frame, kind). The scene MUST use the same camera and people
+functions, and wraps only the 3D canvas in `<Joined shots={SHOTS}>` (kit/joins.tsx).
+
+| Command (run in `my-shorts`, `python3 -I ../ricks-tools/render.py`) | What it does |
+|---|---|
+| `check <slug>` | the checks below, from the real camera path, in seconds |
+| `render <slug> <Comp> out.mp4 --scale 0.5 -- <flags>` | checks, then half size. Full size is refused without an approved preview |
+| `approve <slug> preview.mp4 --review report.md --quote "his words"` | needs the reviewer's `VERDICT: PASS` and his yes; any change after it voids it |
+| `record <slug>` | after the final: adds the shot order and music to the two records (commit both) |
+
+`npx remotion render` on its own is refused (`remotion.config.ts`). Never edit the lock, the gate or the records by hand.
+
+Checked: 9 shot types, each proven by the picture, each with its own `why`; no repeated pattern, not the order of an
+earlier film; no framing over 3 s, a new view every 2.5 s or less; joins (above) on spoken words; snap-in, pull-reveal,
+travel and two others per Short, proven from the path; pushes 25 a minute; camera never still outside a declared
+reaction hold; wide lens, chest-height camera, face off the caption line; light by beat; one twist with push-in, roll,
+low hit and drone.
+
+**Stillness is Rick's (owner 2026-12-27: "allow the freeze that Rick's Clips does"):** reaction holds of 12-31 frames,
+characters still between actions, rare blinks, no filler breathing. The master prompt's never-frozen rule is NOT used here.
+
+Reviewer only (code cannot judge): foreground cut by the frame edge in 7 of 10 shots, facing and walking, something
+moving in the world, per 60 s a point-of-view shot, 2 object close-ups, a cutaway, a shot through something.
+Honest limit: proven on a plain test film (2026-12-27), not yet on a real Short.
 
 ## Channel (read first, every video)
 - Read `channels/<slug>.md`. No profile yet: copy `channels/_TEMPLATE.md`, fill it from channel-system and niche research, get his OK. Two channels never share one look.
@@ -114,13 +142,13 @@ Everything runs in the working copy made by `install.sh` (`ricks-work/my-shorts`
 - **C5 STOP 3.** Show the owner the still and wait for his words. Nothing is animated before. What he approved is never touched again.
 - **C6 Characters** (`references/character_sheet.md`, `character_techniques.md`): `cast.ts` is data only, invented designs, never another series' characters. Debug the skeleton once. Place every character in every section where its place is on screen; nothing vanishes (it leaves, falls or flies out).
 - **C7 Animation** (`references/acting_and_poses.md`): a pose is a pure function of the frame. Anticipation, strike, settle; chain reactions body, head, arm, object; a visual gag per sentence, the big gag as silence, charge, hit, wave; nobody freezes; hand contacts computed from the object's real shape.
-- **C8 Camera** (`references/camera_and_cuts.md`): at most 10-12 cuts, framings at least 16 frames apart, roll at most 2 degrees per frame, still frames at most 8 %. Run the Short's checks: every line PASS before any long render. Log = evidence.
+- **C8 Camera** (`references/camera_and_cuts.md`): the joins, lens and moves of SHOT CHECKS above; framings at least 16 frames apart, roll at most 2 degrees per frame. `render.py check <slug>` must print SHOTS: PASS before any render. Log = evidence.
 - **Stills-first review (owner pick 2026-12-20, from the engine comparison; runs after C7/C8, before C9).** Render key frames with `remotion still` at every shot start and about every 3 s (540x960), plus one frame on each anchor word of the production sheet, and tile them into contact sheets. A fresh reviewer compares every frame with the narration word it sits on and answers: where does the picture stop matching the words? For each fault: the time (m:ss above 60 s), what to change, what stays fixed (voice timing, the approved C5 still), and the frames to compare. Fix, then re-render the SAME frames and compare. A fault that repeats becomes a numbered rule in RULES.md and, if measurable, a check in checks.ts. No full render while a fault from this review is open. Known traps from the engine test: a beat whose picture does not show the spoken noun ("the statue" with no statue in frame), a payoff that barely moves (a glide of 1.5 m), a science beat too small to read at phone size, faceless or back-turned extras in a crowd beat, and props larger than a head in the lower-centre foreground.
 - **C9 Cost + test render.** Render 10 frames at 540x960, multiply, and tell the owner the total in one line BEFORE the full render. Then a test render WITHOUT captions (`PirateShipNoCaptions`-style composition: captions change on every word and would count as pops), `python checkers/flaw_scan.py video.mp4 outdir --meta flaw_meta.json`, look at every sheet; intended events go in the meta file as `planned`. Hit scan if the scene logs collisions.
 - **C10 Plan-vs-build audit.** The STYLE-PLAN table and RULES.md: every MUST row BUILT with a frame or clip path. An independent reviewer checks it row by row. Inserts from the style pick are built and looked at as 5-15 s standalone clips BEFORE they are cut into the film.
 - **Full render route (owner 2026-12-26: NO video renders on GitHub-hosted runners, GitHub terms; do not dispatch `ricks-shards.yml`).** Every render before the final is HALF size. For the full-size final, in this order: (1) Modal (the owner's account was created 2026-12-26 for this; free monthly credit; set-up and a render on it are NOT yet tested, so confirm it is connected, a spending limit is set and the price is stated before the first run); (2) a rented RunPod pod, priced in dollars, only after the owner's yes, and stopped as soon as the file is downloaded and checked; (3) the fallback is the cloud session or chat workspace below, slower ($0). Render in resumable pieces in the foreground; keep the no-caption and caption versions; sound is mixed afterwards (C11 sound step).
-- **C10H Half-size film.** The whole film at `--scale=0.5` with sound in `out/half/`; he watches it and answers. No full render before his yes.
-- **C11 Full render + sound.** `npx remotion render <entry> <Comp> out/<slug>_en.mp4 --crf=16 --concurrency=2 --timeout=120000 $RENDER_FLAGS > logs/render.log 2>&1` (flags from `render.env`; show only `tail -5` and `grep -iE "error|warn"`). Run it in the foreground in resumable pieces, never as a detached job (a stopped job is lost). Start each batch 5 frames early and drop them. Keep one render without captions. Sound: cue times come from the animation code (frame / 30), never typed by hand; `audio/sound.py` mixes the voice untouched, effects on their frames (at least 1.1 per second, none that sounds like a voice), and music. **Music follows the owner's decision above (kit default, almost none, until he switches to designed cues at video 2); once switched, it follows the beat-sync rule**: the hook cut, counters, text and cuts sit on the music's real hits, designed as short cues (opening, build, reveal, ending), 18-22 LU under the voice. Final mix -14 LUFS, true peak at most -1 dBTP. If only the sound changes, mux again with ffmpeg; never re-render.
+- **C10H Half-size film.** The whole film at `--scale 0.5` with sound in `out/half/`; he watches it and answers. No full render before his yes.
+- **C11 Full render + sound.** `python3 -I ../ricks-tools/render.py render <slug> <Comp> out/<slug>_en.mp4 -- --crf=16 --concurrency=2 --timeout=120000 $RENDER_FLAGS > logs/render.log 2>&1` (flags from `render.env`; show only `tail -5` and `grep -iE "error|warn"`). Run it in the foreground in resumable pieces, never as a detached job (a stopped job is lost). Start each batch 5 frames early and drop them. Keep one render without captions. Sound: cue times come from the animation code (frame / 30), never typed by hand; `audio/sound.py` mixes the voice untouched, effects on their frames (at least 1.1 per second, none that sounds like a voice), and music. **Music follows the owner's decision above (kit default, almost none, until he switches to designed cues at video 2); once switched, it follows the beat-sync rule**: the hook cut, counters, text and cuts sit on the music's real hits, designed as short cues (opening, build, reveal, ending), 14-17 dB under the voice. Final mix -14 LUFS, true peak at most -1 dBTP. If only the sound changes, mux again with ffmpeg; never re-render.
 - **C12 Full-file QA.** `python3 -I ricks-tools/rulecheck.py video out/<slug>_en.mp4` must show no FAIL. Contact sheet every 3 s of the final file plus the loop strip (last 12 frames + first 6): LOOK at them, and watch the whole film. Write the timed `.srt` from the word times. Render 3 cover candidates (9:16, crest top centre, text and key subjects 8-80 % of the height). The independent reviewer on the final file finishes BEFORE anything is sent; one fix round, once.
 - **C13 Deliver.** Save the files together, then `python3 -I ricks-tools/handoff.py back --slug .. --title .. --video .. --srt .. --cover .. --checks logs/final_checks.txt --cost .. --voice .. --style .. --channel ..`. END the last message with **"Next: open a NEW web chat, paste the prompt below, and drag in the video, the .srt and the cover candidates."**, then print the prompt in full. Nothing is published or uploaded.
 

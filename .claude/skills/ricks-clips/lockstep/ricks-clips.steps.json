@@ -38,7 +38,7 @@
   {
    "id": "W7",
    "place": "WEB-BEFORE",
-   "what": "Production sheet written (one row per sentence: action, face to camera, camera, transition, sound) AND lemo-opuscar Style pick block: at least one library style, scored 1-10, biggest risk and fix, owner voted. Only after W5 and W6",
+   "what": "Production sheet written (one row per sentence: action, face to camera, camera, transition, sound) AND lemo-opuscar Style pick block: at least one library style, scored 1-10, biggest risk and fix, owner voted. Only after W5 and W6; each row also has join, shot type with its why, and beat with light",
    "owner": true
   },
   {
@@ -99,7 +99,7 @@
   {
    "id": "C8",
    "place": "CODE",
-   "what": "Camera built; `npm run check`-style checks for THIS short all PASS (cuts <= 12, framings >= 16 frames apart, roll <= 2 degrees per frame, still frames <= 8 %, contacts); log file is the evidence"
+   "what": "Camera built; `npm run check`-style checks for THIS short all PASS (cuts <= 12, framings >= 16 frames apart, roll <= 2 degrees per frame, still frames <= 8 %, contacts); log file is the evidence; `render.py check <slug>` printed SHOTS: PASS (its output is the evidence)"
   },
   {
    "id": "C9",
@@ -115,7 +115,7 @@
   {
    "id": "C10H",
    "place": "CODE",
-   "what": "Half-size WHOLE clip (half width, half height, own folder) rendered, size shown by ffprobe, watched, fixes re-checked at half size; owner said yes in his words. No full-size clip before this",
+   "what": "Half-size WHOLE clip (half width, half height, own folder) rendered, size shown by ffprobe, watched, fixes re-checked at half size; owner said yes in his words. No full-size clip before this; `render.py approve` run with the reviewer VERDICT: PASS and his words",
    "owner": true
   },
   {
@@ -138,7 +138,7 @@
   {
    "id": "C13",
    "place": "CODE",
-   "what": "Deliver: files saved in one folder, `handoff.py back` wrote HANDBACK.md; the last message ends with the web-chat paste prompt; nothing published or uploaded by Claude Code"
+   "what": "Deliver: files saved in one folder, `handoff.py back` wrote HANDBACK.md; the last message ends with the web-chat paste prompt; nothing published or uploaded by Claude Code; `render.py record <slug>` run and both record files committed"
   },
   {
    "id": "A1",
