@@ -12,7 +12,7 @@ S0, S1 = .62, 2.60
 A = limb_top(np.array([S1 + .05]), .058)[0]; B = np.array([LAND[0], LAND[1], G0 + .075]); TF = T_LAND - T_JUMP; V0 = (B - A) / TF + Z * .5 * 9.81 * TF
 def eye(t):
     t = np.atleast_1d(np.asarray(t, float))
-    hol = interp(t, [(0, (.275, .012, 1.512)), (.55, (.318, .006, 1.520)), (1.1, (.372, -.004, 1.530)), (T_OUT, (.47, 0, 1.530)), (T_RUN, tuple(limb_top(np.array([S0]), .060)[0]))])
+    hol = interp(t, [(0, (.275, .012, 1.512)), (.55, (.318, .006, 1.520)), (1.1, (.356, -.004, 1.536)), (T_OUT, (.47, 0, 1.530)), (T_RUN, tuple(limb_top(np.array([S0]), .060)[0]))])
     s = S0 + (S1 - S0) * ss(0, 1, (t - T_RUN) / (T_TIP - T_RUN)) ** .9 + .05 * ss(T_TIP, T_JUMP, t); run = limb_top(s, .060 - .012 * ss(T_TIP, T_JUMP - .05, t))
     q = np.clip(t - T_JUMP, 0, TF)[:, None]; fly = A + V0 * q - Z * .5 * 9.81 * q * q
     gr = interp(t, [(T_LAND, tuple(B)), (6.0, (LAND[0] + .05, LAND[1], G0 + .076)), (6.75, (ACORN[0] - .094, ACORN[1] - .006, G0 + .085)), (7.2, (ACORN[0] - .094, ACORN[1] - .004, G0 + .082)), (8.0, (ACORN[0] - .125, ACORN[1], G0 + .112))])

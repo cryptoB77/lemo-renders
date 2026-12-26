@@ -4,7 +4,7 @@ import bpy, math, numpy as np
 import barkart
 from mathutils import Vector
 from bl import mesh, gridF, Mat, scatter
-from world import HOLE, trunk_R, unit, fbm, ridged, ss, p3
+from world import HOLE, RIM, trunk_R, unit, fbm, ridged, ss, p3
 # metres inwards from the bark, then the half width, the height up and the height down in shares of the mouth
 PROFILE = np.array([[.024, 2.00, 1.90, 1.86], [.002, 1.66, 1.60, 1.56], [-.013, 1.38, 1.34, 1.31], [-.018, 1.16, 1.15, 1.13], [-.009, 1.01, 1.01, 1.00], [.012, .95, .96, .96], [.034, 1.04, 1.08, 1.01], [.064, 1.38, 1.50, 1.07],
                     [.104, 1.74, 2.05, 1.09], [.160, 1.92, 2.45, 1.09], [.220, 1.80, 2.35, 1.06], [.270, 1.42, 1.85, 1.00], [.300, .80, 1.05, .70], [.310, .001, .001, .001]])
@@ -25,8 +25,8 @@ def wood():
     m = Mat("den"); ob = m.coord(); at = m.attr; inn, crk, gnw, cel, flat = at("inn"), at("crk"), at("gnaw"), at("cell"), at("flat"); ci, hi, top = barkart.sheets(); st = m.mapping(m.n("ShaderNodeUVMap"), (1 / barkart.SX, 1 / barkart.SY, 1)); inv = lambda q: m.math("SUBTRACT", 1., q)
     fib = m.noise(m.mapping(ob, (210., 210., 15.)), 1., 5, .64); fib = m.step(m.math("ADD", m.math("MULTIPLY", fib, .6), m.math("MULTIPLY", m.noise(m.mapping(ob, (760., 760., 50.)), 1., 3, .6), .4)), .34, .66); fine = m.noise(ob, 260., 5, .68); dust = m.noise(ob, 900., 3, .7); big = m.noise(ob, 19., 5, .65); val = lambda q, f, a, b: m.n("ShaderNodeHueSaturation", {"Color": q, "Value": m.math("ADD", a, m.math("MULTIPLY", f, b - a))})
     out = m.n("ShaderNodeHueSaturation", {"Color": m.n("ShaderNodeTexImage", {0: st}, image=ci), "Value": 1.02, "Saturation": 1.22}); out = m.mix(m.math("MULTIPLY", m.step(big, .50, .62), .75), out, m.mix(fine, (.034, .050, .011, 1), (.140, .170, .045, 1)))                     # the same bark as the trunk, folded into the opening, with a green film
-    raw = m.mix(fib, (.150, .076, .030, 1), (.420, .255, .115, 1)); wall = m.mix(fib, (.075, .038, .016, 1), (.260, .142, .064, 1)); wall = val(wall, cel, .78, 1.32); wall = m.mix(m.math("MULTIPLY", m.step(m.noise(m.mapping(ob, (24., 24., 7.)), 1., 4, .6), .52, .70), .6), wall, m.mix(fib, (.105, .068, .038, 1), (.330, .230, .130, 1)))      # the gnawed edge; red-brown heartwood with paler, drier parts
-    dirt = m.mix(dust, (.105, .058, .027, 1), (.360, .220, .110, 1)); dirt = val(dirt, big, .70, 1.25)                                                                         # wood dust on the floor
+    raw = m.mix(fib, (.170, .092, .040, 1), (.440, .285, .140, 1)); wall = m.mix(fib, (.130, .073, .034, 1), (.400, .250, .125, 1)); wall = val(wall, cel, .78, 1.32); wall = m.mix(m.math("MULTIPLY", m.step(m.noise(m.mapping(ob, (24., 24., 7.)), 1., 4, .6), .52, .70), .6), wall, m.mix(fib, (.170, .118, .070, 1), (.460, .345, .210, 1)))      # the gnawed edge; red-brown heartwood with paler, drier parts
+    dirt = m.mix(dust, (.165, .097, .048, 1), (.480, .320, .175, 1)); dirt = val(dirt, big, .70, 1.25)                                                                         # wood dust on the floor
     k = m.math("ADD", inn, m.math("MULTIPLY", m.math("SUBTRACT", m.noise(ob, 60., 4, .6), .5), .5)); col = m.mix(m.step(k, .30, .70), out, m.mix(flat, wall, dirt)); col = m.mix(m.step(m.math("ADD", gnw, m.math("MULTIPLY", m.math("SUBTRACT", fine, .5), .8)), .40, .75), col, raw); col = m.mix(m.math("MULTIPLY", crk, .80), col, (.018, .011, .007, 1))
     rel = m.math("ADD", m.math("MULTIPLY", m.math("MULTIPLY", fib, inv(flat)), .9), m.math("ADD", m.math("MULTIPLY", dust, m.math("MULTIPLY", flat, .5)), m.math("MULTIPLY", fine, .35)))
     return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .84, "Specular IOR Level": .22, "Normal": m.bump(rel, .0022, 1.)}))
@@ -39,9 +39,9 @@ def shell(n=460, k=661):
     R0 = float(trunk_R(HOLE["z"])); e = np.minimum(qy, 1.9); wp = warp(np.arctan2(sa, ca), e * ca * HOLE["a"] / R0, HOLE["z"] + e * sa * HOLE["b"]); y = ca * qy * HOLE["a"] / wp; z = HOLE["z"] + sa * qz * HOLE["b"] / wp; b = ss(0, .06, D); x = np.sqrt(np.maximum(R0 ** 2 - y ** 2, 0)) * (1 - b) + R0 * b - D
     V = np.stack([x, y, z], -1); du = np.empty_like(V); du[:, 1:-1] = V[:, 2:] - V[:, :-2]; du[:, 0] = du[:, -1] = V[:, 1] - V[:, -2]; N = unit(np.cross(np.gradient(V, axis=0), du)); N = N * np.where((N * (V - [.24, 0, 1.52])).sum(-1, keepdims=True) * np.where(D > .015, -1, 1)[..., None] < 0, -1, 1)      # outwards on the ring, into the room inside
     P, M = V.reshape(-1, 3), N.reshape(-1, 3); d, ca, sa = D.ravel(), ca.ravel(), sa.ravel(); inn = ss(.006, .030, d); up = ss(.40, .80, M[:, 2]) * inn; uv = np.stack([A.ravel() / (2 * np.pi) * 2 * barkart.SX, along * 3.3], 1); barkart.sheets(); H = barkart.look(barkart._IMG["b"].reshape(barkart.H, barkart.W, 4)[..., 0], uv[:, 1].reshape(n, k) / barkart.SY * barkart.H, uv[:, 0].reshape(n, k) / barkart.SX * barkart.W).ravel()
-    old = ss(.52, .66, fbm(P * [17, 17, 8], 51, 3)) * inn * (1 - up) * (1 - .8 * ss(.35, .75, np.abs(M[:, 2]))); edge, blk = cells(P * [1, 1, .30], .0075, 5); cut = (1 - ss(.0001, .0014, edge)) * old                                                       # here and there the old wood has cracked into blocks, long with the grain
-    ray = ss(.87, .98, ridged(p3(ca * 5.2, sa * 5.2, d * 9), 38, 3)) * (1 - ss(.012, .040, d)); q = d + .010 * (fbm(P * 40, 39, 3) - .5); gnw = np.exp(-((q + .002) / .0060) ** 2); teeth = ridged(p3(ca * 17, sa * 17, d * 45), 40, 3)
-    h = .012 * (fbm(P * 24, 52, 4) - .5) + (1 - inn) * .0068 * (H - .5) + inn * (1 - up) * (.0062 * (ridged(P * [75, 75, 8], 54, 3) - .45) + .0016 * (ridged(P * [250, 250, 16], 56, 3) - .45) + old * (blk - .5) * .0020 - .0026 * cut) + up * (.0070 * (fbm(P * 55, 55, 3) - .45) + .0016 * (fbm(P * 260, 57, 3) - .5))
+    old = ss(.52, .66, fbm(P * [17, 17, 8], 51, 3)) * inn * (1 - up) * (1 - ss(.10, .45, np.abs(M[:, 2]))); edge, blk = cells(P * [1, 1, .30], .0075, 5); cut = (1 - ss(.0001, .0014, edge)) * old                                                       # here and there the old wood has cracked into blocks, long with the grain
+    roof = ss(.30, .70, -M[:, 2]); ray = ss(.90, .985, ridged(p3(ca * 2.6 + .5 * fbm(P * 45, 60, 2), sa * 2.6, d * 6), 38, 2)) * (1 - ss(.012, .040, d)) * ss(.42, .58, fbm(P * 14, 61, 2)); q = d + .012 * (fbm(P * 40, 39, 3) - .5); gnw = np.exp(-((q - .003) / .0105) ** 2); teeth = ridged(p3(ca * 13 + d * 160, sa * 13, d * 60), 40, 3)
+    h = .012 * (fbm(P * 24, 52, 4) - .5) + (1 - inn) * .0068 * (H - .5) + inn * roof * (.0110 * (fbm(P * [34, 34, 20], 58, 4) - .5) + .0040 * (fbm(P * 150, 59, 3) - .5)) + inn * (1 - up) * (1 - roof) * (.0062 * (ridged(P * [75, 75, 8], 54, 3) - .45) + .0016 * (ridged(P * [250, 250, 16], 56, 3) - .45) + old * (blk - .5) * .0020 - .0026 * cut) + up * (.0070 * (fbm(P * 55, 55, 3) - .45) + .0016 * (fbm(P * 260, 57, 3) - .5))
     P = P + M * (h - .0044 * ray - .0024 * gnw * teeth)[:, None]
     return mesh("den", P, gridF(n, k)[:, ::-1], wood(), uv, dict(inn=inn, crk=np.maximum(cut, ray), gnaw=gnw, cell=blk, flat=up))
 
@@ -59,10 +59,10 @@ def floor(o, seed=7):
             h = tree.ray_cast((a, b, top), (0, 0, -1), .2)
             if h[0] and h[1].z > .45: P.append(h[0] + Vector((0, 0, lift))); N.append(h[1]); ok.append(i)
         return np.array(P), np.array(N), np.array(ok, int)
-    free = lambda x, y, r=.021: ~((np.abs(np.abs(y) - .025) < r) & (x > .345))
+    free = lambda x, y, r=.021: ~((np.minimum(np.abs(y - RIM[0, 1]), np.abs(y - RIM[1, 1])) < r) & (x > .340))
     C = np.array([[a, b, c] for a in (-.5, .5) for b in (-.5, .5) for c in (-.5, .5)], float); Q = np.array([[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]); cm = simple("crumb", (.055, .027, .012), (.300, .180, .085)); crumbs = [mesh("crumb", C * g.uniform(.4, 1., 3) + g.uniform(-.2, .2, (8, 3)), Q, cm, smooth=False) for _ in range(10)]
     n = 5200; x, y = g.uniform(.12, .378, n), g.normal(0, .045, n); k = free(x, y, .014); P, N, i = drop(x[k], y[k], .0004); scatter("den_crumbs", crumbs, P, g.uniform(0, 6.28, (len(P), 3)), .0007 + .0026 * g.random(len(P)) ** 3, g.integers(0, 10, len(P)))
-    sm = simple("shred", (.085, .046, .021), (.360, .235, .125), .85, .2); shreds = []
+    sm = simple("shred", (.130, .075, .036), (.460, .320, .180), .85, .2); shreds = []
     for _ in range(16):
         m = 14; t = np.linspace(-.5, .5, m); a = np.cumsum(g.normal(0, .075, m)) + g.uniform(-.5, .5) * t * 1.6; c = np.cumsum(np.stack([np.cos(a), np.sin(a), g.normal(0, .10, m) + g.uniform(-.10, .12)], 1), 0) / m; c -= c.mean(0); c[:, 2] -= c[:, 2].min(); s = unit(np.cross(np.gradient(c, axis=0), [0, 0, 1.])); w = (.0045 + .0075 * g.random() ** 2) * (1 - (2 * np.abs(t)) ** 3)[:, None]; shreds.append(mesh("shred", np.stack([c - s * w, c + s * w + [0, 0, .012]], 1).reshape(-1, 3), gridF(m, 2), sm))
     n = 2200; x, y = g.uniform(.14, .372, n), g.normal(0, .046, n); k = free(x, y); P, N, i = drop(x[k], y[k], .0012); scatter("den_shreds", shreds, P, np.stack([g.normal(0, .16, len(P)), g.normal(0, .16, len(P)), g.uniform(0, 6.28, len(P))], 1), .016 + .046 * g.random(len(P)) ** 1.6, g.integers(0, 16, len(P)))

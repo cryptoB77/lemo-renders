@@ -16,8 +16,8 @@ def skin_mat():
     col = m.mix(n, (.022, .015, .013, 1), (.056, .037, .031, 1)); col = m.mix(m.step(z, -.0005, -.0026), col, (.082, .053, .045, 1)); col = m.mix(m.step(v, .10, 0.), col, (.013, .009, .008, 1))
     return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .46, "Specular IOR Level": .45, "Subsurface Weight": .10, "Subsurface Scale": .0012, "Normal": m.bump(n, .00010, .6, m.bump(m.step(v, 0, .15), .00012, .7))}))
 def claw_mat():
-    """Horn: near black at the root, a paler, slightly clear tip."""
-    m = Mat("claw"); col = m.ramp(m.attr("c"), [(0, (.020, .013, .010)), (.6, (.034, .024, .018)), (.9, (.080, .058, .042)), (1, (.150, .112, .082))]); return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .52, "Specular IOR Level": .20}))
+    """Horn: near black, a little brown and clear at the tip. Hardly any shine: the bright mist would turn it grey."""
+    m = Mat("claw"); col = m.ramp(m.attr("c"), [(0, (.012, .008, .006)), (.6, (.018, .012, .009)), (.9, (.036, .025, .018)), (1, (.080, .056, .040))]); return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .50, "Specular IOR Level": .07}))
 def fur_mat():
     """Red-squirrel coat. Along a hair: slate root, russet band, on some a pale tip, a few near black. The hand is a deeper rust than the arm, the fingers deeper still, the underside of the arm is cream.
     Deep orange pigment under mostly soft shading: a glossy hair alone turns the low sun into pink."""
@@ -71,8 +71,8 @@ def gap(kind, p, n):
     if kind == "rim":
         if "rim" not in _TREE:
             from mathutils.bvhtree import BVHTree; me = bpy.data.objects["den"].data; V = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3); q = np.linalg.norm(V - [.41, 0, 1.45], axis=1) < .16; _TREE["rim"] = BVHTree.FromPolygons(V.tolist(), [f.vertices[:] for f in me.polygons if q[f.vertices[0]]])
-        out = []
-        for x in p: hit = _TREE["rim"].ray_cast((x + n * .02).tolist(), (-n).tolist(), .08); out.append(hit[3] - .02 if hit[0] else .03)
+        out = []                                                                                          # distance to the nearest wood, negative inside it: right over the lip and also past its outer edge, where the claws hook round
+        for x in p: c, m, _, d = _TREE["rim"].find_nearest(x.tolist()); out.append(math.copysign(d, (np.array(c) - x) @ -np.array(m)))
         return np.array(out)
     return p[:, 2] - bed(p[:, 0], p[:, 1])
 def rim_paw(x, y):
@@ -94,7 +94,7 @@ def settle(k, sd, kind, n, W, R, flex, spread):
 RUN = [2.44 + .36 * k for k in range(6)]                                                                   # touch of the right paw in each bound; the left follows .03 s later
 def events(sd):
     """Footfalls of one paw: (touch, lift, point, normal, forward, what it stands on)."""
-    late = .03 if sd > 0 else 0.; E = [(.74 + 5 * late, 1.74 + 4 * late, *rim_paw(.387, sd * .025))]
+    late = .03 if sd > 0 else 0.; E = [(.74 + 5 * late, 1.60 + 2 * late, *rim_paw(*RIM[0 if sd > 0 else 1]))]
     E.append((1.96 + 4 * late, 2.30 + 2 * late, *limb_paw(.605, sd * .020)))
     for t in RUN: t = t + late; E.append((t, t + .125, *limb_paw(float(track.eye(np.array([t]))[0, 0]) + .094 + .1 * late, sd * .0185)))
     E.append((4.60 + late, 5.0, *limb_paw(track.S1 + .090, sd * .0175)))            # planted for the whole stop before the leap
