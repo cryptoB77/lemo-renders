@@ -1,9 +1,9 @@
 # Music + SFX synthesized with numpy (no samples, no licences). Writes work/music.wav and work/sfx.wav.
-# PER VIDEO: edit the 4 settings below and the CUE LIST section (one line per PLAN.md SFX cell).
-import numpy as np, wave
+# PER VIDEO: write work/cues.json, edit the 3 settings below and the CUE LIST section (one line per PLAN.md SFX cell).
+import numpy as np, wave, json, os, sys, subprocess, hashlib
 TOTAL = 1836        # frames in the video (story.js TOTAL)
 MUSIC_END = 1480    # frame where the music cuts dead (the twist line)
-MUSIC_LIFT = 1087   # frame where the music lifts (octave pizzicato + pad), the "proof" beat
+# Music is NOT set here: work/cues.json describes it, fresh for every video (see the MUSIC section below).
 FINAL_STING = None  # frame of the last word's sting; None = frame of the last word in work/words.json
 SR = 48000; FPS = 30; DUR = TOTAL / FPS; N = int(DUR * SR)
 rng = np.random.default_rng(7)
@@ -75,6 +75,14 @@ def applause(d=2.0):
     out = np.zeros(int(d * SR))
     for _ in range(int(d * 60)): add_at(out, band(noise(.02), 800, 5000) * np.exp(-t_(.02) * 250) * rng.uniform(.2, .6), rng.uniform(0, d - .03))
     return out * np.minimum(1, t_(d) / .15) * np.minimum(1, (d - t_(d)) / .6)
+def rumble(d=1.6): t = t_(d); return norm(band(noise(d), 25, 140) * np.minimum(1, t / .2) * np.exp(-t * 1.4) + band(noise(d), 300, 2500) * np.exp(-((t - d * .55) / .09) ** 2) * .6, .9)
+def clang(d=0.9): t = t_(d); return norm(sum(sine(f, d) * a for f, a in [(523, 1), (1370, .8), (2210, .6), (3467, .4)]) * np.exp(-t * 6) + band(noise(d), 2500, 8000) * np.exp(-t * 30), .8)
+def shimmer(d=1.0): t = t_(d); return norm(sum(sine(f, d) * np.minimum(1, t / (.05 * k + .01)) for k, f in enumerate([1568, 2093, 2637, 3136])) * np.exp(-t * 3.5), .6)
+def crowd(d=2.0): t = t_(d); return norm(sum(band(noise(d), lo, lo * 1.6) * (1 + .7 * np.sin(2 * np.pi * r * t + lo)) for lo, r in [(180, 2.3), (320, 3.1), (520, 4.2), (800, 5.3)]) * np.minimum(1, t / .3) * np.minimum(1, (d - t) / .3), .5)
+def fire(d=2.0): x = band(noise(d), 80, 900) * .25; pops = (rng.random(len(x)) > .9993).astype(float); return norm(x + band(np.convolve(pops, np.exp(-np.arange(200) / 25), "same"), 800, 7000) * 3, .5)
+# which sound each kind of on-screen event needs (master prompt step 13)
+NEEDS = {"camera": ["whoosh"], "impact": ["thump", "hit", "bang"], "stamp": ["thump", "hit"], "collapse": ["rumble"], "weapon": ["clang", "grind"], "reveal": ["ting", "shimmer"], "twist": ["sting"]}
+AMBIENT = ["wind", "water", "crowd", "fire", "bird", "owl", "gull"]
 def boom(): t = t_(2.0); return norm(sine(40 * (1 + np.exp(-t * 8)), 2.0) * np.exp(-t * 2) * np.minimum(1, t / .005) + band(noise(2.0), 20, 200) * np.exp(-t * 3) * .5, .95)
 def wind(d): t = t_(d); x = band(noise(d), 150, 1200) * (0.6 + 0.4 * np.sin(2 * np.pi * .4 * t + 1)); return norm(x * np.minimum(1, t / .5) * np.minimum(1, (d - t) / .5), .25)
 def water(d): t = t_(d); return norm(band(noise(d), 100, 900) * (0.7 + 0.3 * np.sin(2 * np.pi * .3 * t)) * np.minimum(1, t / .4) * np.minimum(1, (d - t) / .4), .2)
@@ -87,7 +95,16 @@ out = np.zeros(N)
 def add_at(buf, x, t, g=1.0):
     i = int(t * SR); j = min(len(buf), i + len(x));
     if i < len(buf): buf[i:j] += x[:j - i] * g
-A = lambda f, x, g=1.0: add_at(out, x, T(f), g)
+PLAYED = []   # (sound name, frame) of every cue line, checked against what happens on screen
+class Snd(np.ndarray): name = ""
+def _tag(fn):
+    def w(*a, **k):
+        x = fn(*a, **k).view(Snd); x.name = fn.__name__; return x
+    return w
+for _n in "whoosh creak ting scratch thump bang rip sting pluck clink jingle twang squelch tick chalk hit grumble splash quill grind buzzer bubbles fizz applause boom wind water gull bird owl step rumble clang shimmer crowd fire".split():
+    globals()[_n] = _tag(globals()[_n])
+def A(f, x, g=1.0):
+    PLAYED.append((getattr(x, "name", ""), f)); add_at(out, np.asarray(x), T(f), g)
 W = {w["f"]: w for w in __import__("json").load(open("work/words.json"))}
 
 # ---------- CUE LIST (example: The Man With a Window in His Stomach). Replace per video. A(frame, sound, gain) ----------
@@ -105,35 +122,106 @@ A(800, chalk(.8)); A(818, hit()); A(852, grumble())
 A(884, splash()); A(900, splash(), .6); A(930, jingle()); A(983, whoosh(.45))
 A(1040, quill(1.2)); A(1150, grind(2.0)); A(1212, buzzer()); A(1230, bubbles(2.6))
 A(1320, fizz(2.5)); A(1400, ting(2793), .8); A(1420, applause(1.9)); A(1440, ting(2093), .6)
-A(1480, boom()); A(1505, wind(2.1)); A(1575, bird()); A(1590, bird()); A(1610, bird(), .7)
+A(1505, wind(2.1)); A(1575, bird()); A(1590, bird()); A(1610, bird(), .7)
 A(1642, wind(3.6), .8); A(1660, owl()); A(1700, owl(), .7); A(1748, wind(2.0), .6)
 A(FINAL_STING if FINAL_STING is not None else max(W), sting(False))
+A(MUSIC_END, boom())   # the low hit on the twist line, always
+A(MUSIC_END, sting(True))   # and the sting
+try:
+    EVENTS = json.load(open("web/gate.json"))["../story.js"]["events"]
+except (FileNotFoundError, KeyError):
+    sys.exit("audio.py REFUSED: run node gate.mjs first (it lists the events that need sounds)")
+missing = [f"{e['type']} at frame {e['f']}: add {' or '.join(NEEDS[e['type']])}" for e in EVENTS if e["type"] in NEEDS and not any(n in NEEDS[e["type"]] and abs(f - e["f"]) <= 8 for n, f in PLAYED)]
+if not any(n in AMBIENT for n, f in PLAYED): missing.append("no ambience: add wind, water, crowd or fire for the set")
+if missing: sys.exit("audio.py REFUSED, sounds missing:\n  " + "\n  ".join(missing))
 save("work/sfx.wav", out)
 
-# ---------- music: playful-suspicious minor pizzicato + bass, 100 BPM, stops at frame 1480 ----------
-BPM = 100; beat = 60 / BPM; MEND = T(MUSIC_END); mus = np.zeros(N)
-def note(f, d, kind="pizz"):
-    t = t_(d)
-    if kind == "pizz": return pluck(f, d)
-    if kind == "bass": return sine(f, d) * np.exp(-t * 3) * np.minimum(1, t / .01) * .8
-    if kind == "pad": return (sine(f, d) + .5 * sine(f * 2.001, d)) * np.minimum(1, t / .3) * np.minimum(1, (d - t) / .3) * .12
+# ---------- MUSIC: a fresh set of mood cues for every video, then a low drone after the twist ----------
+# work/cues.json: {"slug": "<video>", "cues": [ {"from": 0, "mood": "uneasy market morning", "root": 50, "scale": "dorian",
+#    "bpm": 92, "prog": [0,3,4,0], "lead": "flute", "rhythm": "drum"}, ... ]}
+# from = first frame of the cue (match the story beats); root = MIDI note 45-64; lead = pizz|bells|flute|marimba|strings|organ;
+# rhythm = tick|drum|shaker|none. A cue may instead be {"from": n, "mood": "...", "file": "music/x.mp3"} (a Suno track).
+# Run: python3 audio.py --ledger <path to stickman-music-ledger.json>   (refuses a cue already used by an earlier video)
+def die(m): sys.exit("audio.py REFUSED: " + m)
+argv = sys.argv[1:]
+LEDGER = argv[argv.index("--ledger") + 1] if "--ledger" in argv else os.environ.get("STICKMAN_LEDGER")
+if not LEDGER: die("give --ledger <stickman-music-ledger.json> (root of cryptoB77/lemo-renders); it stops the same music coming back")
+if not os.path.exists("work/cues.json"): die("no work/cues.json: design this video's music cues first (there is no default loop)")
+CJ = json.load(open("work/cues.json")); CUES = CJ.get("cues", []); SLUG = CJ.get("slug", "")
+if any(not c.get("mood") or not c.get("era") for c in CUES): die("every cue needs a mood and an era (the music follows them)")
+need = max(1, min(3, MUSIC_END // 300))
+if not SLUG: die('cues.json needs "slug"')
+if len(CUES) < need: die(f"{len(CUES)} cue(s); this video needs at least {need} (one per story beat, never one long bed)")
+if CUES[0]["from"] != 0 or any(y["from"] <= x["from"] for x, y in zip(CUES, CUES[1:])) or CUES[-1]["from"] >= MUSIC_END: die("cue 'from' frames must start at 0, rise, and stay before MUSIC_END (the twist)")
+def sig(c):
+    if "file" in c: return "file:" + hashlib.sha256(open(c["file"], "rb").read()).hexdigest()[:16]
+    return f"{c['lead']}|{c['bpm']}|{c['root']}|{c['scale']}|{c['prog']}"
+def tune(c): return None if "file" in c else f"{c['scale']}|{c['prog']}|{c['lead']}"
+sigs = [sig(c) for c in CUES]; tunes = [tune(c) for c in CUES]
+if len(set(sigs)) != len(sigs) and len(CUES) <= 3: die("two cues of this video are identical")
+led = json.load(open(LEDGER)) if os.path.exists(LEDGER) else []
+for old in [v for v in led if v["slug"] != SLUG]:
+    if set(sigs) & set(old["sigs"]): die(f"a cue repeats the music of '{old['slug']}'")
+for old in [v for v in led if v["slug"] != SLUG][-10:]:
+    if set(filter(None, tunes)) & set(filter(None, old.get("tunes", []))): die(f"a cue has the same scale+chords+instrument as one in '{old['slug']}'")
+try:
+    g = json.load(open("web/gate.json"))["../story.js"]["twist"]
+    if g and not (g[0][0] <= MUSIC_END < g[0][1]): die(f"MUSIC_END={MUSIC_END} is outside the twist shot {g[0]}")
+except (FileNotFoundError, KeyError): pass
+
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-prog = [(57, [69, 72, 76]), (53, [69, 72, 77]), (55, [67, 71, 74]), (52, [68, 71, 76])]  # Am F G E
-mel = [0, 2, 1, 2, 0, 1, 2, 1]
-cache = {}
-def cnote(m, d, k):
-    key = (m, round(d, 3), k)
-    if key not in cache: cache[key] = note(hz(m), d, k)
-    return cache[key]
-bar = 0; t0 = 0.0
-while t0 < MEND:
-    root, ch = prog[bar % 4]; lift = t0 >= T(MUSIC_LIFT)
-    add_at(mus, cnote(root - 12, beat * 1.8, "bass"), t0); add_at(mus, cnote(root - 12, beat * 1.8, "bass"), t0 + 2 * beat, .8)
-    for i in range(8):
-        if lift or i % 4 != 3: add_at(mus, cnote(ch[mel[(i + bar) % 8]] + (12 if lift and i % 2 else 0), .5, "pizz"), t0 + i * beat / 2, .5)
-    if lift: add_at(mus, cnote(ch[0], beat * 4, "pad"), t0); add_at(mus, cnote(ch[2], beat * 4, "pad"), t0)
-    for i in range(4): add_at(mus, tick() * .25, t0 + i * beat + beat / 2)
-    bar += 1; t0 += 4 * beat
-i = int(MEND * SR); mus[i:] = 0; fade = int(.04 * SR); mus[i - fade:i] *= np.linspace(1, 0, fade)
-save("work/music.wav", norm(mus, .8))
-print("ok")
+SCALES = {"major": [0,2,4,5,7,9,11], "minor": [0,2,3,5,7,8,10], "dorian": [0,2,3,5,7,9,10], "phrygian": [0,1,3,5,7,8,10], "harmonic": [0,2,3,5,7,8,11], "pentatonic": [0,2,4,7,9,12,14]}
+def voice_(kind, f, d):
+    t = t_(d); atk = lambda a: np.minimum(1, t / a); rel = np.minimum(1, np.maximum(0, d - t) / .08)
+    if kind == "pizz": return pluck(f, d)
+    if kind == "bells": return sum(a * sine(f * m, d) for m, a in [(2, 1), (5.4, .35), (8.9, .15)]) * np.exp(-t * 4) * atk(.003) * .6
+    if kind == "flute": return (sine(f * (1 + .004 * np.sin(2 * np.pi * 5 * t)), d) + .12 * sine(f * 2, d) + .03 * band(noise(d), f, f * 4)) * atk(.06) * rel * .55
+    if kind == "marimba": return (sine(f, d) + .3 * sine(f * 3.9, d) * np.exp(-t * 14)) * np.exp(-t * 7) * atk(.004)
+    if kind == "strings": return sum(sine(f * m, d) / k for k in range(1, 6) for m in (k * .997, k * 1.003)) * atk(.18) * rel * .18
+    if kind == "organ": return (sine(f, d) + .5 * sine(f * 2, d) + .25 * sine(f * 3, d)) * atk(.03) * rel * .4
+    die("unknown lead " + kind)
+def synth(c, dur):
+    out_ = np.zeros(int(dur * SR) + SR); beat = 60 / c["bpm"]; sc = SCALES[c["scale"]]; cache = {}
+    def nt(k, m, d):
+        key = (k, m, round(d, 3))
+        if key not in cache: cache[key] = voice_(k, hz(m), d)
+        return cache[key]
+    deg = lambda n: c["root"] + sc[n % len(sc)] + 12 * (n // len(sc))
+    pat = [[0,1,2,1,0,2,1,2], [0,2,1,2], [2,1,0,1,2,2,1,0], [0,0,2,1]][int(hashlib.sha256(sig(c).encode()).hexdigest(), 16) % 4]
+    step = 1 if c["lead"] in ("strings", "organ", "flute") else .5
+    bar, t0 = 0, 0.0
+    while t0 < dur:
+        ch = [deg(c["prog"][bar % len(c["prog"])] + i) for i in (0, 2, 4)]
+        for k in (0, 2): add_at(out_, nt("marimba" if c["lead"] == "bells" else "organ" if c["lead"] == "strings" else "pizz", ch[0] - 12, beat * 1.8), t0 + k * beat, .5)
+        for i in range(int(4 / step)):
+            if (i + bar) % 7 != 6: add_at(out_, nt(c["lead"], ch[pat[(i + bar) % len(pat)]] + 12, beat * step * 1.6), t0 + i * step * beat, .45)
+        r = c.get("rhythm", "none")
+        for i in range(4):
+            if r == "tick": add_at(out_, tick() * .25, t0 + i * beat + beat / 2)
+            if r == "drum": add_at(out_, thump(70 if i % 2 == 0 else 110, .25) * (.45 if i % 2 == 0 else .2), t0 + i * beat)
+            if r == "shaker": add_at(out_, band(noise(.09), 4000, 9000) * np.exp(-t_(.09) * 45) * .25, t0 + i * beat + beat / 2)
+        bar += 1; t0 += 4 * beat
+    return out_[:int(dur * SR)]
+def load(path, dur):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(float); return np.resize(x, int(dur * SR))
+mus = np.zeros(N); MEND = T(MUSIC_END); XF = .25
+for i, c in enumerate(CUES):
+    start = T(c["from"]); end = T(CUES[i + 1]["from"]) + XF if i + 1 < len(CUES) else MEND
+    x = load(c["file"], end - start) if "file" in c else synth(c, end - start)
+    x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * .12
+    n = min(int(XF * SR), len(x) // 2); x[-n:] *= np.linspace(1, 0, n)
+    if i: x[:n] *= np.linspace(0, 1, n)
+    j = int(start * SR); m = min(len(x), N - j); mus[j:j + m] += x[:m]
+i = int(MEND * SR); fade = int(.04 * SR); mus[i:] = 0; mus[max(0, i - fade):i] *= np.linspace(1, 0, min(fade, i))
+# the drone: starts as the music cuts, runs to the last frame, about 8 dB under the cues
+if N > i:
+    root = next((c["root"] for c in reversed(CUES) if "root" in c), 50) - 24; d = (N - i) / SR; t = t_(d)
+    dr = (sine(hz(root), d) + .7 * sine(hz(root) * 1.006, d) + .4 * sine(hz(root + 7), d) + .25 * sine(hz(root + 12) * .997, d))
+    dr *= np.minimum(1, t / .5) * (1 + .15 * np.sin(2 * np.pi * .35 * t))
+    dr = dr / (np.sqrt(np.mean(dr ** 2)) + 1e-9) * .12 * 10 ** (-8 / 20)
+    mus[i:i + len(dr)] += dr[:N - i]
+save("work/music.wav", mus * min(1, .95 / (np.abs(mus).max() + 1e-9)))
+json.dump({"music_end": MEND, "slug": SLUG}, open("work/audio_meta.json", "w"))
+json.dump([v for v in led if v["slug"] != SLUG] + [{"slug": SLUG, "sigs": sigs, "tunes": tunes, "moods": [c.get("mood", "") for c in CUES]}], open(LEDGER, "w"), indent=1)
+print(f"ok: {len(CUES)} cues, drone {max(0, DUR - MEND):.1f} s after the twist")

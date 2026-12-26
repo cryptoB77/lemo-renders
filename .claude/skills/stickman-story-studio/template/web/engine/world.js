@@ -9,6 +9,7 @@ import { LIGHTS, LOOK } from "./lights.js";
 import { TONE, CHAR, untone } from "./shade.js";
 import { NOINK } from "./ink.js";
 import { Pool, Actor, Fx } from "./cast.js";
+import { alive } from "./life.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const q = (v, n = 120) => Math.round(v * n) / n;
@@ -72,7 +73,8 @@ export class World {
   }
 
   update(f, cam, scene) {
-    const S = this.story.frame(f, this);   // per-frame spec
+    let S = this.story.frame(f, this);   // per-frame spec
+    if (this.probe) S = { ...S, cam: this.probe.cam, people: this.probe.noPeople ? [] : S.people, flash: 0 };
     const L = LIGHTS[S.light], K = LOOK[S.light];
     const c = S.cam;
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll || 0);
@@ -104,7 +106,7 @@ export class World {
     if (this.sunDisc.visible) { this.sunDisc.position.copy(cam.position).addScaledVector(sunDir, 900); this.sunDisc.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(1.7))); }
     for (let i = 0; i < this.clouds.length; i++) {
       const m = this.clouds[i];
-      m.visible = S.sky !== false;
+      m.visible = S.sky !== false && !this.probe;
       // clouds drift slowly so something always moves
       const a = (i / 12) * Math.PI * 2 + 0.3 + f * 0.00035, d = 560 + (i % 3) * 70;
       m.position.set(Math.cos(a) * d, m.position.y, Math.sin(a) * d);
@@ -114,7 +116,8 @@ export class World {
     // ---- cast ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const places = [], fxs = [...(S.fx || [])];
-    for (const P of S.people || []) {
+    for (const P0 of S.people || []) {
+      const P = alive(P0, f);
       const sc2 = P.scale ?? 1;
       const d = cam.position.distanceTo(this.v.set(P.x, P.y + 1.2 * sc2, P.z)) / sc2;
       const [w, h, k] = tier(d);
