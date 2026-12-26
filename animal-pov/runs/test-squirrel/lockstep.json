@@ -1,0 +1,9 @@
+{
+ "kind": "test",
+ "done": {
+  "T1": "animal-pov/runs/test-squirrel/T1-preflight.md setup complete, bpy, ffmpeg, push ok"
+ },
+ "waived": {},
+ "long": false,
+ "logs": {}
+}
