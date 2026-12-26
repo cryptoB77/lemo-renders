@@ -89,3 +89,23 @@ def euler_from(N, yaw):
     for i in range(len(N)):
         q = Vector((0, 0, 1)).rotation_difference(Vector(N[i])) @ Quaternion((0, 0, 1), float(yaw[i])); out[i] = q.to_euler("XYZ")
     return out
+
+def drive(o, frames, loc=None, mats3=None, scale=None):
+    """Bake movement as linear f-curves (frames may be fractions): location (n,3), turn as 3x3 frames (n,3,3), scale (n,3)."""
+    from bpy_extras import anim_utils
+    o.rotation_mode = "QUATERNION"; ad = o.animation_data_create(); act = bpy.data.actions.new(o.name); slot = act.slots.new(id_type="OBJECT", name=o.name); ad.action = act; ad.action_slot = slot
+    cb = anim_utils.action_ensure_channelbag_for_slot(act, slot); ch = []
+    if loc is not None: ch.append(("location", np.asarray(loc, float)))
+    if mats3 is not None:
+        q = np.array([Matrix(m.tolist()).to_quaternion()[:] for m in np.asarray(mats3, float)]); s = np.sign((q[1:] * q[:-1]).sum(1)); s[s == 0] = 1; q[1:] *= np.cumprod(s)[:, None]; ch.append(("rotation_quaternion", q))
+    if scale is not None: ch.append(("scale", np.asarray(scale, float)))
+    for path, v in ch:
+        for k in range(v.shape[1]):
+            fc = cb.fcurves.new(path, index=k); fc.keyframe_points.add(len(frames)); fc.keyframe_points.foreach_set("co", np.stack([frames, v[:, k]], 1).ravel())
+            fc.keyframe_points.foreach_set("interpolation", np.full(len(frames), 1, np.int32)); fc.update()
+def hair(name, P, radius, mat, attrs=None):
+    """Hair curves from points P (n hairs, k points, 3); radius (n, k); attrs are per hair."""
+    n, k = P.shape[:2]; cu = bpy.data.hair_curves.new(name); cu.add_curves([k] * n); cu.attributes["position"].data.foreach_set("vector", np.asarray(P, np.float32).ravel())
+    (cu.attributes.get("radius") or cu.attributes.new("radius", "FLOAT", "POINT")).data.foreach_set("value", np.asarray(radius, np.float32).ravel())
+    for a, v in (attrs or {}).items(): cu.attributes.new(a, "FLOAT", "CURVE").data.foreach_set("value", np.asarray(v, np.float32))
+    cu.materials.append(mat); return link(bpy.data.objects.new(name, cu))

@@ -69,6 +69,20 @@ def canopy(seed=22):
         P.append(p3(x + rr * np.sin(e) * np.cos(a), y + rr * np.sin(e) * np.sin(a), top + 1.2 * rr * np.cos(e))); X.append(g.normal(0, 1, (m, 3)) - Z * .2); S.append(g.uniform(2.6, 4.4, m))
     P, X, S = np.concatenate(P), np.concatenate(X), np.concatenate(S); n = len(P); return scatter("canopy", sprays(), P, frame_euler(X, Z + g.normal(0, .35, (n, 3))), S, g.integers(0, 7, n))
 
+def understory(seed=23, n=1500):
+    """Young trees and shrubs between the trunks: thin stems with leaves from knee height to a few metres."""
+    import light; light_az = light.SUN_AZ; g = np.random.default_rng(seed); parts = []; P, X, S = [], [], []
+    for i in range(n):
+        r = 5 + 125 * g.random() ** 1.5; a = g.uniform(0, 6.28); x, y = LAND[0] + r * math.cos(a), LAND[1] + r * math.sin(a); t = np.clip(x / 7.5, 0, 1)
+        if math.hypot(x - 7.5 * t, y - .3 * t) < 2.2 or math.hypot(x, y) < 2: continue
+        da = (a - light_az + math.pi) % (2 * math.pi) - math.pi
+        if abs(da) < .10 and r < 30: continue                                                                          # keep the sun's lane open
+        H = g.uniform(1.2, 5.5); p, rad = shapes.bough(g, (x, y, float(ground(x, y)) - .1), (g.normal(0, .15), g.normal(0, .15), 1), H, .012 + .006 * H, .004, .35, .07, .0); parts.append(tube(p, rad, 5, (1, 0, 0))[:3])
+        m = int(8 + 7 * H); f = g.uniform(.3, 1., m); c = np.stack([np.interp(f * (len(p) - 1), np.arange(len(p)), p[:, j]) for j in range(3)], 1); d = g.normal(0, 1, (m, 3)) * [1, 1, .35]
+        P.append(c + d * (.25 + .16 * H) * (1.1 - f)[:, None]); X.append(d + g.normal(0, .4, (m, 3))); S.append(g.uniform(1.1, 2.0, m) * (1 + r / 90))
+    V, F, U = merge(parts); mesh("understory_wood", V, F, bpy.data.materials["bark_wood"], U); P, X, S = map(np.concatenate, (P, X, S)); k = len(P)
+    return scatter("understory", sprays(6, 25), P, frame_euler(X, Z + g.normal(0, .35, (k, 3))), S, g.integers(0, 6, k))
+
 def limb_twigs(seed=24):
     """Side shoots of the limb, in leaf, close to the run."""
     g = np.random.default_rng(seed); parts = []; P, X, S = [], [], []
@@ -92,8 +106,8 @@ def litter(seed=30):
 
 # ---------------------------------------------------------------- moss
 def moss_mat():
-    m = Mat("moss"); r = m.n("ShaderNodeObjectInfo", None, "Random"); col = m.ramp(r, [(0, mats.MOSS_A), (.6, (.085, .135, .020)), (1, mats.MOSS_B)]); tip = m.attr("tip"); col = m.mix(tip, m.n("ShaderNodeHueSaturation", {"Color": col, "Value": .35}), col)
-    d = m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .6, "Specular IOR Level": .2}); return m.out(m.n("ShaderNodeMixShader", {0: .3, 1: d, 2: m.n("ShaderNodeBsdfTranslucent", {"Color": col})}))
+    m = Mat("moss"); r = m.n("ShaderNodeObjectInfo", None, "Random"); col = m.ramp(r, [(0, (.045, .085, .012)), (.6, (.120, .190, .030)), (1, (.220, .270, .050))]); tip = m.attr("tip"); col = m.mix(tip, m.n("ShaderNodeHueSaturation", {"Color": col, "Value": .62}), m.n("ShaderNodeHueSaturation", {"Color": col, "Value": 1.25}))
+    d = m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .6, "Specular IOR Level": .2}); return m.out(m.n("ShaderNodeMixShader", {0: .42, 1: d, 2: m.n("ShaderNodeBsdfTranslucent", {"Color": col})}))
 def tufts(n=8, seed=40):
     g = np.random.default_rng(seed); mm = moss_mat(); out = []
     for k in range(n):
@@ -120,7 +134,7 @@ def green(name, a, b, c, trans=.35):
     m = Mat(name); r = m.n("ShaderNodeObjectInfo", None, "Random"); col = m.ramp(r, [(0, a), (.55, b), (1, c)]); col = m.mix(m.math("MULTIPLY", m.noise(m.coord(), 30., 4, .6), .5), col, m.n("ShaderNodeHueSaturation", {"Color": col, "Value": .5}))
     d = m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .45, "Specular IOR Level": .3}); return m.out(m.n("ShaderNodeMixShader", {0: trans, 1: d, 2: m.n("ShaderNodeBsdfTranslucent", {"Color": col})}))
 def ferns(seed=50):
-    g = np.random.default_rng(seed); fm = green("fern", (.045, .120, .018), (.110, .180, .025), (.330, .200, .040)); protos = []
+    g = np.random.default_rng(seed); fm = green("fern", (.045, .120, .018), (.085, .160, .022), (.190, .150, .030)); protos = []
     for k in range(5):
         n = 34; t = np.linspace(0, 1, n); R = p3(t, .04 * np.sin(t * 2.5 + k), .42 * np.sin(t * 2.2) - .25 * t * t * g.uniform(.6, 1.4)); parts = [tube(R, .006 * (1 - t) + .001, 5)[:3]]
         for i in range(3, n - 1):
@@ -180,4 +194,4 @@ def acorns(seed=62):
     o = acorn_mesh("acorn"); o.location = (ACORN[0], ACORN[1], G0 + .024); o.rotation_euler = (.4, -.22, 1.9); return o                                                             # the one it came for
 
 def build():
-    canopy(); limb_twigs(); litter(); moss(); ferns(); grass(); seedlings(); sticks(); mushrooms(); acorns()
+    canopy(); understory(); limb_twigs(); litter(); moss(); ferns(); grass(); seedlings(); sticks(); mushrooms(); acorns()

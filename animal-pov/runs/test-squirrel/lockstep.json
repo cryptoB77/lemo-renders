@@ -2,7 +2,8 @@
  "kind": "test",
  "done": {
   "T1": "animal-pov/runs/test-squirrel/T1-preflight.md setup complete, bpy, ffmpeg, push ok",
-  "T2": "animal-pov/runs/test-squirrel/stills/1-ground-and-big-shapes.png P2 word for word, still 1 of 5, frame 108 (3.6 s), 540x960 and 960x540, 64 samples"
+  "T2": "animal-pov/runs/test-squirrel/stills/1-ground-and-big-shapes.png P2 word for word, still 1 of 5, frame 108 (3.6 s), 540x960 and 960x540, 64 samples",
+  "T3": "animal-pov/runs/test-squirrel/stills/2-plants.png still 2 of 5, same moment (frame 108), 540x960 and 960x540, 40 samples; 672 s for both"
  },
  "waived": {},
  "long": false,

@@ -2,10 +2,12 @@
 EYES_STAGE = 1..5 shows the build after each step of the prompt (ground and big shapes, plants, paws, light and mist, camera movement)."""
 import bpy, os, sys, math, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-STAGE = int(os.environ.get("EYES_STAGE", "5"))
+STAGE = int(os.environ.get("EYES_STAGE", "8"))        # 1-5: Prompt 2 steps; 6: Prompt 3 fixes; 7: Prompt 4 imperfection; 8: Prompt 5 animal camera
 from mathutils import Vector
 import track
 from bl import link
+
+import camera
 
 def setup(w, h, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; r = s.render; c = s.cycles
@@ -16,12 +18,15 @@ def setup(w, h, samples):
     import shapes, light; shapes.build()
     if STAGE >= 2: import plants; plants.build()
     if STAGE >= 3: import paws; paws.build()
-    light.morning() if STAGE >= 4 else light.plain()
+    light.morning() if STAGE >= 4 else light.plain(STAGE >= 2)
     cd = bpy.data.cameras.new("eye"); cam = link(bpy.data.objects.new("eye", cd)); s.camera = cam; cd.type = "PANO"; cd.panorama_type = "FISHEYE_EQUISOLID"; cd.fisheye_lens = 17.; cd.fisheye_fov = math.radians(180)
     cd.sensor_width = 36; cd.sensor_fit = "AUTO"; cd.clip_start = .004; cd.clip_end = 600; cd.dof.use_dof = True; cd.dof.aperture_fstop = 16
+    if STAGE >= 5: camera.bake(cam, STAGE >= 8)
+    if STAGE >= 8: r.use_motion_blur = True; r.motion_blur_shutter = .42; r.motion_blur_position = "CENTER"
 
 def frame(f):
     s = bpy.context.scene; s.frame_set(f); t = f / track.FPS; cam = s.camera
-    if STAGE >= 5: import camera; camera.pose(cam, f); return
+    s.cycles.seed = f
+    if STAGE >= 5: cam.data.dof.focus_distance = float(camera.focus(t)); return
     e = track.eye(t)[0]; g = track.gaze(t)[0]; cam.location = e; cam.rotation_euler = (Vector(g) - Vector(e)).to_track_quat("-Z", "Y").to_euler(); cam.data.dof.focus_distance = float(track.focus(t)[0])
     s.cycles.seed = f
