@@ -37,5 +37,8 @@ through it thoroughly and see what you need to take from it. If not, take all of
 4. You may run your adapted copy. Read each file before running it; do not run make.sh as it is (Mac script).
 5. Unchanged: MIT notice in `films/squirrel-test/THIRD-PARTY-NOTICE.md`, list every adapted file there; the prompts and
    gates run word for word; full quality; never publish their film.
-6. Web chat's channel-safety line (not the owner's words): code and techniques yes, but our story, camera path, timing and
-   sound stay our own approved ones, so a published video is not a copy of theirs (YouTube reused content risk).
+6. Owner's words (16:47): "anything where theirs gives a better result than ours should be adopted. But of course, our
+   story, camera path, timing, and sound stay ours". So: for every part (paws, fur, motion blur, lighting, textures,
+   plants, post, the way movement and sound are made), compare theirs with ours on stills or clips and keep the better
+   one; adopt theirs wherever it wins. Our story, camera path, timing and sound stay ours; their methods for making them
+   may be used on our own. Put the verdict (ours / theirs, evidence file) in the reuse table.
