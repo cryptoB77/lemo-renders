@@ -80,14 +80,14 @@ def ground_pt(x, y, h=.038): return np.array([x, y, float(ground(x, y)) + h]), n
 def events(sd):
     """Footfalls of one paw: (touch, lift, point, normal, forward)."""
     late = .03 if sd > 0 else 0.; E = [(.78 + 9 * late, 1.74 + 4 * late, np.array([.419, sd * .027, 1.456]), unit(np.array([.35, 0, .94])), unit(np.array([1., 0, -.15])))]
-    E.append((1.96 + 4 * late, 2.30 + 2 * late, *limb_pt(.70 + late, sd * .022)))
-    for k in range(7):
-        t = 2.44 + .36 * k + late; s = float(track.eye(np.array([t]))[0, 0]) + .082 + .2 * late; E.append((t, t + .125, *limb_pt(s, sd * .0145)))
-    E.append((4.82 + late, 5.0, *limb_pt(track.S1 + .125 + late, sd * .016)))
-    E.append((track.T_LAND - .02 + late, 5.94 + late, *ground_pt(LAND[0] + .088, LAND[1] + sd * .024))); E.append((6.14 + late, 6.36 + late, *ground_pt(LAND[0] + .19, LAND[1] + sd * .024)))
-    E.append((6.53 + late, 6.84 + 2 * late, *ground_pt(ACORN[0] - .052, ACORN[1] + sd * .030))); return E
+    E.append((1.96 + 4 * late, 2.30 + 2 * late, *limb_pt(.605, sd * .019)))
+    for k in range(6):
+        t = 2.44 + .36 * k + late; s = float(track.eye(np.array([t]))[0, 0]) + .072 + .2 * late; E.append((t, t + .125, *limb_pt(s, sd * .0145)))
+    E.append((4.60 + late, 5.0, *limb_pt(track.S1 + .072, sd * .0155)))             # planted for the whole stop before the leap
+    E.append((track.T_LAND + .02 + .5 * late, 5.94 + late, *ground_pt(LAND[0] + .078, LAND[1] + sd * .024))); E.append((6.14 + late, 6.36 + late, *ground_pt(LAND[0] + .138, LAND[1] + sd * .024)))
+    E.append((6.53 + late, 6.84 + 2 * late, *ground_pt(ACORN[0] - .046, ACORN[1] + sd * .030))); return E
 def acorn_path(T, e, f, u):
-    rest = np.array([ACORN[0], ACORN[1], G0 + .024]); hold = e + f * .074 - u * .030; k = ss(7.02, 7.62, T)[:, None]; return rest * (1 - k) + hold * k + Z * (.012 * np.sin(np.pi * k))
+    rest = np.array([ACORN[0], ACORN[1], G0 + .024]); hold = e + f * .074 - u * .030; k = ss(7.12, 7.68, T)[:, None]; return rest * (1 - k) + hold * k + Z * (.012 * np.sin(np.pi * k))
 def perform(sd):
     T = T3; n = len(T); e, f, u, l = body(T); E = events(sd); t0 = np.array([q[0] for q in E]); t1 = np.array([q[1] for q in E]); P = np.array([q[2] for q in E]); N = np.array([q[3] for q in E]); Fw = np.array([q[4] for q in E])
     k = np.clip(np.searchsorted(t0, T, "right") - 1, 0, len(E) - 1); k2 = np.minimum(k + 1, len(E) - 1); sw = np.clip((T - t1[k]) / np.maximum(t0[k2] - t1[k], 1e-3), 0, 1) * (k2 > k); a = ss(0, .9, sw)[:, None]
@@ -95,13 +95,14 @@ def perform(sd):
     W = P[k] * (1 - a) + P[k2] * a + nn * (.0045 + arc)[:, None] - ff * .004; pre = (T < t0[0])[:, None]; hid = e + f * .012 + l * sd * .02 - u * .075; a0 = ss(t0[0] - .32, t0[0], T)[:, None]; W = np.where(pre, hid * (1 - a0) + (P[0] + N[0] * .0045) * a0, W); sw = np.where(pre[:, 0], 1 - a0[:, 0] * .999, sw)
     pit = np.radians(-40) * np.exp(-((sw - .15) / .14) ** 2) + np.radians(22) * np.exp(-((sw - .75) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; X = unit(ff - np.cross(nn, ff) * sd * .10) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
     w = dict(press=(sw <= 0) * 1. + ss(.9, 1, sw), tuck=ss(.02, .22, sw) * (1 - ss(.4, .62, sw)), reach=ss(.42, .66, sw) * (1 - ss(.92, 1, sw)) + .02, grip=0 * T)
-    fly = ss(5.0, 5.14, T) * (1 - ss(track.T_LAND - .07, track.T_LAND - .02, T)); r2 = ss(5.05, 5.4, T)[:, None]; Wf = e + f * (.050 + .060 * r2) + l * sd * (.021 + .008 * r2) - u * (.058 - .020 * r2); Xf = unit(f * .95 + u * .22 + l * sd * .08); Zf = unit(u * .95 - f * .2 + l * sd * .15)
+    fly = ss(5.0, 5.14, T) * (1 - ss(track.T_LAND - .07, track.T_LAND - .02, T)); r2 = ss(5.05, 5.4, T)[:, None]; Wf = e + f * (.050 + .044 * r2) + l * sd * (.021 + .008 * r2) - u * (.058 - .020 * r2); Xf = unit(f * .95 + u * .22 + l * sd * .08); Zf = unit(u * .95 - f * .2 + l * sd * .15)
     ac = acorn_path(T, e, f, u); gr = ss(6.88, 7.12, T); Xg = unit(f * .10 + u * .90 - l * sd * .22); Zg = unit(l * sd * .86 + u * .10 - f * .50); Wg = ac + l * sd * (.0205 + .012 * (1 - ss(6.96, 7.10, T)))[:, None] - Xg * .0200 - u * .001 - f * .0050
     for wt, Wt, Xt, Zt in ((fly, Wf, Xf, Zf), (gr, Wg, Xg, Zg)): b = wt[:, None]; W = W * (1 - b) + Wt * b; X = unit(X * (1 - b) + Xt * b); Zn = unit(Zn * (1 - b) + Zt * b)
     for key in w: w[key] = w[key] * (1 - fly) * (1 - gr)
     w["reach"] = w["reach"] + fly; w["grip"] = gr * ss(7.0, 7.12, T); w["reach"] = w["reach"] + gr * (1 - ss(7.0, 7.12, T)); tot = sum(w.values()) + 1e-9
     flex = sum(np.radians(np.array(FLEX[key], float))[None, None, :] * (w[key] / tot)[:, None, None] for key in w) * np.ones((1, 4, 1)); splay = sum(np.radians(np.array(SPLAY[key], float))[None] * (w[key] / tot)[:, None] for key in w)
-    Y = unit(np.cross(Zn, X)); R = np.stack([X, Y, np.cross(X, Y)], 2); Sh = e - u * .046 - f * .010 + l * sd * .024; d = W - Sh; L = np.linalg.norm(d, axis=1, keepdims=True); kk = np.maximum(1., L / (.97 * (UP + FORE))); U_, F_ = UP * kk, FORE * kk
+    Y = unit(np.cross(Zn, X)); R = np.stack([X, Y, np.cross(X, Y)], 2); Sh = e - u * .046 - f * .010 + l * sd * .024; d = W - Sh; d = d * np.minimum(1., 1.02 * (UP + FORE) / np.linalg.norm(d, axis=1, keepdims=True)); W = Sh + d; L = np.linalg.norm(d, axis=1, keepdims=True);         # an arm never stretches
+    kk = np.maximum(1., L / (.97 * (UP + FORE))); U_, F_ = UP * kk, FORE * kk
     aa = (U_ ** 2 - F_ ** 2 + L ** 2) / (2 * L); h = np.sqrt(np.clip(U_ ** 2 - aa ** 2, 0, None)); ud = d / L; pole = -u * .45 - f * .35 + l * sd * .85; pole = unit(pole - ud * (pole * ud).sum(1, keepdims=True)); El = Sh + ud * aa + pole * h
     return dict(S=Sh, E=El, W=W, R=R, flex=flex, splay=splay), ac
 
