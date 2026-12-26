@@ -1,6 +1,6 @@
 # Questions (Claude Code asks here)
 
-## 2026-12-26 16:34 Cairo, squirrel test, gate T7d (waiting for an answer, BLOCKS the test)
+## 2026-12-26 16:34 Cairo, squirrel test, gate T7d (answered 16:44 Cairo in ANSWERS.md: A, with three changes and one extra review round)
 My message, word for word: "The independent reviewer failed the look twice, and two rounds is the limit. Round 1 had three
 must-fixes: blur in the run, paws, unreadable acorn. Blur and acorn are now fixed. The paws are not: your fix 1 is about
 half done. In the hollow and the run the hands look like bare human hands, with too little fur and no visible claws. At the
@@ -24,7 +24,7 @@ Files to look at, in `animal-pov/runs/test-squirrel/`: `stills/9-r2-f106-run.png
 (mittens), `stills/9-r2-f228-acorn.png` (the ending, good now), `stills/9-r2-strip.png` (all moments),
 `T7d-review-round2.md` (report), `T7d-fixes-round1.md` (what changed).
 
-## 2026-12-26 13:20 Cairo, in-the-eyes-of skill update (waiting for an answer)
+## 2026-12-26 13:20 Cairo, in-the-eyes-of skill update (answered 14:28 Cairo in ANSWERS.md: lessons 1 and 6 are in the skill, the others wait until after T10)
 My message, word for word: "I have no skill edit in progress, and I have changed nothing under .claude/skills. What I have
 is a list of lessons from stills 1 to 5 that I would add to the in-the-eyes-of skill. The web chat writes them if you approve."
 
