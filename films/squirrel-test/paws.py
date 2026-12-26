@@ -5,7 +5,7 @@ from world import *
 from bl import mesh, gridF, merge, Mat, drive, hair, link
 import track
 T3 = ((np.arange(track.NF)[:, None] + np.array([-.25, 0, .25])) / track.FPS).ravel(); F3 = T3 * track.FPS          # three times per frame: the shutter opens, mid, closes
-UP, FORE, PALM = .046, .056, .016; PH = [(.0078, .0021, .0018), (.0060, .0018, .0016), (.0044, .0016, .0013)]; KN = np.array([.0058, .0020, -.0019, -.0056])
+UP, FORE, PALM = .040, .048, .016; PH = [(.0080, .0026, .0022), (.0062, .0022, .0019), (.0046, .0019, .0015)]; KN = np.array([.0058, .0020, -.0019, -.0056])
 
 # ---------------------------------------------------------------- shapes
 def capsule(L, r0, r1, wy=1., wz=1., n=14, m=10):
@@ -17,6 +17,9 @@ def claw(L=.0062, r=.00095):
 def skin_mat():
     m = Mat("pawskin"); ob = m.coord(); v = m.voro(ob, 2600., "DISTANCE_TO_EDGE"); n = m.noise(ob, 900., 4, .6); col = m.mix(n, (.034, .022, .019, 1), (.088, .056, .046, 1)); col = m.mix(m.ramp(v, [(0, (1, 1, 1)), (.12, (0, 0, 0))]), col, (.02, .012, .010, 1))
     return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .5, "Subsurface Weight": .25, "Subsurface Scale": .002, "Normal": m.bump(v, .00015, .7)}))
+def hand_mat():
+    m = Mat("handskin"); ob = m.coord(); v = m.voro(ob, 2200., "DISTANCE_TO_EDGE"); n = m.noise(ob, 700., 4, .6); col = m.mix(n, (.085, .045, .038, 1), (.175, .100, .085, 1)); col = m.mix(m.ramp(v, [(0, (1, 1, 1)), (.10, (0, 0, 0))]), col, (.035, .020, .017, 1))
+    return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .42, "Subsurface Weight": .2, "Subsurface Scale": .0015, "Normal": m.bump(v, .00012, .8)}))
 def claw_mat():
     m = Mat("claw"); u = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeUVMap")}); col = m.ramp(u, [(0, (.035, .022, .016)), (.6, (.070, .045, .030)), (1, (.30, .23, .16))]); return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .25, "Specular IOR Level": .6}))
 def fur_mat():
@@ -26,18 +29,20 @@ def fur_mat():
     red = m.ramp(hue, [(0, (.026, .0085, .0035)), (.35, (.070, .0205, .0060)), (.7, (.118, .040, .0115)), (1, (.165, .072, .026))]); cream = m.ramp(hue, [(0, (.20, .145, .092)), (1, (.40, .31, .215))]); col = m.mix(belly, red, cream)
     col = m.mix(m.step(ic, .02, .38), m.n("ShaderNodeHueSaturation", {"Color": col, "Saturation": .38, "Value": .42}), col)
     col = m.mix(m.math("MULTIPLY", m.math("MULTIPLY", m.step(ic, .70, .80), m.math("SUBTRACT", 1., m.step(ic, .90, .97))), m.math("GREATER_THAN", h2, .45)), col, m.n("ShaderNodeHueSaturation", {"Color": col, "Value": 1.7}))
-    col = m.mix(m.math("MULTIPLY", m.math("LESS_THAN", h2, .05), m.math("SUBTRACT", 1., belly)), col, (.0095, .0060, .0045, 1)); col = m.n("ShaderNodeHueSaturation", {"Color": col, "Saturation": 1.08, "Value": 1.3})
+    col = m.mix(m.math("MULTIPLY", m.math("LESS_THAN", h2, .05), m.math("SUBTRACT", 1., belly)), col, (.0095, .0060, .0045, 1)); col = m.n("ShaderNodeHueSaturation", {"Color": col, "Saturation": 1.0, "Value": 1.0})
     p = m.node("ShaderNodeBsdfHairPrincipled", {"Color": col, "Roughness": .34, "Radial Roughness": .48, "IOR": 1.36, "Random Roughness": .3}, model="CHIANG", parametrization="COLOR"); return m.out(p.outputs[0])
 def fur(g, name, L, r0, r1, wy, wz, n, length, cover, lift, mat, belly=.0, rad=.00004, x0=0., taper=0., caps=False):
     """Hairs on a capsule: combed towards the hand (+x), lifted off the skin, with a slight curl; cover = half angle from the back of the limb."""
-    x = g.uniform(x0 - (.95 * r0 if caps else 0), L, n); ph = g.uniform(-cover, cover, n); r = (r0 + (r1 - r0) * np.clip(x, 0, L) / L) * np.sqrt(np.clip(1 - (np.minimum(x, 0) / r0) ** 2, .04, 1)); root = p3(x, r * np.sin(ph) * wy, r * np.cos(ph) * wz); nr = p3(0 * x, np.sin(ph), np.cos(ph)); ln = length * g.uniform(.6, 1.2, n) * (1 + .5 * (np.abs(ph) > 1.6)) * (1 - taper * np.clip(x / L, 0, 1)) * np.where(g.random(n) < .07, 1.42, 1.)
-    d = unit(p3(1 + 0 * x, 0, 0) * 1. + nr * (lift * g.uniform(.6, 1.4, n))[:, None] + g.normal(0, .16, (n, 3))); s = np.array([0, .33, .67, 1.])[None, :, None]; jit = g.normal(0, .12, (n, 1, 3))
-    P = root[:, None] + (d[:, None] * s + nr[:, None] * (.25 * s * (1 - s)) + jit * s * s) * ln[:, None, None]; rr = rad * np.array([1., .9, .6, .12])[None] * g.uniform(.8, 1.2, (n, 1))
+    x = g.uniform(x0 - (.95 * r0 if caps else 0), L + (.9 * r1 if caps else 0), n); ph = g.uniform(-cover, cover, n); r = (r0 + (r1 - r0) * np.clip(x, 0, L) / L) * np.sqrt(np.clip(1 - (np.minimum(x, 0) / r0) ** 2 - (np.maximum(x - L, 0) / r1) ** 2, .04, 1)); root = p3(x, r * np.sin(ph) * wy, r * np.cos(ph) * wz); nr = p3(0 * x, np.sin(ph), np.cos(ph)); ln = length * g.uniform(.6, 1.2, n) * (1 + .5 * (np.abs(ph) > 1.6)) * (1 - taper * np.clip(x / L, 0, 1)) * np.where(g.random(n) < .07, 1.42, 1.)
+    d = unit(p3(1 + 0 * x, 0, 0) * 1. + nr * (lift * g.uniform(.6, 1.4, n))[:, None] + g.normal(0, .16, (n, 3))); s = np.array([0, .33, .67, 1.])[None, :, None]; jit = g.normal(0, .10, (n, 1, 3))
+    nc = max(n // 26, 1); ci = g.choice(n, nc, False); cl = np.concatenate([np.argmin(((root[i:i + 4000, None] - root[ci][None]) ** 2).sum(2), 1) for i in range(0, n, 4000)])      # locks: tips lean to the nearest clump centre
+    pull = root[ci][cl] - root; pull -= nr * (pull * nr).sum(1, keepdims=True); guard = g.random(n) < .07; pull = np.where(guard[:, None], 0, pull) * .70; jit = jit + (g.normal(0, .22, (nc, 3))[cl])[:, None]
+    P = root[:, None] + (d[:, None] * s + nr[:, None] * (.25 * s * (1 - s)) + jit * s * s) * ln[:, None, None] + pull[:, None] * s ** 1.3; rr = rad * np.array([1., .9, .6, .12])[None] * g.uniform(.8, 1.2, (n, 1))
     return hair(name, P, rr, mat, dict(hue=g.random(n), belly=np.clip((np.abs(ph) - 2.15 + g.normal(0, .22, n)) * 1.5, 0, 1) * belly * .75))
 
 class Limb:
     def __init__(s, sd, g):
-        s.sd = sd; sk, cl, fm = (bpy.data.materials.get(k) or f() for k, f in (("pawskin", skin_mat), ("claw", claw_mat), ("fur", fur_mat))); tag = "L" if sd > 0 else "R"; s.o = {}
+        s.sd = sd; sk, cl, fm, hs = (bpy.data.materials.get(k) or f() for k, f in (("pawskin", skin_mat), ("claw", claw_mat), ("fur", fur_mat), ("handskin", hand_mat))); tag = "L" if sd > 0 else "R"; s.o = {}
         def piece(key, V, F, U, mat, hairs):
             o = mesh("%s_%s" % (key, tag), V, F, mat, U); s.o[key] = o
             if hairs: h = fur(g, "fur_%s_%s" % (key, tag), *hairs); h.parent = o
@@ -46,14 +51,14 @@ class Limb:
         piece("fore", *capsule(FORE, .0060, .0037), sk, (FORE, .0062, .0039, 1, 1, 56000, .0062, math.pi, .24, fm, 1., .000043, 0., .5, True))
         V, F, U = capsule(PALM, .0050, .0060, 1.15, .60); pads = [capsule(.0001, .0017, .0017, 1.1, .8)]
         for (x, y) in ((.005, .0028), (.005, -.0028), (.0134, .0043), (.0143, 0), (.0134, -.0043)): v, f, u = capsule(.0002, .0024, .0024, 1.1, .7); pads.append((v + [x, y * sd, -.0031], f, u))
-        V, F, U = merge([(V, F, U)] + pads[1:]); piece("palm", V, F, U, sk, (PALM, .0050, .0062, 1.15, .60, 13000, .0030, 1.75, .20, fm, 0., .000036))
+        V, F, U = merge([(V, F, U)] + pads[1:]); piece("palm", V, F, U, hs, (PALM, .0050, .0062, 1.15, .60, 15000, .0028, 1.9, .20, fm, 0., .000036, 0., .35, True))
         for i in range(4):
             for j, (L, r0, r1) in enumerate(PH):
                 k = (1., .92, .98, .86)[i]; V, F, U = capsule(L * k, r0, r1, 1., .9)
                 if j == 2:
-                    pv, pf, pu = capsule(.0002, .0016, .0016, 1., .7); cv, cf, cu = claw(.0074 * k, .00115); V, F, U = merge([(V, F, U), (pv + [L * k * .7, 0, -.0008], pf, pu)]); nf = len(F); o = piece("f%d%d" % (i, j), V, F, U, sk, (L * k, r0, r1, 1, .9, 500, .0014, 1.5, .16, fm, 0., .00003))
+                    pv, pf, pu = capsule(.0002, .0016, .0016, 1., .7); cv, cf, cu = claw(.0082 * k, .0013); V, F, U = merge([(V, F, U), (pv + [L * k * .7, 0, -.0008], pf, pu)]); nf = len(F); o = piece("f%d%d" % (i, j), V, F, U, hs, (L * k, r0, r1, 1, .9, 160, .0011, 1.2, .14, fm, 0., .00003))
                     c = mesh("claw%d_%s" % (i, tag), cv + [L * k + .0002, 0, .0004], cf, cl, cu); c.parent = o
-                else: piece("f%d%d" % (i, j), V, F, U, sk, (L * k, r0, r1, 1, .9, 1700 - 500 * j, .0024 - .0006 * j, 1.6, .18, fm, 0., .000032))
+                else: piece("f%d%d" % (i, j), V, F, U, hs, (L * k, r0, r1, 1, .9, 700 - 300 * j, .0017 - .0004 * j, 1.3, .16, fm, 0., .000032))
     def bake(s, q):
         """q: dict of arrays over T3: S, E, W (n,3), R palm frames (n,3,3), flex (n,4,3), splay (n,4)."""
         n = len(T3); x = lambda a, b: unit(b - a); fr = lambda X, Zh: np.stack([X, (Y := unit(np.cross(Zh, X))), np.cross(X, Y)], 2); R = q["R"]; zh = R[:, :, 2]
@@ -66,7 +71,7 @@ class Limb:
             for j in range(3): A = A @ ry(q["flex"][:, i, j]); drive(s.o["f%d%d" % (i, j)], F3, p, A); p = p + A[:, :, 0] * PH[j][0] * k
 
 # ---------------------------------------------------------------- the performance
-FLEX = dict(press=(-8, 18, 16), reach=(-14, 6, 6), tuck=(32, 46, 30), grip=(22, 34, 30)); SPLAY = dict(press=(11, 3, -3, -11), reach=(15, 4, -4, -15), tuck=(-3, -1, 1, 3), grip=(7, 2, -2, -7))
+FLEX = dict(press=(-10, 22, 20), reach=(-14, 6, 6), tuck=(32, 46, 30), grip=(22, 34, 30)); SPLAY = dict(press=(19, 6, -6, -19), reach=(22, 7, -7, -22), tuck=(-3, -1, 1, 3), grip=(7, 2, -2, -7))
 def body(T):
     e = track.eye(T); v = (track.eye(T + .02) - track.eye(T - .02)) / .04; v[:, 2] = 0; w = np.clip(np.linalg.norm(v, axis=1) / .3, 0, 1)[:, None]; f = unit(unit(v) * w + np.array([1., 0, 0]) * (1 - w) + [1e-6, 0, 0]); u = Z + 0 * f; return e, f, u, np.cross(u, f)
 def limb_pt(s, lat):
@@ -77,7 +82,7 @@ def events(sd):
     late = .03 if sd > 0 else 0.; E = [(.78 + 9 * late, 1.74 + 4 * late, np.array([.419, sd * .027, 1.456]), unit(np.array([.35, 0, .94])), unit(np.array([1., 0, -.15])))]
     E.append((1.96 + 4 * late, 2.30 + 2 * late, *limb_pt(.70 + late, sd * .022)))
     for k in range(7):
-        t = 2.44 + .36 * k + late; s = float(track.eye(np.array([t]))[0, 0]) + .118 + .2 * late; E.append((t, t + .14, *limb_pt(s, sd * .020)))
+        t = 2.44 + .36 * k + late; s = float(track.eye(np.array([t]))[0, 0]) + .100 + .2 * late; E.append((t, t + .125, *limb_pt(s, sd * .021)))
     E.append((4.82 + late, 5.0, *limb_pt(track.S1 + .125 + late, sd * .016)))
     E.append((track.T_LAND - .02 + late, 5.94 + late, *ground_pt(LAND[0] + .088, LAND[1] + sd * .024))); E.append((6.14 + late, 6.36 + late, *ground_pt(LAND[0] + .19, LAND[1] + sd * .024)))
     E.append((6.53 + late, 6.84 + 2 * late, *ground_pt(ACORN[0] - .052, ACORN[1] + sd * .030))); return E
@@ -96,7 +101,7 @@ def perform(sd):
     for key in w: w[key] = w[key] * (1 - fly) * (1 - gr)
     w["reach"] = w["reach"] + fly; w["grip"] = gr * ss(7.0, 7.12, T); w["reach"] = w["reach"] + gr * (1 - ss(7.0, 7.12, T)); tot = sum(w.values()) + 1e-9
     flex = sum(np.radians(np.array(FLEX[key], float))[None, None, :] * (w[key] / tot)[:, None, None] for key in w) * np.ones((1, 4, 1)); splay = sum(np.radians(np.array(SPLAY[key], float))[None] * (w[key] / tot)[:, None] for key in w)
-    Y = unit(np.cross(Zn, X)); R = np.stack([X, Y, np.cross(X, Y)], 2); Sh = e - u * .038 - f * .012 + l * sd * .021; d = W - Sh; L = np.linalg.norm(d, axis=1, keepdims=True); kk = np.maximum(1., L / (.97 * (UP + FORE))); U_, F_ = UP * kk, FORE * kk
+    Y = unit(np.cross(Zn, X)); R = np.stack([X, Y, np.cross(X, Y)], 2); Sh = e - u * .036 + f * .004 + l * sd * .025; d = W - Sh; L = np.linalg.norm(d, axis=1, keepdims=True); kk = np.maximum(1., L / (.97 * (UP + FORE))); U_, F_ = UP * kk, FORE * kk
     aa = (U_ ** 2 - F_ ** 2 + L ** 2) / (2 * L); h = np.sqrt(np.clip(U_ ** 2 - aa ** 2, 0, None)); ud = d / L; pole = -u * .8 - f * .5 + l * sd * .35; pole = unit(pole - ud * (pole * ud).sum(1, keepdims=True)); El = Sh + ud * aa + pole * h
     return dict(S=Sh, E=El, W=W, R=R, flex=flex, splay=splay), ac
 

@@ -12,7 +12,7 @@ def _sun(energy, col, angle, el=SUN_EL):
 def plain(under_leaves=False):
     _world(.2 if under_leaves else .14, math.radians(40)); _sun(5.5 if under_leaves else 3.2, (1, .95, .88), 3., math.radians(52 if under_leaves else 38)); bpy.context.scene.view_settings.exposure = 1.7 if under_leaves else 0.
 
-def mist(sigma=.016, low=.022, box=(-95, 105, -100, 100, -6, 34)):
+def mist(sigma=.009, low=.017, box=(-95, 105, -100, 100, -6, 34)):
     """Morning mist: thin everywhere, thicker in the first metre above the ground, uneven. It is what shows the sun's shafts."""
     from bl import Mat, mesh
     from world import ground
@@ -24,4 +24,4 @@ def mist(sigma=.016, low=.022, box=(-95, 105, -100, 100, -6, 34)):
     o = mesh("mist", V, F, mat, None, None, smooth=False); o.visible_shadow = False; return o
 def morning():
     """Step 4: a low, warm sun from the front left, a soft blue sky for the shade, and mist that turns the sun into shafts."""
-    _world(.30, SUN_EL); _sun(14., (1., .74, .46), 1.6); mist(); bpy.context.scene.view_settings.exposure = 1.5
+    _world(.22, SUN_EL); _sun(21., (1., .74, .46), 1.6); mist(); bpy.context.scene.view_settings.exposure = 1.45
