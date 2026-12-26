@@ -96,11 +96,12 @@ def perform(sd):
     pit = np.radians(-40) * np.exp(-((sw - .15) / .14) ** 2) + np.radians(22) * np.exp(-((sw - .75) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; X = unit(ff - np.cross(nn, ff) * sd * .10) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
     w = dict(press=(sw <= 0) * 1. + ss(.9, 1, sw), tuck=ss(.02, .22, sw) * (1 - ss(.4, .62, sw)), reach=ss(.42, .66, sw) * (1 - ss(.92, 1, sw)) + .02, grip=0 * T)
     fly = ss(5.0, 5.14, T) * (1 - ss(track.T_LAND - .07, track.T_LAND - .02, T)); r2 = ss(5.05, 5.4, T)[:, None]; Wf = e + f * (.050 + .044 * r2) + l * sd * (.021 + .008 * r2) - u * (.058 - .020 * r2); Xf = unit(f * .95 + u * .22 + l * sd * .08); Zf = unit(u * .95 - f * .2 + l * sd * .15)
-    ac = acorn_path(T, e, f, u); gr = ss(6.88, 7.12, T); Xg = unit(f * .10 + u * .90 - l * sd * .22); Zg = unit(l * sd * .86 + u * .10 - f * .50); Wg = ac + l * sd * (.0205 + .012 * (1 - ss(6.96, 7.10, T)))[:, None] - Xg * .0200 - u * .001 - f * .0050
+    ac = acorn_path(T, e, f, u); gr = ss(6.88, 7.12, T); Xg = unit(f * .10 + u * .90 - l * sd * .22); Zg = unit(l * sd * .86 + u * .10 - f * .50); Wg = ac + l * sd * (.0205 + .012 * (1 - ss(6.96, 7.10, T)))[:, None] - Xg * .0200 - u * (.001 if sd > 0 else .0075) - f * .0050        # one hand holds lower: two level claws on the nut looked like closed eyes
     for wt, Wt, Xt, Zt in ((fly, Wf, Xf, Zf), (gr, Wg, Xg, Zg)): b = wt[:, None]; W = W * (1 - b) + Wt * b; X = unit(X * (1 - b) + Xt * b); Zn = unit(Zn * (1 - b) + Zt * b)
     for key in w: w[key] = w[key] * (1 - fly) * (1 - gr)
     w["reach"] = w["reach"] + fly; w["grip"] = gr * ss(7.0, 7.12, T); w["reach"] = w["reach"] + gr * (1 - ss(7.0, 7.12, T)); tot = sum(w.values()) + 1e-9
     flex = sum(np.radians(np.array(FLEX[key], float))[None, None, :] * (w[key] / tot)[:, None, None] for key in w) * np.ones((1, 4, 1)); splay = sum(np.radians(np.array(SPLAY[key], float))[None] * (w[key] / tot)[:, None] for key in w)
+    if sd < 0: flex = flex - np.radians(np.array([[0, 0, 0], [0, 0, 0], [0, 4, 6], [8, 22, 22]], float))[None] * w["grip"][:, None, None]
     Y = unit(np.cross(Zn, X)); R = np.stack([X, Y, np.cross(X, Y)], 2); Sh = e - u * .046 - f * .010 + l * sd * .024; d = W - Sh; d = d * np.minimum(1., 1.02 * (UP + FORE) / np.linalg.norm(d, axis=1, keepdims=True)); W = Sh + d; L = np.linalg.norm(d, axis=1, keepdims=True);         # an arm never stretches
     kk = np.maximum(1., L / (.97 * (UP + FORE))); U_, F_ = UP * kk, FORE * kk
     aa = (U_ ** 2 - F_ ** 2 + L ** 2) / (2 * L); h = np.sqrt(np.clip(U_ ** 2 - aa ** 2, 0, None)); ud = d / L; pole = -u * .45 - f * .35 + l * sd * .85; pole = unit(pole - ud * (pole * ud).sum(1, keepdims=True)); El = Sh + ud * aa + pole * h

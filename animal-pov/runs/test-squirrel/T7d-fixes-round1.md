@@ -21,3 +21,13 @@ sample or pixel removed. Moss went from 900,000 to 2,200,000 candidate tufts on 
 | Stop before the leap | Paws were still moving at frame 143 | Paws planted from 4.60 to 5.00 s |
 
 Open: S5 (flicker) and everything about movement can only be judged in the film (T9).
+
+## Found while fixing (not in the report)
+- The hands stopped 3 cm short of the acorn when it began to rise, so it would have floated up. Head closer; it rises only after the grip closes.
+- Arms were stretched up to 36 % to reach some footfalls. Now an arm never goes past 102 % of its length and no planted paw slides more than 1 mm (measured).
+- Two level claws on the nut looked like closed eyes. One hand now holds lower.
+
+## Pictures for round 2 (32 samples, motion blur and lens blur on; strips 24 samples)
+`stills/9-r2-*`: frames 30, 106, 143, 205, 228 at 540x960 (all but 143 also at 960x540); 105, 106, 107 and 227, 228, 229 in a row;
+`9-r2-strip.png` frames 30, 96, 143, 160 / 170, 172, 190, 228; `9-r2-strip-wide.png` frames 143, 160 / 172, 190.
+Time: 150 to 360 s a frame at 540x960, 32 samples, 4 cores.
