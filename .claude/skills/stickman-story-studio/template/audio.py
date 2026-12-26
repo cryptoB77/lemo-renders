@@ -140,7 +140,7 @@ save("work/sfx.wav", out)
 # work/cues.json: {"slug": "<video>", "cues": [ {"from": 0, "mood": "uneasy market morning", "root": 50, "scale": "dorian",
 #    "bpm": 92, "prog": [0,3,4,0], "lead": "flute", "rhythm": "drum"}, ... ]}
 # from = first frame of the cue (match the story beats); root = MIDI note 45-64; lead = pizz|bells|flute|marimba|strings|organ;
-# rhythm = tick|drum|shaker|none. A cue may instead be {"from": n, "mood": "...", "file": "music/x.mp3"} (a Suno track).
+# rhythm = tick|drum|shaker|none. Optional "level": -3..+1 dB sets how soft or strong that section is.
 # Run: python3 audio.py --ledger <path to stickman-music-ledger.json>   (refuses a cue already used by an earlier video)
 def die(m): sys.exit("audio.py REFUSED: " + m)
 argv = sys.argv[1:]
@@ -154,9 +154,8 @@ if not SLUG: die('cues.json needs "slug"')
 if len(CUES) < need: die(f"{len(CUES)} cue(s); this video needs at least {need} (one per story beat, never one long bed)")
 if CUES[0]["from"] != 0 or any(y["from"] <= x["from"] for x, y in zip(CUES, CUES[1:])) or CUES[-1]["from"] >= MUSIC_END: die("cue 'from' frames must start at 0, rise, and stay before MUSIC_END (the twist)")
 def sig(c):
-    if "file" in c: return "file:" + hashlib.sha256(open(c["file"], "rb").read()).hexdigest()[:16]
     return f"{c['lead']}|{c['bpm']}|{c['root']}|{c['scale']}|{c['prog']}"
-def tune(c): return None if "file" in c else f"{c['scale']}|{c['prog']}|{c['lead']}"
+def tune(c): return f"{c['scale']}|{c['prog']}|{c['lead']}"
 sigs = [sig(c) for c in CUES]; tunes = [tune(c) for c in CUES]
 if len(set(sigs)) != len(sigs) and len(CUES) <= 3: die("two cues of this video are identical")
 led = json.load(open(LEDGER)) if os.path.exists(LEDGER) else []
@@ -202,14 +201,13 @@ def synth(c, dur):
             if r == "shaker": add_at(out_, band(noise(.09), 4000, 9000) * np.exp(-t_(.09) * 45) * .25, t0 + i * beat + beat / 2)
         bar += 1; t0 += 4 * beat
     return out_[:int(dur * SR)]
-def load(path, dur):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, np.float32).astype(float); return np.resize(x, int(dur * SR))
 mus = np.zeros(N); MEND = T(MUSIC_END); XF = .25
 for i, c in enumerate(CUES):
     start = T(c["from"]); end = T(CUES[i + 1]["from"]) + XF if i + 1 < len(CUES) else MEND
-    x = load(c["file"], end - start) if "file" in c else synth(c, end - start)
-    x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * .12
+    x = synth(c, end - start)
+    lv = float(c.get("level", 0))
+    if not -3 <= lv <= 1: die("cue level must be between -3 and +1 dB")
+    x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * .12 * 10 ** (lv / 20)
     n = min(int(XF * SR), len(x) // 2); x[-n:] *= np.linspace(1, 0, n)
     if i: x[:n] *= np.linspace(0, 1, n)
     j = int(start * SR); m = min(len(x), N - j); mus[j:j + m] += x[:m]

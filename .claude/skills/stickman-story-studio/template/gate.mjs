@@ -1,11 +1,11 @@
-// node gate.mjs [--story ../story.js] [--no-twist]   The motion and camera gate (master prompt steps 8 and 10).
+// node gate.mjs [--story ../story.js] [--no-twist] [--no-hold]   The motion and camera gate (master prompt steps 8 and 10).
 // Reads the REAL film (shots, cameras, people, set motion) in the browser, not the text of the plan.
 // PASS writes web/gate.json with the film's fingerprint; render.mjs refuses any clip without it.
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright");
 import http from "http"; import fs from "fs"; import path from "path";
 import { fingerprint } from "./fingerprint.mjs";
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf("--" + k); return i >= 0 ? args[i + 1] : d; };
-const STORY = opt("story", "../story.js"), NOTWIST = args.includes("--no-twist");
+const STORY = opt("story", "../story.js"), NOTWIST = args.includes("--no-twist"), NOHOLD = args.includes("--no-hold");
 const root = path.resolve("web"), types = { ".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg" };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(0);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
@@ -16,6 +16,23 @@ await page.waitForFunction("window.ready === true", { timeout: 180000 });
 const shots = await page.evaluate(() => window.shots());
 const TYPES = ["hook_mcu", "wide_reveal", "two_shot", "insert_cu", "reaction_cu", "env_move", "birds_eye", "low_angle", "over_shoulder"];
 const BEATS = { normal: ["day"], drama: ["golden", "goldenWarm"], decline: ["golden", "goldenWarm"], emotion: ["golden", "goldenWarm"], mystery: ["night"], explanation: ["night"], scheming: ["lamp"], timejump: null, twist: ["night"] };
+// Rick's Clips camera moves. Each name is PROVEN from the camera path, so a label alone passes nothing.
+const deg = (a, b) => (Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180) / Math.PI;
+const azim = (c) => (Math.atan2(c.pos[0] - c.look[0], c.pos[2] - c.look[2]) * 180) / Math.PI;
+const zoomIn = (V, w) => { let best = 1; for (let k = 0; k < V.length; k++) for (let j = k + 1; j < Math.min(V.length, k + w + 1); j++) best = Math.max(best, V[k].size / V[j].size); return best; };
+const MOVES = {
+  snap_in: (C, V) => zoomIn(V, 24) >= 2 || "needs a 2x close-in within 24 frames (Rick: 3.5-4.5x on a key word)",
+  pull_reveal: (C, V) => V[V.length - 1].size / V[0].size >= 1.6 || "needs to pull back to 1.6x wider or more",
+  travel: (C, V) => len(sub(C[C.length - 1].pos, C[0].pos)) / V[0].size >= 0.8 || "needs to fly on into a new place",
+  follow: (C, V) => len(sub(C[C.length - 1].look, C[0].look)) / V[0].size >= 0.25 || "the aim point must chase something",
+  arc: (C) => Math.abs(((azim(C[C.length - 1]) - azim(C[0]) + 540) % 360) - 180) >= 30 || "needs to swing 30 degrees or more round the subject",
+  descend: (C, V) => (C[0].pos[1] - C[C.length - 1].pos[1]) / V[0].size >= 0.35 || "needs to crane down",
+  slow_push: (C, V) => { const r = V[0].size / V[V.length - 1].size; return (r >= 1.04 && r <= 1.3) || "needs a gentle 1.04-1.3x push"; },
+  whip: (C, V) => { for (let k = 0; k < V.length; k++) for (let j = k + 3; j < Math.min(V.length, k + 18); j++) if (deg(V[k].dir, V[j].dir) >= 20) return true; return "needs a turn of 20 degrees or more within 17 frames"; },
+  roll_low: (C) => (C.some((c) => c.pos[1] < c.look[1] && Math.abs(c.roll) >= 0.087)) || "needs a low angle with at least 5 degrees of roll",
+};
+const WHY = ["surprise", "disbelief", "realisation", "deadpan"];
+const usedMoves = {}; let holds = 0, lastHold = -9;
 const events = []; let cuts = 0; const usedTypes = new Set(); const perShot = [];
 const fails = [], notes = []; const bad = (rule, n, msg) => fails.push({ rule, shot: n, msg });
 if (!shots.length) bad("shots", 0, "the story must `export const SHOTS`");
@@ -48,6 +65,32 @@ for (let i = 0; i < shots.length; i++) {
   else if (s.beat === "timejump") { const fl = F.slice(0, 10).filter((x) => x.flash > 0.3).length; if (fl < 3 || fl > 6) bad("light", n, `time jump needs a 6-frame white flash (${fl} frames seen)`); }
   else { const wrong = F.find((x) => !BEATS[s.beat].includes(x.light)); if (wrong) bad("light", n, `beat ${s.beat} needs ${BEATS[s.beat].join(" or ")} light, got ${wrong.light}`); }
   if (s.beat === "drama" && !F.some((x) => Math.abs(x.cam.roll) >= 0.05 && Math.abs(x.cam.roll) <= 0.09)) bad("roll", n, "dramatic moment needs a 3-5 degree roll");
+  if (s.move) {
+    if (!MOVES[s.move]) bad("rick move", n, `move must be one of ${Object.keys(MOVES).join(", ")}`);
+    else { const C = F.map((x) => x.cam), why = MOVES[s.move](C, C.map(view)); if (why !== true) bad("rick move", n, `${s.move}: ${why}`); else usedMoves[s.move] = (usedMoves[s.move] || 0) + 1; }
+  }
+  // reaction hold (Rick's Clips): the ONLY time the camera may stand still. Everything else creeps.
+  const h = s.hold;
+  if (h) {
+    holds++;
+    const d = h.to - h.from;
+    if (s.type !== "reaction_cu") bad("hold", n, "a reaction hold is only for a reaction_cu shot");
+    if (s.twist || i === 0) bad("hold", n, "never on the hook or the twist shot: those push in");
+    if (!WHY.includes(h.why)) bad("hold", n, `why must be one of ${WHY.join(", ")}`);
+    if (!(h.from >= s.a && h.to <= s.b && d >= 12 && d <= 31)) bad("hold", n, `hold ${d} frames: 12 to 31, inside the shot`);
+    else if (lastHold === n - 1) bad("hold", n, "two holds in a row: the second one loses its effect");
+    else {
+      const H = F.slice(h.from - s.a, h.to - s.a), C0 = H[0].cam, dist = view(C0).dist;
+      if (H.some((x) => len(sub(x.cam.pos, C0.pos)) / dist + len(sub(x.cam.look, C0.look)) / dist + Math.abs(x.cam.fov - C0.fov) / C0.fov + Math.abs(x.cam.roll - C0.roll) > 0.001)) bad("hold", n, "the camera moves during the hold (use two equal K() keys)");
+      // the character must visibly DO something at least every 8 frames (breathing alone does not count)
+      const act_ = (x) => x.people.map((p) => [p.id, p.opts.expr, p.opts.blink || 0, p.opts.tilt || 0, p.opts.headTilt || 0, p.opts.wave || 0, p.opts.mode, Math.round(p.x * 50), Math.round(p.z * 50)].join()).join("|");
+      let last = 0;
+      for (let k = 1; k <= H.length; k++) if (k === H.length || act_(H[k]) !== act_(H[k - 1])) { if (k - last > 8) { bad("hold", n, `nothing changes on the character for ${k - last} frames at ${h.from + last} (limit 8: expression, blink, head, arm)`); break; } last = k; }
+      const lead = F.slice(Math.max(0, h.from - s.a - 8), h.to - s.a);
+      if (!lead.some((x, k) => k && x.people.some((p, j) => lead[k - 1].people[j] && p.opts.expr !== lead[k - 1].people[j].opts.expr))) bad("hold", n, "a reaction hold needs the face to CHANGE expression just before or during it");
+    }
+    lastHold = n;
+  }
   // camera technique: turn and roll at most 2 degrees per frame; never through a wall or bush
   if (!["whip", "travel", "snap_in"].includes(s.move)) for (let k = 1; k < F.length; k++) {
     const a = view(F[k - 1].cam).dir, b = view(F[k].cam).dir, turn = (Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180) / Math.PI;
@@ -76,6 +119,7 @@ for (let i = 0; i < shots.length; i++) {
   }
   // camera: never static (6-frame windows)
   for (let k = 0; k + 6 < F.length; k += 3) {
+    if (h && s.a + k >= h.from - 3 && s.a + k + 6 <= h.to + 3) continue;   // the declared hold
     const a = F[k].cam, b = F[k + 6].cam, d = view(a).dist;
     const m = len(sub(a.pos, b.pos)) / d + len(sub(a.look, b.look)) / d + Math.abs(a.fov - b.fov) / a.fov + Math.abs(a.roll - b.roll);
     if (m < 0.0015) { bad("camera creep", n, `camera stands still at frame ${s.a + k}`); break; }
@@ -135,8 +179,16 @@ for (let i = 0; i < shots.length; i++) {
 }
 for (const who in seen) if (seen[who] >= 90 && !blinked[who]) bad("blink", 0, `${who} never blinks`);
 if (!NOTWIST && twists !== 1) bad("twist", 0, `mark exactly one shot with twist: true (found ${twists}); a long chapter without the twist uses --no-twist`);
-const total = shots.length ? shots[shots.length - 1].b - shots[0].a : 0, maxCuts = Math.max(1, Math.ceil((12 * total) / 1800));
-if (cuts > maxCuts) bad("cuts", 0, `${cuts} hard cuts (limit ${maxCuts}): join framings with glides, pull-backs and travels; hard cuts only for a new place or time`);
+const total = shots.length ? shots[shots.length - 1].b - shots[0].a : 0, mins = total / 1800;
+// Hard cuts have NO limit: the 3-second rule comes first. Rick's techniques must still be used.
+if (total >= 900) {
+  const sum = (...k) => k.reduce((t, m) => t + (usedMoves[m] || 0), 0), need = Math.max(1, Math.round(2 * mins));
+  if (sum("snap_in") < need) bad("rick move", 0, `${sum("snap_in")} snap_in shot(s), need ${need}`);
+  if (sum("pull_reveal") < need) bad("rick move", 0, `${sum("pull_reveal")} pull_reveal shot(s), need ${need}`);
+  if (sum("travel", "follow", "arc", "descend", "whip", "roll_low") < need) bad("rick move", 0, `need ${need} shot(s) of travel, follow, arc, descend, whip or roll_low`);
+  if (!holds && !NOHOLD) bad("hold", 0, "no reaction hold: mark the best reaction beat with hold:{from,to,why}, or run with --no-hold and say why in PLAN.md");
+}
+if (holds > Math.max(1, Math.ceil(4 * mins))) bad("hold", 0, `${holds} holds (limit 4 per 60 s): a hold works because it is rare`);
 if (total >= 900 && usedTypes.size < 7) bad("shot type", 0, `only ${usedTypes.size} of the 9 shot types used (cycle through at least 7)`);
 await browser.close(); srv.close();
 const pass = !fails.length;
@@ -144,6 +196,6 @@ for (const x of fails) console.log(`FAIL  ${x.rule}${x.shot ? " | shot " + x.sho
 for (const x of notes) console.log("NOTE  " + x);
 console.log(`\nGATE: ${pass ? "PASS" : "FAIL"} (${shots.length} shots, ${fails.length} fail)`);
 const file = path.resolve("web", "gate.json"); let all = {}; try { all = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
-all[STORY] = { pass, fingerprint: fingerprint(STORY), shots: shots.length, noTwist: NOTWIST, fails: fails.length, twist: shots.filter((s) => s.twist).map((s) => [s.a, s.b]), events, perShot, date: new Date().toISOString() };
+all[STORY] = { pass, fingerprint: fingerprint(STORY), shots: shots.length, noTwist: NOTWIST, noHold: NOHOLD, holds, cuts, moves: usedMoves, fails: fails.length, twist: shots.filter((s) => s.twist).map((s) => [s.a, s.b]), events, perShot, date: new Date().toISOString() };
 fs.writeFileSync(file, JSON.stringify(all, null, 1));
 process.exit(pass ? 0 : 1);

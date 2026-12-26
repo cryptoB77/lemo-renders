@@ -27,8 +27,8 @@ around each action). Files: <preview.mp4>, <PLAN.md>, <cast sheet>, web/gate.jso
 3. Twist: music stops, low hit, push-in with roll, drone after.
 4. Characters face the way they move; walkers' legs walk; nobody frozen; blinks; something moves in every shot.
 5. Big actions: wind-up, action, settle. Stamps: 2-frame dip and dust puff.
-6. Camera: never static, smooth glides (18-45 frames), hard cuts only for place or time jumps, rolls 3-5 degrees on dramatic
-   moments, 7-frame shake on impacts, Rick's moves (snap-in, pull-reveal, travel, follow, arc) used with the story.
+6. Camera: creeps everywhere except declared reaction holds; each hold sits right after a surprise or punch line and the face plays it (FAIL a hold on explanation or mood, or a big reaction with constant creeping that wanted a hold); each named move fits its sentence; no limit on cuts; glides 18-45 frames, rolls 3-5 degrees on dramatic
+   moments, 7-frame shake on impacts, Rick's moves (snap-in, pull-reveal, travel, follow, arc, descend, whip, low roll) used with the story.
 7. World: hills, trees, mountains or distant houses, painted textures, set pieces that fall or open in eased staggered parts.
 8. The six contact-sheet checks (a)-(f) above.
 9. Sound: whooshes on camera moves, thunks on stamps and impacts, rumble and crash on collapses, metal on weapons, ting on

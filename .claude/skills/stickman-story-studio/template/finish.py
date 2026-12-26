@@ -1,7 +1,8 @@
 # python3 finish.py <out.mp4> [--music-db -6] [--sfx-db -14] [--thumbs 60,440,1810]
 # Mix voice.wav + work/music.wav + work/sfx.wav, master to -14 LUFS / true peak <= -1 dB, encode H.264 CRF 17 + AAC 256k
 # from out/frames/f_%05d.jpg, write <out>.srt from work/phrases.json, then QA (frame count, black frames, frozen stretches, loudness) and copy thumbnail frames.
-# --music-db: music loudness relative to the voice (measured up to the twist, drone excluded).
+# --music-db: music loudness relative to the voice WHILE IT SPEAKS (measured up to the twist, drone excluded).
+# In the gaps the music comes up 3 dB (ducking, as in the original engine).
 # SFX (master prompt step 13): level = 50% of the voice (-6 dB, --sfx-db), peaks capped at 0.7 x the voice peak. Measured, not guessed.
 import subprocess, re, sys, os, shutil, glob, wave
 args = sys.argv[1:]; OUT = args[0]
@@ -29,6 +30,13 @@ m_gain = v_i + MUSIC_REL - m_i
 def pcm(p):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", "48000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).astype(float)
+def duck_curve(n, sr=48000, depth=-3.0, pre=.08, post=.12, att=.07, rel=.45):
+    """0 dB while the voice speaks, +3 dB in the gaps: keyed from work/words.json, not from the audio."""
+    ctl = np.zeros(int(n / sr * 1000) + 2)
+    for w in json.load(open("work/words.json")): ctl[max(0, int((w["s"] - pre) * 1000)):int((w["e"] + post) * 1000)] = 1
+    ka, kr, e = 1 - np.exp(-1 / (att * 1000)), 1 - np.exp(-1 / (rel * 1000)), 0.0
+    for i, t in enumerate(ctl): e += (t - e) * (ka if t > e else kr); ctl[i] = e
+    return 10 ** (np.interp(np.arange(n) / sr, np.arange(len(ctl)) / 1000, -depth * (1 - ctl)) / 20)
 def level(x, n=2400):   # RMS of the parts that actually sound (50 ms blocks within 30 dB of the loudest)
     p = (x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1); return 10 * np.log10(p[p > p.max() * 1e-3].mean() + 1e-20)
 voice, sfx = pcm("voice.wav"), pcm("work/sfx.wav")
@@ -43,8 +51,12 @@ wv = wave.open("work/sfx_capped.wav", "wb"); wv.setnchannels(1); wv.setsampwidth
 done = pcm("work/sfx_capped.wav"); sfx_rel, sfx_pk = level(done) - v_rms, np.abs(done).max() / v_pk
 sfx_ok = sfx_pk <= .705 and sfx_rel <= SFX_DB + .5 and sfx_rel >= SFX_DB - 3
 sfx_line = f"sfx {sfx_rel:+.1f} dB vs voice (target {SFX_DB:+.0f}), peak {sfx_pk:.2f} x voice peak (cap 0.70)"
+def write(p, x):
+    w_ = wave.open(p, "wb"); w_.setnchannels(1); w_.setsampwidth(2); w_.setframerate(48000); w_.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes()); w_.close()
+mus = pcm("work/music.wav"); duck = duck_curve(len(mus)); write("work/music_ducked.wav", mus * duck)
+print(f"duck: music {20 * np.log10(duck.max() / duck.min()):.1f} dB lower while the voice speaks")
 print(f"frames {NF} ({DUR:.2f}s) | voice {v_i} LUFS | music {m_i} LUFS over {m_end:.1f}s -> gain {m_gain:+.1f} dB | {sfx_line}")
-run(["ffmpeg", "-y", "-i", "voice.wav", "-i", "work/music.wav", "-i", "work/sfx_capped.wav", "-filter_complex",
+run(["ffmpeg", "-y", "-i", "voice.wav", "-i", "work/music_ducked.wav", "-i", "work/sfx_capped.wav", "-filter_complex",
      f"[0]apad=whole_dur={DUR}[v];[1]volume={m_gain:.2f}dB[m];[2]anull[s];[v][m][s]amix=inputs=3:normalize=0:duration=longest,atrim=0:{DUR}",
      "-ar", "48000", "work/premix.wav"])
 p_i, _ = lufs("work/premix.wav"); g = -14 - p_i

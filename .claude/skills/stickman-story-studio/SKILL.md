@@ -28,7 +28,7 @@ approval file or the lock by hand.
 ## HARD GATES (owner 2026-12-26: "kept every single time"; the code refuses, not the memory)
 | Gate | Refuses | What it checks |
 |---|---|---|
-| `node gate.mjs [--story ...]` (render.mjs runs it itself) | any clip over 5 frames, any size | shot <=90 f and >=16 f; new camera angle; camera never static; <=2 deg turn or roll per frame; hard cuts <=12 per 60 s; no camera through a solid; shot types; light per beat; drama roll; idle life and blink; walk legs and facing; wind-up and settle; background motion; faces not blocked; people not too small; hills, trees, mountains or houses outdoors; twist push-in and roll |
+| `node gate.mjs [--story ...]` (render.mjs runs it itself) | any clip over 5 frames, any size | shot <=90 f and >=16 f; new camera angle; camera creeps except a declared reaction hold (rules checked); <=2 deg turn or roll per frame; NO cut limit; Rick's camera moves present and proven; no camera through a solid; shot types; light per beat; drama roll; idle life and blink; walk legs and facing; wind-up and settle; background motion; faces not blocked; people not too small; hills, trees, mountains or houses outdoors; twist push-in and roll |
 | `render.mjs approve ... --review report.md` | full size | gate PASS + independent reviewer's `VERDICT: PASS` on the half-size preview + the owner's words |
 | `audio.py` | the sound mix | a cue sheet with era and mood; music not reused from earlier videos; a sound for every camera move, impact, stamp, collapse, weapon, reveal and the twist; ambience; low drone after the twist |
 | `finish.py` | QA PASS, thumbnails | SFX measured against the voice and peak-capped; thumbnail frames need an emotional face under strong light |
@@ -97,7 +97,6 @@ template/                 copy to ~/shorts/<slug>/ for every new video
   sheet.py                python3 sheet.py <frames dir> <out.jpg> [cols]   labelled contact sheet
   audio.py                numpy music + SFX from work/cues.json -> work/music.wav, work/sfx.wav (TOTAL, MUSIC_END, CUE LIST)
   gate.mjs, fingerprint.mjs  the motion, camera, variety, light and look gate; render.mjs runs it
-  suno.py                 writes the Suno prompt for every cue in work/cues.json
   web/engine/life.js, scenery.js   idle life, wind-up, stamp dip; textures, hills, mountains, trees, houses
   insert.py               python3 insert.py <style-insert.mp4> <first_frame> [--frames N] [--fit cover|contain]
                           drops a Lemo-Opuscar style insert into the film (replaces those frames; originals kept)
@@ -171,7 +170,17 @@ This is the owner's outlier prompt (stored 2026-12-04). Fill in the niche and se
    - **Effects:** stars, sweat, puff, burst, note. Text and big-number boards use `textCard()`.
    - Every person breathes and blinks automatically (the engine does it; none is ever frozen more than 4 frames).
    - **Motion rules (master prompt step 10, executed):** (1) characters always face the way they move: use `walker()`, never slide a `P()` person sideways; (2) walkers use the walk phase for the legs (no gliding); (3) something always moves in every scene: flags, leaves, dust, water, capes; (4) big actions get anticipation (wind-up, overshoot, settle); stamps get a 2-frame dip plus a dust puff.
-   - **Camera rules (master prompt + Rick's Clips, both apply):** never the same angle in consecutive shots; every hold creeps; glides of 18-45 frames between keys; continuous moves preferred (pull back, crane, travel); hard cuts only for place or time jumps, at most 12 per 60 s, so a new framing every 3 s is mostly reached by MOVING the camera; 3-5 degree rolls on dramatic moments, 7-frame shake on impacts; at most 2 degrees of turn per frame outside a named whip, travel or snap-in. Rick's moves (snap-in, pull-reveal, travel, follow, arc) are added choices inside these rules. Where his kit allows a still reaction hold, keep a slow creep here.
+   - **Camera rules (master prompt + Rick's Clips; owner 2026-12-26):** never the same angle in consecutive shots; glides of 18-45 frames between keys; 3-5 degree rolls on dramatic moments, 7-frame shake on impacts; at most 2 degrees of turn per frame outside a named whip, travel or snap-in.
+     - **The 3-second limit rules. Hard cuts have NO limit** (the old 12-per-minute cap is removed): no shot over 90 frames, so 60 s needs at least 20 framings. Cut or move, whichever the beat needs; a shot that follows a cut is already moving.
+     - **Slow creep or reaction hold: decide by the script.**
+
+       | Use | When the narration is | Camera |
+       |---|---|---|
+       | Slow creep (the default) | setting up, explaining, building tension, mood or emotion, a reveal still arriving, the hook, the twist | gentle 4-30% push (`move: "slow_push"`), never stops |
+       | Reaction hold (rare) | the beat AFTER a surprise, an absurd fact or a punch line has just landed and the joke or shock is on a face | camera dead still 12-31 frames: two identical `K()` keys and `hold: { from, to, why }` |
+
+       Hold rules the gate enforces: `reaction_cu` only; `why` is surprise, disbelief, realisation or deadpan; never the hook or twist shot, never two shots in a row; 1 to 4 per 60 s; the face changes expression at the hold and the character does something at least every 8 frames (breathing does not count). A story with truly no such beat runs `--no-hold`, with the reason in PLAN.md.
+     - **Rick's Clips moves, named per shot with `move:` and proven from the camera path** (a label alone fails). Films of 30 s or more need, per minute: at least 2 `snap_in` (hard fast close-in on a key word), 2 `pull_reveal` (pull back to show what was hidden), and 2 of `travel` (fly to a new place), `follow` (chase something), `arc` (swing round), `descend` (crane down), `whip` (fast turn inside one place), `roll_low` (low and tilted: anger, danger). `slow_push` is also a valid name. Choose the move the sentence calls for; never add one only to fill the count.
    - **World building:** primitives with painted canvas textures from `paint.js` (planks, beam, stone, grass, dirt, plaster, roof tiles, marble), constant texel density, a 2-step toon gradient, fog = horizon colour, a background of hills, trees and painted clouds, set pieces driven by 0..1 progress with eased, staggered parts. Stage in depth, not width, in a tall frame.
    - **Run `python3 rulecheck.py story web/story.js <TOTAL>`** (and `rulecheck.py all ...`), then **`node gate.mjs`**: every FAIL is fixed before the contact sheet.
 6. **Contact sheet.** This step needs the owner's approval.
@@ -210,12 +219,11 @@ One-time setup on the owner's Mac: `gh auth login` (done 2026-12-19). KIT_TOKEN 
    - Sounds: whoosh, creak, ting, scratch, thump, bang, rip, sting, pluck, clink, jingle, twang, squelch, tick, chalk, hit, grumble, splash, quill, grind, buzzer, bubbles, fizz, applause, boom, wind, water, gull, bird, owl, step, rumble, clang, shimmer, crowd, fire.
    - **No default loop.** Every video writes `work/cues.json`: `{"slug": "<video>", "cues": [{"from": 0, "mood": "tense", "era": "1890s London", "root": 57, "scale": "minor", "bpm": 96, "prog": [0,3,4,0], "lead": "bells", "rhythm": "tick"}]}`. One cue per story beat (at least 1 per 10 s of music up to 3, more for longs), chosen from the mood and the era. Leads: pizz, bells, flute, marimba, strings, organ. Rhythm: tick, drum, shaker, none. Scales: major, minor, dorian, phrygian, harmonic, pentatonic.
    - `python3 audio.py --ledger <repo root>/stickman-music-ledger.json` refuses a cue that repeats an earlier video's music. Commit the ledger with the film.
-   - **Suno track instead:** run `python3 suno.py` and paste each printed prompt whole (it carries the rules: instrumental, era, mood, one per beat, room for the voice, cut dead on the twist, not reused). Put the file in the cue as `"file": "work/<name>.mp3"`; mood and era are still required.
    - The final sting lands on the last word. A boom and a sting sit on MUSIC_END (the twist), then a low drone runs to the end.
    - **Sound design (master prompt step 13, enforced):** whoosh on camera moves and set changes, thump on impacts and stamps, rumble (plus a crash) on collapses, clang or grind on weapons, ting or shimmer on reveals, sting on the twist, ambience (wind, water, crowd, fire) always. `audio.py` reads the gate's event list and refuses a missing one. SFX sit about 6 dB under the voice (half level) with peaks capped at 0.7 of the voice peak; `finish.py` measures and limits both.
    - Run `python3 audio.py --ledger <ledger>`.
 9. **Finish.** Run `python3 finish.py out/<keyword-slug>.mp4 --thumbs <f1>,<f2>,<f3>`.
-   - Music sits 6 dB under the voice (`--music-db`), SFX are set to the voice minus 6 dB (`--sfx-db`) and limited at 0.7 of the voice peak.
+   - Music sits 6 dB under the voice while it speaks and rises 3 dB in the gaps between lines (ducking, automatic from `work/words.json`; `--music-db`). A cue may carry `"level": -3..+1` to make that section softer or stronger. No Suno for stickman (never used; owner 2026-12-26). SFX are set to the voice minus 6 dB (`--sfx-db`) and limited at 0.7 of the voice peak.
    - The master is -14 LUFS with true peak ≤ -1 dB.
    - The encode is H.264 CRF 17 + AAC 256k at the film's size and 30 fps.
    - It prints **QA PASS** or **QA FAIL**: frame count, black frames, frozen stretches of 0.4 s or more, loudness. Never send on FAIL.
@@ -250,7 +258,7 @@ The owner's master prompts (`references/kaz-master-prompts.md`) are **run, not j
 | Part 2 (Google Flow, OmniFlash) | not used | the manual route; only if he asks, and its character-sheet wording needs his OK because our look differs |
 
 **Final quality checklist, run before any video is sent (copy the result into the report):**
-- [ ] Every shot 90 frames or less; no static holds; camera creeps in every hold (`rulecheck.py` PASS)
+- [ ] Every shot 90 frames or less; no static holds; camera creeps everywhere except declared reaction holds (`gate.mjs` PASS)
 - [ ] Characters match the approved cast sheet: same outfit, same head, same proportions (**this replaces the PDF's "pure white heads, black stick limbs" line**)
 - [ ] Characters face the way they walk; walkers have active legs (no gliding)
 - [ ] Every character breathes and blinks; none frozen more than 4 frames; something moves in every scene
@@ -294,7 +302,7 @@ Split of work: **web chat = everything before the render** (topic prompt, story,
 These come from the kit's checkers. Add each one to the Short's/long's `RULES.md` and run it at the contact-sheet step and again on the final file. A FAIL is fixed before anything is sent.
 1. **Every owner note becomes a numbered rule** in the film's `RULES.md`; when the rule can be measured it also becomes a PASS/FAIL line in the check script. One builds, one judges: the reviewer is a separate agent that did not build the piece, at most 2 rounds.
 2. **Something new at least every 2.5 s** (a new framing, a new action or a new object). Test: take 1 frame per second and compare neighbours; a run of alike frames of 2.5 s or more FAILS.
-3. **Camera numbers:** at least 16 frames between framings, no more than 2 degrees of turn per frame, at most 10-12 cuts in a 60 s Short, still (frozen) frames at most 8 % of the film.
+3. **Camera numbers:** at least 16 frames between framings, no more than 2 degrees of turn per frame, no cut limit (the 3-second limit rules), still-camera frames only in declared reaction holds and at most 8 % of the film.
 4. **Near-white frames:** any frame with more than 35 % near-white pixels FAILS (flash or blank card).
 5. **Black and freeze:** no black stretch of 0.4 s or more, no frozen picture of 1 s or more unless it is a planned beat listed in the run's meta file.
 6. **Loop end (Shorts):** compare the last frame with the first; a deliberate loop ending repeats a noun from the hook, so the last sentence should reuse one hook noun.

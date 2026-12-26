@@ -51,8 +51,8 @@ def plan(path):
         return s.split(",")[0][:20]
     same = [rows[i][0] for i in range(1, len(cams)) if cams[i] and kind(cams[i]) == kind(cams[i-1])]
     r("PASS" if not same else "WARN", "camera angle changes every shot", "ok" if not same else f"same angle as the shot before: shots {same[:8]}")
-    still = [n for (n, _, _, c) in rows if len(c) > 2 and not re.search(r"push|pull|crane|track|pan|tilt|orbit|glide|travel|roll|creep|zoom|follow", c[2].lower())]
-    r("PASS" if not still else "WARN", "every hold creeps (camera never static)", "ok" if not still else f"no camera move written for shots {still[:8]}")
+    still = [n for (n, _, _, c) in rows if len(c) > 2 and not re.search(r"push|pull|crane|track|pan|tilt|orbit|glide|travel|roll|creep|zoom|follow|snap|arc|descend|whip|hold", c[2].lower())]
+    r("PASS" if not still else "WARN", "every shot moves or is a declared reaction hold", "ok" if not still else f"no camera move written for shots {still[:8]}")
     empty = [n for (n, _, _, c) in rows if not (c[0] if c else "")]
     r("PASS" if not empty else "WARN", "every shot has narration or a marked beat", "ok" if not empty else f"empty narration: {empty[:8]}")
     txt = open(path, encoding="utf8").read().lower()

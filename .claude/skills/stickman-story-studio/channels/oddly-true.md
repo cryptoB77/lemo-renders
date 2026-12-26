@@ -15,7 +15,7 @@ Status: set 2026-12-19, first long "Why Did a Pope Put a Dead Body on Trial?" (C
 - **What stays constant from video to video:** the stickman engine, the character style, the ink outlines, the pacing rules (hook, open loops, pattern interrupt every 60-90 s), the sound standard (-14 LUFS) and the closing line. Nothing else.
 - **Boards:** DejaVu Sans Bold (open licence), white text with an ink outline; board colour per video.
 - **Light moods:** day / lamp / golden / night-blue as in the engine; time jumps get a 6-frame white flash, never a dissolve.
-- **Music:** original cues (numpy or Suno, one cue per story beat, never one long bed); it cuts dead on the twist line. Description says original music made with Suno when used.
+- **Music:** original cues made in code (one cue per story beat, never one long bed); it cuts dead on the twist line.
 - **Lemo inserts (one supporting style per role):** chosen per video for the best fit, re-skinned only if that looks better. Never the same combination in two films in a row.
 - **Real people** appear only as drawn stickmen, never photos. Bodies and violence are implied (shadow, board, sound), never shown.
 
