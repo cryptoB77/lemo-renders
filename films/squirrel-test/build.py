@@ -27,6 +27,7 @@ def setup(w, h, samples):
 def frame(f):
     s = bpy.context.scene; s.frame_set(f); t = f / track.FPS; cam = s.camera
     s.cycles.seed = f
+    if STAGE >= 3: import paws; paws.pose(f)
     if STAGE >= 8: s.render.motion_blur_shutter = camera.shutter(t)
     if STAGE >= 5: cam.data.dof.focus_distance = float(camera.focus(t)); return
     e = track.eye(t)[0]; g = track.gaze(t)[0]; cam.location = e; cam.rotation_euler = (Vector(g) - Vector(e)).to_track_quat("-Z", "Y").to_euler(); cam.data.dof.focus_distance = float(track.focus(t)[0])

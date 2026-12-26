@@ -52,6 +52,12 @@ def forest(seed=4, n=300, far=520):
         da = (math.atan2(y - LAND[1], x - LAND[0]) - sun + math.pi) % (2 * math.pi) - math.pi
         if abs(da) < .17 and math.hypot(x - LAND[0], y - LAND[1]) < 45: continue                                   # a lane for the low sun
         spots.append((x, y, g.uniform(.16, .46)))
+    for i, (x, y, r) in enumerate(spots):                                                                          # the low sun must reach the hollow and the whole branch: a trunk in its way stands a step further left
+        d, w = x * math.cos(sun) + y * math.sin(sun), y * math.cos(sun) - x * math.sin(sun)
+        if 3 < d < 12 and -1.6 - r < w < r - .1: w = r + .05 + .4 * (i % 3)
+        elif 12 <= d < 30 and -3.4 < w < 1.6: w += 1.7 if w > -.9 else -1.7                                        # farther off it is the crown that shades: boughs reach 6 m, so some leaves still dapple the moss
+        else: continue
+        spots[i] = (d * math.cos(sun) - w * math.sin(sun), d * math.sin(sun) + w * math.cos(sun), r)
     for x, y, r in spots:
         p, t = tree(g, x, y, 11 + r * 26 + g.uniform(-2, 2), r); parts += p; twigs += t
     for i in range(far):                                                                                           # the far wood: trunks only, their crowns come with the plants
