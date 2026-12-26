@@ -31,7 +31,7 @@ def p3(x, y, z=0.): x, y, z = np.broadcast_arrays(np.asarray(x, float), y, z); r
 # ---------------------------------------------------------------- layout
 HOLE = dict(z=1.52, a=.066, b=.078, depth=.30)          # hollow mouth on the +x side of the home oak (half width, half height)
 LAND = np.array([4.02, .10]); ACORN = np.array([4.30, .13])   # where it lands, where the acorn lies
-RIM = np.array([(.378, .025), (.372, -.034)])                                                                 # left and right wrist on the lower lip of the hollow
+RIM = np.array([(.372, .028), (.372, -.034)])                                                                 # left and right wrist on the lower lip of the hollow
 STEPS = np.array([(LAND[0] + .088, LAND[1] + .026), (LAND[0] + .088, LAND[1] - .026), (LAND[0] + .150, LAND[1] + .026), (LAND[0] + .150, LAND[1] - .026), (ACORN[0] - .038, ACORN[1] + .027), (ACORN[0] - .026, ACORN[1] - .041)])      # where the paws come down on the leaves: landing, hop, at the nut; left then right
 BED = {}                                                 # height of the leaf bed there, filled by plants.press
 def bed(x, y):

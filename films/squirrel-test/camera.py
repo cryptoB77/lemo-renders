@@ -32,4 +32,7 @@ def shutter(t):
     """Open part of the frame time. In the run the moss passes 6 cm under the eye at 4 cm a frame: a daylight-short shutter keeps the paws readable. In a quick look the head turns up to 20 degrees a frame: open only while it sweeps 3.5."""
     s = .34 - .25 * float(ss(track.T_RUN - .1, track.T_RUN + .2, t) * (1 - ss(track.T_TIP - .15, track.T_TIP + .05, t))); e, M, _ = pose(np.array([t - .17 / track.FPS, t + .17 / track.FPS])); a = math.degrees(math.acos(min(1., float((M[0, :, 2] * M[1, :, 2]).sum()))))
     go = math.degrees(float(np.linalg.norm(e[1] - e[0])) / .085); s = min(s, .34 * 3.5 / max(a, 1e-6), .34 * 1.2 / max(go, 1e-6) + 1. - float(ss(track.T_LAND, track.T_LAND + .12, t))); return max(s, .09)            # hopping over the leaves: the planted paws, 8 cm away, may smear 1.2 degrees
+def care(t):
+    """How many times the samples we ask for a frame gets: twice for every frame, up to three times where the picture moves far while the shutter is open (quick looks, the leap), so that no frame looks painted. After render.plan of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md)."""
+    h = shutter(t) / 2 / track.FPS; e, M, _ = pose(np.array([t - h, t + h])); a = math.degrees(math.acos(min(1., float((M[0, :, 2] * M[1, :, 2]).sum())))); return 2. + float(ss(1.5, 4.5, a + math.degrees(float(np.linalg.norm(e[1] - e[0])) / .085)))
 def focus(t): return float(pose(np.array([t]))[2][0])

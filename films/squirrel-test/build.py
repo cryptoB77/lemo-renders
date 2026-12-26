@@ -11,7 +11,7 @@ import camera
 
 def setup(w, h, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; r = s.render; c = s.cycles
-    r.engine = "CYCLES"; c.device = "CPU"; c.samples = samples; c.use_adaptive_sampling = False; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"
+    r.engine = "CYCLES"; c.device = "CPU"; c.samples = samples; s["base_samples"] = samples; c.use_adaptive_sampling = False; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"
     c.max_bounces = 8; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.volume_bounces = 1; c.sample_clamp_indirect = 8; c.caustics_reflective = c.caustics_refractive = False
     r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; r.fps = track.FPS; r.use_persistent_data = True; r.image_settings.file_format = "PNG"
     s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Medium High Contrast"; s.frame_start, s.frame_end = 0, track.NF - 1
@@ -30,7 +30,7 @@ def frame(f):
     s.cycles.seed = f
     if STAGE >= 3: import paws; paws.pose(f)
     if STAGE >= 4: import light; light.bib_at(t)
-    if STAGE >= 8: s.render.motion_blur_shutter = camera.shutter(t)
+    if STAGE >= 8: s.render.motion_blur_shutter = camera.shutter(t); s.cycles.samples = round(s["base_samples"] * camera.care(t))
     if STAGE >= 5: cam.data.dof.focus_distance = float(camera.focus(t)); return
     e = track.eye(t)[0]; g = track.gaze(t)[0]; cam.location = e; cam.rotation_euler = (Vector(g) - Vector(e)).to_track_quat("-Z", "Y").to_euler(); cam.data.dof.focus_distance = float(track.focus(t)[0])
     s.cycles.seed = f

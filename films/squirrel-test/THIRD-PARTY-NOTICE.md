@@ -12,8 +12,8 @@ were adapted from the public project "squirrel-view-opus-5-6" (github.com/Zambri
 | `leafart.py` | `tex_leaf.py`, `leafshape.py`, `noise.py`, `meshlib.py` | painted leaf sheet, leaf outline, curled leaf; our colours, beech leaves, eaten holes |
 | `plants.py` (acorn, press, ferns) | `geo_floor.py`, `mats.py`, `soil.py` | acorn shape with spiral scales, its materials, leaves pressed under a resting paw, fern fronds; our proportions, colours and places |
 | `barkart.py` | `tex_bark.py`, `noise.py` | painted oak bark: ridges, plates, cracks, lichen; ours has coarser ridges, knots, rain runs and warmer colours |
-| `mats.py`, `shapes.py` (rim of the hollow) | `mats.py`, `geo_hero.py` | healed lip and soft dark heartwood |
-| `camera.py` | `film.py` | curve of the quick looks |
+| `den.py` | `geo_hero.py` (hollow), `mats.py` | one closed shape swept round the mouth, healed lip, soft heartwood; our shape, gnawed edge with growth rings, cracks and nest floor |
+| `camera.py` | `film.py`, `render.py` (sample plan) | curve of the quick looks; more samples on frames where the picture moves far; our path, looks, timing and shutter |
 | `light.py` (`bib`) | `extras.py` (`belly`) | soft light from the sunlit chest onto hands and nut; our place, strength and timing |
 | `air.py` | `scene.py` (falling leaves) | loose leaves drifting down; our paths, count and the burst at the landing |
 | `post.py` | `render.py` (finishing step) | some light noise mixed back, soft glow, colour fringe; built with Blender's own nodes, our ceiling for the sun's glow |

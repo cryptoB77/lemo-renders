@@ -55,8 +55,8 @@ def veins(v, kind):
     dn = lambda a: cv2.resize(a, (CW, CH), interpolation=cv2.INTER_AREA); warp = (.006 * cloud(.08, 3 + v), .006 * cloud(.08, 4 + v)); a1, a2, _ = cells(.027, 5 + v, warp); b1, b2, c = cells(.0090, 6 + v, warp); m = np.clip(dn(img), 0, 1)
     return np.maximum(m, .5 * gaussian_filter(m, 1.6)), np.clip(.62 * np.clip(dn(fine), 0, 1) + .5 * (1 - sst(.02, .13, a2 - a1)), 0, 1), 1 - sst(.03, .30, b2 - b1), np.random.default_rng(7).random(c.max() + 1)[c]
 #        round the veins     between them         veins                dry edge             its width, spots, spot colour,    holes
-AGES = [((.40, .255, .026), (.50, .300, .028), (.47, .360, .115), (.200, .082, .021), .028, .40, (.110, .050, .015), 0.),     # 0 gold
-        ((.42, .195, .022), (.37, .118, .018), (.44, .250, .072), (.125, .050, .018), .036, .50, (.080, .034, .013), .5),     # 1 amber
+AGES = [((.40, .255, .026), (.50, .300, .028), (.47, .360, .115), (.140, .058, .018), .030, .40, (.110, .050, .015), 0.),     # 0 gold
+        ((.42, .195, .022), (.37, .118, .018), (.44, .250, .072), (.092, .038, .015), .034, .50, (.080, .034, .013), .5),     # 1 amber
         ((.31, .088, .018), (.21, .050, .014), (.34, .155, .055), (.082, .034, .016), .034, .45, (.060, .026, .013), 0.),     # 2 rust
         ((.16, .170, .022), (.36, .260, .024), (.30, .270, .090), (.170, .080, .020), .030, .35, (.120, .055, .015), 0.),     # 3 still green along the veins
         ((.18, .080, .032), (.125, .052, .023), (.225, .125, .062), (.066, .033, .017), .040, .55, (.045, .023, .013), 1.),   # 4 chestnut
@@ -65,14 +65,14 @@ AGES = [((.40, .255, .026), (.50, .300, .028), (.47, .360, .115), (.200, .082, .
         ((.33, .140, .040), (.245, .090, .028), (.35, .195, .086), (.145, .062, .026), .022, .30, (.090, .040, .018), .4),    # 7 beech, copper
         ((.045, .105, .016), (.085, .150, .020), (.170, .220, .070), (.120, .100, .020), .012, .10, (.070, .045, .015), 0.),  # 8 green
         ((.12, .170, .020), (.240, .240, .022), (.280, .270, .085), (.200, .110, .020), .020, .25, (.110, .055, .014), 0.),   # 9 turning
-        ((.33, .270, .022), (.500, .310, .026), (.420, .340, .090), (.240, .100, .020), .028, .35, (.130, .060, .015), 0.),   # 10 yellow
+        ((.33, .270, .022), (.500, .310, .026), (.420, .340, .090), (.155, .064, .018), .030, .35, (.130, .060, .015), 0.),   # 10 yellow
         ((.42, .175, .020), (.340, .092, .018), (.420, .240, .070), (.140, .055, .018), .034, .40, (.080, .034, .013), 0.)]   # 11 orange
 def paint(cell):
     kind = cell in BEECH; v = cell % 8; c0, c1, vc, ec, ew, sp, sc, ho = AGES[cell]; y, x = np.mgrid[0:CH, 0:CW]; t = np.linspace(0, 1, 400); q = np.concatenate([np.stack(outline(t, 1 + 0 * t, v, kind), 1), np.stack(outline(t[::-1], -1 + 0 * t, v, kind), 1)]); m = np.zeros((CH, CW), np.uint8)
     cv2.fillPoly(m, [np.int32(np.stack([(q[:, 0] - X0) / SX * CW, (q[:, 1] + YR) / SY * CH], 1) * 16)], 255, cv2.LINE_AA, 4); dist = cv2.distanceTransform((m > 127).astype(np.uint8), cv2.DIST_L2, 5) / CW * SX
     main, ter, net, own = veins(v, kind); n1, n2, n3 = cloud(.35, 11 + cell, 2.4), cloud(.07, 32 + cell, 1.9), cloud(.012, 53 + cell, 1.3)
     col = lerp(C(*c0), C(*c1), np.clip(.5 + .33 * n1 + .22 * n2, 0, 1)); col = lerp(col, C(*c0), np.clip(gaussian_filter(np.maximum(main, .5 * ter), 9) * 2.4, 0, .75)); col = col * (1 + .10 * n3 + .13 * (own - .5) - .10 * net)[..., None]        # the old colour lives longest beside the veins
-    edge = np.clip(1 - dist / np.clip(ew * (1 + .55 * n2 + .4 * n1), .004, None), 0, 1) ** .7; col = lerp(col, C(*ec) * (1 + .16 * n3)[..., None], .94 * edge)
+    wide = np.clip(ew * (.70 + 1.15 * sst(.07, .24, np.abs(y / CH * SY - YR))) * (1 + .75 * n2 + .55 * n1), .006, None); edge = 1 - dist / wide; line_ = np.exp(-((edge - .10) / .13) ** 2); edge = sst(.02, .34, edge); col = lerp(col, C(*ec) * (1 + .20 * n3)[..., None], .95 * edge); col = col * (1 - .30 * line_ * (dist > 0))[..., None]        # it dries from the tips of the lobes inwards, with a darker line where the dead part ends
     spot = sst(2.15 - sp, 2.35 - sp, cloud(.035, 74 + cell) + .22 * n3); col = lerp(col, C(*sc) * 1.7, .55 * np.clip(gaussian_filter(spot, 5) * 1.3 - spot, 0, 1)); col = lerp(col, C(*sc), .88 * spot); col = lerp(col, C(*vc), np.clip(.72 * main + .26 * ter, 0, .85))
     hole = np.zeros((CH, CW), np.float32)
     if ho: h = cloud(.055, 95 + cell, 2.6); hole = np.where((h > 2.25 - .25 * ho) & (main < .3), 1., 0.).astype(np.float32); rim = np.clip(gaussian_filter(hole, 4) * 2.4, 0, 1); col = lerp(col, C(*ec) * .8, .8 * rim)      # eaten, with a dead rim

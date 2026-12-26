@@ -17,7 +17,7 @@ def skin_mat():
     return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .46, "Specular IOR Level": .45, "Subsurface Weight": .10, "Subsurface Scale": .0012, "Normal": m.bump(n, .00010, .6, m.bump(m.step(v, 0, .15), .00012, .7))}))
 def claw_mat():
     """Horn: near black, a little brown and clear at the tip. Hardly any shine: the bright mist would turn it grey."""
-    m = Mat("claw"); col = m.ramp(m.attr("c"), [(0, (.012, .008, .006)), (.6, (.018, .012, .009)), (.9, (.036, .025, .018)), (1, (.080, .056, .040))]); return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .50, "Specular IOR Level": .07}))
+    m = Mat("claw"); col = m.ramp(m.attr("c"), [(0, (.012, .008, .006)), (.6, (.018, .012, .009)), (.9, (.036, .025, .018)), (1, (.080, .056, .040))]); return m.out(m.n("ShaderNodeMixShader", {0: .035, 1: m.n("ShaderNodeBsdfDiffuse", {"Color": col, "Roughness": .5}), 2: m.n("ShaderNodeBsdfGlossy", {"Color": (.55, .45, .36, 1), "Roughness": .35})}))
 def fur_mat():
     """Red-squirrel coat. Along a hair: slate root, russet band, on some a pale tip, a few near black. The hand is a deeper rust than the arm, the fingers deeper still, the underside of the arm is cream.
     Deep orange pigment under mostly soft shading: a glossy hair alone turns the low sun into pink."""
@@ -51,7 +51,7 @@ class Limb:
 # ---------------------------------------------------------------- the performance
 def body(T):
     e = track.eye(T); v = (track.eye(T + .02) - track.eye(T - .02)) / .04; v[:, 2] = 0; w = np.clip(np.linalg.norm(v, axis=1) / .3, 0, 1)[:, None]; f = unit(unit(v) * w + np.array([1., 0, 0]) * (1 - w) + [1e-6, 0, 0]); a = track.turn(T); f = np.stack([f[:, 0] * np.cos(a) - f[:, 1] * np.sin(a), f[:, 0] * np.sin(a) + f[:, 1] * np.cos(a), 0 * a], 1); u = Z + 0 * f; return e, f, u, np.cross(u, f)
-MOSS = .0062                                                                                              # how high the moss carries a paw above the bark
+MOSS = .0052                                                                                              # how high the pressed moss carries a paw above the bark
 def limb_pt(s, lat, h=MOSS):
     """A point on the mossy skin of the branch, s metres along it and lat to the left, with its outward normal and the direction of the branch."""
     a = limb_axis(s); T = unit(limb_axis(s + .01) - a); A = unit(np.cross(T, Z)); up = np.cross(A, T); r = float(limb_r(s)); ph = lat / r; n = up * math.cos(ph) - A * math.sin(ph); return a + n * (r + h + float(limb_disp(s, ph))), n, T
@@ -96,8 +96,8 @@ def events(sd):
     """Footfalls of one paw: (touch, lift, point, normal, forward, what it stands on)."""
     late = .03 if sd > 0 else 0.; E = [(.74 + 5 * late, 1.60 + 2 * late, *rim_paw(*RIM[0 if sd > 0 else 1]))]
     E.append((1.96 + 4 * late, 2.30 + 2 * late, *limb_paw(.605, sd * .020)))
-    for t in RUN: t = t + late; E.append((t, t + .125, *limb_paw(float(track.eye(np.array([t]))[0, 0]) + .094 + .1 * late, sd * .0185)))
-    E.append((4.60 + late, 5.0, *limb_paw(track.S1 + .090, sd * .0175)))            # planted for the whole stop before the leap
+    for t in RUN: t = t + late; E.append((t, t + .125, *limb_paw(float(track.eye(np.array([t]))[0, 0]) + .084 + .1 * late, sd * .0185)))
+    E.append((4.60 + late, 5.0, *limb_paw(track.S1 + (.064 if sd > 0 else .074), sd * .019)))            # planted for the whole stop before the leap
     E.append((track.T_LAND + .02 + .5 * late, 5.94 + late, *leaf_paw(0, sd))); E.append((6.14 + late, 6.36 + late, *leaf_paw(1, sd)))
     E.append((6.53 + late, 6.84 + 2 * late, *leaf_paw(2, sd))); return E
 def acorn_path(T, e, f, u):
@@ -128,7 +128,7 @@ def perform(sd):
     pre = (T < t0[0])[:, None]; hid = e + f * .012 + l * sd * .02 - u * .075; a0 = ss(t0[0] - .32, t0[0], T)[:, None]; W = np.where(pre, hid * (1 - a0) + (P[0] + N[0] * .0042) * a0, W); sw = np.where(pre[:, 0], 1 - a0[:, 0] * .999, sw)
     pit = np.radians(-38) * np.exp(-((sw - .12) / .13) ** 2) + np.radians(20) * np.exp(-((sw - .74) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; toe = np.array([.42 if q[5] == "leaf" else .16 for q in E]); X = unit(ff + np.cross(nn, ff) * sd * (toe[k][:, None] * (1 - a) + toe[k2][:, None] * a)) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
     w = dict(press=(sw <= 0) * 1. + ss(.90, 1, sw), tuck=ss(.02, .22, sw) * (1 - ss(.38, .62, sw)), reach=ss(.40, .66, sw) * (1 - ss(.92, 1, sw)), relax=ss(0, .08, sw) * (1 - ss(.1, .25, sw)) + .02, hook=0 * T, grip=0 * T)
-    grab = (ss(track.T_TIP, track.T_TIP + .08, T) * (1 - ss(4.96, 5.0, T)) + ss(.8, .95, T) * (1 - ss(1.6, 1.72, T))) * (sw <= 0); dig = grab * np.where(T < 2, .30, .75); w["hook"] = dig; w["press"] = w["press"] * (1 - dig)        # fingers dig in at the hollow's rim and at the tip of the branch
+    grab = (ss(track.T_TIP, track.T_TIP + .08, T) * (1 - ss(4.96, 5.0, T)) + ss(.8, .95, T) * (1 - ss(1.6, 1.72, T))) * (sw <= 0); dig = grab * np.where(T < 2, .30, .15); w["hook"] = dig; w["press"] = w["press"] * (1 - dig)        # fingers dig in at the hollow's rim and at the tip of the branch
     # in the air: arms forward, hands open
     fly = ss(5.0, 5.14, T) * (1 - ss(track.T_LAND - .07, track.T_LAND - .02, T)); r2 = ss(5.05, 5.4, T)[:, None]; Wf = e + f * (.042 + .040 * r2) + l * sd * (.023 + .011 * r2) - u * (.058 - .018 * r2); Xf = unit(f * .95 + u * .20 + l * sd * .10); Zf = unit(u * .95 - f * .18 + l * sd * .16)
     # at the nut: over it from both sides, closed, turned up as it rises; the left hand holds a little higher; one quick turn of the nut near the end
