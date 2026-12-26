@@ -46,7 +46,8 @@ def canopy(seed=22):
         if r > 0: continue
         m = 230; a = g.uniform(0, 6.28, m); e = np.arccos(g.uniform(-.5, 1, m)); rr = g.uniform(2.2, 5.5, m) * g.random(m) ** .25; top = float(ground(x, y)) + g.uniform(13, 21)        # crowns of the far wood
         P.append(p3(x + rr * np.sin(e) * np.cos(a), y + rr * np.sin(e) * np.sin(a), top + 1.2 * rr * np.cos(e))); X.append(g.normal(0, 1, (m, 3)) - Z * .2); S.append(g.uniform(2.6, 4.4, m))
-    P, X, S = np.concatenate(P), np.concatenate(X), np.concatenate(S); n = len(P); return scatter("canopy", sprays(), P, frame_euler(X, Z + g.normal(0, .35, (n, 3))), S, g.integers(0, 12, n))
+    P, X, S = np.concatenate(P), np.concatenate(X), np.concatenate(S); n = len(P); az, el = math.radians(34), math.radians(22); q = (P[:, 2] - 1.42) / math.sin(el); hx, hy = P[:, 0] - q * math.cos(az) * math.cos(el), P[:, 1] - q * math.sin(az) * math.cos(el); k = (hx > .1) & (hx < 3.4) & (np.abs(hy) < .50) & (q > 2.5) & (g.random(n) < .75); mv = np.where(hy > 0, 1., -1.) * g.uniform(.9, 1.7, n) * k; P = P + np.stack([-math.sin(az) * mv, math.cos(az) * mv, 0 * mv], 1)      # three in four shoots that hang in the sun's way to the branch hang a step beside it: light on the paws, some dapple left
+    return scatter("canopy", sprays(), P, frame_euler(X, Z + g.normal(0, .35, (n, 3))), S, g.integers(0, 12, n))
 
 def understory(seed=23, n=1500):
     """Young trees and shrubs between the trunks: thin stems with leaves from knee height to a few metres."""
@@ -73,7 +74,7 @@ def limb_twigs(seed=24):
         k = 6; i = np.linspace(2, len(p) - 1, k).astype(int); P.append(p[i]); X.append(unit(p[i] - p[i - 1]) + g.normal(0, .5, (k, 3))); S.append(g.uniform(.75, 1.05, k))
     V, F, U = merge(parts); mesh("limb_twigs", V, F, bpy.data.materials["bark_wood"], U); P, X, S = map(np.concatenate, (P, X, S))
     import track; E = track.eye(np.linspace(1.6, 5.2, 240)); far = np.sqrt(((P[:, None] - E[None]) ** 2).sum(2)).min(1) > .42; P, X, S = P[far], X[far], S[far]; n = len(P)      # no leaf hangs in front of the lens
-    return scatter("limb_leaves", sprays(5, 26), P, frame_euler(X, Z + g.normal(0, .3, (n, 3))), S, g.integers(0, 5, n))
+    return scatter("limb_leaves", sprays(5, 26), P, frame_euler(X, Z + g.normal(0, .3, (n, 3))), S, g.integers(0, 5, n), sway=(2.4, .62))
 
 def litter(seed=30):
     """Fallen leaves: three rings, thick where it lands, thinning with distance. Each leaf has its own curl, size, turn and colour."""
@@ -85,7 +86,9 @@ def litter(seed=30):
         r = np.sqrt(g.uniform(r0 * r0, r1 * r1, n)); a = g.uniform(0, 6.28, n); X.append(LAND[0] + r * np.cos(a)); Y.append(LAND[1] + r * np.sin(a)); T.append(np.full(n, tilt))
     x, y, tilt = map(np.concatenate, (X, Y, T)); keep = (np.hypot(x, y) > .50) & (fbm(p3(x * .35, y * .35), 91, 3) + .25 * np.exp(-np.hypot(x - LAND[0], y - LAND[1]) / 3) > .40); x, y, tilt = x[keep], y[keep], tilt[keep]; n = len(x)
     m = 1500; ex = g.uniform(LAND[0] - .22, ACORN[0] + .22, m); x = np.append(x, ex); y = np.append(y, .5 * (LAND[1] + ACORN[1]) + g.normal(0, .11, m)); tilt = np.append(tilt, np.full(m, .10)); n = len(x)      # more, smaller leaves where the head goes
-    import track; E = np.concatenate([track.eye(np.linspace(track.T_LAND - .08, 8, 160))[:, :2], [ACORN]]); dn = np.full(n, 9.); q = np.hypot(x - LAND[0], y - LAND[1]) < 1.; dn[q] = np.sqrt(((np.stack([x[q], y[q]], 1)[:, None] - E[None]) ** 2).sum(2)).min(1); by = 1 - ss(.10, .20, dn); tilt = tilt * (1 - .75 * by)      # none stands up in front of the lens
+    import track; E = np.concatenate([track.eye(np.linspace(track.T_LAND - .08, 8, 160))[:, :2], [ACORN]]); dn = np.full(n, 9.); q = np.hypot(x - LAND[0], y - LAND[1]) < 1.; dn[q] = np.sqrt(((np.stack([x[q], y[q]], 1)[:, None] - E[None]) ** 2).sum(2)).min(1); by = 1 - ss(.10, .20, dn); az = math.radians(34); lane = np.zeros(n)
+    for cx, cy in np.concatenate([STEPS, [ACORN]]): u_, w_ = (x - cx) * math.cos(az) + (y - cy) * math.sin(az), (y - cy) * math.cos(az) - (x - cx) * math.sin(az); lane = np.maximum(lane, ss(-.06, .0, u_) * (1 - ss(.22, .40, u_)) * (1 - ss(.035, .07, np.abs(w_))))
+    by = np.maximum(by, .92 * lane); tilt = tilt * (1 - .75 * by)      # none stands up in front of the lens
     N = unit(gnormal(x, y) + g.normal(0, 1, (n, 3)) * tilt[:, None] * [1, 1, .3]); sc = g.uniform(.06, .115, n) * np.where(np.hypot(x - LAND[0], y - LAND[1]) > 13, 1.5, 1) * (1 - .48 * by)
     wm = leafart.mat("litter_wet", .06, .50, False, .6); wet = []                                          # the dark, damp layer below
     for k in range(10): V, F, U = leafart.leaf(g, (5, 4, 7, 2, 5)[k % 5], 24, 6, .05, g.uniform(-.15, .3), g.uniform(-.1, .2), g.uniform(-.2, .2), .02); wet.append(mesh("wet", V - [.5, 0, 0], F, wm, U, dict(hue=np.zeros(len(V)))))
@@ -113,7 +116,11 @@ def press(P, eul, sc, ix, protos, top=0, D=.0015):
         for q, v in zip(near, pts):
             m = f(v)
             if m.any(): e = float(v[m, 2].max()) - (h - .0024); e = max(e, 0.); v[:, 2] -= e; P[q, 2] -= e
-        if top: v = hero[j]; e = float(v[f(v), 2].max()) - (h - .0005); v[:, 2] -= e; P[last + j, 2] -= e
+        if top:                                                                                              # the bright leaf: whole on top, everything else slides under it
+            v = hero[j]; e = float(v[f(v), 2].max()) - (h - .0005); v[:, 2] -= e; P[last + j, 2] -= e; c0 = v.mean(0); wide = lambda w: np.hypot(w[:, 0] - c0[0], w[:, 1] - c0[1]) < .030
+            for q, w in zip(near, pts):
+                m = wide(w)
+                if m.any(): e = max(float(w[m, 2].max()) - (h - .0030), 0.); w[:, 2] -= e; P[q, 2] -= e
     pts = pts + hero; H = raster(); c = lo[:, None] + (np.indices((nx, ny)).reshape(2, -1) + .5) * D; f = lambda x, y, r: np.hypot(x - ACORN[0], y - ACORN[1]) < r; g0 = float(ground(*ACORN)); h = float(np.clip(np.percentile(H.ravel()[f(*c, .013)], 40) - g0, .010, .026)) + g0; BED["nut"] = h + .0118                                 # the acorn lies in its own small dent
     for q, v in zip(list(near), pts):
         m = f(v[:, 0], v[:, 1], .0135)
@@ -183,14 +190,14 @@ def ferns(seed=50):
                 L = Lp * g.uniform(.9, 1.08); ax = unit(np.array([0, sd, 0.]) + t * (.30 + .45 * u) + g.normal(0, .06, 3)); m = max(4, int(20 * L / .19)); s_ = np.linspace(.04, 1, m); lat = unit(np.cross(ax, nup)); C0 = c + ax * (s_ * L)[:, None] - nup * (.26 * L * s_ ** 2)[:, None]; w = L * .200 * (1 - s_ ** 1.7 * .90) + .0009; h = L / m * .46; tn = g.random()
                 for k in (1, -1): dr = unit(lat * k + ax * .42); e = C0 + dr * w[:, None] - nup * (.22 * w)[:, None]; mid = C0 + dr * (.58 * w)[:, None] + nup * (.05 * w)[:, None]; V.append(np.stack([C0 - ax * h * .9, mid - ax * h, e + ax * h * .25, C0 + ax * h * .95 + dr * (.30 * w)[:, None]], 1).reshape(-1, 3)); F.append(np.arange(4 * m).reshape(-1, 4) + o); o += 4 * m; tint.append(np.full(4 * m, tn)); tip.append(np.repeat(.55 * u + .45 * s_, 4))
         protos.append(mesh("frond", np.concatenate(V), np.concatenate(F), fm, None, dict(tint=np.concatenate(tint), tip=np.concatenate(tip)), smooth=False))
-    P, E, S, I = [], [], [], []; spots = [(4.75, .80, .52), (3.55, -.80, .50), (5.05, -.50, .46), (3.2, .95, .52), (4.4, -1.3, .60), (5.6, .5, .56), (5.35, 1.15, .60), (5.9, -.35, .58)]
-    while len(spots) < 110:
+    P, E, S, I = [], [], [], []; spots = [(4.75, .80, .52), (3.55, -.80, .50), (5.05, -.50, .46), (3.2, .95, .52), (4.4, -1.3, .60), (5.6, .5, .56), (5.35, 1.15, .60), (5.9, -.35, .58), (1.55, -.95, .74), (2.25, -1.30, .82), (2.85, -.85, .66), (1.75, 1.05, .78), (2.70, 1.40, .84), (3.75, -1.15, .70), (1.05, -1.45, .80)]
+    while len(spots) < 125:
         r = 1.2 + 22 * g.random() ** 1.5; a = g.uniform(0, 6.28); x, y = LAND[0] + r * math.cos(a), LAND[1] + r * math.sin(a)
         if abs(y - .1) > .7 or x < 0 or x > 6: spots.append((x, y, g.uniform(.30, 1.0)))
     for x, y, k in spots:
         m = int(g.integers(7, 12)); a0 = g.uniform(0, 6.28)
         for j in range(m): a = a0 + j * 2.39996 + g.uniform(-.25, .25); P.append((x + .02 * math.cos(a), y + .02 * math.sin(a), float(ground(x, y)) - .01)); E.append((g.normal(0, .12), g.uniform(-.24, .34), a)); S.append(k * g.uniform(.66, 1.12)); I.append(g.integers(0, 8))
-    return scatter("ferns", protos, np.array(P), np.array(E), np.array(S), np.array(I))
+    return scatter("ferns", protos, np.array(P), np.array(E), np.array(S), np.array(I), sway=(1.3, .38))
 def grass(seed=52):
     g = np.random.default_rng(seed); gm = green("grass", (.050, .110, .018), (.150, .190, .035), (.360, .300, .110), .3); protos = []
     for k in range(10):

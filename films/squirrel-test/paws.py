@@ -50,7 +50,7 @@ class Limb:
 
 # ---------------------------------------------------------------- the performance
 def body(T):
-    e = track.eye(T); v = (track.eye(T + .02) - track.eye(T - .02)) / .04; v[:, 2] = 0; w = np.clip(np.linalg.norm(v, axis=1) / .3, 0, 1)[:, None]; f = unit(unit(v) * w + np.array([1., 0, 0]) * (1 - w) + [1e-6, 0, 0]); u = Z + 0 * f; return e, f, u, np.cross(u, f)
+    e = track.eye(T); v = (track.eye(T + .02) - track.eye(T - .02)) / .04; v[:, 2] = 0; w = np.clip(np.linalg.norm(v, axis=1) / .3, 0, 1)[:, None]; f = unit(unit(v) * w + np.array([1., 0, 0]) * (1 - w) + [1e-6, 0, 0]); a = track.turn(T); f = np.stack([f[:, 0] * np.cos(a) - f[:, 1] * np.sin(a), f[:, 0] * np.sin(a) + f[:, 1] * np.cos(a), 0 * a], 1); u = Z + 0 * f; return e, f, u, np.cross(u, f)
 MOSS = .0050                                                                                              # how high the moss carries a paw above the bark
 def limb_pt(s, lat, h=MOSS):
     """A point on the mossy skin of the branch, s metres along it and lat to the left, with its outward normal and the direction of the branch."""
@@ -99,10 +99,10 @@ def events(sd):
     E.append((track.T_LAND + .02 + .5 * late, 5.94 + late, *leaf_paw(0, sd))); E.append((6.14 + late, 6.36 + late, *leaf_paw(1, sd)))
     E.append((6.53 + late, 6.84 + 2 * late, *leaf_paw(2, sd))); return E
 def acorn_path(T, e, f, u):
-    rest = np.array([ACORN[0], ACORN[1], BED.get("nut", G0 + .024)]); hold = e + f * .071 - u * .029; k = ss(7.12, 7.68, T)[:, None]; return rest * (1 - k) + hold * k + Z * (.012 * np.sin(np.pi * k))
+    rest = np.array([ACORN[0], ACORN[1], BED.get("nut", G0 + .024)]); hold = e + f * .078 - u * .025; k = ss(7.12, 7.68, T)[:, None]; return rest * (1 - k) + hold * k + Z * (.012 * np.sin(np.pi * k))
 def acorn_turn(T, e, f, u):
     """How the nut lies (columns of M: tip direction, two sides): on its side in the leaves, then raised upright between the hands, leaning left; one quick turn near the end."""
-    l = np.cross(u, f); k, k2 = ss(7.06, 7.64, T)[:, None], ss(7.78, 7.92, T)[:, None]; a = unit(np.array([[-.40, .90, -.13]]) * (1 - k) + unit(-f * .34 + l * (.42 - .30 * k2) + u * .85) * k); y = unit(np.cross(np.where(np.abs(a[:, 2:]) > .97, [1., 0, 0], [0, 0, 1.]), a)); z = np.cross(a, y); r = np.radians(20 + 70 * k[:, 0] + 75 * k2[:, 0]); c, s = np.cos(r)[:, None], np.sin(r)[:, None]
+    l = np.cross(u, f); k, k2 = ss(6.96, 7.48, T)[:, None], ss(7.78, 7.92, T)[:, None]; a = unit(np.array([[-.40, .90, -.13]]) * (1 - k) + unit(-f * .34 + l * (.42 - .30 * k2) + u * .85) * k); y = unit(np.cross(np.where(np.abs(a[:, 2:]) > .97, [1., 0, 0], [0, 0, 1.]), a)); z = np.cross(a, y); r = np.radians(20 + 70 * k[:, 0] + 75 * k2[:, 0]); c, s = np.cos(r)[:, None], np.sin(r)[:, None]
     return np.stack([a, y * c + z * s, z * c - y * s], 2)
 _NUT = {}
 def nut_gap(p, c, a):
@@ -110,13 +110,12 @@ def nut_gap(p, c, a):
     if not _NUT: import plants; q = plants.acorn_outline() * 1.3; _NUT.update(r=q[:, 0], z=q[:, 1])
     d = p - c; z = d @ a; r = np.linalg.norm(d - z[:, None] * a, axis=1); D = np.hypot(r[:, None] - _NUT["r"], z[:, None] - _NUT["z"]); i = D.argmin(1); return D[np.arange(len(p)), i] * np.where(r < np.interp(z, _NUT["z"], _NUT["r"], 0, 0), -1, 1)
 def clasp(sd, c, a, W, R, flex, spread, rest=.0001):
-    """Extra knuckle bend for each finger so that its pad lies on the nut."""
+    """Extra knuckle bend for each finger so that its pad or its claw, whichever comes first, lies on the nut."""
     q = np.radians(np.arange(-45, 66, 5.)); g = []
-    for b in q: F = flex.copy(); F[:, 0] += b; F[:, 1] += .5 * b; g.append(nut_gap(pawmesh.claw_points(-sd, W, R, F, spread, pawmesh.PADS), c, a))
+    for b in q: F = flex.copy(); F[:, 0] += b; F[:, 1] += .5 * b; g.append(np.minimum(nut_gap(pawmesh.claw_points(-sd, W, R, F, spread, pawmesh.PADS), c, a), nut_gap(pawmesh.claw_points(-sd, W, R, F, spread), c, a) + .0008))
     g = np.array(g); out = np.zeros(4)
     for i in range(4): n = np.nonzero((g[:-1, i] > rest) & (g[1:, i] <= rest))[0]; j = n[np.argmin(np.abs(q[n]))] if len(n) else None; out[i] = q[np.argmin(np.abs(g[:, i] - rest))] if j is None else q[j] + (q[j + 1] - q[j]) * (g[j, i] - rest) / (g[j, i] - g[j + 1, i])
     return out
-NUT = 1.18                                                                                                # size of the hero acorn against a small one; the hands close to fit
 def perform(sd):
     """Everything one forelimb does, three times per frame: shoulder, elbow, wrist, palm frame, finger bend and spread."""
     T = T3; e, f, u, l = body(T); E = events(sd); t0, t1 = (np.array([q[k] for q in E]) for k in (0, 1)); P, N, Fw = (np.array([q[k] for q in E]) for k in (2, 3, 4))
@@ -131,8 +130,9 @@ def perform(sd):
     fly = ss(5.0, 5.14, T) * (1 - ss(track.T_LAND - .07, track.T_LAND - .02, T)); r2 = ss(5.05, 5.4, T)[:, None]; Wf = e + f * (.044 + .050 * r2) + l * sd * (.021 + .010 * r2) - u * (.058 - .022 * r2); Xf = unit(f * .95 + u * .20 + l * sd * .10); Zf = unit(u * .95 - f * .18 + l * sd * .16)
     # at the nut: over it from both sides, closed, turned up as it rises; the left hand holds a little higher; one quick turn of the nut near the end
     ac = acorn_path(T, e, f, u); gr = ss(6.88, 7.10, T); up_ = ss(7.12, 7.66, T)[:, None]; turn = np.exp(-((T - (7.80 if sd > 0 else 7.90)) / .055) ** 2); opn = np.clip(1 - ss(6.98, 7.11, T) + .5 * turn, 0, 1)
-    Xg = unit(unit(f * .84 - u * .44 - l * sd * .12) * (1 - up_) + unit(f * .52 + u * .74 - l * sd * .20) * up_); Zg = unit(unit(l * sd * .76 + u * .62 + f * .06) * (1 - up_) + unit(l * sd * .91 - f * .34 + u * .16) * up_)
-    Wg = ac + l * sd * (.0137 * NUT + .0085 * opn)[:, None] - Xg * (.0085 * NUT - .003 * turn)[:, None] + Zg * .0018 + u * (.014 * np.sin(np.pi * ss(6.84, 7.10, T)) + (.0016 if sd > 0 else -.0024) * up_[:, 0])[:, None]
+    Xg = unit(unit(f * .84 - u * .44 - l * sd * .12) * (1 - up_) + unit(u * .90 + f * .28 - l * sd * .16) * up_); Zg = unit(unit(l * sd * .76 + u * .62 + f * .06) * (1 - up_) + unit(l * sd * .86 - f * .46 + u * .10) * up_)
+    A = acorn_turn(T, e, f, u)[:, :, 0]; i = np.nonzero(gr > 0)[0]; Rg = frame(Xg, Zg); q = np.linspace(.004, .026, 45); rn = np.full(len(T), .0125); rn[i] = [q[np.argmin(np.abs(nut_gap(ac[j] + np.outer(q, Rg[j, :, 2]), ac[j], A[j])))] for j in i]; rn = np.convolve(np.pad(rn, 4, "edge"), np.ones(9) / 9, "valid")      # how thick the nut is where the palm lies on it
+    Wg = ac + Rg[:, :, 2] * (rn + .0030 + .0085 * opn)[:, None] - Xg * (.0125 + .0035 * up_[:, 0] - .003 * turn)[:, None] + u * (.014 * np.sin(np.pi * ss(6.84, 7.10, T)) + (.0014 if sd > 0 else -.0018) * up_[:, 0])[:, None]
     for wt, Wt, Xt, Zt in ((fly, Wf, Xf, Zf), (gr, Wg, Xg, Zg)): b = wt[:, None]; W = W * (1 - b) + Wt * b; X = unit(X * (1 - b) + Xt * b); Zn = unit(Zn * (1 - b) + Zt * b)
     for key in w: w[key] = w[key] * (1 - fly) * (1 - gr)
     w["reach"] = w["reach"] + fly + gr * opn * .75; w["relax"] = w["relax"] + gr * opn * .25; w["grip"] = gr * (1.02 - opn); down = (w["press"] + w["hook"]) / (sum(w.values()) + 1e-9); flex, spread = fingers(**w)
@@ -141,7 +141,7 @@ def perform(sd):
     Rw = frame(X, Zn)                                                                                          # planted: every claw is brought down on the moss, the wood or the leaves under it
     for j in range(len(E)):
         i = int(np.argmin(np.abs(T - (t0[j] + min(t1[j], t0[j] + .5)) / 2))); q = settle(j, sd, E[j][5], N[j], W[i], Rw[i], flex[i], spread[i]); m = down * (k == j) + down * (k2 == j) * (k != j) * (sw > .5); flex[:, :, 0] += m[:, None] * q; flex[:, :, 1] += m[:, None] * q * .5
-    A = acorn_turn(T, e, f, u)[:, :, 0]; hold = gr * np.clip(1.05 - opn, 0, 1); i = np.nonzero(hold > .02)[0]; q = np.zeros((len(T), 4))                                                         # holding the nut: every finger pad on its skin
+    hold = gr * np.clip(1.05 - opn, 0, 1); i = np.nonzero(hold > .02)[0]; q = np.zeros((len(T), 4))                                                         # holding the nut: every finger pad on its skin
     for j in i[::3]: q[j] = clasp(sd, ac[j], A[j], W[j], Rw[j], flex[j], spread[j])
     if len(i): q[i] = np.stack([np.interp(i, i[::3], q[i[::3], n]) for n in range(4)], 1); flex[:, :, 0] += hold[:, None] * q; flex[:, :, 1] += hold[:, None] * q * .5
     return dict(S=S, E=elbow(S, W, -f * .4 + l * sd * .6 - u * .9), W=W, R=Rw, flex=flex, spread=spread), ac

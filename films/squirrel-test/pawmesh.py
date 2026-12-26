@@ -19,7 +19,7 @@ def skeleton():
     for i in range(4):
         p, up = KN[i].copy(), 1 + i
         for j, pitch in enumerate(np.radians([-8, -20, -30])):
-            d = np.array([np.cos(SPREAD[i]) * np.cos(pitch), np.sin(SPREAD[i]) * np.cos(pitch), np.sin(pitch)]); q = p + d * LEN[i, j]; r = (1.52, 1.28, 1.10, .98); B.append((p, q, r[j], r[j + 1])); par.append(up); up = len(B) - 1; p = q
+            d = np.array([np.cos(SPREAD[i]) * np.cos(pitch), np.sin(SPREAD[i]) * np.cos(pitch), np.sin(pitch)]); q = p + d * LEN[i, j]; r = (1.40, 1.17, 1.00, .88); B.append((p, q, r[j], r[j + 1])); par.append(up); up = len(B) - 1; p = q
     B.append((EL, SHO, 4.9, 6.8)); par.append(0)
     return np.array([b[0] for b in B]), np.array([b[1] for b in B]), np.array([b[2] for b in B]), np.array([b[3] for b in B]), np.array(par)
 H, T, R0, R1, PAR = skeleton()
@@ -63,7 +63,7 @@ def claws():
     """Hooks, flat at the sides, set on the last finger bone. c runs from 0 (root) to 1 (tip)."""
     V, F, B, C, o, m, k = [], [], [], [], 0, 28, 14
     for i in range(4):
-        b = 7 + 3 * i; d = unit(T[b] - H[b]); sd = unit(np.cross([0, 0, 1.], d)); up = np.cross(d, sd); s = np.linspace(0, 1, m); a = np.radians(16 - 86 * s ** 1.1); t = np.cos(a)[:, None] * d + np.sin(a)[:, None] * up; n = -np.sin(a)[:, None] * d + np.cos(a)[:, None] * up
+        b = 7 + 3 * i; d = unit(T[b] - H[b]); sd = unit(np.cross([0, 0, 1.], d)); up = np.cross(d, sd); s = np.linspace(0, 1, m); a = np.radians(18 - 74 * s ** 1.15); t = np.cos(a)[:, None] * d + np.sin(a)[:, None] * up; n = -np.sin(a)[:, None] * d + np.cos(a)[:, None] * up
         c = T[b] + up * .36 + np.concatenate([np.zeros((1, 3)), np.cumsum(t * CLAW[i] / m, 0)[:-1]]) - t * .9; r = (1 - s) ** .72 + .02; th = np.linspace(0, 2 * np.pi, k, endpoint=False)
         P = c[:, None] + (sd * np.cos(th)[:, None])[None] * (.62 * r)[:, None, None] + n[:, None] * (np.sin(th)[None, :, None] * (1.12 * r)[:, None, None]); q = np.arange(m * k).reshape(m, k); q2 = np.roll(q, -1, 1); V.append(P.reshape(-1, 3)); F.append(np.stack([q[:-1], q2[:-1], q2[1:], q[1:]], -1).reshape(-1, 4) + o); o += m * k; B += [b] * (m * k); C.append(np.repeat(s, k))
     return np.concatenate(V), np.concatenate(F), np.array(B), np.concatenate(C)
@@ -76,7 +76,7 @@ def fur(V, F, W, own, n=150000, locks=6400, seed=5):
     lx = cc[:, 0] * (1 - wf) + (EL[0] - np.clip((cc - EL) @ UD, 0, None)) * wf                       # millimetres along the limb, wrist = 0
     back = ss(-.55, .10, N[:, 2]); tip = np.array([GT[7 + 3 * k][0] for k in range(4)])[own[F[:, 0]]]; dens = np.where(cc[:, 0] < 0, 1., back * (2.6 + .9 * ss(11.5, 14.5, cc[:, 0]))) * (1 - .92 * ss(-.9, .7, cc[:, 0] - tip + 1.)) * np.where(lx < -62, .6, 1)
     cs = np.cumsum(A * dens); ti = np.searchsorted(cs, g.random(n) * cs[-1]); u = g.random((n, 2)); fl = u.sum(1) > 1; u[fl] = 1 - u[fl]; ba = np.stack([1 - u.sum(1), u[:, 0], u[:, 1]], 1); root = (V[F[ti]] * ba[..., None]).sum(1); nr = N[ti]; w = wf[ti]; x = lx[ti]; guard = g.random(n) < .07
-    ln = 1.15 + 1.45 * (1 - ss(6, 14, x)) + 2.1 * (1 - ss(-9, 4, x)) + 2.5 * (1 - ss(-34, -4, x)) + .7 * (1 - ss(-60, -36, x)); ln = ln * g.uniform(.62, 1.15, n) * np.where(guard, 1.42, 1); lift = (.18 + .28 * (1 - ss(-22, 3, x))) * np.where(guard, 1.3, 1) * g.uniform(.7, 1.3, n)
+    ln = .92 + 1.55 * (1 - ss(6, 15, x)) + 2.1 * (1 - ss(-9, 4, x)) + 2.5 * (1 - ss(-34, -4, x)) + .7 * (1 - ss(-60, -36, x)); ln = ln * g.uniform(.62, 1.15, n) * np.where(guard, 1.42, 1); lift = (.18 + .28 * (1 - ss(-22, 3, x))) * np.where(guard, 1.3, 1) * g.uniform(.7, 1.3, n)
     ax = np.array([1., 0, 0])[None] * (1 - w[:, None]) - UD[None] * w[:, None]; di = unit(ax - nr * (nr * ax).sum(1, keepdims=True)); di = unit(di + g.normal(0, .13, (n, 3))); di = unit(di - nr * (di * nr).sum(1, keepdims=True))
     ci = g.choice(n, locks, False); cl = cKDTree(root[ci]).query(root)[1]; jit = g.normal(0, 1, (locks, 3))[cl] * .24 + g.normal(0, .10, (n, 3)); pull = root[ci][cl] - root; pull -= nr * (pull * nr).sum(1, keepdims=True); pull = np.where(guard[:, None], 0, pull) * (.72 - .30 * ss(4, 14, x))[:, None]; pull *= np.minimum(1, 2.6 / (np.linalg.norm(pull, axis=1, keepdims=True) + 1e-9))
     s = np.array([0, .3, .65, 1.])[None, :, None]; off = (di[:, None] * s + nr[:, None] * (lift[:, None, None] * s * (1.55 - .75 * s)) + jit[:, None] * s ** 2 * .55) * ln[:, None, None] + pull[:, None] * s ** 1.3

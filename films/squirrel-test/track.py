@@ -17,10 +17,13 @@ def eye(t):
     q = np.clip(t - T_JUMP, 0, TF)[:, None]; fly = A + V0 * q - Z * .5 * 9.81 * q * q
     gr = interp(t, [(T_LAND, tuple(B)), (6.0, (LAND[0] + .05, LAND[1], G0 + .070)), (6.75, (ACORN[0] - .094, ACORN[1] - .002, G0 + .070)), (7.2, (ACORN[0] - .094, ACORN[1], G0 + .072)), (8.0, (ACORN[0] - .125, ACORN[1], G0 + .112))])
     return np.where((t < T_RUN)[:, None], hol, np.where((t < T_JUMP)[:, None], run, np.where((t < T_LAND)[:, None], fly, gr)))
+def turn(t):
+    """Sitting up with the nut it turns a little to the right, away from the glare: the sun then falls on its hands from the side (radians, left +)."""
+    return -np.radians(38) * ss(7.12, 7.78, np.asarray(t, float))
 def gaze(t):
     """Point the eye looks at."""
     t = np.atleast_1d(np.asarray(t, float)); e = eye(t); ac = np.array([ACORN[0], ACORN[1], G0 + .012])
     ahead = limb_top(np.clip(e[:, 0] + .9, 0, 3.6), .0); far = e + [3., .2, -.25]
     out = np.where((t < T_OUT)[:, None], far, np.where((t < T_TIP - .5)[:, None], ahead, B + [.3, 0, 0]))
-    w = ss(T_LAND - .1, 6.3, t)[:, None]; out = out * (1 - w) + ac * w; w2 = ss(7.25, 7.9, t)[:, None]; return out * (1 - w2) + (e + [.30, .0, -.085]) * w2
+    w = ss(T_LAND - .1, 6.3, t)[:, None]; out = out * (1 - w) + ac * w; w2 = ss(7.25, 7.9, t)[:, None]; a = turn(t); return out * (1 - w2) + (e + np.stack([.30 * np.cos(a), .30 * np.sin(a), -.085 + 0 * a], 1)) * w2
 def focus(t): return np.linalg.norm(gaze(t) - eye(t), axis=1)

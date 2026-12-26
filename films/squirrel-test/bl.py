@@ -64,8 +64,9 @@ class Mat:
         if vol: s.t.links.new(vol, o.inputs["Volume"])
         return s.m
 
-def scatter(name, protos, pos, eul, scl, idx, coll=None):
-    """Instances of the prototype objects on points (geometry nodes): cheap in memory, each with its own random value for the shaders."""
+def scatter(name, protos, pos, eul, scl, idx, coll=None, sway=None):
+    """Instances of the prototype objects on points (geometry nodes): cheap in memory, each with its own random value for the shaders.
+    sway = (degrees, times a second): each one rocks in the breeze about its own foot, out of step with the others."""
     pc = bpy.data.collections.new(name + "_protos")
     for i, o in enumerate(protos):
         for c in list(o.users_collection): c.objects.unlink(o)
@@ -80,7 +81,19 @@ def scatter(name, protos, pos, eul, scl, idx, coll=None):
     ci.inputs["Collection"].default_value = pc; ci.inputs["Separate Children"].default_value = True; ci.inputs["Reset Children"].default_value = True; ip.inputs["Pick Instance"].default_value = True
     def named(a, t): q = N("GeometryNodeInputNamedAttribute"); q.data_type = t; q.inputs["Name"].default_value = a; return q.outputs[0]
     L = g.links.new; L(gi.outputs[0], ip.inputs["Points"]); L(ci.outputs[0], ip.inputs["Instance"]); L(named("idx", "INT"), ip.inputs["Instance Index"])
-    e2r = N("FunctionNodeEulerToRotation"); L(named("rot", "FLOAT_VECTOR"), e2r.inputs[0]); L(e2r.outputs[0], ip.inputs["Rotation"]); L(named("scl", "FLOAT_VECTOR"), ip.inputs["Scale"]); L(ip.outputs[0], go.inputs[0])
+    e2r = N("FunctionNodeEulerToRotation"); L(named("rot", "FLOAT_VECTOR"), e2r.inputs[0]); turn = e2r.outputs[0]
+    if sway:
+        sec = N("GeometryNodeInputSceneTime").outputs[0]; ix = N("GeometryNodeInputIndex").outputs[0]
+        def M(op, a, b=None):
+            q = N("ShaderNodeMath"); q.operation = op
+            for k, v in enumerate((a, b)):
+                if v is None: continue
+                if isinstance(v, (int, float)): q.inputs[k].default_value = v
+                else: L(v, q.inputs[k])
+            return q.outputs[0]
+        def rock(j): return M("MULTIPLY", M("ADD", M("SINE", M("ADD", M("MULTIPLY", sec, 6.2832 * sway[1] * (1 + .17 * j)), M("MULTIPLY", ix, 2.39996 + j))), M("MULTIPLY", M("SINE", M("ADD", M("MULTIPLY", sec, 6.2832 * sway[1] * 2.3), M("MULTIPLY", ix, 1.7 + j))), .45)), math.radians(sway[0]) / 1.45)
+        cx = N("ShaderNodeCombineXYZ"); L(rock(0), cx.inputs[0]); L(rock(1), cx.inputs[1]); e2 = N("FunctionNodeEulerToRotation"); L(cx.outputs[0], e2.inputs[0]); rr = N("FunctionNodeRotateRotation"); rr.rotation_space = "LOCAL"; L(turn, rr.inputs[0]); L(e2.outputs[0], rr.inputs[1]); turn = rr.outputs[0]
+    L(turn, ip.inputs["Rotation"]); L(named("scl", "FLOAT_VECTOR"), ip.inputs["Scale"]); L(ip.outputs[0], go.inputs[0])
     o.modifiers.new("scatter", "NODES").node_group = g; return o
 def euler_zup(yaw, tilt_x=0., tilt_y=0.): return np.stack(np.broadcast_arrays(tilt_x, tilt_y, yaw), -1)
 def euler_from(N, yaw):

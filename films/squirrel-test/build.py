@@ -22,6 +22,7 @@ def setup(w, h, samples):
     cd = bpy.data.cameras.new("eye"); cam = link(bpy.data.objects.new("eye", cd)); s.camera = cam; cd.type = "PANO"; cd.panorama_type = "FISHEYE_EQUISOLID"; cd.fisheye_lens = 17.; cd.fisheye_fov = math.radians(180)
     cd.sensor_width = 36; cd.sensor_fit = "AUTO"; cd.clip_start = .004; cd.clip_end = 600; cd.dof.use_dof = STAGE >= 8; cd.dof.aperture_fstop = 36        # Cycles sizes a fisheye's opening from the 50 mm default lens: f/36 is a 1.4 mm pupil
     if STAGE >= 5: camera.bake(cam, STAGE >= 8)
+    if STAGE >= 8: import air, post; air.build(); post.build()
     if STAGE >= 8: r.use_motion_blur = True; r.motion_blur_shutter = .42; r.motion_blur_position = "CENTER"
 
 def frame(f):
