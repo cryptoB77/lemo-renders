@@ -9,7 +9,7 @@
   {
    "id": "W2",
    "place": "web",
-   "what": "Style confirmed: read references/style-guide.md and look at refs/; lemo-opuscar style pick per section (real clips, owner votes); write what is measured from the guide and what is NOT copied."
+   "what": "Style confirmed: read references/style-guide.md and look at refs/; write what is measured from the guide and what is NOT copied."
   },
   {
    "id": "W3",
@@ -19,13 +19,13 @@
   {
    "id": "W3R",
    "place": "web",
-   "what": "Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan).",
+   "what": "Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
    "reviewer": true
   },
   {
    "id": "W4",
    "place": "web",
-   "what": "Production sheet: shots with time, subject action, camera, on-screen words, audio; text and key subjects inside 8-80 % of the height for vertical; model sheet and palette."
+   "what": "Style pick per section first (lemo-opuscar, real clips, owner votes), then the production sheet: shots with time, subject action, camera, on-screen words, audio; text and key subjects inside 8-80 % of the height for vertical; model sheet and palette."
   },
   {
    "id": "W5",
@@ -72,17 +72,17 @@
   {
    "id": "C5",
    "place": "code",
-   "what": "First-frame test rendered and looked at full size."
+   "what": "First-frame test rendered at half size and looked at."
   },
   {
    "id": "C6",
    "place": "code",
-   "what": "Hardest-action test rendered and looked at (the guide's most difficult shot)."
+   "what": "Hardest-action test rendered at half size and looked at (the guide's most difficult shot)."
   },
   {
    "id": "C7",
    "place": "code",
-   "what": "Last-frame test rendered and looked at; loop or end card checked if the format needs one."
+   "what": "Last-frame test rendered at half size and looked at; loop or end card checked if the format needs one."
   },
   {
    "id": "C8",
@@ -107,7 +107,7 @@
   {
    "id": "C12",
    "place": "code",
-   "what": "Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved.",
+   "what": "Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
    "reviewer": true
   },
   {

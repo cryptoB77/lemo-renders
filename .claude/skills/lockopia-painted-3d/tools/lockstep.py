@@ -4,8 +4,8 @@ Run with `python3 -I`. Standard library only.
 
   lockstep.py init      RUN [--force]               start a run: writes RUN.lockstep.json in the current folder (refuses to overwrite)
   lockstep.py carry     RUN THROUGH EVIDENCE         mark every gate up to THROUGH as carried in from an earlier chat.
-                                                     THROUGH=W8 (Claude Code start): EVIDENCE must hold the owner's go in quotes.
-                                                     THROUGH=C13 (web chat after): EVIDENCE must be an existing HANDBACK.md.
+                                                     THROUGH=W8 (Claude Code start): EVIDENCE is the saved hand-off prompt file (its OWNER GO line is read).
+                                                     THROUGH=C13 (web chat after): EVIDENCE is this skill's HANDBACK.md.
   lockstep.py check     RUN GATE                     exit 1 and list the open earlier gates (clear = exit 0)
   lockstep.py mark      RUN GATE --evidence TEXT     record evidence for a gate (refused while earlier gates are open)
   lockstep.py waive     RUN GATE "owner words, date" owner-approved deviation (his own words in quotes)
@@ -14,7 +14,7 @@ Run with `python3 -I`. Standard library only.
 
 Evidence rules:
   * a text that looks like a file name (ends in .ext, with or without spaces) must exist and not be empty;
-  * a gate marked "reviewer" needs an existing report file of at least 150 bytes from a separate reviewer;
+  * a gate marked "reviewer" needs a report file of at least 150 bytes from a separate reviewer, ending with the line VERDICT: PASS;
   * a gate marked "owner" needs the owner's own words in quotes ("...").
 """
 import glob
@@ -85,12 +85,27 @@ def main(argv):
     elif cmd == "carry":
         run, through, ev = argv[1], argv[2], argv[3]
         d = load(run)
-        if through not in by_id:
-            sys.exit("unknown gate")
-        if through == "W8" and not re.search(r"[\"“”].{3,}[\"“”]", ev):
-            sys.exit("REFUSED: carrying the web gates needs the owner's go in quotes (it is in the hand-off prompt: OWNER GO)")
-        if through == "C13" and not file_ok(ev):
-            sys.exit("REFUSED: carrying the code gates needs the HANDBACK.md file")
+        if through not in ("W8", "C13"):
+            sys.exit("REFUSED: carry only through W8 or C13")
+        skill = os.path.basename(glob.glob(os.path.join(HERE, "..", "lockstep", "*.steps.json"))[0])[:-len(".steps.json")]
+        if through == "W8":
+            txt = ""
+            if file_ok(ev):
+                with open(ev, encoding="utf-8") as f:
+                    txt = f.read()
+            if "Use the %s skill, CLAUDE CODE part" % skill not in txt:
+                sys.exit("REFUSED: carry W8 needs this skill's saved hand-off prompt file")
+            go = re.search(r"(?m)^OWNER GO\s*:\s*([\"“].{3,}[\"”])", txt)
+            ev = "OWNER GO: " + go.group(1) if go else ""
+            if not re.search(r"[\"“].{3,}[\"”]", ev) or re.search(r"(?i)same words as|owner's own words|<the ", ev):
+                sys.exit("REFUSED: carrying the web gates needs the owner's go: pass the saved hand-off prompt file (its OWNER GO line)")
+        if through == "C13":
+            txt = ""
+            if os.path.basename(ev) == "HANDBACK.md" and file_ok(ev):
+                with open(ev, encoding="utf-8") as f:
+                    txt = f.read()
+            if "# HANDBACK:" not in txt or "with the %s skill" % skill not in txt:
+                sys.exit("REFUSED: carrying the code gates needs this skill's HANDBACK.md (written by handoff.py back)")
         for g in gates:
             if g["id"] not in d["done"] and g["id"] not in d["waived"]:
                 d["done"][g["id"]] = "carried in: " + ev
@@ -119,6 +134,20 @@ def main(argv):
             sys.exit("REFUSED: empty evidence")
         if g.get("reviewer") and not (file_ok(ev) and os.path.getsize(ev) >= 150):
             sys.exit("REFUSED: %s is a reviewer gate: evidence must be an existing report file of at least 150 bytes" % gate)
+        if g.get("reviewer"):
+            root = os.path.realpath(os.path.join(HERE, ".."))
+            own = ["MANIFEST.json"]
+            if file_ok(os.path.join(root, "MANIFEST.json")):
+                with open(os.path.join(root, "MANIFEST.json"), encoding="utf-8") as f:
+                    own += [x["path"] if isinstance(x, dict) else x for x in json.load(f)["files"]]
+            if os.path.realpath(ev) in [os.path.realpath(os.path.join(root, x)) for x in own]:
+                sys.exit("REFUSED: a skill file is not a reviewer report")
+            with open(ev, encoding="utf-8", errors="replace") as f:
+                verdicts = re.findall(r"(?m)^VERDICT: (PASS|FAIL)\s*$", f.read())
+            if not verdicts or verdicts[-1] != "PASS":
+                sys.exit("REFUSED: %s: the report must end with the line VERDICT: PASS (fix the findings, have the reviewer re-check)" % gate)
+        if gate in ("C4S", "C8S") and not file_ok(ev):
+            sys.exit("REFUSED: %s needs the saved file as evidence" % gate)
         if looks_like_path(ev) and not file_ok(ev):
             sys.exit("REFUSED: '%s' looks like a file but does not exist or is empty" % ev)
         if g.get("owner") and not re.search(r"[\"“”].{3,}[\"“”]", ev):

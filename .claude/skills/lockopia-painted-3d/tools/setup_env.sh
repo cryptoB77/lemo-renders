@@ -24,7 +24,7 @@ node --version || STOP "node still missing"
 npm --version || STOP "npm missing"
 if [ "${NEED_FFMPEG_STATIC:-0}" = "1" ]; then
   mkdir -p "$HOME/.ricks-node/ffmpeg" && cd "$HOME/.ricks-node/ffmpeg" && npm init -y >/dev/null 2>&1 && npm i ffmpeg-static >/dev/null 2>&1 || STOP "ffmpeg-static install failed (registry.npmjs.org)"
-  echo "ffmpeg at: $(node -e 'console.log(require("ffmpeg-static"))')"
+  mkdir -p "$HOME/.ricks-node/bin" && ln -sf "$(node -e 'process.stdout.write(require("ffmpeg-static"))')" "$HOME/.ricks-node/bin/ffmpeg"; echo "ffmpeg at: $(node -e 'console.log(require("ffmpeg-static"))')"
 fi
 echo "== chrome (for headless frame capture)"
 for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "/Applications/Chromium.app/Contents/MacOS/Chromium"; do

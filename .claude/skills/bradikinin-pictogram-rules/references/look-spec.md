@@ -1,4 +1,4 @@
-# Look spec: Pictogram Rules (studied Bradikinin, @BradikininVideos, 26 Dec 2026)
+# Look spec: Bradikinin (Pictogram Rules) (studied Bradikinin, @BradikininVideos, 26 Dec 2026)
 
 What was checked: frames from 2 videos, muted, in the owner's Chrome, plus channel pages. NOT checked: voice, music, sound effects, transcripts, retention. Gate W2 closes those gaps.
 

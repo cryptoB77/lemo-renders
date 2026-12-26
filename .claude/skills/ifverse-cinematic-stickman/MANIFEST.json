@@ -3,7 +3,7 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 13212
+   "bytes": 13879
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -11,55 +11,23 @@
   },
   {
    "path": "lockstep/ifverse-cinematic-stickman.steps.json",
-   "bytes": 6390
+   "bytes": 6577
   },
   {
    "path": "references/look-spec.md",
-   "bytes": 2872
-  },
-  {
-   "path": "refs/01.jpg",
-   "bytes": 17677
-  },
-  {
-   "path": "refs/02.jpg",
-   "bytes": 16130
-  },
-  {
-   "path": "refs/03.jpg",
-   "bytes": 17743
-  },
-  {
-   "path": "refs/04.jpg",
-   "bytes": 23503
-  },
-  {
-   "path": "refs/05.jpg",
-   "bytes": 22235
-  },
-  {
-   "path": "refs/06.jpg",
-   "bytes": 53917
-  },
-  {
-   "path": "refs/07.jpg",
-   "bytes": 84497
-  },
-  {
-   "path": "refs/08.jpg",
-   "bytes": 83636
+   "bytes": 2882
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8126
+   "bytes": 8777
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 7179
+   "bytes": 9173
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7329
+   "bytes": 7537
   },
   {
    "path": "tools/setup_env.sh",
@@ -67,7 +35,7 @@
   },
   {
    "path": "tools/style.json",
-   "bytes": 442
+   "bytes": 452
   }
  ]
 }

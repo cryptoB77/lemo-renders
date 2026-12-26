@@ -5,8 +5,8 @@ description: "Use when the owner asks for a video in the DoomPerk Perk-With-a-Ca
 
 # DoomPerk Perk-With-a-Catch (doomperk-infinite-iq)
 
-**Look:** Black blob-head characters with white dot eyes, soft-shaded inked 3D sets lit purple and teal (the Short is flat 2D vector), bold bottom captions, big outlined number cards, second-person stories where a gift has a price (our own series name, never the channel's tagline).
-**Format:** 16:9, long, 1920x1080, 480-1200 s. **Script:** 1100-3000 words at 2.4-3.0 words/s (unmeasured estimate, words per second were not measured on the references; the generated voice is the real clock).
+**Look:** Black blob-head characters with white dot eyes, soft-shaded inked 3D sets lit purple and teal, bold bottom captions, big outlined number cards, second-person stories where a gift has a price (our own series name, never the channel's tagline).
+**Format:** 16:9, long, 3840x2160 final master (tests at half size), 480-1200 s. **Script:** 1100-3000 words at 2.4-3.0 words/s (unmeasured estimate, words per second were not measured on the references; the generated voice is the real clock).
 **Reference channel:** DoomPerk (youtube.com/@DOOMPERK). Study by measuring, never copy.
 **Source:** Our own dissection of the channel's real videos (references/style-guide.md) from the Goretska AI video (https://youtu.be/LM-RnOFuB8Y, 2026-12-17). The guide is a set of measurements and a brief, not an engine. This skill adds our process around it.
 **Overlap with skills we already own:** Closest: make-3d-video (3D Kaz blocky low-poly). Different cast and light; DoomPerk is blob heads on tube bodies with neon grading.
@@ -14,7 +14,7 @@ description: "Use when the owner asks for a video in the DoomPerk Perk-With-a-Ca
 ## How this skill works (same split as ricks-clips and nvidia-3d-animation)
 1. **Web chat, before (W1-W8):** idea, script, reviewer, production sheet, claims, voice plan, asset list and budget, then ONE paste prompt for Claude Code, built and linted.
 2. **Claude Code, video only (C1-C13):** voice, assets, tests, render, checks, independent reviewer, then `HANDBACK.md`.
-   **Cloud-first (2026-12-20):** run this part in a Claude Code cloud session on the public repo `cryptoB77/lemo-renders` (Opus 5.5; Fable 5.2 only for the set or still, animation and independent reviews); the Mac is the fallback. Follow the skill `cloud-code-handoff`: cloud preflight first, `NODE_USE_ENV_PROXY=1` before Node downloads, state pushed after every gate, an automatic HANDOFF block after every step. Voice, music and images come from the web chat, committed with their sha256. The repo copy has no `refs/` folder (third-party frames): the handoff inlines what the build needs.
+   **Cloud-first (2026-12-20):** run this part in a Claude Code cloud session on the public repo `cryptoB77/lemo-renders` (Opus 5.5; Fable 5.2 only for the set or still, animation and independent reviews); the Mac is the fallback. Follow the skill `cloud-code-handoff`: cloud preflight first, `NODE_USE_ENV_PROXY=1` before Node downloads, state pushed after every gate, an automatic HANDOFF block after every step. Voice, music and images come from the web chat as files the owner drags in. Never commit the hand-off prompt, script, voice audio, rendered video or refs/ to that public repo (code and our own art only); if a step would need them there, run on the Mac. The repo copy has no `refs/` folder (third-party frames): the handoff inlines what the build needs. Where refs/ is absent, gates C4S and C5 compare with the written look in references/style-guide.md, the evidence says so, and the side-by-side with the stills happens at A1.
 3. **Web chat, after (A1-A7):** QC, cover, package, schedule, upload (only on the owner's go), registers, upgrade review.
 One stage per reply. After each stage show the lockstep table (done / waiting, evidence). Never skip ahead: `python3 -I tools/lockstep.py check RUN GATE` refuses.
 
@@ -25,7 +25,7 @@ One stage per reply. After each stage show the lockstep table (done / waiting, e
 4. **Style pick per section** through lemo-opuscar (real clips; load the Style and Spine Browser artifact 76a8de10-bdb8-4a0d-9dc2-39f8a0a96cd0; best style per section wins; the spine wins ties). Update the Channel looks register when a look is set.
 5. **Voice:** ElevenLabs `eleven_v4` only. Every generated audio is downloaded and sent to the owner as audio at once.
 6. **Sound:** about -14 LUFS, true peak -1 dBTP. Beat sync on the music's real hits (music-beat-sync, listen). Music as several short cues (music-cue-design), never one long bed. Descriptions say the music is original, made with Suno, when used. Never write "AI voice" in a description.
-7. **Vertical Shorts:** 1080x1920 only; text and key subjects inside 8-80 % of the height; backgrounds may bleed. **Longs:** 4K master allowed; thumbnail text 3 words or fewer; packaging before narration.
+7. **Vertical Shorts:** 1080x1920 only; text and key subjects inside 8-80 % of the height; backgrounds may bleed. **Longs:** final master 3840x2160 (tests half size); thumbnail text 3 words or fewer; packaging before narration.
 8. **Series from the start** (no one-off videos). Shorts of a long are trailers, with the question title (broad-specific-titles).
 9. **Price every spend in dollars first** and wait for the yes. This style's route is free (code plus ffmpeg). Any optional paid step is priced first and waits for the owner's yes.
 10. **Never publish or upload** without the owner's go. Upload only through YouTube Studio in Claude in Chrome (a new tab, video muted), after the package is complete.
@@ -34,17 +34,17 @@ One stage per reply. After each stage show the lockstep table (done / waiting, e
 13. Timestamps above 60 s are written as minutes:seconds.
 
 ## Build route
-**Route: an APPROXIMATION in three.js toon scenes with an ORIGINAL big-head cast (not the channel's black blob heads and outfits), filmed frame by frame, captions and number cards in code, free; the references have hand-inked outlines, so it will look simpler, and the trailer Short is better done as 2D motion graphics.** TESTED 2026-12-19: this code route scored 4/10 and is a placeholder for layout, captions and number-card timing; the AI route (kie.ai stills + Seedance, priced first) was tested the same day: 5/10, closest to the reference, about $0.88 for stills plus one 4 s clip (`references/test-findings.md`); use it for the finished look and add number cards and captions in code. Fix the colour seam, locker action and unmotivated flash noted there. Hero shots can go to Blender (cloud GPU priced first). Mixamo body motion can be retargeted to a thin-limbed rig. Long-first (16:9, 8-20 min), cut rate 0.44-0.61/s; a 9:16 trailer Short per long (Short mode: caption keyword in yellow). See `references/style-guide.md`.
+**Route: an APPROXIMATION in three.js toon scenes with an ORIGINAL big-head cast (not the channel's black blob heads and outfits), filmed frame by frame, captions and number cards in code, free; the references have hand-inked outlines, so it will look simpler.** TESTED 2026-12-19: this code route scored 4/10 and is a placeholder for layout, captions and number-card timing; the AI route (kie.ai stills + Seedance, priced first) was tested the same day: 5/10, closest to the reference, about $0.88 for stills plus one 4 s clip (`references/test-findings.md`); use it for the finished look and add number cards and captions in code. Fix the colour seam, locker action and unmotivated flash noted there. Hero shots can go to Blender (cloud GPU priced first). Mixamo body motion can be retargeted to a thin-limbed rig. Long-first (16:9, 8-20 min), cut rate 0.44-0.61/s. Trailer Shorts are NOT built by this skill yet: make them as a separate run with shorts-retention (1080x1920, 8-80 % safe area). See `references/style-guide.md`.
 Mixamo can supply free rigged humanoids if a figure needs real motion (see `references/mixamo-and-assets.md`).
 
 ## The gates (lockstep/doomperk-infinite-iq.steps.json)
 | Gate | Where | What |
 |---|---|---|
 | W1 | web | Channel slot, ideal viewer, one-line promise; topic passes the owner's 4-point topic test and the originality/monetization check (originality-opinion-procedure, topic-selection-rules). New series from the start: name, part number, next part. |
-| W2 | web | Style confirmed: read references/style-guide.md and look at refs/; lemo-opuscar style pick per section (real clips, owner votes); write what is measured from the guide and what is NOT copied. |
+| W2 | web | Style confirmed: read references/style-guide.md and look at refs/; write what is measured from the guide and what is NOT copied. |
 | W3 | web | Script written (hook, open loops, payoff; a keyword CTA only if the format has one: loops have none); channel name at the end only; sources for every claim. |
-| W3R | web | Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). (reviewer report file) |
-| W4 | web | Production sheet: shots with time, subject action, camera, on-screen words, audio; text and key subjects inside 8-80 % of the height for vertical; model sheet and palette. |
+| W3R | web | Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
+| W4 | web | Style pick per section first (lemo-opuscar, real clips, owner votes), then the production sheet: shots with time, subject action, camera, on-screen words, audio; text and key subjects inside 8-80 % of the height for vertical; model sheet and palette. |
 | W5 | web | Claims and sources list (fact-checked, weak sources fixed BEFORE the package); copyright and monetization-safety check (music licence, no third-party characters/songs, repetitive-content rule). |
 | W6 | web | Voice (ElevenLabs eleven_v4) and music-cue plan (as many short cues as the story needs, beat sync on the music's real hits); written, nothing generated yet. |
 | W7 | web | ASSET LIST with source and licence (Mixamo, Poly Haven, kie.ai, own) and APPROVED BUDGET in dollars with caps; the owner's yes in his own words. Prices come from references/test-findings.md (measured on the owner's account, never from third-party pages). Quote each spend in dollars as an estimate range; check the balance before and after each paid call and report the real cost. (owner's own words) |
@@ -54,16 +54,16 @@ Mixamo can supply free rigged humanoids if a figure needs real motion (see `refe
 | C3 | code | Voice generated (eleven_v4), downloaded and sent to the owner as audio; real duration measured; script/shot sheet re-timed to the voice. |
 | C4 | code | Assets collected: licences recorded in ASSETS.md; Mixamo files are the owner's downloads (never fetched by an agent); paid calls only after priced and approved. |
 | C4S | code | LOCK: look at the character and set stills (or the first-frame render) on a contact sheet next to the reference still BEFORE any video call. Evidence = the saved sheet file (stills-sheet.jpg). Known faults from references/test-findings.md (stray text, primitive people, cropped heads) fixed or redrawn first. |
-| C5 | code | First-frame test rendered and looked at full size. BLOCK: put the first-frame test next to the reference still. If people are primitive shapes without faces, or a fault listed in references/test-findings.md shows, STOP: no more paid calls and no full render until the owner has seen the frame and said go in his own words. Paid routes: look at the stills BEFORE any video spend. |
+| C5 | code | First-frame test rendered at half size and looked at. BLOCK: put the first-frame test next to the reference still. If people are primitive shapes without faces, or a fault listed in references/test-findings.md shows, STOP: no more paid calls and no full render until the owner has seen the frame and said go in his own words. Paid routes: look at the stills BEFORE any video spend. |
 | C5G | code | LOCK, owner gate: the owner has SEEN the first-frame test and the real cost so far and says go. Evidence = his words in quotes. No further paid call and no full render before this. (owner's own words) |
-| C6 | code | Hardest-action test rendered and looked at (the guide's most difficult shot). BLOCK: the hardest-action test must change shot at least every 1.5 s, every character exit and entrance must be visible, no text may be garbled, and the last frame must match the first frame's room. Any fault from references/test-findings.md that reappears stops the run until fixed. |
-| C7 | code | Last-frame test rendered and looked at; loop or end card checked if the format needs one. |
+| C6 | code | Hardest-action test rendered at half size and looked at (the guide's most difficult shot). BLOCK: the hardest-action test must change shot at least every 1.5 s, every character exit and entrance must be visible, no text may be garbled, and the last frame must match the first frame's room. Any fault from references/test-findings.md that reappears stops the run until fixed. |
+| C7 | code | Last-frame test rendered at half size and looked at; loop or end card checked if the format needs one. |
 | C8 | code | Full render done in resumable pieces (tracked or foreground, never a detached background job). |
 | C8S | code | LOCK: spend log written (SPEND.md: each paid call, balance before and after, real dollars) and compared with the approved budget from W7. Evidence = the SPEND.md file. Over budget = stop and ask. |
 | C9 | code | tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame). |
 | C10 | code | Sound: music cues on the beat (hook cut, counters, text pops), voice-over-music balance, SFX hit the contact frame. |
 | C11 | code | Whole video watched end to end (frames every 3 s plus the last 12) and a contact sheet viewed; notes written with mm:ss timestamps. |
-| C12 | code | Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The reviewer scores every checklist item 0-10 against the reference with evidence, lists MUST-FIX defects apart from known limits, and says whether the clip is fit to show as a labelled rough test. The video file goes to the owner only after this report (owner rule), with an honest label. (reviewer report file) |
+| C12 | code | Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The reviewer scores every checklist item 0-10 against the reference with evidence, lists MUST-FIX defects apart from known limits, and says whether the clip is fit to show as a labelled rough test. The video file goes to the owner only after this report (owner rule), with an honest label. The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
 | C13 | code | HANDBACK.md written by tools/handoff.py back; video, .srt and cover candidates ready; nothing published. |
 | A1 | web | QC in the new web chat: whole video watched, owner's notes by mm:ss fixed (video-qc-before-send). |
 | A2 | web | Cover or thumbnail made (9:16 cover with crest top centre and text 8-80 %; long thumbnail with 3 words or fewer). |
@@ -73,7 +73,7 @@ Mixamo can supply free rigged humanoids if a figure needs real motion (see `refe
 | A6 | web | Registers updated: Channel looks register, style used, assets and costs. |
 | A7 | web | Upgrade review: what failed or surprised, fixed as a class in this skill (propose_skills card). |
 
-Web chat after the render: `init RUN`, then `carry RUN C13 HANDBACK.md` (only with the real HANDBACK.md), then A1-A7. Run: `python3 -I tools/lockstep.py init RUN`, then `check`, `mark RUN GATE --evidence FILE_OR_TEXT`, `preflight`, `table`. `waive` is only for the owner's own words in quotes. Evidence that looks like a file name must be a real, non-empty file.
+Web chat after the render: `init RUN`, then `carry RUN C13 HANDBACK.md` (only with the real HANDBACK.md), then A1-A7. Run (with `export PATH="$HOME/.ricks-node/bin:$PATH"`): `python3 -I tools/lockstep.py init RUN`, then `check`, `mark RUN GATE --evidence FILE_OR_TEXT`, `preflight`, `table`. `waive` is only for the owner's own words in quotes. Evidence that looks like a file name must be a real, non-empty file.
 
 ## Hand-off prompt (gate W8): paste into Claude Code
 Build it with everything inline, then `python3 -I tools/handoff.py lint prompt.txt`. It must contain these blocks:
@@ -81,13 +81,13 @@ Build it with everything inline, then `python3 -I tools/handoff.py lint prompt.t
 Use the doomperk-infinite-iq skill, CLAUDE CODE part. Your job is ONLY the video: never publish, upload or post anything.
 Nothing is attached. Everything is below.
 Slug: <slug>   Working title: "<title>"   Channel: <channel>   Series: <name, part N, next part>
-Format: 16:9, long, 1920x1080, 480-1200 s
+Format: 16:9, long, 3840x2160 final master (tests at half size), 480-1200 s
 Voice: <ElevenLabs eleven_v4 voice, id, pace>
 APPROVED BUDGET: <dollar caps per paid step; Claude Code stops at the cap and asks>
 STYLE PICK: <lemo-opuscar pick per section, with the library style names>
 ASSET LIST: <each asset: source, licence, who downloads it (Mixamo files = owner)>
 OWNER GO: "<the owner's own words approving this build, in quotes>"
-LOCKSTEP: first `python3 -I tools/lockstep.py init RUN` then `carry RUN W8 "<the OWNER GO words>"`, then gates C1-C13 in order; show the table after each; the independent reviewer at C12 is a separate agent.
+LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/lockstep.py init RUN` and `python3 -I tools/lockstep.py carry RUN W8 prompt.txt`, then gates C1-C13 in order; show the table after each; the independent reviewer at C12 is a separate agent.
 === SCRIPT
 <the whole script, one sentence per line>
 === PRODUCTION SHEET
@@ -114,4 +114,7 @@ No `<placeholders>`, TODO, TBD or [link] may remain. At the end, Claude Code run
 - `MANIFEST.json`: file list with sizes.
 
 ## Lessons log
-(empty: every mistake class found while using this skill is added here and fixed in the tools, per the upgrade review A7)
+Every mistake class found while using this skill is added here and fixed in the tools, per the upgrade review A7.
+
+- 2026-12-26: a review of sister look skills found, and this skill now fixes: `carry` could mark later owner and reviewer gates done; a correctly filled hand-off prompt could fail the lint while long placeholders and an empty script passed; the style pick sat before the script gate; test renders were not set to half size; the subscribe warning was outdated.
+- 2026-12-26 (second review): an empty script, sheet or claims block and a missing owner go could pass the lint; any file could carry or pass a gate; reviewer reports now need VERDICT: PASS; a wrong-size final only warned; ffmpeg was off PATH; the carry command in the prompt did not run as printed.

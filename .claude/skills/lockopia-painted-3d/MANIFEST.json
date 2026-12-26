@@ -3,7 +3,7 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 16255
+   "bytes": 17561
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -11,7 +11,7 @@
   },
   {
    "path": "lockstep/lockopia-painted-3d.steps.json",
-   "bytes": 7706
+   "bytes": 7876
   },
   {
    "path": "references/comparison.md",
@@ -35,19 +35,19 @@
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8058
+   "bytes": 8777
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 7146
+   "bytes": 9173
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7332
+   "bytes": 7537
   },
   {
    "path": "tools/setup_env.sh",
-   "bytes": 2491
+   "bytes": 2628
   },
   {
    "path": "tools/style.json",

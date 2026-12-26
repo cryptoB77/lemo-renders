@@ -1,14 +1,14 @@
 ---
 name: bradikinin-pictogram-rules
-description: "Use when the owner asks for a video in the Bradikinin Pictogram Rules look or names the bradikinin-pictogram-rules skill, or pastes a bradikinin-pictogram-rules handoff or handback prompt (the look of Bradikinin) (for ordinary work in a similar look prefer advanced-explainer). Web chat does the gates before and after; Claude Code makes only the video."
+description: "Use when the owner asks for a video in the Bradikinin (Pictogram Rules) look or names the bradikinin-pictogram-rules skill, or pastes a bradikinin-pictogram-rules handoff or handback prompt (the look of Bradikinin) (for ordinary work in a similar look prefer advanced-explainer). Web chat does the gates before and after; Claude Code makes only the video."
 ---
 
-# Pictogram Rules (bradikinin-pictogram-rules)
+# Bradikinin (Pictogram Rules)
 
 **Look:** flat white pictogram figures and objects on near-black, one red accent, numbered rule cards, one caption line: numbered rules for an ordinary thing that turns strange (the Bradikinin look).
 **Format:** 16:9 long, about 7-10 min. Final master 3840x2160; every test render half size. Trailer Shorts are NOT built by this skill yet: make them as a separate run with shorts-retention (1080x1920, 8-80 % safe area).
 **Script:** 900-1,600 spoken words at 2.0-2.8 words/s (provisional, not measured on their audio; the generated voice is the real clock).
-**Reference channel:** Bradikinin (youtube.com/@BradikininVideos). 69.2K subscribers, 53 videos. Recent uploads run about 8-9 min. Title shape "If X ever ... DON'T Y". Views on the four newest checked: 7.4K-37K. (Checked 26 Dec 2026.) Study by measuring, never copy.
+**Reference channel:** Bradikinin (youtube.com/@BradikininVideos). 69.2K subscribers, 53 videos. Recent uploads run about 8-9 min. Title shape "If X ever ... DON'T Y". Biggest videos 3.6M, 2.3M, 1.8M (the top one about two months old); the four newest checked 7.4K-37K. (Checked 26 Dec 2026.) Study by measuring, never copy.
 **Source:** the owner's tutorial video (https://youtu.be/9AEl1WTpdJ8) named the channel; the look was studied from real frames.
 **Overlap with skills we already own:** Closest: stick-figure-hud-whatif-style and advanced-explainer. Neither is a flat pictogram rule file.
 
@@ -38,7 +38,7 @@ One stage per reply. After each stage show the lockstep table. Never skip ahead:
 13. Timestamps above 60 s are written as minutes:seconds.
 
 ## Build route (free by default)
-HTML + SVG + GSAP page (HyperFrames), every icon drawn as our own SVG path, filmed headless to MP4. Fully free. This is the cheapest of the three to build.
+HTML + SVG + GSAP page, every icon drawn as our own SVG path, filmed headless to MP4 with puppeteer (in the build folder `npm i puppeteer gsap`; say the download size first; record versions in ASSETS.md). Fully free. This is the cheapest of the three to build.
 
 ## The gates (lockstep/bradikinin-pictogram-rules.steps.json)
 | Gate | Where | What |
@@ -46,7 +46,7 @@ HTML + SVG + GSAP page (HyperFrames), every icon drawn as our own SVG path, film
 | W1 | web | Channel slot, ideal viewer, one-line promise; topic passes the owner's 4-point topic test and the originality/monetization check (originality-opinion-procedure, topic-selection-rules). New series from the start: name, part number, next part. |
 | W2 | web | Visual DNA confirmed: read references/look-spec.md, open refs/, watch at least one more current video of the reference with SOUND (voice, music, pacing, first 30 s), update the spec, then show the owner the DNA and the NOT-COPIED list and get his yes BEFORE any style bible. No style pick here. (owner’s own words) |
 | W3 | web | Script written: a normal situation that turns strange, numbered rules (usually 7), each rule an open loop, one rule that is a trap, payoff at the end; channel name at the end only; sources for any real-world claim. |
-| W3R | web | Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). (reviewer report file) |
+| W3R | web | Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
 | W4 | web | Only after W3R: lemo-opuscar style pick per section (real clips, owner votes; a supporting style may not replace the look in look-spec.md). Then the production sheet: shots with time, action, camera, on-screen words, audio; model sheet and palette. |
 | W5 | web | Claims and sources list (fact-checked, weak sources fixed BEFORE the package); copyright and monetization-safety check (music licence, no third-party characters/songs, repetitive-content rule). |
 | W6 | web | Voice (ElevenLabs eleven_v4, calm narrator) and music/SFX cue plan (quiet bed pieces per rule, a hit on every rule card); written, nothing generated yet. |
@@ -59,12 +59,12 @@ HTML + SVG + GSAP page (HyperFrames), every icon drawn as our own SVG path, film
 | C5 | code | First-frame test rendered at half size and looked at. |
 | C6 | code | Hardest-action test (the most difficult shot in the production sheet) rendered at half size and looked at. |
 | C7 | code | Last-frame test rendered at half size and looked at; end card checked if the format needs one. |
-| C7R | code | Look review before the full render: an independent agent that did not build compares the test frames and one 15 s half-size test clip with references/look-spec.md line by line (each line PASS or FAIL with a timestamp), checks the NOT-COPIED list and that the channel's own hero, colour and fonts are used; every FAIL fixed. If refs/ is absent (repo copy), say so in the report: the A1 side-by-side check is then the first look-match proof. (reviewer report file) |
+| C7R | code | Look review before the full render: an independent agent that did not build compares the test frames and one 15 s half-size test clip with references/look-spec.md line by line (each line PASS or FAIL with a timestamp), checks the NOT-COPIED list and that the channel's own hero, colour and fonts are used; every FAIL fixed. If refs/ is absent (repo copy), say so in the report: the A1 side-by-side check is then the first look-match proof. The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
 | C8 | code | Full render done in resumable pieces (tracked or foreground, never a detached background job). |
 | C9 | code | tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame). |
 | C10 | code | Sound: music cues on the beat (hook cut, counters, text pops), voice-over-music balance, SFX hit the contact frame. |
 | C11 | code | Whole video watched end to end (frames every 3 s plus the last 12) and a contact sheet viewed; notes written with mm:ss timestamps. |
-| C12 | code | Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. (reviewer report file) |
+| C12 | code | Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
 | C13 | code | HANDBACK.md written by tools/handoff.py back; video, .srt and cover candidates ready; nothing published. |
 | A1 | web | QC in the new web chat: whole video watched; 8 of our frames placed side by side with refs/ (technique matches, nothing copied); owner's notes by mm:ss fixed (video-qc-before-send). |
 | A2 | web | Thumbnail (16:9, 3 words or fewer, crest top left). |
@@ -89,7 +89,7 @@ APPROVED BUDGET: <dollar caps per paid step, or "$0 free code route">
 STYLE PICK: <lemo-opuscar pick per section, with the library style names>
 ASSET LIST: <each asset: source, licence, who downloads it>
 OWNER GO: "<the owner's own words approving this build, in quotes>"
-LOCKSTEP: first `python3 -I tools/lockstep.py init RUN` then `carry RUN W8 'OWNER GO: "the same words as on the OWNER GO line"'`, then gates C1-C13 in order (C7R after C7); read references/look-spec.md first; the reviewers at C7R and C12 are separate agents; show the table after each gate.
+LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/lockstep.py init RUN` and `python3 -I tools/lockstep.py carry RUN W8 prompt.txt`, then gates C1-C13 in order (C7R after C7); read references/look-spec.md first; the reviewers at C7R and C12 are separate agents; show the table after each gate.
 === SCRIPT
 <the whole script, one sentence per line>
 === PRODUCTION SHEET
@@ -110,3 +110,4 @@ LOCKSTEP: first `python3 -I tools/lockstep.py init RUN` then `carry RUN W8 'OWNE
 
 ## Lessons log
 (empty)
+- 2026-12-26 (second review): an empty script, sheet or claims block and a missing owner go could pass the lint; any file could carry or pass a gate; reviewer reports now need VERDICT: PASS; a wrong-size final only warned; ffmpeg was off PATH; the carry command in the prompt did not run as printed.

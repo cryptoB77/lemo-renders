@@ -1,14 +1,14 @@
 ---
 name: monk-mode-films-flat-story
-description: "Use when the owner asks for a video in the Monk Mode Films Flat Story look or names the monk-mode-films-flat-story skill, or pastes a monk-mode-films-flat-story handoff or handback prompt (the look of Monk Mode Films) (for ordinary work in a similar look prefer ricks-clips). Web chat does the gates before and after; Claude Code makes only the video."
+description: "Use when the owner asks for a video in the Monk Mode Films (Flat Story Film) look or names the monk-mode-films-flat-story skill, or pastes a monk-mode-films-flat-story handoff or handback prompt (the look of Monk Mode Films) (for ordinary work in a similar look prefer ricks-clips). Web chat does the gates before and after; Claude Code makes only the video."
 ---
 
-# Flat Story Film (monk-mode-films-flat-story)
+# Monk Mode Films (Flat Story Film)
 
 **Look:** flat 2D cartoon with thick outlines and round simple heads, a life or habit story told with picture, short on-screen lines and age or day tags (the Monk Mode Films look).
 **Format:** 16:9, about 2.5-5 min. Final master 3840x2160; every test render half size. Trailer Shorts are NOT built by this skill yet: make them as a separate run with shorts-retention (1080x1920, 8-80 % safe area).
 **Script:** No narration plan: a beat sheet plus short on-screen lines (about 40-120 words in the whole film, provisional). Audio was NOT heard during the study (frames watched muted): confirm voice or no voice at W2.
-**Reference channel:** Monk Mode Films (youtube.com/@MonkModeFilms). 33.4K subscribers, 27 videos, 2:44-7:35. Views on the latest uploads 11K-98K; the numbered series "Lust vs Love" (11 parts) holds most of the higher ones. (Checked 26 Dec 2026.) Study by measuring, never copy.
+**Reference channel:** Monk Mode Films (youtube.com/@MonkModeFilms). 33.4K subscribers, 27 videos, 2:44-7:35. Biggest video 2.9M ("Lust vs Love", about two months old), then 730K, 442K, 360K; the latest uploads 11K-19K; the numbered series "Lust vs Love" (11 parts) holds most of the higher ones. (Checked 26 Dec 2026.) Study by measuring, never copy.
 **Source:** the owner's tutorial video (https://youtu.be/9AEl1WTpdJ8) named the channel; the look was studied from real frames.
 **Overlap with skills we already own:** Closest: ricks-clips and ai-story-shorts (both vertical, both different in look).
 
@@ -38,7 +38,7 @@ One stage per reply. After each stage show the lockstep table. Never skip ahead:
 13. Timestamps above 60 s are written as minutes:seconds.
 
 ## Build route (free by default)
-HTML + SVG + GSAP puppet rig (HyperFrames): one character builder with parts (head, eyes, brows, mouth, limbs) reused in every shot, filmed headless to MP4. Free, but the most drawing work per new setting.
+HTML + SVG + GSAP puppet rig: one character builder with parts (head, eyes, brows, mouth, limbs) reused in every shot, filmed headless to MP4 with puppeteer (in the build folder `npm i puppeteer gsap`; say the download size first; record versions in ASSETS.md). Free, but the most drawing work per new setting.
 
 ## The gates (lockstep/monk-mode-films-flat-story.steps.json)
 | Gate | Where | What |
@@ -46,7 +46,7 @@ HTML + SVG + GSAP puppet rig (HyperFrames): one character builder with parts (he
 | W1 | web | Channel slot, ideal viewer, one-line promise; topic passes the owner's 4-point topic test and the originality/monetization check (originality-opinion-procedure, topic-selection-rules). New series from the start: name, part number, next part. |
 | W2 | web | Visual DNA confirmed: read references/look-spec.md, open refs/, watch at least one more current video of the reference with SOUND (voice, music, pacing, first 30 s), update the spec, then show the owner the DNA and the NOT-COPIED list and get his yes BEFORE any style bible. No style pick here. (owner’s own words) |
 | W3 | web | Beat sheet written with every on-screen line: hook image in the first 2 s, planted object, escalation by age or day tags, payoff that returns to the planted object; channel name at the end only. |
-| W3R | web | Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). (reviewer report file) |
+| W3R | web | Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
 | W4 | web | Only after W3R: lemo-opuscar style pick per section (real clips, owner votes; a supporting style may not replace the look in look-spec.md). Then the production sheet: shots with time, action, camera, on-screen words, audio; model sheet and palette. |
 | W5 | web | Claims and sources list (fact-checked, weak sources fixed BEFORE the package); copyright and monetization-safety check (music licence, no third-party characters/songs, repetitive-content rule). |
 | W6 | web | Music and SFX cue plan (several short cues that follow the story, beat sync on real hits); voice only if W2 chose one (ElevenLabs eleven_v4); written, nothing generated yet. |
@@ -59,12 +59,12 @@ HTML + SVG + GSAP puppet rig (HyperFrames): one character builder with parts (he
 | C5 | code | First-frame test rendered at half size and looked at. |
 | C6 | code | Hardest-action test (the most difficult shot in the production sheet) rendered at half size and looked at. |
 | C7 | code | Last-frame test rendered at half size and looked at; end card checked if the format needs one. |
-| C7R | code | Look review before the full render: an independent agent that did not build compares the test frames and one 15 s half-size test clip with references/look-spec.md line by line (each line PASS or FAIL with a timestamp), checks the NOT-COPIED list and that the channel's own hero, colour and fonts are used; every FAIL fixed. If refs/ is absent (repo copy), say so in the report: the A1 side-by-side check is then the first look-match proof. (reviewer report file) |
+| C7R | code | Look review before the full render: an independent agent that did not build compares the test frames and one 15 s half-size test clip with references/look-spec.md line by line (each line PASS or FAIL with a timestamp), checks the NOT-COPIED list and that the channel's own hero, colour and fonts are used; every FAIL fixed. If refs/ is absent (repo copy), say so in the report: the A1 side-by-side check is then the first look-match proof. The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
 | C8 | code | Full render done in resumable pieces (tracked or foreground, never a detached background job). |
 | C9 | code | tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame). |
 | C10 | code | Sound: music cues on the beat (hook cut, text pops, age and day cards), SFX hit the contact frame; voice balance only if W2 chose a voice; the .srt holds the on-screen lines. |
 | C11 | code | Whole video watched end to end (frames every 3 s plus the last 12) and a contact sheet viewed; notes written with mm:ss timestamps. |
-| C12 | code | Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. (reviewer report file) |
+| C12 | code | Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
 | C13 | code | HANDBACK.md written by tools/handoff.py back; video, .srt and cover candidates ready; nothing published. |
 | A1 | web | QC in the new web chat: whole video watched; 8 of our frames placed side by side with refs/ (technique matches, nothing copied); owner's notes by mm:ss fixed (video-qc-before-send). |
 | A2 | web | Thumbnail (16:9, 3 words or fewer, crest top left). |
@@ -89,7 +89,7 @@ APPROVED BUDGET: <dollar caps per paid step, or "$0 free code route">
 STYLE PICK: <lemo-opuscar pick per section, with the library style names>
 ASSET LIST: <each asset: source, licence, who downloads it>
 OWNER GO: "<the owner's own words approving this build, in quotes>"
-LOCKSTEP: first `python3 -I tools/lockstep.py init RUN` then `carry RUN W8 'OWNER GO: "the same words as on the OWNER GO line"'`, then gates C1-C13 in order (C7R after C7); read references/look-spec.md first; the reviewers at C7R and C12 are separate agents; show the table after each gate.
+LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/lockstep.py init RUN` and `python3 -I tools/lockstep.py carry RUN W8 prompt.txt`, then gates C1-C13 in order (C7R after C7); read references/look-spec.md first; the reviewers at C7R and C12 are separate agents; show the table after each gate.
 === SCRIPT
 <beat sheet: one beat per line with its on-screen words>
 === PRODUCTION SHEET
@@ -110,3 +110,4 @@ LOCKSTEP: first `python3 -I tools/lockstep.py init RUN` then `carry RUN W8 'OWNE
 
 ## Lessons log
 (empty)
+- 2026-12-26 (second review): an empty script, sheet or claims block and a missing owner go could pass the lint; any file could carry or pass a gate; reviewer reports now need VERDICT: PASS; a wrong-size final only warned; ffmpeg was off PATH; the carry command in the prompt did not run as printed.

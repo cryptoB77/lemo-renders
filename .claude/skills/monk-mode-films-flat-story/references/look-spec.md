@@ -1,4 +1,4 @@
-# Look spec: Flat Story Film (studied Monk Mode Films, @MonkModeFilms, 26 Dec 2026)
+# Look spec: Monk Mode Films (Flat Story Film) (studied Monk Mode Films, @MonkModeFilms, 26 Dec 2026)
 
 What was checked: frames from 2 videos, muted, in the owner's Chrome, plus channel pages. NOT checked: voice, music, sound effects, transcripts, retention. Gate W2 closes those gaps.
 

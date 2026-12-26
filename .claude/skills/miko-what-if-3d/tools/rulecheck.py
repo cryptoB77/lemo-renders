@@ -3,7 +3,7 @@
 
   rulecheck.py script FILE SECONDS     word count and words/second against this style's range (tools/style.json)
   rulecheck.py title  "TITLE"          length (about 55 characters), broad-specific question shape, banned wording
-  rulecheck.py video  FILE.mp4 [--loop] size, fps, length, loudness (-14 LUFS, true peak <= -1 dBTP), near-white frames,
+  rulecheck.py video  FILE.mp4 [--loop] [--test] size, fps, length, loudness (-14 LUFS, true peak <= -1 dBTP), near-white frames,
                                        frozen stretches, alike-frame test (something new every few seconds), loop end
   rulecheck.py cover  FILE.jpg         size and a text-zone hint for 9:16 covers (text and key subjects inside 8-80 % of height)
 Output lines start with PASS, WARN or FAIL. Exit code 1 when any FAIL.
@@ -13,6 +13,8 @@ import os
 import re
 import subprocess
 import sys
+
+os.environ["PATH"] = os.path.expanduser("~/.ricks-node/bin") + os.pathsep + os.environ.get("PATH", "")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(os.path.join(HERE, "style.json"), encoding="utf-8"))
@@ -33,6 +35,8 @@ def words(t):
 def check_script(path, secs):
     t = open(path, encoding="utf-8").read()
     n = words(t)
+    if len(re.findall(r"\bsubscribe\b", t, re.I)) > 1:
+        out("WARN", "more than one subscribe ask: the rule is one subscribe+like ask, once, never while a question awaits its answer")
     lo, hi = CFG["words"]
     if hi == 0:
         out("PASS", "this style has no spoken script (beat sheet only): %d words in the file" % n)
@@ -43,8 +47,6 @@ def check_script(path, secs):
     out("PASS" if a <= wps <= b else "WARN", "%.2f words/s for %s s (style range %.2f-%.2f; the voice is the real clock: measure it in C3)" % (wps, secs, a, b))
     if re.search(r"\b(AI voice|as an AI)\b", t, re.I):
         out("FAIL", "never write 'AI voice' in a script or description")
-    if re.search(r"\b(subscribe|like and subscribe)\b", t, re.I):
-        out("WARN", "spoken subscribe call: the owner's rule is a keyword CTA with a real reward, varied, not on every video")
 
 
 def check_title(t):
@@ -76,7 +78,10 @@ def check_video(path, loop):
     out("PASS", "%dx%d, %.1f fps, %.1f s" % (w, h, fps, dur))
     ew, eh = CFG["size"]
     if (w, h) != (ew, eh):
-        out("WARN" if CFG["kind"] == "long" else "FAIL", "size %dx%d; this style's master is %dx%d (longs: 4K master is allowed by the owner rule, Shorts are 1080x1920 only)" % (w, h, ew, eh))
+        if "--test" in sys.argv and (w, h) == (ew // 2, eh // 2):
+            out("PASS", "half-size test render %dx%d" % (w, h))
+        else:
+            out("FAIL", "size %dx%d; the final master is %dx%d (add --test only for a half-size test render)" % (w, h, ew, eh))
     lo, hi = CFG["seconds"]
     out("PASS" if lo <= dur <= hi else "WARN", "length %.1f s; style range %d-%d s" % (dur, lo, hi))
     s = ff(["-i", path, "-af", "loudnorm=I=-14:TP=-1:LRA=11:print_format=json", "-f", "null", "-"])
@@ -132,7 +137,7 @@ def check_cover(path):
 
 
 def _run():
-    a = [x for x in sys.argv[1:] if x != "--silent-ok"]
+    a = [x for x in sys.argv[1:] if x not in ("--silent-ok", "--test")]
     if len(a) >= 3 and a[0] == "script":
         check_script(a[1], a[2])
     elif len(a) >= 2 and a[0] == "title":

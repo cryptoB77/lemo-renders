@@ -20,7 +20,7 @@
   {
    "id": "W3R",
    "place": "web",
-   "what": "Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan).",
+   "what": "Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
    "reviewer": true
   },
   {
@@ -89,7 +89,7 @@
   {
    "id": "C7R",
    "place": "code",
-   "what": "Look review before the full render: an independent agent that did not build compares the test frames and one 15 s half-size test clip with references/look-spec.md line by line (each line PASS or FAIL with a timestamp), checks the NOT-COPIED list and that the channel's own hero, colour and fonts are used; every FAIL fixed. If refs/ is absent (repo copy), say so in the report: the A1 side-by-side check is then the first look-match proof.",
+   "what": "Look review before the full render: an independent agent that did not build compares the test frames and one 15 s half-size test clip with references/look-spec.md line by line (each line PASS or FAIL with a timestamp), checks the NOT-COPIED list and that the channel's own hero, colour and fonts are used; every FAIL fixed. If refs/ is absent (repo copy), say so in the report: the A1 side-by-side check is then the first look-match proof. The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
    "reviewer": true
   },
   {
@@ -115,7 +115,7 @@
   {
    "id": "C12",
    "place": "code",
-   "what": "Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved.",
+   "what": "Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
    "reviewer": true
   },
   {

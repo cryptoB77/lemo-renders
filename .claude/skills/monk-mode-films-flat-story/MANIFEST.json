@@ -3,7 +3,7 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 13307
+   "bytes": 13996
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -11,55 +11,23 @@
   },
   {
    "path": "lockstep/monk-mode-films-flat-story.steps.json",
-   "bytes": 6451
+   "bytes": 6638
   },
   {
    "path": "references/look-spec.md",
-   "bytes": 3297
-  },
-  {
-   "path": "refs/01.jpg",
-   "bytes": 106935
-  },
-  {
-   "path": "refs/02.jpg",
-   "bytes": 21768
-  },
-  {
-   "path": "refs/03.jpg",
-   "bytes": 8550
-  },
-  {
-   "path": "refs/04.jpg",
-   "bytes": 23251
-  },
-  {
-   "path": "refs/05.jpg",
-   "bytes": 40663
-  },
-  {
-   "path": "refs/06.jpg",
-   "bytes": 20656
-  },
-  {
-   "path": "refs/07.jpg",
-   "bytes": 81594
-  },
-  {
-   "path": "refs/08.jpg",
-   "bytes": 75968
+   "bytes": 3315
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8126
+   "bytes": 8777
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 7179
+   "bytes": 9173
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7329
+   "bytes": 7537
   },
   {
    "path": "tools/setup_env.sh",
@@ -67,7 +35,7 @@
   },
   {
    "path": "tools/style.json",
-   "bytes": 430
+   "bytes": 448
   }
  ]
 }

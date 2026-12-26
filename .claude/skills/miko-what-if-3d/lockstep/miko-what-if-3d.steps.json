@@ -9,7 +9,7 @@
   {
    "id": "W2",
    "place": "web",
-   "what": "Style confirmed: read references/style-guide.md and look at refs/; lemo-opuscar style pick per section (real clips, owner votes); write what is measured from the guide and what is NOT copied."
+   "what": "Style confirmed: read references/style-guide.md and look at refs/; write what is measured from the guide and what is NOT copied."
   },
   {
    "id": "W3",
@@ -19,13 +19,13 @@
   {
    "id": "W3R",
    "place": "web",
-   "what": "Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan).",
+   "what": "Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
    "reviewer": true
   },
   {
    "id": "W4",
    "place": "web",
-   "what": "Production sheet: shots with time, subject action, camera, on-screen words, audio; text and key subjects inside 8-80 % of the height for vertical; model sheet and palette."
+   "what": "Style pick per section first (lemo-opuscar, real clips, owner votes), then the production sheet: shots with time, subject action, camera, on-screen words, audio; text and key subjects inside 8-80 % of the height for vertical; model sheet and palette."
   },
   {
    "id": "W5",
@@ -77,7 +77,7 @@
   {
    "id": "C5",
    "place": "code",
-   "what": "First-frame test rendered and looked at full size. BLOCK: put the first-frame test next to the reference still. If people are primitive shapes without faces, or a fault listed in references/test-findings.md shows, STOP: no more paid calls and no full render until the owner has seen the frame and said go in his own words. Paid routes: look at the stills BEFORE any video spend."
+   "what": "First-frame test rendered at half size and looked at. BLOCK: put the first-frame test next to the reference still. If people are primitive shapes without faces, or a fault listed in references/test-findings.md shows, STOP: no more paid calls and no full render until the owner has seen the frame and said go in his own words. Paid routes: look at the stills BEFORE any video spend."
   },
   {
    "id": "C5G",
@@ -88,12 +88,12 @@
   {
    "id": "C6",
    "place": "code",
-   "what": "Hardest-action test rendered and looked at (the guide's most difficult shot). BLOCK: the hardest-action test must change shot at least every 1.5 s, every character exit and entrance must be visible, no text may be garbled, and the last frame must match the first frame's room. Any fault from references/test-findings.md that reappears stops the run until fixed."
+   "what": "Hardest-action test rendered at half size and looked at (the guide's most difficult shot). BLOCK: the hardest-action test must change shot at least every 1.5 s, every character exit and entrance must be visible, no text may be garbled, and the last frame must match the first frame's room. Any fault from references/test-findings.md that reappears stops the run until fixed."
   },
   {
    "id": "C7",
    "place": "code",
-   "what": "Last-frame test rendered and looked at; loop or end card checked if the format needs one."
+   "what": "Last-frame test rendered at half size and looked at; loop or end card checked if the format needs one."
   },
   {
    "id": "C8",
@@ -123,7 +123,7 @@
   {
    "id": "C12",
    "place": "code",
-   "what": "Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The reviewer scores every checklist item 0-10 against the reference with evidence, lists MUST-FIX defects apart from known limits, and says whether the clip is fit to show as a labelled rough test. The video file goes to the owner only after this report (owner rule), with an honest label.",
+   "what": "Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The reviewer scores every checklist item 0-10 against the reference with evidence, lists MUST-FIX defects apart from known limits, and says whether the clip is fit to show as a labelled rough test. The video file goes to the owner only after this report (owner rule), with an honest label. The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
    "reviewer": true
   },
   {

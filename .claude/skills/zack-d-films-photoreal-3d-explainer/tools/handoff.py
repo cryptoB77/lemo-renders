@@ -17,6 +17,8 @@ import re
 import subprocess
 import sys
 
+os.environ["PATH"] = os.path.expanduser("~/.ricks-node/bin") + os.pathsep + os.environ.get("PATH", "")
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(os.path.join(HERE, "style.json"), encoding="utf-8"))
 SK = CFG["skill"]
@@ -45,15 +47,17 @@ def lint(path):
     for key, what in REQUIRED:
         if key.lower() not in t.lower():
             fails.append("missing: %s (%s)" % (what, key))
-    ph = re.findall(r"<[A-Za-z][A-Za-z0-9 ,|/:_.'-]{1,60}>", t)
+    ph = re.findall(r"<[A-Za-z][^<>\n]{0,200}>", t)
     if ph:
         fails.append("placeholders left: %s" % ", ".join(sorted(set(ph))[:6]))
     if re.search(r"\bsee (the )?attach|\battached (file|zip|script)\b|\bsee file\b", t, re.I):
         fails.append("refers to an attachment: everything goes inline")
     if re.search(r"STYLE PICK[^:\n]*:\s*(none|n/?a|-+|tbd)\b", t, re.I):
         fails.append("STYLE PICK says None: at least one library style is required")
-    m = re.search(r"=== SCRIPT[^\n]*\n(.*?)(?:\n===|\Z)", t, re.S)
+    m = re.search(r"^=== SCRIPT[^\n]*\n(.*?)(?=^===|\Z)", t, re.S | re.M)
     lo, hi = CFG["words"]
+    if m and not m.group(1).strip():
+        fails.append("empty SCRIPT block")
     if m and hi:
         n = len(re.findall(r"[A-Za-z0-9\u0600-\u06FF][A-Za-z0-9\u0600-\u06FF'’-]*", m.group(1)))
         if not lo <= n <= hi:
@@ -73,8 +77,13 @@ def lint(path):
         fails.append("TODO / TBD / [link] left in the prompt")
     if CFG["words"][1] and not re.search(r"Voice\s*:", t):
         pass
-    if not re.search(r"OWNER GO\s*:\s*[\"“].{3,}[\"”]", t):
-        fails.append("OWNER GO must quote the owner's own words")
+    go = re.search(r"(?m)^OWNER GO\s*:\s*[\"“](.{3,})[\"”]", t)
+    if not go or re.search(r"(?i)same words as|owner's own words", go.group(1)):
+        fails.append("OWNER GO line must quote the owner's own words")
+    for head in ("PRODUCTION SHEET", "CLAIMS AND SOURCES"):
+        b = re.search(r"^=== " + head + r"[^\n]*\n(.*?)(?=^===|^Your job|\Z)", t, re.S | re.M)
+        if not b or len(b.group(1).strip()) < 10:
+            fails.append("empty %s block" % head)
     for f in fails:
         print("FAIL", f)
     if not fails:
@@ -134,11 +143,11 @@ Made in Claude Code with the {SK} skill ({CFG['display']}). Nothing was publishe
 {chk or 'no log given'}
 ```
 
-## Paste this into a NEW web chat, then drag in the video, the .srt and the cover candidates
+## Paste this into a NEW web chat, then drag in HANDBACK.md, the video, the .srt and the cover candidates
 ```
-Use the {SK} skill, WEB CHAT part (after the render). Run the gates A1-A7 in order, one per reply, with the lockstep table after each.
+Use the {SK} skill, WEB CHAT part (after the render). First save the attached HANDBACK.md beside the skill and run `python3 -I tools/lockstep.py init RUN` then `python3 -I tools/lockstep.py carry RUN C13 HANDBACK.md`. Then run the gates A1-A7 in order, one per reply, with the lockstep table after each.
 Slug: {slug}. Working title: "{title}". Channel: {opt('--channel', 'not set yet')}. Format: {fmt}, {mmss(d['dur'])}.
-I attach: the video ({os.path.basename(video)}){', the .srt' if srt else ''}{', the cover candidates' if cover else ''}. Nothing else is needed.
+I attach: HANDBACK.md, the video ({os.path.basename(video)}){', the .srt' if srt else ''}{', the cover candidates' if cover else ''}. Nothing else is needed.
 First action: load {SK}, lockstep, lemo-opuscar, video-qc-before-send, youtube-video-package, youtube-studio-upload, shorts-retention, broad-specific-titles. Say which were loaded. Then run preflight and show the open gates.
 A1 QC: watch the whole video end to end first (frames every 3 s plus the last 12 frames), then I send my notes by mm:ss.
 A2 cover or thumbnail, A3 package (main title + 2-3 fallbacks scored on vidIQ, whole description as one copy block, hashtags, tags, .srt, series, playlist, pinned comment, community post), A4 schedule at the middle hour of the vidIQ window (Cairo time), A5 upload with my go, A6 registers, A7 upgrade review.

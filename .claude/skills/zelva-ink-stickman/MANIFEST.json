@@ -3,7 +3,7 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 13873
+   "bytes": 15171
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -11,7 +11,7 @@
   },
   {
    "path": "lockstep/zelva-ink-stickman.steps.json",
-   "bytes": 5391
+   "bytes": 5561
   },
   {
    "path": "references/approved-example-seedance-prompt.txt",
@@ -55,19 +55,19 @@
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8058
+   "bytes": 8777
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 7146
+   "bytes": 9173
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7332
+   "bytes": 7537
   },
   {
    "path": "tools/setup_env.sh",
-   "bytes": 2491
+   "bytes": 2628
   },
   {
    "path": "tools/style.json",
