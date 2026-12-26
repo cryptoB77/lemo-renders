@@ -111,11 +111,41 @@ def litter(seed=30):
     for age in (0, 10, 1): V, F, U = leafart.leaf(g, age, 46, 10, .02, .05, .06, g.uniform(-.06, .06), .014); protos.append(mesh("fallen", V - [.5, 0, 0], F, lm, U, dict(hue=np.zeros(len(V)))))      # under every hand that comes down lies a wide, bright leaf: fingers and claws stand out on it
     k = len(STEPS); yaw = np.array([.5, -.7, 2.3, -2.6, 1.1, -1.5]); P = np.concatenate([P, p3(STEPS[:, 0] + .031, STEPS[:, 1] * 1.04 - .04 * np.repeat([LAND[1], LAND[1], ACORN[1]], 2) + [0, 0, 0, 0, .004, -.012], ground(STEPS[:, 0], STEPS[:, 1]) + .050)]); eul = np.concatenate([eul, normal_euler(np.tile([[.05, 0, 1.]], (k, 1)), yaw)]); sc = np.append(sc, [.108, .104, .100, .108, .118, .118]); ix = np.append(ix, [24, 25, 25, 24, 25, 24])
     nw = len(WP); P = press(np.concatenate([WP, P]), np.concatenate([WE, eul]), np.append(WS, sc), np.append(WI + len(protos), ix), protos + wet, k); scatter("litter_wet", wet, P[:nw], WE, WS, WI)              # both layers are pressed down together
+    F = cover(P, np.concatenate([WE, eul]), np.append(WS, sc), np.append(WI + len(protos), ix), protos + wet, k); scatter("litter_fill", [bpy.data.objects.new("fill", q.data) for q in protos[:8]], *F)
     return scatter("litter", protos, P[nw:], eul, sc, ix)
+def cover(P, eul, sc, ix, protos, top, seed=33, D=.0015):
+    """Whole leaves pressed down leave holes: some end up under the soil. Every bare spot around the landing gets leaves of its own, lying on the soil, tucked under the bright ones, never over a hand's place or the acorn's."""
+    from scipy.ndimage import distance_transform_edt
+    g = np.random.default_rng(seed); lo, hi = STEPS.min(0) - .22, np.maximum(STEPS.max(0), ACORN) + [.30, .26]; nx, ny = np.ceil((hi - lo) / D).astype(int); X, Y = lo[:, None, None] + (np.indices((nx, ny)) + .5) * D; G = ground(X, Y); H = np.full((nx, ny), -9.); mesh_ = {}; out = []; n = len(P)
+    t = (np.arange(4) + .5) / 4; a, b = [q.ravel() for q in np.meshgrid(t, t)]; W = np.stack([(1 - a) * (1 - b), a * (1 - b), a * b, (1 - a) * b], 1)
+    def pts(k, e, size, at):
+        if k not in mesh_: me = protos[k].data; V = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); F = np.zeros(len(me.polygons) * 4, np.int32); me.polygons.foreach_get("vertices", F); mesh_[k] = np.einsum("kq,nqd->nkd", W, V.reshape(-1, 3)[F.reshape(-1, 4)]).reshape(-1, 3)
+        v = size * mesh_[k] @ turned(e).T + at; i = ((v[:, :2] - lo) / D).astype(int); ok = ((v[:, :2] > lo) & (i < [nx, ny])).all(1); return v[ok], tuple(i[ok].T), ok.all()
+    under = np.hypot(X - ACORN[0], Y - ACORN[1]) < .010
+    for x, y in STEPS: under |= ((X - x - .0155) / .0245) ** 2 + ((Y - y) / .0175) ** 2 < 1
+    for q in np.nonzero(((P[:, :2] > lo - .09) & (P[:, :2] < hi + .09)).all(1))[0]:
+        v, i, _ = pts(int(ix[q]), eul[q], sc[q], P[q]); np.maximum.at(H, i, v[:, 2])
+        if q >= n - top: under[i] = True
+    skip = np.zeros((nx, ny), bool)
+    for _ in range(140):
+        bare = (H < G + .0004) & ~skip; d = distance_transform_edt(bare); c = np.unravel_index(d.argmax(), d.shape); best = None
+        if d[c] < 1.2: break                                                                                 # nothing wider than about 3 mm is left
+        for j in range(70):                                                                                  # a full-size leaf if one fits, else a small one
+            if j == 40 and best and best[0]: break
+            k, e, size, at = int(g.integers(0, 8)), normal_euler(unit(np.array([[g.normal(0, .09), g.normal(0, .09), 1.]])), g.uniform(0, 6.28, 1))[0], g.uniform(.048, .085) if j < 40 else g.uniform(.020, .045), np.array([X[c] + g.normal(0, .012), Y[c] + g.normal(0, .012), 0.]) if j < 40 else np.array([X[c] + g.normal(0, .005), Y[c] + g.normal(0, .005), 0.]); v, i, inside = pts(k, e, size, at)
+            if not inside: continue
+            z = float((G[i] + .0012 - v[:, 2]).max())
+            if (under[i] & (v[:, 2] + z > np.where(H[i] < G[i] + .0004, G[i] + .008, H[i] - .0006))).any(): continue
+            m = np.zeros((nx, ny), bool); m[i] = True; w = int((m & bare).sum())
+            if best is None or w > best[0]: best = (w, k, e, size, at + [0, 0, z], i, v[:, 2] + z)
+        if best is None or best[0] == 0: skip[np.hypot(X - X[c], Y - Y[c]) < .003] = True; continue
+        out.append(best[1:5]); np.maximum.at(H, best[5], best[6]); b = BED; j = ((np.stack([X[best[5]], Y[best[5]]], 1) - b["lo"]) / b["D"]).astype(int); ok = ((j >= 0) & (j < b["H"].shape)).all(1); np.maximum.at(b["H"], tuple(j[ok].T), best[6][ok])
+    print("litter: %d leaves laid over bare spots" % len(out), flush=True); k, e, size, at = zip(*out); return np.array(at), np.array(e), np.array(size), np.array(k)
+def turned(e): (a, b, c) = e; ca, sa, cb, sb, cc, sc_ = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(c), math.sin(c); return np.array([[cc * cb, cc * sb * sa - sc_ * ca, cc * sb * ca + sc_ * sa], [sc_ * cb, sc_ * sb * sa + cc * ca, sc_ * sb * ca - cc * sa], [-sb, cb * sa, cb * ca]])
 def press(P, eul, sc, ix, protos, top=0, D=.0015):
     """Where a paw will stand, the leaves are pressed down flat under it, the last `top` of them (one per footfall) on top; the acorn lies in its own dent; BED then holds the height of the leaf bed there, so palms and claws can rest on it. After soil.py of the public squirrel film."""
     lo, hi = np.array([STEPS[:, 0].min() - .05, STEPS[:, 1].min() - .05]), np.array([STEPS[:, 0].max() + .07, STEPS[:, 1].max() + .05]); nx, ny = np.ceil((hi - lo) / D).astype(int); near = np.nonzero(((P[:, :2] > lo - .09) & (P[:, :2] < hi + .09)).all(1))[0]; mesh_ = {}
-    def turn(e): (a, b, c) = e; ca, sa, cb, sb, cc, sc_ = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(c), math.sin(c); return np.array([[cc * cb, cc * sb * sa - sc_ * ca, cc * sb * ca + sc_ * sa], [sc_ * cb, sc_ * sb * sa + cc * ca, sc_ * sb * ca - cc * sa], [-sb, cb * sa, cb * ca]])
+    turn = turned
     t = (np.arange(4) + .5) / 4; a, b = [q.ravel() for q in np.meshgrid(t, t)]; W = np.stack([(1 - a) * (1 - b), a * (1 - b), a * b, (1 - a) * b], 1); pts = []
     for q in near:
         k = int(ix[q])
@@ -135,7 +165,7 @@ def press(P, eul, sc, ix, protos, top=0, D=.0015):
     for q, v in zip(list(near), pts):
         m = f(v[:, 0], v[:, 1], .0135)
         if m.any(): e = max(float(v[m, 2].max()) - h, 0.); v[:, 2] -= e; P[q, 2] -= e
-    BED["nut"] = max([h] + [float(v[f(v[:, 0], v[:, 1], .011), 2].max(initial=-9)) for v in hero]) + .0118; pts = pts + hero
+    BED["nut"] = max([h] + [float(v[f(v[:, 0], v[:, 1], .011), 2].max(initial=-9)) for v in hero]) + .0068; pts = pts + hero      # 5 mm deep among them, so their edges cover its underside: balanced on top it looked as if it hovered
     BED.update(H=raster(), lo=lo, D=D); return P
 
 # ---------------------------------------------------------------- moss
