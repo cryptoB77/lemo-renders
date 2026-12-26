@@ -5,7 +5,8 @@
   "T2": "animal-pov/runs/test-squirrel/stills/1-ground-and-big-shapes.png P2 word for word, still 1 of 5, frame 108 (3.6 s), 540x960 and 960x540, 64 samples",
   "T3": "animal-pov/runs/test-squirrel/stills/2-plants.png still 2 of 5, same moment (frame 108), 540x960 and 960x540, 40 samples; 672 s for both",
   "T4": "animal-pov/runs/test-squirrel/stills/3-paws.png still 3 of 5, frame 106 (paws just planted), 540x960 and 960x540, 32 samples; 370 s for both",
-  "T5": "animal-pov/runs/test-squirrel/stills/4-light-and-mist.png still 4 of 5, frame 106, low morning sun and volume mist, 540x960 and 960x540, 32 samples; 416 s for both"
+  "T5": "animal-pov/runs/test-squirrel/stills/4-light-and-mist.png still 4 of 5, frame 106, low morning sun and volume mist, 540x960 and 960x540, 32 samples; 416 s for both",
+  "T6": "animal-pov/runs/test-squirrel/stills/5-camera-movement-strip.png still 5 of 5, strip of 8 frames (15, 52, 96, 150, 160, 172, 200, 228) at 270x480, 24 samples, about 40 s a frame"
  },
  "waived": {},
  "long": false,

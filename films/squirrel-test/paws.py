@@ -71,7 +71,7 @@ def body(T):
     e = track.eye(T); v = (track.eye(T + .02) - track.eye(T - .02)) / .04; v[:, 2] = 0; w = np.clip(np.linalg.norm(v, axis=1) / .3, 0, 1)[:, None]; f = unit(unit(v) * w + np.array([1., 0, 0]) * (1 - w) + [1e-6, 0, 0]); u = Z + 0 * f; return e, f, u, np.cross(u, f)
 def limb_pt(s, lat):
     a = limb_axis(s); T = unit(limb_axis(s + .01) - a); A = unit(np.cross(T, Z)); up = np.cross(A, T); r = float(limb_r(s)); ph = lat / r; n = up * math.cos(ph) - A * math.sin(ph); return a + n * (r + .0085), n, T
-def ground_pt(x, y, h=.013): return np.array([x, y, float(ground(x, y)) + h]), np.array([0, 0, 1.]), np.array([1., 0, 0])
+def ground_pt(x, y, h=.038): return np.array([x, y, float(ground(x, y)) + h]), np.array([0, 0, 1.]), np.array([1., 0, 0])
 def events(sd):
     """Footfalls of one paw: (touch, lift, point, normal, forward)."""
     late = .03 if sd > 0 else 0.; E = [(.78 + 9 * late, 1.74 + 4 * late, np.array([.419, sd * .027, 1.456]), unit(np.array([.35, 0, .94])), unit(np.array([1., 0, -.15])))]

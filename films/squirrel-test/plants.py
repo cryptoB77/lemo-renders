@@ -98,7 +98,7 @@ def litter(seed=30):
     for k in range(14):
         V, F, U = blade(g, g.uniform(3.4, 5.4), g.uniform(.35, .62), g.uniform(-.5, .9), g.uniform(-.7, .7), g.uniform(-.6, .6), g.uniform(.02, .07)); protos.append(mesh("fallen", V - [.5, 0, 0], F, lm, U, dict(hue=np.full(len(V), 0.))))
     X, Y, T = [], [], []
-    for n, r0, r1, tilt in ((34000, 0, 2.6, .34), (120000, 2.6, 13, .26), (150000, 13, 60, .22)):
+    for n, r0, r1, tilt in ((34000, 0, 2.6, .24), (120000, 2.6, 13, .26), (150000, 13, 60, .22)):
         r = np.sqrt(g.uniform(r0 * r0, r1 * r1, n)); a = g.uniform(0, 6.28, n); X.append(LAND[0] + r * np.cos(a)); Y.append(LAND[1] + r * np.sin(a)); T.append(np.full(n, tilt))
     x, y, tilt = map(np.concatenate, (X, Y, T)); keep = (np.hypot(x, y) > .50) & (fbm(p3(x * .35, y * .35), 91, 3) + .25 * np.exp(-np.hypot(x - LAND[0], y - LAND[1]) / 3) > .40); x, y, tilt = x[keep], y[keep], tilt[keep]; n = len(x)
     N = unit(gnormal(x, y) + g.normal(0, 1, (n, 3)) * tilt[:, None] * [1, 1, .3]); sc = g.uniform(.06, .115, n) * np.where(np.hypot(x - LAND[0], y - LAND[1]) > 13, 1.5, 1)
