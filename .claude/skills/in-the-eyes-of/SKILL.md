@@ -6,9 +6,10 @@ description: Use for any video in the series "The world through the eyes of a [a
 
 First-person animal films, all code (no downloaded models, photos or video AI), from the owner's WILD Guide.
 The camera is the animal's head. Channel slot: Sakina (nothing on it is renamed or deleted without the owner's word).
-Format (owner 2026-12-26): he leans to LONGS (16:9, one connected story, 8 minutes or more), with vertical Shorts as
-trailers for them; plan stories that can stretch that far (goal, danger, setbacks, chapters). Final format and length are
-decided after the test, with a YouTube demand check and the C14 price. Every scene is also framed for 9:16.
+Format (owner 2026-12-26): LONGS (16:9, one connected story), National Geographic from inside the animal, something new
+every 30-60 s (goal, danger, setback, chapter). Length is what the story needs with no padding, even under 8 minutes.
+Vertical Shorts are trailers for them. Insects are in the series: show how that insect really sees, facts checked (no
+kaleidoscope of repeated images). Every scene is also framed for 9:16.
 Honest limits: the guide's own 30 s squirrel film took 10+ hours of Claude at highest effort; CPU render speed for a
 full forest is unknown until gate C14 measures it.
 
@@ -107,7 +108,7 @@ Watch with `gh api repos/cryptoB77/lemo-renders/actions/runs` (`gh workflow run`
 - Realistic film: "AI use" switch ON at upload. Re-check YPP rules at A3.
 - Title, description, tags, hashtags, filename: main keyword early; main title + 2-3 fallbacks. Description says nothing
   about "AI voice" (there is none). Sound is made by code; no music.
-- Longs (16:9, 8 minutes or more, one connected story, not stitched Shorts): `episode init RUN --long`. Vertical watch
+- Longs (16:9, one connected story, no padding, not stitched Shorts): `episode init RUN --long`. Vertical watch
   time does not count toward the watch hours. (Replaces the old "first long after 8 Shorts" rule, owner 2026-12-26.)
 - Idea bank: private repo, `ideas/in-the-eyes-of/idea-bank.md`. Never publish the unused list.
 - Publishing: only with the owner's go, through `youtube-studio-upload`.

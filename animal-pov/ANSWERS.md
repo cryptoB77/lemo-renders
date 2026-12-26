@@ -54,3 +54,8 @@ GPUs". He leans to longs rather than Shorts.
 - Build the set, paws and camera so they can carry a long 16:9 story later (reusable scenes, no one-shot tricks). The
   test itself stays 8 seconds and unchanged in its gates.
 - No GPU rental and no spend now; give the dollar figure at C14.
+
+## 2026-12-26 17:10 Cairo, longs and insects (does not change the squirrel test)
+Owner: "Think National Geographic, only from animals' POV perspective", "something new every 30 to 60 seconds", and on
+length: "do the length that is enough with no padding, even if it doesn't cross the 8-minute mark". Insects join the
+series (housefly, dragonfly, butterfly and others), each with its real way of seeing.
