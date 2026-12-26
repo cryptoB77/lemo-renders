@@ -1,0 +1,67 @@
+{
+ "gates": [
+  {
+   "id": "T1",
+   "place": "CODE",
+   "what": "Cloud preflight; setup gates S1-S4 done; run folder animal-pov/runs/test-squirrel"
+  },
+  {
+   "id": "T2",
+   "place": "CODE",
+   "what": "Prompt 2 run word for word; still 1 of 5: ground and big shapes",
+   "prompt": "P2"
+  },
+  {
+   "id": "T3",
+   "place": "CODE",
+   "what": "Still 2 of 5: plants",
+   "noskip": true,
+   "file": true
+  },
+  {
+   "id": "T4",
+   "place": "CODE",
+   "what": "Still 3 of 5: paws",
+   "noskip": true,
+   "file": true
+  },
+  {
+   "id": "T5",
+   "place": "CODE",
+   "what": "Still 4 of 5: light and mist",
+   "noskip": true,
+   "file": true
+  },
+  {
+   "id": "T6",
+   "place": "CODE",
+   "what": "Still 5 of 5: camera movement, frame strip",
+   "noskip": true,
+   "file": true
+  },
+  {
+   "id": "T7",
+   "place": "CODE",
+   "what": "Owner said yes to the stills",
+   "owner": true
+  },
+  {
+   "id": "T8",
+   "place": "GITHUB",
+   "what": "Half-size 8-second squirrel film (540x960, 240 frames); evidence is the video file",
+   "size": "half"
+  },
+  {
+   "id": "T9",
+   "place": "CODE",
+   "what": "Independent reviewer watched it beside the online squirrel film (x.com/i/status/2135352552531108343) if reachable, else says so; VERDICT: PASS",
+   "reviewer": true
+  },
+  {
+   "id": "T10",
+   "place": "WEB-AFTER",
+   "what": "Owner compared it and gave his verdict. The test is never published",
+   "owner": true
+  }
+ ]
+}

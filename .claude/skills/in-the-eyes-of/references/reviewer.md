@@ -17,3 +17,5 @@ late turn) and not a drone; no clipping, popping or flicker; the story reads wit
 C17 final film: frame count and size; no black or broken frame; sound events land on their frames (wind, birds,
 breathing, claws or the species' own contact sound, landing); no music; loudness -14 LUFS, peak -1 dB or lower;
 watched end to end, not spot-checked.
+
+Also check each output against the exact prompt text logged in RUN/prompts/: name every sentence of the prompt that was not done, and any step merged or skipped.

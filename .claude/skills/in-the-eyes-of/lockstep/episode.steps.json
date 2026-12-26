@@ -53,22 +53,30 @@
   {
    "id": "C2b",
    "place": "CODE",
-   "what": "Still 2 of 5: plants (9:16 and 16:9)"
+   "what": "Still 2 of 5: plants (9:16 and 16:9)",
+   "noskip": true,
+   "file": true
   },
   {
    "id": "C2c",
    "place": "CODE",
-   "what": "Still 3 of 5: paws (9:16 and 16:9)"
+   "what": "Still 3 of 5: paws (9:16 and 16:9)",
+   "noskip": true,
+   "file": true
   },
   {
    "id": "C2d",
    "place": "CODE",
-   "what": "Still 4 of 5: light and mist (9:16 and 16:9)"
+   "what": "Still 4 of 5: light and mist (9:16 and 16:9)",
+   "noskip": true,
+   "file": true
   },
   {
    "id": "C2e",
    "place": "CODE",
-   "what": "Still 5 of 5: camera movement, shown as a frame strip (9:16 and 16:9)"
+   "what": "Still 5 of 5: camera movement, shown as a frame strip (9:16 and 16:9)",
+   "noskip": true,
+   "file": true
   },
   {
    "id": "C3",
@@ -114,7 +122,8 @@
   {
    "id": "C10",
    "place": "GITHUB",
-   "what": "Small rough film of the WHOLE episode: half size (540x960), low samples"
+   "what": "Small rough film of the WHOLE episode: half size (540x960), low samples; evidence is the video file itself",
+   "size": "half"
   },
   {
    "id": "C11",
@@ -141,15 +150,17 @@
   {
    "id": "C15",
    "place": "GITHUB",
-   "what": "Prompt 6 (full render) word for word (vertical size for Shorts): every frame a separate image, batches of 50, existing frames skipped, black frames redrawn, joined into one MP4; frame count checked",
+   "what": "Prompt 6 (full render) word for word (vertical size for Shorts): every frame a separate image, batches of 50, existing frames skipped, black frames redrawn, joined into one MP4; frame count checked; evidence is the video file itself",
    "prompt": "P6",
-   "vertical": true
+   "vertical": true,
+   "size": "full"
   },
   {
    "id": "C16",
    "place": "CODE",
    "what": "Prompt 7 (sound) word for word: wind, distant birds, close breathing, claws on bark, leaves on landing, matched to the frame; no music; joined; -14 LUFS, peak -1 dB",
-   "prompt": "P7"
+   "prompt": "P7",
+   "file": true
   },
   {
    "id": "C17",

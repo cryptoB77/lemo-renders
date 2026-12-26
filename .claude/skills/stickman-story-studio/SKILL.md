@@ -9,6 +9,17 @@ True stories acted by 3D toon stickmen in painted sets, with a twist ending. Eve
 
 **Where Claude Code runs (2026-12-20):** by default in a Claude Code cloud session on the public repo `cryptoB77/lemo-renders` (4 cores, 16 GB), Opus 5.5, Fable 5.2 only for the quality gates (cast sheet, wide still, animation, independent reviews); the Mac is the fallback. Follow the skill `cloud-code-handoff` (cloud preflight, `NODE_USE_ENV_PROXY=1` before Node downloads, state pushed after every gate, automatic HANDOFF block after every step). Longs and any render the cloud machine cannot finish still go to GitHub Actions shards as before. Voice, music and images come from the web chat, committed with their sha256.
 
+## HALF SIZE BEFORE FINAL (owner 2026-12-26)
+Every clip or film rendered before the final render is HALF the final width and HALF the final height: test clips,
+motion tests, previews, animatics, fix-round re-renders, and one WHOLE half-size film. 1080x1920 -> 540x960;
+1920x1080 -> 960x540; 3840x2160 -> 1920x1080. This holds on every route (workspace, Claude Code, GitHub, rented GPU).
+Order: half-size clips -> half-size WHOLE film -> check and fix -> the owner says yes in his words -> full size.
+Where an older line below shows a full-size test clip or goes straight to the full render, this section wins.
+Not clips, so unchanged: single approval stills, thumbnails and covers, and the one timed full-size frame used to
+quote a render. Proof with the gate: `ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 FILE`.
+Keep half-size frames and chunks in their OWN folder, so a resumed full render can never pick them up.
+Stickman: `node render.mjs out/half "0-N" --w 540 --h 960 --workers 2` (long: `--w 960 --h 540`). GitHub `render-stickman`: inputs width/height at half.
+
 ## Channel and format (every time, before Step 0)
 1. **Which channel?**
    - Read `channels/<slug>.md`. It holds the look, voice, title pattern, music and any open tasks (e.g. Gesmak's pending rename: follow its Name section).

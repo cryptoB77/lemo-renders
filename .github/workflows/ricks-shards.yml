@@ -12,6 +12,7 @@ on:
       comp: { description: "Remotion composition id", default: "DesertCast" }
       frames: { description: "total frames of the composition", default: "2030" }
       shards: { description: "number of slices (1-20)", default: "20" }
+      scale: { description: "0.5 = half size (previews), 1 = final", default: "1" }
       check_frame: { description: "frame every slice renders as a PNG for the identity test", default: "1015" }
       voice: { description: "voice file inside the Short folder to mux on the joined film ('' = none)", default: "voice_1.2x.mp3" }
 permissions:
@@ -53,7 +54,7 @@ jobs:
           echo "slice $I: frames $A-$B"; mkdir -p out
           ENTRY="shorts/${{ inputs.short }}/index.ts"
           T0=$(date +%s)
-          npx remotion render "$ENTRY" "${{ inputs.comp }}" "out/slice_$(printf %02d $I).mp4" --frames=$A-$B --muted \
+          npx remotion render "$ENTRY" "${{ inputs.comp }}" "out/slice_$(printf %02d $I).mp4" --frames=$A-$B --muted --scale=${{ inputs.scale }} \
             --codec=h264 --crf=16 --x264-preset=medium --concurrency=4 --timeout=120000 $RENDER_FLAGS > out/render.log 2>&1 \
             || { tail -30 out/render.log; exit 1; }
           echo "render_s=$(( $(date +%s) - T0 )) frames=$(( B - A + 1 ))" >> "$RUNNER_TEMP/times.txt"

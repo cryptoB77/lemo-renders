@@ -10,11 +10,25 @@ Format now: vertical Short, 1080x1920, 30 fps, 30-60 s. Every scene is also fram
 Honest limits: the guide's own 30 s squirrel film took 10+ hours of Claude at highest effort; CPU render speed for a
 full forest is unknown until gate C14 measures it.
 
+## HALF SIZE BEFORE FINAL (owner 2026-12-26)
+Every clip or film rendered before the final render is half width and half height: 540x960 (long: 960x540), in its own
+folder; never resume a half-size run into the full one. Single approval stills and the timed full-size frames at C14 are
+not clips. Gates C10 and C15 read the file's size with ffprobe and refuse the wrong one.
+
+## First: the squirrel test (before episode 1)
+`lockstep.py test init animal-pov/runs/test-squirrel`: Prompt 2 alone (8 seconds, five stills, owner yes, half-size
+film, reviewer, his comparison with the online squirrel). Never published. Then episode 1 is the wood duckling
+unless he says otherwise (`animal-pov/runs/ep01`, P8 and P2 filled for the duckling).
+
 ## Lockstep (never skip)
 - Gates: `lockstep/setup.steps.json` (once) and `lockstep/episode.steps.json` (every episode). Tool:
-  `python3 -I .claude/skills/in-the-eyes-of/tools/lockstep.py setup|episode init|next|mark|waive|table RUN`, run from the repo root. RUN = `animal-pov/runs/setup` or
+  `python3 -I .claude/skills/in-the-eyes-of/tools/lockstep.py setup|test|episode init|next|mark|waive|table RUN`, run from the repo root. RUN = `animal-pov/runs/setup` or
   `animal-pov/runs/ep01`. `mark` is refused while an earlier gate is open.
 - One gate at a time; every reply that closes a gate ends with the table.
+- A prompt can be used only when its own gate is next; its gate closes only on the output file itself; closed gates
+  cannot be changed. Prompt and render gates cannot be waived. Fills are at most 6 words, shown to the owner with the
+  shot list; `animal-note.md` holds only `word = word` lines. A 16:9 long: `episode init RUN --long`.
+- Reviewers also compare each gate's output with the prompt text it came from and name anything skipped or merged.
 - Reviewer gates: a separate agent with `references/reviewer.md`, at most 2 rounds, then ask the owner.
 - Owner gates: his words in quotes. A skip is only his words with the date, for one episode;
   setup, preflight, reviewer and owner gates cannot be skipped.
@@ -61,7 +75,7 @@ Watch with `gh api repos/cryptoB77/lemo-renders/actions/runs` (`gh workflow run`
   with `inputs[resume_run]=<id>` and the same shards (frames kept 5 days). Changed scene code: never resume.
 - Fetch: `git fetch origin eyes-film-out && git show FETCH_HEAD:<run id>/picture.mp4 > picture.mp4`.
   A film over 90 MB is in parts: list with `git ls-tree --name-only FETCH_HEAD <run id>/`, `git show` each part in
-  order and append (`>>`) into picture.mp4.
+  order into picture.mp4 (`>` for the first, `>>` for the rest).
   Check the frame count and look at frames. Never delete releases, branches or runs.
 - **GPU later:** if a slice is estimated over 5 hours, or the owner says it is too slow, use `cloud-gpu-blender-render`:
   time it, quote dollars (provider, GPU, hourly price, hours, total), wait for his yes, stop the rental after.

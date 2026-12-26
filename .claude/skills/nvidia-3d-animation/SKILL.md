@@ -16,6 +16,17 @@ Faceless news-explainer documentaries:
 
 Everything is drawn in code. No stock footage, no AI video.
 
+## HALF SIZE BEFORE FINAL (owner 2026-12-26)
+Every clip or film rendered before the final render is HALF the final width and HALF the final height: test clips,
+motion tests, previews, animatics, fix-round re-renders, and one WHOLE half-size film. 1080x1920 -> 540x960;
+1920x1080 -> 960x540; 3840x2160 -> 1920x1080. This holds on every route (workspace, Claude Code, GitHub, rented GPU).
+Order: half-size clips -> half-size WHOLE film -> check and fix -> the owner says yes in his words -> full size.
+Where an older line below shows a full-size test clip or goes straight to the full render, this section wins.
+Not clips, so unchanged: single approval stills, thumbnails and covers, and the one timed full-size frame used to
+quote a render. Proof with the gate: `ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 FILE`.
+Keep half-size frames and chunks in their OWN folder, so a resumed full render can never pick them up.
+Nvidia 3D: `mkdir -p ../../99-exports/half && bash ../tools/render_long.sh <Comp> ../../99-exports/half/<slug>.mp4 public/<slug>/mix.wav 60 0.5`; after his yes the same command without `half/` and with scale `1`. Single clips: `npx remotion render ... --scale=0.5`.
+
 ## The owner's standing rules for this skill (2026-12-11)
 1. **No attachments, ever.**
    - The engine ships inside this skill as `engine.tar.gz`, installed by `install.sh`.

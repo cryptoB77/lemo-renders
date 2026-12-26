@@ -113,6 +113,12 @@
    "reviewer": true
   },
   {
+   "id": "C10H",
+   "place": "CODE",
+   "what": "Half-size WHOLE clip (half width, half height, own folder) rendered, size shown by ffprobe, watched, fixes re-checked at half size; owner said yes in his words. No full-size clip before this",
+   "owner": true
+  },
+  {
    "id": "C11",
    "place": "CODE",
    "what": "Full render with captions, sound mixed from the animation's own cue times with music on the beat-sync rule, final mix -14 LUFS and true peak <= -1 dBTP, muxed (never re-render for a sound change)"
