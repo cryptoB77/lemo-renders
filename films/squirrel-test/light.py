@@ -33,4 +33,4 @@ def dust(n=16000, seed=90):
     o = scatter("dust", [proto], P, g.uniform(0, 6.28, (k, 3)), g.uniform(.0004, .0013, k) * np.where(g.random(k) < .08, 1.8, 1.), np.zeros(k, int)); o.visible_shadow = False; return o
 def morning():
     """Step 4: a low, warm sun from the front left, a soft blue sky for the shade, and mist that turns the sun into shafts."""
-    _world(.22, SUN_EL); _sun(21., (1., .74, .46), 1.6); mist(); dust(); bpy.context.scene.view_settings.exposure = 1.45
+    _world(.25, SUN_EL); _sun(17., (1., .72, .43), 1.3); mist(); dust(); bpy.context.scene.view_settings.exposure = 1.36

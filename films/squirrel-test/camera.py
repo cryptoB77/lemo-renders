@@ -2,11 +2,12 @@
 the hit of the landing, a living tremble. Baked three times per frame so the shutter blurs fast moves."""
 import math, numpy as np
 from world import *
-import track
+import track, paws
+NEAR = None
 from bl import drive
 T3 = ((np.arange(track.NF)[:, None] + np.array([-.25, 0, .25])) / track.FPS).ravel(); F3 = T3 * track.FPS
 # quick looks: (time, turn left +, look up +) in degrees; a squirrel's head jumps between fixed looks, it does not pan
-LOOKS = [(0, 0, 0), (.34, 0, 0), (.42, 24, 5), (.80, 24, 5), (.87, -20, -3), (1.18, -20, -3), (1.26, 3, -16), (1.52, 3, -16), (1.62, 0, 0),
+LOOKS = [(0, 0, 0), (.34, 0, 0), (.42, 24, 5), (.80, 24, 5), (.87, -20, -9), (1.18, -20, -9), (1.26, 3, -16), (1.52, 3, -16), (1.62, 0, 0),
          (3.05, 0, 0), (3.12, -13, 2), (3.36, -13, 2), (3.44, 0, 0), (4.64, 0, 0), (4.71, 15, -7), (4.84, 15, -7), (4.90, -6, -11), (5.00, -6, -11), (5.06, 0, 0), (5.80, 0, 0), (5.87, 26, 9), (6.02, 26, 9), (6.09, -15, 5), (6.20, -15, 5), (6.28, 0, 0),
          (7.60, 0, 0), (7.66, 4, 7), (7.80, 4, 7), (7.88, 0, 0), (8.1, 0, 0)]
 FULL = False                                 # True from Prompt 5 on: breathing, landing shake, late turn, tremble
@@ -16,15 +17,18 @@ def _n(t, seed, f): return vnoise(p3(t * f, seed * 7.31 + 0 * t, 0 * t), seed) *
 def tremble(t, seed): return _n(t, seed, 2.3) + .5 * _n(t, seed + 1, 6.1) + .25 * _n(t, seed + 2, 13.)
 def pose(t):
     """Eye position, frame (n,3,3) with columns right, up, back, and focus distance."""
-    t = np.atleast_1d(np.asarray(t, float)); K = 1. if FULL else 0.; e = track.eye(t); late = .085 * K * ss(track.T_LAND, track.T_LAND + .15, t); g = track.gaze(t - late) + (e - track.eye(t - late)); run = ss(track.T_RUN - .1, track.T_RUN + .25, t) * (1 - ss(track.T_TIP - .12, track.T_TIP + .05, t)); hop = ss(6.0, 6.2, t) * (1 - ss(6.8, 6.95, t))
+    t = np.atleast_1d(np.asarray(t, float)); K = 1. if FULL else 0.; e = track.eye(t); late = .085 * K * ss(0, .25, t); g = track.gaze(t - late) + (e - track.eye(t - late)); run = ss(track.T_RUN - .1, track.T_RUN + .25, t) * (1 - ss(track.T_TIP - .12, track.T_TIP + .05, t)); hop = ss(6.0, 6.2, t) * (1 - ss(6.8, 6.95, t))
     st = 2 * np.pi * (t - 2.44) / .36; bob = run * .0075 * np.sin(2 * st) + hop * .004 * np.sin(2 * np.pi * (t - 6.14) / .39 * 1.)                     # two footfalls per stride
     crouch = -.007 * ss(track.T_TIP - .05, track.T_JUMP - .04, t) * (1 - ss(track.T_JUMP - .04, track.T_JUMP + .05, t)); dl = np.clip(t - track.T_LAND, 0, None); hit = (t >= track.T_LAND) * np.exp(-dl / .085) * np.cos(2 * np.pi * 8.5 * dl)
-    still = (1 - run) * (1 - hop) * (1 - ss(track.T_JUMP - .05, track.T_JUMP, t) * (1 - ss(track.T_LAND, track.T_LAND + .3, t))); breath = K * still * .0012 * np.sin(2 * np.pi * .95 * t)
+    still = (1 - run) * (1 - hop) * (1 - ss(track.T_JUMP - .05, track.T_JUMP, t) * (1 - ss(track.T_LAND, track.T_LAND + .3, t))); breath = K * still * .0018 * np.sin(2 * np.pi * .95 * t)
     e = e + Z * (bob + crouch + breath - (.006 + .008 * K) * hit)[:, None] + K * p3(tremble(t, 3), tremble(t, 5), tremble(t, 7)) * .0006
     d = unit(g - e); yaw = np.radians(_keys(t, 1)) + run * np.radians(1.6) * np.sin(st) + K * np.radians(.45) * tremble(t, 11) + K * np.radians(1.2) * hit * np.sin(2 * np.pi * 8 * dl); pit = np.radians(_keys(t, 2)) - run * np.radians(1.3) * np.sin(2 * st + .6) - K * np.radians(4.5) * hit * (dl < .5) + K * np.radians(.4) * tremble(t, 13) + K * still * np.radians(.25) * np.sin(2 * np.pi * .95 * t + 1.)
     v = (track.eye(t + .03) - track.eye(t - .03)) / .06; lat = v[:, 1] - d[:, 1] * (v * d).sum(1); roll = run * np.radians(2.4) * np.sin(st + .9) + np.radians(5.) * np.clip(lat, -1, 1) + K * np.radians(2.5) * hit * (dl < .5) + K * np.radians(.5) * tremble(t, 17)
     r0 = unit(np.cross(d, Z)); u0 = np.cross(r0, d); d = unit(d * (np.cos(yaw) * np.cos(pit))[:, None] - r0 * (np.sin(yaw) * np.cos(pit))[:, None] + u0 * np.sin(pit)[:, None])
-    r = unit(np.cross(d, Z)); u = np.cross(r, d); r2 = r * np.cos(roll)[:, None] + u * np.sin(roll)[:, None]; u2 = np.cross(r2, d); return e, np.stack([r2, u2, -d], 2), np.minimum(track.focus(t), .12) if FULL else track.focus(t)        # Prompt 5: only the near things stay sharp
+    r = unit(np.cross(d, Z)); u = np.cross(r, d); r2 = r * np.cos(roll)[:, None] + u * np.sin(roll)[:, None]; u2 = np.cross(r2, d); return e, np.stack([r2, u2, -d], 2), np.interp(t, T3, NEAR) if FULL else track.focus(t)        # Prompt 5: the paws and what they touch stay sharp, the wood goes soft
 def bake(cam, full=False):
-    global FULL; FULL = full; e, M, _ = pose(T3); drive(cam, F3, e, M)
+    global FULL, NEAR; FULL = full; NEAR = paws.near() if full else None; e, M, _ = pose(T3); drive(cam, F3, e, M)
+def shutter(t):
+    """Open part of the frame time. In the run the moss passes 6 cm under the eye at 4 cm a frame: a daylight-short shutter keeps the paws readable."""
+    return .34 - .25 * float(ss(track.T_RUN - .1, track.T_RUN + .2, t) * (1 - ss(track.T_TIP - .15, track.T_TIP + .05, t)))
 def focus(t): return float(pose(np.array([t]))[2][0])

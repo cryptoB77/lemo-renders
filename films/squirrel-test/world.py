@@ -36,6 +36,14 @@ def limb_axis(s):
     """Centre line of the mossy limb, s = metres from the trunk axis."""
     s = np.asarray(s, float); return p3(s, .11 * np.sin(1.05 * s + .3) * ss(.3, 1.6, s) + .015 * np.sin(4.1 * s), 1.335 - .035 * s + .035 * np.sin(1.4 * s - .4) * ss(.3, 1.2, s))
 def limb_r(s): s = np.asarray(s, float); return .086 * np.clip(1 - s / 3.9, .02, 1) ** .7 + .035 * np.exp(-(s / .30) ** 2)
+def limb_lump(s, ph):
+    """Moss cushions: how far the limb bulges at s metres along and angle ph round it (0 = top). Shared by the branch, its moss and the paws."""
+    s = np.asarray(s, float); ph = np.asarray(ph, float); q = p3(s * 15., np.sin(ph) * 1.5, np.cos(ph) * 1.5); return .011 * ss(.34, .74, fbm(q, 45, 3)) * np.clip(np.cos(ph) + .25, 0, 1) * (1 - ss(3.0, 3.6, s))
+def limb_disp(s, ph):
+    """Everything that lifts the branch off its smooth round form: bark ridges, bends, moss cushions, old twig scars. The moss and the paws sit on this surface, not under it."""
+    s = np.asarray(s, float); ph = np.asarray(ph, float); r = limb_r(s); c, w = np.sin(ph), -np.cos(ph); d = .0045 * (ridged(p3(s * 7., c * r * 62, w * r * 62), 41, 4) - .45) * np.clip(r / .05, .25, 1) + .012 * (fbm(p3(s * 2.5, c, w), 43, 3) - .5)
+    for k, a in ((.95, .020), (1.72, .016), (2.44, .014), (2.92, .010)): d = d + a * np.exp(-((s - k) / .05) ** 2) * (.5 + .5 * (c * np.cos(k * 5) + w * np.sin(k * 5)))
+    return d + limb_lump(s, ph)
 def ground(x, y):
     x = np.asarray(x, float); y = np.asarray(y, float); q = p3(x, y)
     z = .9 * (fbm(q * .05, 3, 3) - .5) + .34 * (fbm(q * .33, 7, 4) - .5) + .06 * (fbm(q * 2.1, 11, 4) - .5)

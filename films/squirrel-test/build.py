@@ -20,13 +20,14 @@ def setup(w, h, samples):
     if STAGE >= 3: import paws; paws.build()
     light.morning() if STAGE >= 4 else light.plain(STAGE >= 2)
     cd = bpy.data.cameras.new("eye"); cam = link(bpy.data.objects.new("eye", cd)); s.camera = cam; cd.type = "PANO"; cd.panorama_type = "FISHEYE_EQUISOLID"; cd.fisheye_lens = 17.; cd.fisheye_fov = math.radians(180)
-    cd.sensor_width = 36; cd.sensor_fit = "AUTO"; cd.clip_start = .004; cd.clip_end = 600; cd.dof.use_dof = STAGE >= 8; cd.dof.aperture_fstop = 32        # Cycles sizes a fisheye's opening from the 50 mm default lens: f/32 is a 1.6 mm pupil        # near focus is Prompt 5's job
+    cd.sensor_width = 36; cd.sensor_fit = "AUTO"; cd.clip_start = .004; cd.clip_end = 600; cd.dof.use_dof = STAGE >= 8; cd.dof.aperture_fstop = 36        # Cycles sizes a fisheye's opening from the 50 mm default lens: f/36 is a 1.4 mm pupil
     if STAGE >= 5: camera.bake(cam, STAGE >= 8)
     if STAGE >= 8: r.use_motion_blur = True; r.motion_blur_shutter = .42; r.motion_blur_position = "CENTER"
 
 def frame(f):
     s = bpy.context.scene; s.frame_set(f); t = f / track.FPS; cam = s.camera
     s.cycles.seed = f
+    if STAGE >= 8: s.render.motion_blur_shutter = camera.shutter(t)
     if STAGE >= 5: cam.data.dof.focus_distance = float(camera.focus(t)); return
     e = track.eye(t)[0]; g = track.gaze(t)[0]; cam.location = e; cam.rotation_euler = (Vector(g) - Vector(e)).to_track_quat("-Z", "Y").to_euler(); cam.data.dof.focus_distance = float(track.focus(t)[0])
     s.cycles.seed = f

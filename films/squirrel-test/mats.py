@@ -2,7 +2,7 @@
 from bl import Mat
 MOSS_A, MOSS_B = (.030, .060, .010), (.150, .200, .030)
 
-def bark(name="bark", moss=.0, hollow=False):
+def bark(name="bark", moss=.0, hollow=False, damp=0.):
     """Plated oak bark from the mesh UVs (u metres round, v metres along). moss: 0..1 moss on upward faces."""
     m = Mat(name); uv = m.n("ShaderNodeUVMap"); st = m.mapping(uv, (1, .16, 1)); ob = m.coord()
     warp = m.noise(st, 9., 3, .5, out=1); st2 = m.n("ShaderNodeVectorMath", {0: st, 1: m.n("ShaderNodeVectorMath", {0: warp, "Scale": .035}, operation="SCALE")}, operation="ADD")
@@ -12,7 +12,8 @@ def bark(name="bark", moss=.0, hollow=False):
     col = m.mix(m.ramp(big, [(.60, (0, 0, 0)), (.74, (.6, .6, .6))]), col, m.mix(fine, (.12, .14, .10, 1), (.24, .26, .19, 1)))                      # pale lichen
     wp = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeNewGeometry", None, "Position")}, 2); run = m.noise(m.mapping(uv, (1, .045, 1)), 34., 4, .6); col = m.mix(m.math("MULTIPLY", m.step(run, .52, .70), .55), col, (.026, .020, .015, 1))             # dirt: dark wet streaks down the bark
     foot = m.math("MULTIPLY", m.step(wp, 2.2, .1), m.step(m.noise(ob, 3.1, 4, .6), .40, .62)); col = m.mix(m.math("MULTIPLY", foot, .6), col, m.mix(fine, (.035, .050, .020, 1), (.085, .105, .040, 1)))                                         # green film near the ground
-    dot = m.voro(ob, 16., "F1", Randomness=1.); col = m.mix(m.math("MULTIPLY", m.math("LESS_THAN", dot, .11), m.step(big, .35, .55)), col, m.mix(m.noise(ob, 60., 2, .5), (.21, .23, .17, 1), (.34, .30, .12, 1)))                              # lichen dots, grey and yellow
+    if damp: col = m.mix(damp, col, m.mix(fine, (.022, .017, .011, 1), (.062, .052, .028, 1)))                      # damp, dark wood under the moss: no pale patch
+    dot = m.voro(ob, 16., "F1", Randomness=1.); col = m.mix(m.math("MULTIPLY", m.math("MULTIPLY", m.math("LESS_THAN", dot, .11), m.step(big, .35, .55)), 1. - damp), col, m.mix(m.noise(ob, 60., 2, .5), (.21, .23, .17, 1), (.34, .30, .12, 1)))                              # lichen dots, grey and yellow
     col = m.mix(m.math("MULTIPLY", m.step(m.noise(ob, 140., 3, .7), .58, .76), .5), col, (.020, .015, .012, 1))                                                                                                           # fine dirt
     grit = m.noise(m.mapping(uv, (1, .5, 1)), 900., 4, .7); h = m.math("ADD", m.math("MULTIPLY", crack, .8), m.math("ADD", m.math("MULTIPLY", fine, .45), m.math("MULTIPLY", grit, .2))); nor = m.bump(h, .012, 1.)
     if moss:

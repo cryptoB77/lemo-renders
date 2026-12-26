@@ -23,9 +23,8 @@ def home_oak():
 
 def limb():
     s = np.linspace(.22, 3.86, 760); n = 80; P = limb_axis(s); R = limb_r(s); V, F, uv, D = tube(P, R, n); S = np.repeat(s, n); ph = np.tile(np.linspace(0, 2 * np.pi, n, endpoint=False), len(s)); r = np.repeat(R, n)
-    q = p3(S * 7., np.cos(ph) * r * 62, np.sin(ph) * r * 62); d = .0045 * (ridged(q, 41, 4) - .45) * np.clip(r / .05, .25, 1) + .012 * (fbm(p3(S * 2.5, np.cos(ph), np.sin(ph)), 43, 3) - .5)
-    for k, a in ((.95, .020), (1.72, .016), (2.44, .014), (3.05, .010)): d = d + a * np.exp(-((S - k) / .05) ** 2) * (.5 + .5 * np.cos(ph - k * 5))   # old twig scars
-    return mesh("limb", V + D * d[:, None], F, mats.bark("bark_limb", moss=.85), uv)
+    a_ = limb_axis(s); T_ = unit(limb_axis(s + .01) - a_); A_ = unit(np.cross(T_, Z)); U_ = np.cross(A_, T_); d = limb_disp(S, np.arctan2((D * np.repeat(A_, n, 0)).sum(1), (D * np.repeat(U_, n, 0)).sum(1)))
+    return mesh("limb", V + D * d[:, None], F, mats.bark("bark_limb", moss=1.15, damp=.88), uv)
 
 def bough(g, p, d, L, r0, r1, seg, wander, lift):
     n = max(4, int(L / seg)); P = [np.asarray(p, float)]; d = unit(np.asarray(d, float))
