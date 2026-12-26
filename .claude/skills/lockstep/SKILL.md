@@ -69,6 +69,7 @@ A gate is evidence only if it can fail. Every free check, script or reviewer ste
 8. NEVER DESCRIBE A SHOT AS BUILT FROM THE PLAN: say what the frames show. Three stills (start, middle, end) are the evidence for any action shot.
 9. VARIETY IS NOT SPEED, AND COLOUR IS NOT CONTENT: measure the distribution (median, 25th and 90th percentile) of what you claim; a spike inside a still shot does not make a moving shot; whole-frame colour histograms are driven by the SET, so recolouring the cast does not change a cut detector.
 10. ENGINE OR LOCKED-FILE EDITS need the owner's yes, a backup outside the project first, and an exact-zero pixel proof on every existing frame the edit should not touch.
+11. A FIX IS ONLY FIXED IN THE FINISHED FILE: before any 'fixed' or 'built' claim, print the finished clip's file time next to the file times of everything changed for it (the clip must be newer), and pull the proof frames from that clip file, not from separate stills. No rebuilt clip means the item stays open. (2026-12-26, Cadaver r2f: two fixes were reported while the only 60-second clip was older than both.)
 
 ## Plan-vs-build audit (owner rule 2026-12-15, after the Amelia film shipped for review with the intro, the library supporting styles and the zooms never built, while the Style pick block listed them)
 - ROOT CAUSE: a style plan was written, then the build drifted to the spine alone; nothing compared the plan with the finished film, and a plan row could be called done without a picture.

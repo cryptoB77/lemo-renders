@@ -1,7 +1,8 @@
 ---
-name: in-the-eyes-of
+name: "in-the-eyes-of"
 description: Use for any video in the series "The world through the eyes of a [animal]" (first-person animal nature films built in Blender by code), its idea bank, or a pasted in-the-eyes-of handoff or handback prompt.
 ---
+
 # In the Eyes Of
 
 First-person animal films, all code (no downloaded models, photos or video AI), from the owner's WILD Guide.
@@ -117,7 +118,7 @@ Watch with `gh api repos/cryptoB77/lemo-renders/actions/runs` (`gh workflow run`
 The handoff is one code block, nothing attached: "Use the in-the-eyes-of skill, CLAUDE CODE part. Branch, run folder,
 next gate, model, animal, shot list with lengths, sounds, fact, bracket fills, animal note, style pick, budget $0
 (free runners), owner words on record." The handback for a new web chat lists: film file, frame count, .srt, covers,
-reviewer report, fact and sources, and "start at A1".
+reviewer report, fact and sources, the branch and run folder, and "start at A1". The new web chat first fetches that branch from lemo-renders and works in that run folder (its `lockstep.json` carries the earlier gates; no `init`).
 
 ## Also from the guide
 - Three beats every episode: it looks out, it moves and leaps (or crosses), it arrives and takes the thing.

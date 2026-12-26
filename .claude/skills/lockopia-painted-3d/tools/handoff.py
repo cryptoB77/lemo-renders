@@ -26,6 +26,7 @@ SK = CFG["skill"]
 REQUIRED = [
     ("Use the %s skill, CLAUDE CODE part" % SK, "opening line that names the part"),
     ("Nothing is attached", "no-attachment statement"),
+    ("INPUTS:", "repo folder of the input files, or none"),
     ("Slug:", "slug"),
     ("Working title:", "working title"),
     ("OWNER GO:", "owner's go line in quotes"),

@@ -143,8 +143,8 @@ def main(argv):
             if os.path.realpath(ev) in [os.path.realpath(os.path.join(root, x)) for x in own]:
                 sys.exit("REFUSED: a skill file is not a reviewer report")
             with open(ev, encoding="utf-8", errors="replace") as f:
-                verdicts = re.findall(r"(?m)^VERDICT: (PASS|FAIL)\s*$", f.read())
-            if not verdicts or verdicts[-1] != "PASS":
+                lines = [l.strip() for l in f if l.strip()]
+            if not lines or lines[-1] != "VERDICT: PASS":
                 sys.exit("REFUSED: %s: the report must end with the line VERDICT: PASS (fix the findings, have the reviewer re-check)" % gate)
         if gate in ("C4S", "C8S") and not file_ok(ev):
             sys.exit("REFUSED: %s needs the saved file as evidence" % gate)

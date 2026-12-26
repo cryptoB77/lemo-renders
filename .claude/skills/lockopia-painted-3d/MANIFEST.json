@@ -3,55 +3,68 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 17561
+   "bytes": 18486,
+   "sha256": "de48136cba607f8c09b3a933403133ac97a23d3d4e8b3593d89e53c611d48490"
   },
   {
    "path": "channels/_TEMPLATE.md",
-   "bytes": 712
+   "bytes": 712,
+   "sha256": "0fdf82b6e57ecbdc9f297e98d213d37eaa0b8af66638c97c24a3e4d62e9403df"
   },
   {
    "path": "lockstep/lockopia-painted-3d.steps.json",
-   "bytes": 7876
+   "bytes": 7876,
+   "sha256": "e07a1c2018535b8fc463fec78bea3008d9ef50e02ab32206f0c0a6d81e1812be"
   },
   {
    "path": "references/comparison.md",
-   "bytes": 4919
+   "bytes": 4919,
+   "sha256": "3016a81d69fd43375d465ee7d4d8b56f6e368a8f91659e874fec1612511500ee"
   },
   {
    "path": "references/mixamo-and-assets.md",
-   "bytes": 2409
+   "bytes": 2409,
+   "sha256": "143f048ef9884252a6ae51f40be6649ce8c2066a06dc54a6a35beee64e1e088a"
   },
   {
    "path": "references/reas-prompt.md",
-   "bytes": 6649
+   "bytes": 6649,
+   "sha256": "4dd894939ee114d03965c5632ff2840e56ff5f5559add1249afbc2a4f24431b7"
   },
   {
    "path": "references/style-guide.md",
-   "bytes": 4966
+   "bytes": 4966,
+   "sha256": "9b96df2d0d33ab30bdfac618e3f1e2a273f8dba43928130189a4eddb16fa23e3"
   },
   {
    "path": "references/test-findings.md",
-   "bytes": 4520
+   "bytes": 4520,
+   "sha256": "e1cccd2391f05ea1c829a13f4eac3c261a5b4b43ae9d848ffc0a356819da0794"
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8777
+   "bytes": 8837,
+   "sha256": "82b52a342ab086689e43a39eea87ca8e92e85894cf438adbb3e7329a92b7d799"
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 9173
+   "bytes": 9154,
+   "sha256": "991f576ca481ddfd85a1274900b586a5b569ad26ca72b36c4cc0917c9587d4f4"
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7537
+   "bytes": 7537,
+   "sha256": "6b2ccfa4a1ca1fd5f6c658ffe4ac51cf841327abc1ba3ed9ff8adb3225b98e3b"
   },
   {
    "path": "tools/setup_env.sh",
-   "bytes": 2628
+   "bytes": 2628,
+   "sha256": "0fe124165bb64922601be9b87e00d604ddcdbfe4d91e702f24867ef1f41efd27"
   },
   {
    "path": "tools/style.json",
-   "bytes": 395
+   "bytes": 395,
+   "sha256": "b8b434ecf33efd014b82ab80c0769113ad1bd35fb6b78e3715f9a87f6eea822d"
   }
  ]
 }

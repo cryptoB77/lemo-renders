@@ -3,39 +3,48 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 13766
+   "bytes": 14762,
+   "sha256": "1664e24de6411b3e9cbe2a871e9b8df20a747db33659aed67db6bba6cfdd8b22"
   },
   {
    "path": "channels/_TEMPLATE.md",
-   "bytes": 886
+   "bytes": 886,
+   "sha256": "3da94ad8ac60e13ce716227bebbd45b03b6033bfc9c0e55e82f7cee144423d41"
   },
   {
    "path": "lockstep/bradikinin-pictogram-rules.steps.json",
-   "bytes": 6579
+   "bytes": 6579,
+   "sha256": "a8485f03fea080776437dbd7980ed1d63cf3116c949ee9210ede7781cd5b8073"
   },
   {
    "path": "references/look-spec.md",
-   "bytes": 3251
+   "bytes": 3251,
+   "sha256": "7de4abd90e7aec11c061fc056aad6f5dfa05b0e5e72e745e9cbb6c82efecf6fb"
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8777
+   "bytes": 8837,
+   "sha256": "82b52a342ab086689e43a39eea87ca8e92e85894cf438adbb3e7329a92b7d799"
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 9173
+   "bytes": 9154,
+   "sha256": "991f576ca481ddfd85a1274900b586a5b569ad26ca72b36c4cc0917c9587d4f4"
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7537
+   "bytes": 7537,
+   "sha256": "6b2ccfa4a1ca1fd5f6c658ffe4ac51cf841327abc1ba3ed9ff8adb3225b98e3b"
   },
   {
    "path": "tools/setup_env.sh",
-   "bytes": 2628
+   "bytes": 2628,
+   "sha256": "0fe124165bb64922601be9b87e00d604ddcdbfe4d91e702f24867ef1f41efd27"
   },
   {
    "path": "tools/style.json",
-   "bytes": 452
+   "bytes": 452,
+   "sha256": "5f80171c54a9658504a75f26910facf17041d0ad66141a89160403afbdcd7a2d"
   }
  ]
 }

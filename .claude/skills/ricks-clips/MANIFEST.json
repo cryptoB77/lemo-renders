@@ -1,7 +1,7 @@
 {
  "skill": "ricks-clips",
  "files": {
-  "SKILL.md": "d16e7a2b6e21bbd3206ed7c15ccf3d2937088a2c8d07894cfdf229b31ae5f296",
+  "SKILL.md": "f3a0fcaa2df493265599ac2f68d97d26167816c6556d26c11468884b82cc0235",
   "channels/_TEMPLATE.md": "21ecb106d7e8b31b3af313d3c47251b051c78eccb6727449637a0ed5053a4fcc",
   "engine.tar.gz": "49332d1c86787990074cc35e8a444829c7e748222188632cf55c9130802c4651",
   "install.sh": "6a21e0d26fe6ea5dd38c6517d50d7eb8ed7ee79a1668f944000c3de1428d2ae4",
@@ -15,8 +15,8 @@
   "references/production_sheet.md": "a9694ad25ffcc9ed835b9213fc3ddb5295a02b2e0baaa022b1b8019704b6c8eb",
   "references/script.md": "5ef1b0a1ebac8eb1209ef5f45e1643374f40eb2366d0202a23f4217569cec73b",
   "references/sound_and_subtitles.md": "4d6c63d52c01962ea4302e1e579497c084adc5369cfc8c61db1108c0d90fa21d",
-  "tools/handoff.py": "3f13aba1b21eef2534cbbf7a307b10dfc807de19d8e96992d7ce575536d13bd4",
-  "tools/lockstep.py": "5ff6d379dc4df3dcb07bf714c66c910cbe756abcde25f8b1d138e98cae16814f",
+  "tools/handoff.py": "5088db2b82a3984d2d887d8830f862989cf2135b58bb4cf420d64eaf56fc478e",
+  "tools/lockstep.py": "a52208c76e5f61de6bfd456ffcad05cfa6481ce543ff9c446d060e4a26996a5e",
   "tools/rulecheck.py": "29ca97d60cc1fb96cb86a494873fb033d2f4d2c1e3e8b5172346c3221a5ba819",
   "tools/selftest.py": "c9c1a3229e01932d65d11a2d4c57889461d35bc03ef9930093c01dd0799424bd",
   "tools/benchmark.py": "cdd592ef18d4bfa4e441a1dae0ddecde07300f2f034db47a96f0ad24eab369f3",

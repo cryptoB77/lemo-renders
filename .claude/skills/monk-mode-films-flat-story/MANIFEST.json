@@ -3,39 +3,48 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 13996
+   "bytes": 14992,
+   "sha256": "d590aa02bff6741ee34364f69005deb9ef4dd3b72f410692488c5aaba4a9b0a5"
   },
   {
    "path": "channels/_TEMPLATE.md",
-   "bytes": 886
+   "bytes": 886,
+   "sha256": "3da94ad8ac60e13ce716227bebbd45b03b6033bfc9c0e55e82f7cee144423d41"
   },
   {
    "path": "lockstep/monk-mode-films-flat-story.steps.json",
-   "bytes": 6638
+   "bytes": 6638,
+   "sha256": "14032bcfa90fba5ff07744d197a4619b6794e97fc0cc857cf780ba291e2771c8"
   },
   {
    "path": "references/look-spec.md",
-   "bytes": 3315
+   "bytes": 3315,
+   "sha256": "75d39a56953eef3f5c0691f3f9d953a54689799696f5c8398f57dfb52986b6b1"
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8777
+   "bytes": 8837,
+   "sha256": "82b52a342ab086689e43a39eea87ca8e92e85894cf438adbb3e7329a92b7d799"
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 9173
+   "bytes": 9154,
+   "sha256": "991f576ca481ddfd85a1274900b586a5b569ad26ca72b36c4cc0917c9587d4f4"
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7537
+   "bytes": 7537,
+   "sha256": "6b2ccfa4a1ca1fd5f6c658ffe4ac51cf841327abc1ba3ed9ff8adb3225b98e3b"
   },
   {
    "path": "tools/setup_env.sh",
-   "bytes": 2628
+   "bytes": 2628,
+   "sha256": "0fe124165bb64922601be9b87e00d604ddcdbfe4d91e702f24867ef1f41efd27"
   },
   {
    "path": "tools/style.json",
-   "bytes": 448
+   "bytes": 448,
+   "sha256": "eff93b83fa48e853f12348f3a20b30d0c1b83fefc827ecdd26022935972ba027"
   }
  ]
 }

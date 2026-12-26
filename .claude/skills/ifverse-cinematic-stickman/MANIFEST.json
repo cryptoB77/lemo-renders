@@ -3,39 +3,48 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 13879
+   "bytes": 14875,
+   "sha256": "029436fc078a8e0b618c8e98373c835a2dd3a746bd18a688a2c4d734e20676c5"
   },
   {
    "path": "channels/_TEMPLATE.md",
-   "bytes": 886
+   "bytes": 886,
+   "sha256": "3da94ad8ac60e13ce716227bebbd45b03b6033bfc9c0e55e82f7cee144423d41"
   },
   {
    "path": "lockstep/ifverse-cinematic-stickman.steps.json",
-   "bytes": 6577
+   "bytes": 6577,
+   "sha256": "ae5bf3996c071bf021db514ea4438f873902bd0b32ab0b8cf2b8bd0fc712cb69"
   },
   {
    "path": "references/look-spec.md",
-   "bytes": 2882
+   "bytes": 2882,
+   "sha256": "5231b2717b3280a170235664880e64e921dba7cb728445229fe3aca180200278"
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8777
+   "bytes": 8837,
+   "sha256": "82b52a342ab086689e43a39eea87ca8e92e85894cf438adbb3e7329a92b7d799"
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 9173
+   "bytes": 9154,
+   "sha256": "991f576ca481ddfd85a1274900b586a5b569ad26ca72b36c4cc0917c9587d4f4"
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7537
+   "bytes": 7537,
+   "sha256": "6b2ccfa4a1ca1fd5f6c658ffe4ac51cf841327abc1ba3ed9ff8adb3225b98e3b"
   },
   {
    "path": "tools/setup_env.sh",
-   "bytes": 2628
+   "bytes": 2628,
+   "sha256": "0fe124165bb64922601be9b87e00d604ddcdbfe4d91e702f24867ef1f41efd27"
   },
   {
    "path": "tools/style.json",
-   "bytes": 452
+   "bytes": 452,
+   "sha256": "d94c67853d63704e526fa01fc41b0ce718a3f2ca1c7fd56660a93a094301c61f"
   }
  ]
 }

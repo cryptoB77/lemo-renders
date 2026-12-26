@@ -3,75 +3,93 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 15171
+   "bytes": 16096,
+   "sha256": "cfd0e2ce6d462af385dca79e1d37cc04c2c9f203e5b2f0ad410b8ac2d627f7ce"
   },
   {
    "path": "channels/_TEMPLATE.md",
-   "bytes": 712
+   "bytes": 712,
+   "sha256": "0fdf82b6e57ecbdc9f297e98d213d37eaa0b8af66638c97c24a3e4d62e9403df"
   },
   {
    "path": "lockstep/zelva-ink-stickman.steps.json",
-   "bytes": 5561
+   "bytes": 5561,
+   "sha256": "694ecf1d0abbbde03e679e49d5380d123128d5641ce9e88a7d64dbc2df127c20"
   },
   {
    "path": "references/approved-example-seedance-prompt.txt",
-   "bytes": 3526
+   "bytes": 3526,
+   "sha256": "1b860552c9d716512fc94b5af36849668d15010241ec620619d3e33682c44947"
   },
   {
    "path": "references/comparison.md",
-   "bytes": 4919
+   "bytes": 4919,
+   "sha256": "3016a81d69fd43375d465ee7d4d8b56f6e368a8f91659e874fec1612511500ee"
   },
   {
    "path": "references/deep-guide.md",
-   "bytes": 44497
+   "bytes": 44497,
+   "sha256": "6efe7074b3762e2e7029b6c87bddec6414f41cdd229eea844946f5af976eaf95"
   },
   {
    "path": "references/deep-pipeline.md",
-   "bytes": 58466
+   "bytes": 58466,
+   "sha256": "f552e3f15c450e5f537c90565bc2597d068fed532d9ef0001f363eac60f0eac1"
   },
   {
    "path": "references/mixamo-and-assets.md",
-   "bytes": 2409
+   "bytes": 2409,
+   "sha256": "143f048ef9884252a6ae51f40be6649ce8c2066a06dc54a6a35beee64e1e088a"
   },
   {
    "path": "references/prompt-block-crowd.txt",
-   "bytes": 686
+   "bytes": 686,
+   "sha256": "3600c7bb42d401b8b6a96c192e2fdbcd89c1be117867a1a7c4a8df22cebdcd97"
   },
   {
    "path": "references/prompt-block-head.txt",
-   "bytes": 1015
+   "bytes": 1015,
+   "sha256": "3f4da5f58a1f356340259af1a422f2313c7f45bd27c61ebb24b4d6f557823d5e"
   },
   {
    "path": "references/prompt-block-style.txt",
-   "bytes": 1635
+   "bytes": 1635,
+   "sha256": "264d65254b3800d086fad3fd65e5fbbc317662c0ba465798a3ac0e57a054f5f6"
   },
   {
    "path": "references/prompt-block-tail.txt",
-   "bytes": 429
+   "bytes": 429,
+   "sha256": "fdd063fbcc5c71b5bc3eb3d18e4973269ee02eabfb1459f9d40eaa3d7c1922ec"
   },
   {
    "path": "references/style-guide.md",
-   "bytes": 4535
+   "bytes": 4535,
+   "sha256": "1997ebcb35711e4b6c5fa24cf480d40f621a5a3c528dcda81634e168c6ff7dc7"
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8777
+   "bytes": 8837,
+   "sha256": "82b52a342ab086689e43a39eea87ca8e92e85894cf438adbb3e7329a92b7d799"
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 9173
+   "bytes": 9154,
+   "sha256": "991f576ca481ddfd85a1274900b586a5b569ad26ca72b36c4cc0917c9587d4f4"
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7537
+   "bytes": 7537,
+   "sha256": "6b2ccfa4a1ca1fd5f6c658ffe4ac51cf841327abc1ba3ed9ff8adb3225b98e3b"
   },
   {
    "path": "tools/setup_env.sh",
-   "bytes": 2628
+   "bytes": 2628,
+   "sha256": "0fe124165bb64922601be9b87e00d604ddcdbfe4d91e702f24867ef1f41efd27"
   },
   {
    "path": "tools/style.json",
-   "bytes": 381
+   "bytes": 381,
+   "sha256": "c4c89900ae73c8595b7b560f2cba09eb3eca8d3d02af1173cf745f1bc8d0bd44"
   }
  ]
 }
