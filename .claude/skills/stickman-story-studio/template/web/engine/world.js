@@ -76,7 +76,14 @@ export class World {
     let S = this.story.frame(f, this);   // per-frame spec
     if (this.probe) S = { ...S, cam: this.probe.cam, people: this.probe.noPeople ? [] : S.people, flash: 0 };
     const L = LIGHTS[S.light], K = LOOK[S.light];
-    const c = S.cam;
+    let c = S.cam;
+    // Rick's Clips push: push:[frame, ...] on a shot, on the spoken word: 17% closer over 4 frames, back out over 6
+    const shot = !this.probe && (this.story.SHOTS || []).find((s) => f >= s.a && f < s.b);
+    for (const p of shot?.push || []) {
+      const t = f - p, e = t <= 0 || t >= 10 ? 0 : t < 4 ? t / 4 : (10 - t) / 6, k = 1 + 0.17 * e * e * (3 - 2 * e);
+      if (e) c = { ...c, pos: c.pos.map((v, i) => c.look[i] + (v - c.look[i]) / k) };
+    }
+    if (c !== S.cam) S = { ...S, cam: c };
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll || 0);
     cam.fov = c.fov; cam.near = 0.1; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     cam.layers.enable(NOINK);

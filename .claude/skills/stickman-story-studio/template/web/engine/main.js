@@ -51,7 +51,7 @@ function draw(S, focus) {
   composer.render();
 }
 // ---- used by gate.mjs: what the film really does, frame by frame ----
-window.shots = () => (story.SHOTS || []).map((s) => ({ a: s.a, b: s.b, set: s.set ?? "", twist: !!s.twist, type: s.type ?? "", beat: s.beat ?? "", move: s.move ?? "", hold: s.hold ?? null, focus: s.focus ?? null, events: s.events ?? [] }));
+window.shots = () => (story.SHOTS || []).map((s) => ({ a: s.a, b: s.b, set: s.set ?? "", twist: !!s.twist, type: s.type ?? "", beat: s.beat ?? "", move: s.move ?? "", why: s.why ?? "", push: s.push ?? [], hold: s.hold ?? null, focus: s.focus ?? null, events: s.events ?? [] }));
 const ray = new THREE.Raycaster(); ray.layers.set(0);
 const solid = () => { const out = []; scene.traverseVisible((m) => { if (m.isMesh && m.layers.isEnabled(0) && m.material && !m.material.transparent && m.material.side !== THREE.BackSide) out.push(m); }); return out; };
 const hit = (a, b, list, margin = 0.25) => { const d = b.clone().sub(a), l = d.length(); if (l < 1e-6) return false; ray.set(a, d.normalize()); ray.far = l - margin; return ray.far > 0 && ray.intersectObjects(list, false).length > 0; };

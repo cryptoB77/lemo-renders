@@ -37,7 +37,7 @@ for (const part of spec.split(",")) { const [a, b] = part.split("-").map(Number)
   const uniq = [...new Set(frames)].sort((a, b) => a - b);
   let clip = 0; for (let i = 0, r = 0; i < uniq.length; i++) { r = i && uniq[i] === uniq[i - 1] + 1 ? r + 1 : 1; clip = Math.max(clip, r); }
   if (film && clip > STILLS && !gatePass()) {
-    const g = spawnSync(process.execPath, ["gate.mjs", "--story", STORY, ...(args.includes("--no-twist") ? ["--no-twist"] : [])], { stdio: "inherit" });
+    const g = spawnSync(process.execPath, ["gate.mjs", "--story", STORY, ...["--no-twist", "--no-hold"].filter((a) => args.includes(a))], { stdio: "inherit" });
     if (g.status !== 0 || !gatePass()) refuse("the motion and camera gate FAILED. Fix every FAIL line above, then render.");
   }
   if (W * H > HALF && film) {
