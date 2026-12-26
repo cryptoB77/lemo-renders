@@ -43,7 +43,8 @@ def bib_at(t):
     o = bpy.data.objects.get("bib")
     if not o: return
     e, q = track.eye(np.array([t]))[0], track.eye(np.array([t - .03, t + .03])); f = q[1] - q[0]; f[2] = 0; w = min(1., float(np.linalg.norm(f)) / .02); f = f / (np.linalg.norm(f) + 1e-9) * w + np.array([1., 0, 0]) * (1 - w); f /= np.linalg.norm(f); a = float(track.turn(t)); f = np.array([f[0] * np.cos(a) - f[1] * np.sin(a), f[0] * np.sin(a) + f[1] * np.cos(a), 0])
-    o.data.energy = .040 * float(.15 + .40 * ss(1.4, 2.3, t) + .45 * ss(track.T_LAND, track.T_LAND + .5, t)); o.matrix_world = Matrix.Translation(Vector(e - f * .014 - np.array([0, 0, .060]))) @ Vector((-f[0], -f[1], -.22)).to_track_quat("Z", "Y").to_matrix().to_4x4()
+    o.data.energy = .040 * float(.15 + .40 * ss(1.4, 2.3, t) + .45 * ss(track.T_LAND, track.T_LAND + .5, t)); low = float(ss(track.T_LAND - .05, track.T_LAND + .1, t) * (1 - ss(7.05, 7.4, t)))        # bent over the leaves, it is the throat that shines on the backs of the hands
+    o.matrix_world = Matrix.Translation(Vector(e - f * .014 - np.array([0, 0, .060 - .030 * low]))) @ Vector((-f[0], -f[1], -.22 + .90 * low)).to_track_quat("Z", "Y").to_matrix().to_4x4()
 def morning():
     """Step 4: a low, warm sun from the front left, a soft blue sky for the shade, and mist that turns the sun into shafts."""
     _world(.25, SUN_EL); _sun(17., (1., .72, .43), 1.3); mist(); dust(); bib(); bpy.context.scene.view_settings.exposure = 1.36

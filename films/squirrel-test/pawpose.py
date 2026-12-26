@@ -25,7 +25,7 @@ def elbow(S, W, pole):
 # finger poses in degrees: three joints for each of the four fingers (index first), then the spread of the four. They add to the slight curl of the rest pose.
 FLEX = dict(press=[(-12, 0, -24), (-12, 0, -25), (-12, 0, -25), (-12, 0, -23)], reach=[(-15, 5, 6), (-17, 4, 5), (-16, 5, 5), (-12, 7, 6)], tuck=[(32, 44, 28)] * 4, relax=[(12, 24, 16)] * 4, hook=[(0, 30, 32), (0, 32, 34), (0, 32, 34), (0, 30, 30)],
             grip=[(10, 24, 20), (12, 26, 20), (12, 26, 20), (10, 24, 18)])
-SPREAD = dict(press=(10, 3, -4, -12), reach=(12, 4, -4, -15), tuck=(-4, -1, 1, 5), relax=(0, 0, 0, 0), hook=(12, 4, -5, -14), grip=(9, 3, -3, -10))
+SPREAD = dict(press=(17, 5, -6, -20), reach=(12, 4, -4, -15), tuck=(-4, -1, 1, 5), relax=(0, 0, 0, 0), hook=(12, 4, -5, -14), grip=(9, 3, -3, -10))
 def fingers(**w):
     """Weighted mixture of named poses -> bend (n,4,3), spread (n,4) in radians."""
     s = sum(w.values()) + 1e-9; return sum(np.radians(np.array(FLEX[k], float))[None] * (v / s)[:, None, None] for k, v in w.items()), sum(np.radians(np.array(SPREAD[k], float))[None] * (v / s)[:, None] for k, v in w.items())

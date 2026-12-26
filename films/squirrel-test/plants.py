@@ -107,7 +107,7 @@ def litter(seed=30):
     scatter("limb_fallen", caught, ax + D * (limb_r(s) + limb_disp(s, ph) + .0045)[:, None], normal_euler(D + g.normal(0, .12, (m, 3)), g.uniform(0, 6.28, m)), g.uniform(.035, .062, m), g.integers(0, 7, m))
     P = p3(x, y, ground(x, y) + g.uniform(.002, .020, n) * (1 - .5 * by)); eul = normal_euler(N, g.uniform(0, 6.28, n)); ix = np.where(by > .05, g.integers(0, 8, n), g.integers(0, 24, n))
     for age in (0, 10, 1): V, F, U = leafart.leaf(g, age, 46, 10, .02, .05, .06, g.uniform(-.06, .06), .014); protos.append(mesh("fallen", V - [.5, 0, 0], F, lm, U, dict(hue=np.zeros(len(V)))))      # under every hand that comes down lies a wide, bright leaf: fingers and claws stand out on it
-    k = len(STEPS); yaw = np.array([.5, -.7, 2.3, -2.6, 1.1, -1.5]); P = np.concatenate([P, p3(STEPS[:, 0] + .031, STEPS[:, 1] * 1.04 - .04 * np.repeat([LAND[1], LAND[1], ACORN[1]], 2), ground(STEPS[:, 0], STEPS[:, 1]) + .050)]); eul = np.concatenate([eul, normal_euler(np.tile([[.05, 0, 1.]], (k, 1)), yaw)]); sc = np.append(sc, [.098, .092, .088, .096, .100, .094]); ix = np.append(ix, [24, 26, 25, 24, 25, 24])
+    k = len(STEPS); yaw = np.array([.5, -.7, 2.3, -2.6, 1.1, -1.5]); P = np.concatenate([P, p3(STEPS[:, 0] + .031, STEPS[:, 1] * 1.04 - .04 * np.repeat([LAND[1], LAND[1], ACORN[1]], 2), ground(STEPS[:, 0], STEPS[:, 1]) + .050)]); eul = np.concatenate([eul, normal_euler(np.tile([[.05, 0, 1.]], (k, 1)), yaw)]); sc = np.append(sc, [.108, .104, .100, .108, .118, .118]); ix = np.append(ix, [24, 26, 25, 24, 25, 24])
     return scatter("litter", protos, press(P, eul, sc, ix, protos, k), eul, sc, ix)
 def press(P, eul, sc, ix, protos, top=0, D=.0015):
     """Where a paw will stand, the leaves are pressed down flat under it, the last `top` of them (one per footfall) on top; the acorn lies in its own dent; BED then holds the height of the leaf bed there, so palms and claws can rest on it. After soil.py of the public squirrel film."""
@@ -126,7 +126,7 @@ def press(P, eul, sc, ix, protos, top=0, D=.0015):
             m = f(v)
             if m.any(): e = float(v[m, 2].max()) - (h - .0024); e = max(e, 0.); v[:, 2] -= e; P[q, 2] -= e
         if top:                                                                                              # the bright leaf: whole on top, everything else slides under it
-            v = hero[j]; e = float(v[f(v), 2].max()) - (h - .0005); v[:, 2] -= e; P[last + j, 2] -= e; c0 = v.mean(0); wide = lambda w: np.hypot(w[:, 0] - c0[0], w[:, 1] - c0[1]) < .030
+            v = hero[j]; e = float(v[f(v), 2].max()) - (h - .0005); v[:, 2] -= e; P[last + j, 2] -= e; c0 = v.mean(0); wide = lambda w: np.hypot(w[:, 0] - c0[0], w[:, 1] - c0[1]) < .036
             for q, w in zip(near, pts):
                 m = wide(w)
                 if m.any(): e = max(float(w[m, 2].max()) - (h - .0030), 0.); w[:, 2] -= e; P[q, 2] -= e
@@ -175,6 +175,10 @@ def moss(seed=42):
     n = 90000; t = g.uniform(0, 1, n); ph = g.normal(0, .8, n); lg = lambda t: p3(5.5 + .5 * (t - .5) + .1 * np.sin(t * 5), -1.5 + 3.6 * t, ground(5.5 + .5 * (t - .5) + .1 * np.sin(t * 5), -1.5 + 3.6 * t) + (.15 - .05 * t) * .72); a = lg(t); T_ = unit(lg(t + .01) - a); A = unit(np.cross(T_, Z)); D = np.cross(A, T_) * np.cos(ph)[:, None] + A * np.sin(ph)[:, None]; k = fbm(p3(t * 3.2, ph * 1.6, 0), 73, 4) + .46 * np.cos(ph) > .50; P.append((a + D * (.148 - .05 * t)[:, None])[k]); N.append(D[k])
     n = 260000; r = np.sqrt(g.uniform(.01, 14 ** 2, n)); a = g.uniform(0, 6.28, n); x, y = LAND[0] + r * np.cos(a), LAND[1] + r * np.sin(a); k = fbm(p3(x * .9, y * .9), 75, 4) > .60; P.append(p3(x, y, ground(x, y) - .002)[k]); N.append(gnormal(x, y)[k])
     n = 70000; a = g.uniform(0, 6.28, n); z = g.uniform(0, 1., n) ** 1.6 * 1.3; rr = trunk_R(z); k = fbm(p3(np.cos(a) * 2, np.sin(a) * 2, z * 2), 77, 3) - .25 * z > .42; P.append(p3((rr + .012) * np.cos(a), (rr + .012) * np.sin(a), z + ground(0, 0) - .05)[k]); N.append(unit(p3(np.cos(a), np.sin(a), .5 + 0 * a))[k])
+    # round the mouth of the hollow: moss climbs from the branch onto the lower lip, but not where the hands stand
+    for nm in ("den", "home_oak"):
+        me = bpy.data.objects[nm].data; V = np.zeros(len(me.vertices) * 3, np.float32); D = V.copy(); me.vertices.foreach_get("co", V); me.vertices.foreach_get("normal", D); V, D = V.reshape(-1, 3), D.reshape(-1, 3); used = np.zeros(len(V), bool); F = np.zeros(len(me.polygons) * 4, np.int32); me.polygons.foreach_get("vertices", F); used[F] = True; i = np.nonzero(used & (V[:, 0] > .375) & (np.abs(V[:, 1]) < .20) & (V[:, 2] > 1.34) & (V[:, 2] < 1.60) & (V[:, 0] < .46))[0]; q = V[i]
+        k = fbm(q * [30, 30, 24], 73, 4) + .15 * ss(1.50, 1.42, q[:, 2]) + .10 * D[i, 2] - .22 * ss(1.50, 1.58, q[:, 2]) - .5 * (np.abs(np.abs(q[:, 1]) - .025) < .021) * (q[:, 2] > 1.425) > .60; i = i[k & (g.random(len(i)) < (.10 if nm == "den" else np.where(np.abs(np.arctan2(q[:, 1], q[:, 0])) < .30, .18, .45)))]; P.append(V[i]); N.append(D[i])
     P, N = np.concatenate(P), np.concatenate(N); n = len(P); return scatter("moss", T, P, normal_euler(N + g.normal(0, .25, (n, 3)), g.uniform(0, 6.28, n)), g.uniform(.0032, .0062, n) * (.40 + 1.05 * fbm(P * 9., 79, 2) ** 1.5), g.integers(0, 14, n))
 
 # ---------------------------------------------------------------- undergrowth
@@ -268,4 +272,4 @@ def acorns(seed=62):
     o = acorn_mesh("acorn"); o.data.transform(__import__("mathutils").Matrix.Scale(1.3, 4)); o.location = (ACORN[0], ACORN[1], BED.get("nut", G0 + .024)); o.rotation_euler = (.4, -.22, 1.9); return o                                                             # the one it came for
 
 def build():
-    canopy(); understory(); limb_twigs(); litter(); moss(); ferns(); grass(); seedlings(); sticks(); mushrooms(); acorns()
+    import den; den.floor(bpy.data.objects["den"]); canopy(); understory(); limb_twigs(); litter(); moss(); ferns(); grass(); seedlings(); sticks(); mushrooms(); acorns()

@@ -70,7 +70,7 @@ def gap(kind, p, n):
     if kind == "moss": return limb_gap(p, MOSS)
     if kind == "rim":
         if "rim" not in _TREE:
-            from mathutils.bvhtree import BVHTree; me = bpy.data.objects["home_oak"].data; V = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3); q = np.linalg.norm(V - [.41, 0, 1.45], axis=1) < .16; _TREE["rim"] = BVHTree.FromPolygons(V.tolist(), [f.vertices[:] for f in me.polygons if q[f.vertices[0]]])
+            from mathutils.bvhtree import BVHTree; me = bpy.data.objects["den"].data; V = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3); q = np.linalg.norm(V - [.41, 0, 1.45], axis=1) < .16; _TREE["rim"] = BVHTree.FromPolygons(V.tolist(), [f.vertices[:] for f in me.polygons if q[f.vertices[0]]])
         out = []
         for x in p: hit = _TREE["rim"].ray_cast((x + n * .02).tolist(), (-n).tolist(), .08); out.append(hit[3] - .02 if hit[0] else .03)
         return np.array(out)
@@ -126,7 +126,7 @@ def perform(sd):
     k = np.clip(np.searchsorted(t0, T, "right") - 1, 0, len(E) - 1); k2 = np.minimum(k + 1, len(E) - 1); sw = np.clip((T - t1[k]) / np.maximum(t0[k2] - t1[k], 1e-3), 0, 1) * (k2 > k); a = ss(0, .88, sw)[:, None]
     nn = unit(N[k] * (1 - a) + N[k2] * a); ff = unit(Fw[k] * (1 - a) + Fw[k2] * a); far = np.linalg.norm(P[k2] - P[k], axis=1); arc = np.minimum(.028, .22 * far + .004) * np.sin(np.pi * sw ** .8) ** 1.2; W = P[k] * (1 - a) + P[k2] * a + nn * (.0042 + arc)[:, None]
     pre = (T < t0[0])[:, None]; hid = e + f * .012 + l * sd * .02 - u * .075; a0 = ss(t0[0] - .32, t0[0], T)[:, None]; W = np.where(pre, hid * (1 - a0) + (P[0] + N[0] * .0042) * a0, W); sw = np.where(pre[:, 0], 1 - a0[:, 0] * .999, sw)
-    pit = np.radians(-38) * np.exp(-((sw - .12) / .13) ** 2) + np.radians(20) * np.exp(-((sw - .74) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; X = unit(ff + np.cross(nn, ff) * sd * .16) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
+    pit = np.radians(-38) * np.exp(-((sw - .12) / .13) ** 2) + np.radians(20) * np.exp(-((sw - .74) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; toe = np.array([.42 if q[5] == "leaf" else .16 for q in E]); X = unit(ff + np.cross(nn, ff) * sd * (toe[k][:, None] * (1 - a) + toe[k2][:, None] * a)) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
     w = dict(press=(sw <= 0) * 1. + ss(.90, 1, sw), tuck=ss(.02, .22, sw) * (1 - ss(.38, .62, sw)), reach=ss(.40, .66, sw) * (1 - ss(.92, 1, sw)), relax=ss(0, .08, sw) * (1 - ss(.1, .25, sw)) + .02, hook=0 * T, grip=0 * T)
     grab = (ss(track.T_TIP, track.T_TIP + .08, T) * (1 - ss(4.96, 5.0, T)) + ss(.8, .95, T) * (1 - ss(1.6, 1.72, T))) * (sw <= 0); dig = grab * np.where(T < 2, .30, .75); w["hook"] = dig; w["press"] = w["press"] * (1 - dig)        # fingers dig in at the hollow's rim and at the tip of the branch
     # in the air: arms forward, hands open

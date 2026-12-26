@@ -3,7 +3,7 @@ from bl import Mat
 import barkart
 MOSS_A, MOSS_B = (.030, .060, .010), (.150, .200, .030)
 
-def bark(name="bark", moss=.0, hollow=False, damp=0.):
+def bark(name="bark", moss=.0, damp=0.):
     """Oak bark from the mesh UVs (u metres round, v metres along): painted ridges and plates, then weather on top. moss: 0..1 moss on upward faces."""
     m = Mat(name); uv = m.n("ShaderNodeUVMap"); ob = m.coord(); ci, hi, top = barkart.sheets(); st = m.mapping(uv, (1 / barkart.SX, 1 / barkart.SY, 1)); fine = m.noise(m.mapping(uv, (1, .3, 1)), 260., 5, .65); big = m.noise(ob, 2.2, 4, .6)
     hgt = m.n("ShaderNodeSeparateColor", {0: m.n("ShaderNodeTexImage", {0: st}, image=hi, interpolation="Cubic")}); crack = m.step(hgt, .16, .42); col = m.n("ShaderNodeTexImage", {0: st}, image=ci)
@@ -19,12 +19,6 @@ def bark(name="bark", moss=.0, hollow=False, damp=0.):
         k = m.math("MULTIPLY", m.step(m.math("ADD", m.math("MULTIPLY", up, .6), m.math("ADD", mn, m.math("MULTIPLY", m.noise(ob, 1.3, 2, .5), .5))), 1.42 - .34 * moss, 1.56 - .34 * moss), m.math("ADD", m.math("MULTIPLY", crack, .5), .5))
         col = m.mix(k, col, m.mix(m.noise(ob, 90., 3, .6), (*MOSS_A, 1), (*MOSS_B, 1))); rough = m.math("ADD", m.math("MULTIPLY", k, .25), .62)
     else: rough = .72
-    if hollow:
-        hol, lip = m.attr("hol"), m.attr("lip"); nz = m.math("ABSOLUTE", m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeNewGeometry", None, "Normal")}, 2)); flat = m.step(nz, .30, .75)      # after mats.hollow of the public squirrel film: healed lip, soft dark heartwood
-        def grain(k, oct_, r): return m.math("ADD", m.math("MULTIPLY", m.noise(m.mapping(ob, (k, k, k * .06)), 1., oct_, r), m.math("SUBTRACT", 1., flat)), m.math("MULTIPLY", m.noise(m.mapping(ob, (k * .06, k, k * .06)), 1., oct_, r), flat))      # fibres stand upright in the wall and run outwards where the lip lies flat
-        fib = m.step(m.math("ADD", m.math("MULTIPLY", grain(210., 4, .62), .6), m.math("MULTIPLY", grain(760., 3, .6), .4)), .34, .66); crk = m.step(grain(95., 3, .5), .36, .45); dents = m.noise(ob, 26., 4, .6); dim = lambda q, f, a: m.n("ShaderNodeHueSaturation", {"Color": q, "Value": m.math("ADD", a, m.math("MULTIPLY", f, 1 - a))})
-        rim = m.mix(fib, (.040, .019, .008, 1), (.172, .090, .038, 1)); rim = m.mix(m.math("MULTIPLY", m.step(m.noise(ob, 30., 5, .65), .55, .66), .75), rim, m.mix(fine, (.026, .042, .009, 1), (.085, .115, .022, 1))); ins = m.mix(fib, (.034, .017, .008, 1), (.150, .080, .036, 1))
-        k = m.math("ADD", lip, m.math("MULTIPLY", m.math("SUBTRACT", dents, .5), .5)); col = m.mix(m.step(k, .15, .60), col, dim(rim, crk, .22)); col = m.mix(hol, col, dim(ins, crk, .25)); nor = m.n("ShaderNodeMix", {0: m.step(lip, .1, .5), 4: nor, 5: m.bump(m.math("ADD", m.math("MULTIPLY", fib, .5), crk), .0030, 1.)}, 1, data_type="VECTOR")
     p = m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": rough, "Normal": nor, "Specular IOR Level": .25}); return m.out(p)
 
 def soil():

@@ -2,7 +2,7 @@
 import bpy, bmesh, math, numpy as np
 from world import *
 from bl import mesh, gridF, tube, merge
-import mats
+import mats, den
 FOREST = {}                                   # filled here, read by plants.py: twig lines for the leaves
 
 def ground_mesh():
@@ -11,15 +11,14 @@ def ground_mesh():
     return mesh("ground", V, gridF(len(r), 300, True), mats.soil())
 
 def home_oak():
-    th = np.unique(np.concatenate([np.linspace(-np.pi, np.pi, 190, endpoint=False), np.linspace(-.46, .46, 250)]))
-    z = np.unique(np.concatenate([np.linspace(-.45, 1.2, 100), np.linspace(1.2, 1.9, 250), np.linspace(1.9, 13, 230)])); T, Zg = np.meshgrid(th, z, indexing="ij")
+    L_ = np.linspace; th = np.concatenate([L_(-np.pi, -.46, 82, endpoint=False), L_(-.46, -.30, 44, endpoint=False), L_(-.30, .30, 420, endpoint=False), L_(.30, .46, 44, endpoint=False), L_(.46, np.pi, 82, endpoint=False)])        # under a millimetre round the mouth, where the lens comes within 5 cm
+    z = np.concatenate([L_(-.45, 1.2, 100, endpoint=False), L_(1.2, 1.37, 60, endpoint=False), L_(1.37, 1.67, 360, endpoint=False), L_(1.67, 1.9, 80, endpoint=False), L_(1.9, 13, 230)]); T, Zg = np.meshgrid(th, z, indexing="ij")
     R0 = trunk_R(Zg); c, s = np.cos(T), np.sin(T); lobes = .5 * np.cos(5 * T + 1.1) + .3 * np.cos(3 * T + 2.9) + .25 * np.cos(8 * T + .4)
     R = R0 * (1 + .30 * np.exp(-np.clip(Zg, 0, None) / .42) * lobes * ss(-.2, .2, np.abs(T) - .5)) + .035 * (fbm(p3(c * 1.6, s * 1.6, Zg * .7), 21, 3) - .5)
-    e = np.hypot(T * R0 / HOLE["a"], (Zg - HOLE["z"]) / HOLE["b"]); e = e * (1 + .10 * np.sin(3 * np.arctan2(Zg - HOLE["z"], T * R0) + .7) + .14 * (fbm(p3(T * 9, Zg * 9), 31, 3) - .5))
-    lip = 1 - ss(1.05, 2.0, e); R = R + .020 * (1 - .62 * lip) * (ridged(p3(c * R0 * 26, s * R0 * 26, Zg * 3.6), 5, 4) - .45) + lip * (.0040 * (fbm(p3(T * 34, Zg * 9, 0), 35, 4) - .5) + .0060 * (ridged(p3(T * R0 * 95, Zg * 5, 0), 37, 3) - .45))      # bark plates as real relief; round the mouth they give way to healed, gnawed wood
-    hol = 1 - ss(.80, 1.04, e); R = R + .028 * np.exp(-((e - 1.22) / .22) ** 2) - HOLE["depth"] * hol * (1 - .16 * fbm(p3(T * 14, Zg * 14), 33, 3))   # callus lip, then the pocket
-    V = p3(R * c, R * s, Zg).reshape(-1, 3); uv = np.stack([T * .42, Zg], -1).reshape(-1, 2)
-    return mesh("home_oak", V, gridF(len(th), len(z)), mats.bark("bark_home", moss=.35, hollow=True), uv, dict(hol=ss(.0, .5, hol).ravel(), lip=(1 - ss(1.02, 1.75, e)).ravel()))
+    e, _ = den.mouth(T, Zg)
+    lip = 1 - ss(1.12, 1.75, e + .55 * (fbm(p3(T * 30, Zg * 12), 36, 4) - .5)); R = R + .020 * (1 - .75 * lip) * (ridged(p3(c * R0 * 26, s * R0 * 26, Zg * 3.6), 5, 4) - .45) + .026 * np.exp(-((e - 1.22) / .24) ** 2)      # bark plates as real relief, right up to the healed ring round the mouth
+    V = p3(R * c, R * s, Zg).reshape(-1, 3); uv = np.stack([T * .42, Zg], -1).reshape(-1, 2); F = gridF(len(th), len(z)); F = F[e.ravel()[F].min(1) > 1.40]; den.shell()                              # the ring, the edge and the room inside are a surface of their own
+    return mesh("home_oak", V, F, mats.bark("bark_home", moss=.35), uv)
 
 def limb():
     s = np.linspace(.22, 3.86, 760); n = 80; P = limb_axis(s); R = limb_r(s); V, F, uv, D = tube(P, R, n); S = np.repeat(s, n); ph = np.tile(np.linspace(0, 2 * np.pi, n, endpoint=False), len(s)); r = np.repeat(R, n)
