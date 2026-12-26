@@ -72,6 +72,11 @@ jobs:
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy picture.mp4
           G=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 picture.mp4)
           echo "frames $G expected $T"; [ "$G" = "$T" ]
-      - name: Temporary release (delete after download and check)
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "render-${{ github.run_id }}" picture.mp4 -R "${{ github.repository }}" --title "render ${{ github.run_id }} (temporary)" --notes "Picture only." --prerelease
+      - name: Publish to branch eyes-film-out
+        env: { TOKEN: "${{ github.token }}", RUN: "${{ github.run_id }}" }
+        run: |
+          url="https://x-access-token:$TOKEN@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 -b eyes-film-out "$url" o 2>/dev/null || { git init -q o; git -C o checkout -q -b eyes-film-out; git -C o remote add origin "$url"; }
+          mkdir -p "o/$RUN" && cp picture.mp4 "o/$RUN/"
+          cd o && git config user.email "actions@github.com" && git config user.name "render-bot"
+          git add -A && git commit -q -m "render-eyes run $RUN" && git push -q origin eyes-film-out

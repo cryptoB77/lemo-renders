@@ -32,10 +32,14 @@ def main(a):
         os.makedirs(run, exist_ok=True)
         if os.path.exists(os.path.join(run, "lockstep.json")):
             sys.exit("REFUSED: run already exists")
-        d = {"done": {}, "waived": {}}
+        d = {"kind": kind, "done": {}, "waived": {}}
     else:
         d = load(run)
+        if d.get("kind") != kind:
+            sys.exit("REFUSED: this run is not a %s run" % kind)
     if cmd in ("mark", "waive"):
+        if len(a) < (5 if cmd == "waive" else 4):
+            sys.exit(__doc__)
         ids = [g["id"] for g in gates]
         if a[3] not in ids:
             sys.exit("unknown gate " + a[3])
@@ -57,18 +61,23 @@ def main(a):
         if ("/" in first and "://" not in first) and not isfile:
             sys.exit("REFUSED: evidence file missing or empty: " + first)
         if g.get("reviewer"):
-            if not isfile or not re.search(r"^VERDICT: PASS\s*$", open(first, encoding="utf-8").read(), re.M):
-                sys.exit("REFUSED: reviewer gate needs a report file with the line VERDICT: PASS")
+            lines = [l.strip() for l in open(first, encoding="utf-8").read().splitlines() if l.strip()] if isfile else []
+            if not lines or lines[-1] != "VERDICT: PASS":
+                sys.exit("REFUSED: reviewer report must END with the line VERDICT: PASS")
+            if any(v.split()[0] == first for k, v in d["done"].items() if k != g["id"]):
+                sys.exit("REFUSED: this report already closed another gate; each gate needs its own")
         if g.get("owner") and not re.search(r'["“”].{2,}["“”]', ev):
             sys.exit("REFUSED: owner gate needs the owner's own words in quotes")
         if g.get("prompt"):
-            e = prompts.verify(run, g["prompt"])
+            e = prompts.verify(run, g["prompt"], g.get("vertical", False))
             if e:
                 sys.exit("REFUSED: " + e)
         d["done"][g["id"]] = ev
     elif cmd == "waive":
-        if not re.search(r'["“”].{2,}["“”]', a[4]):
-            sys.exit("REFUSED: a waiver is the owner's words in quotes, with the date")
+        if kind == "setup" or g.get("reviewer") or g.get("owner") or g["id"] == "C1":
+            sys.exit("REFUSED: setup, preflight, reviewer and owner gates cannot be waived")
+        if not (re.search(r'["“”].{2,}["“”]', a[4]) and re.search(r"\d{4}-\d{2}-\d{2}", a[4])):
+            sys.exit("REFUSED: a waiver is the owner's words in quotes, with the date YYYY-MM-DD")
         d["waived"][g["id"]] = a[4]
     json.dump(d, open(os.path.join(run, "lockstep.json"), "w"), indent=1, ensure_ascii=False)
     if cmd == "next":

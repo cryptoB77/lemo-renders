@@ -23,7 +23,7 @@ def build(pid, fills, vertical):
     for k, v in fills.items():
         if "[%s]" % k not in text:
             sys.exit("no [%s] in %s" % (k, pid))
-        if not v.strip() or "[" in v or "\n" in v or len(v) > 80:
+        if not re.fullmatch(r"[A-Za-z0-9' -]{1,40}", v) or not v.strip():
             sys.exit("REFUSED: bad fill for [%s]: one short phrase only" % k)
         text = text.replace("[%s]" % k, v)
     if pid in ("P8", "P9"):
@@ -43,11 +43,13 @@ def paths(run, pid):
     d = os.path.join(run, "prompts")
     return os.path.join(d, pid + ".txt"), os.path.join(d, pid + ".json")
 
-def verify(run, pid):
+def verify(run, pid, need_vertical=False):
     out, meta = paths(run, pid)
     if not (os.path.isfile(out) and os.path.isfile(meta)):
         return "no prompt log for %s in %s" % (pid, run)
     m = json.load(open(meta, encoding="utf-8"))
+    if need_vertical and not m["vertical"]:
+        return "%s must be run with --vertical for a Short" % pid
     if open(out, encoding="utf-8").read() != build(pid, m["fills"], m["vertical"]):
         return "%s log does not match the exact wording" % pid
     return ""
@@ -71,6 +73,8 @@ def main(a):
     json.dump({"fills": fills, "vertical": vertical}, open(meta, "w"))
     print("=== EXECUTE THIS NOW, EXACTLY AS WRITTEN (%s) ===" % pid)
     print(text, end="")
+    if fills:
+        print("\nBRACKET FILLS (show these to the owner):", fills)
 
 if __name__ == "__main__":
     main(sys.argv[1:])

@@ -1,4 +1,4 @@
-# Copy to films/<film>/scene.py, next to build.py. Contract of render-blender.yml: scene.py A B OUTDIR W H SAMPLES
+# Copy to films/<film>/scene.py, next to build.py. Contract of render-eyes.yml: scene.py A B OUTDIR W H SAMPLES
 # build.py must define setup(W, H, SAMPLES) and frame(f). Frames are drawn in batches of 50, one Blender process
 # per batch; good frames already there are skipped; black or broken frames are drawn again (twice), then it fails.
 import os, subprocess, sys

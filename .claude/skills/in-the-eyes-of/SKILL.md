@@ -12,14 +12,15 @@ full forest is unknown until gate C14 measures it.
 
 ## Lockstep (never skip)
 - Gates: `lockstep/setup.steps.json` (once) and `lockstep/episode.steps.json` (every episode). Tool:
-  `python3 -I tools/lockstep.py setup|episode init|next|mark|waive|table RUN`. RUN = `animal-pov/runs/setup` or
+  `python3 -I .claude/skills/in-the-eyes-of/tools/lockstep.py setup|episode init|next|mark|waive|table RUN`, run from the repo root. RUN = `animal-pov/runs/setup` or
   `animal-pov/runs/ep01`. `mark` is refused while an earlier gate is open.
 - One gate at a time; every reply that closes a gate ends with the table.
 - Reviewer gates: a separate agent with `references/reviewer.md`, at most 2 rounds, then ask the owner.
-- Owner gates: his words in quotes. A skip is only his words, for one episode.
+- Owner gates: his words in quotes. A skip is only his words with the date, for one episode;
+  setup, preflight, reviewer and owner gates cannot be skipped.
 
 ## The prompts run word for word
-Before executing a guide prompt: `python3 -I tools/prompts.py use P<n> --run RUN [--fill "bracket=value"]`, then do
+Before executing a guide prompt: `python3 -I .claude/skills/in-the-eyes-of/tools/prompts.py use P<n> --run RUN [--fill "bracket=value"]`, then do
 exactly what it prints. The gate refuses to close without that log. Never retype, shorten or merge prompts; one per step.
 | Prompt | Gate | Note |
 |---|---|---|
@@ -51,14 +52,15 @@ Follow `cloud-code-handoff`: preflight first, push after every gate, a HANDOFF b
 - No floor of repeated instances that reads as a pattern; no text on screen.
 
 ## Rendering (free first)
-Push the film folder to the branch and merge to main, then:
-`gh workflow run render-eyes.yml -R cryptoB77/lemo-renders -f film=<slug> -f frames=<n> -f width=540 -f height=960 -f samples=16`
-- C10 small film: 540x960, 16 samples. C14: time 2 full-size frames (frames=2, shards=1, 1080x1920, intended samples),
-  state seconds per frame, total hours and hours per slice (frames / 20).
-- C15: full size, only after C13. A failed run is resumed with `-f resume_run=<id>` and the same shards; frames are
-  kept 5 days. Change the scene code: never resume old frames.
-- Fetch: `gh release download render-<id> -R cryptoB77/lemo-renders`, check frame count and a looked-at frame, only
-  then `gh release delete render-<id> --cleanup-tag -y`.
+Commit the film folder, push the branch and merge to main (the film folder and run log only), then:
+`gh api repos/cryptoB77/lemo-renders/actions/workflows/render-eyes.yml/dispatches -f ref=main -f 'inputs[film]=<slug>' -f 'inputs[frames]=<n>' -f 'inputs[width]=540' -f 'inputs[height]=960' -f 'inputs[samples]=16'`
+Watch with `gh api repos/cryptoB77/lemo-renders/actions/runs` (`gh workflow run` and `gh release` are refused here).
+- C10 small film: 540x960, 16 samples. C14: 2 full-size frames (`inputs[frames]=2`, `inputs[shards]=1`,
+  `inputs[width]=1080`, `inputs[height]=1920`, intended samples); state seconds per frame and total hours.
+- C15, only after C13: same command with all frames, 1080x1920 and the samples timed at C14. A failed run is resumed
+  with `inputs[resume_run]=<id>` and the same shards (frames kept 5 days). Changed scene code: never resume.
+- Fetch: `git fetch origin eyes-film-out && git show origin/eyes-film-out:<run id>/picture.mp4 > picture.mp4`.
+  Check the frame count and look at frames. Never delete releases, branches or runs.
 - **GPU later:** if a slice is estimated over 5 hours, or the owner says it is too slow, use `cloud-gpu-blender-render`:
   time it, quote dollars (provider, GPU, hourly price, hours, total), wait for his yes, stop the rental after.
 
@@ -78,3 +80,22 @@ The handoff is one code block, nothing attached: "Use the in-the-eyes-of skill, 
 next gate, model, animal, shot list with lengths, sounds, fact, bracket fills, animal note, style pick, budget $0
 (free runners), owner words on record." The handback for a new web chat lists: film file, frame count, .srt, covers,
 reviewer report, fact and sources, and "start at A1".
+
+## Also from the guide
+- Three beats every episode: it looks out, it moves and leaps (or crosses), it arrives and takes the thing.
+  We only see paws, nose or beak, never the whole animal.
+- S1 creates `animal-pov/` with `series-log.md`, `QUESTIONS.md` and `ANSWERS.md`.
+- The first ten episodes of the guide are in the idea bank (marked "WILD Guide").
+- Deliberate skip: the guide's `./make.sh` (running the public squirrel project) is not done. It is someone else's code;
+  S3 reads it only. Run it only if the owner asks.
+- The guide's connector steps and "if Claude cannot see Blender" are replaced by headless `bpy`: if S1 fails, check
+  the `pip install bpy` output and the Python version.
+- Honest size: the squirrel film was 10+ hours at highest effort; the guide advises starting with a simpler kind.
+  Keep episode 1 to 30-40 s.
+- Money rules (guide): ads need 1,000 subscribers plus 4,000 public watch hours in 12 months or 10 million Shorts views
+  in 90 days; announced for new applicants from 2027-02-01: 8,000 hours or 20 million. Re-check at A3.
+- After posting (A4): write the next episode.
+- Example films, for reviewers: squirrel x.com/i/status/2135352552531108343, hummingbird x.com/i/status/2135427396690198992,
+  rock climb x.com/i/status/2135973064211083688, dirt bike x.com/i/status/2135432730058031590.
+- The repo is public: never put the unused idea list, keys or client material in it; owner quotes in run logs are the
+  short approval words only.

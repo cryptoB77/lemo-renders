@@ -20,7 +20,7 @@
   {
    "id": "S4",
    "place": "GITHUB",
-   "what": "render-blender workflow smoke test at vertical size: all frames present, one frame looked at, temporary release downloaded then deleted"
+   "what": "render-eyes workflow smoke test at vertical size: all frames present, one frame looked at, picture fetched from branch eyes-film-out"
   }
  ]
 }

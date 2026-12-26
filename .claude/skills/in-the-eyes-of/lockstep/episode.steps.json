@@ -19,7 +19,7 @@
   {
    "id": "E4",
    "place": "WEB-BEFORE",
-   "what": "Independent reviewer read the shot list (references/reviewer.md); report ends VERDICT: PASS; MUST-FIX applied",
+   "what": "Independent reviewer read the shot list (references/reviewer.md); report ends VERDICT: PASS; MUST-FIX applied; same three beats (looks out, moves and leaps or crosses, arrives and takes)",
    "reviewer": true
   },
   {
@@ -142,7 +142,8 @@
    "id": "C15",
    "place": "GITHUB",
    "what": "Prompt 6 (full render) word for word (vertical size for Shorts): every frame a separate image, batches of 50, existing frames skipped, black frames redrawn, joined into one MP4; frame count checked",
-   "prompt": "P6"
+   "prompt": "P6",
+   "vertical": true
   },
   {
    "id": "C16",

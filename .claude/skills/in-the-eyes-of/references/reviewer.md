@@ -4,9 +4,10 @@ Write a report file. End it with one line: `VERDICT: PASS` or `VERDICT: FAIL`. A
 
 E4 shot list: one want, one obstacle, ending only revealed in the last 5 s; 30-60 s and the lengths add up; the first
 frame is already in motion and asks a question; place, goal and ending differ from the series log and the public
-squirrel film; no hawk-style copy of search hits; the fact is true in 2 sources; nothing graphic.
+squirrel film; no hawk-style copy of search hits; the fact is true in 2 sources; nothing graphic;
+the three beats are kept; we only ever see paws, nose or beak (the species' own), never the whole animal.
 
-C7 look (stills after prompts 3, 4, 5): list the 10 things that still read as 3D; repeated leaves or plants; paws or
+C7 look (stills after prompts 3, 4, 5): the whole animal is never shown; compare with the guide's example films; list the 10 things that still read as 3D; repeated leaves or plants; paws or
 body parts floating, clipping or wrong for the species; horizon, scale and wide-lens near-ground view; near things sharp;
 subject readable on a phone; both 9:16 and 16:9 framings keep the subject inside (9:16: within 8-80% of height).
 
