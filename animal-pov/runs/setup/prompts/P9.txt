@@ -1,0 +1,1 @@
+Read this project and explain in simple words how it builds the forest, the paws and the camera movement. Then tell me what I would have to change to turn the squirrel into a wood duckling, and which files I should start with.

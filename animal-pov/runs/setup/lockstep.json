@@ -2,11 +2,13 @@
  "kind": "setup",
  "done": {
   "S1": "animal-pov/runs/setup/S1-preflight.md bpy 5.3.1, ffmpeg, push e62ebb7",
-  "S2": "animal-pov/runs/setup/S2/mossy-rock.png P1 word for word; scene list in S2/scene-list.txt"
+  "S2": "animal-pov/runs/setup/S2/mossy-rock.png P1 word for word; scene list in S2/scene-list.txt",
+  "S3": "animal-pov/runs/setup/S3-squirrel-code-notes.md P9 word for word, fill fox=wood duckling, commit 58a137c read only"
  },
  "waived": {},
  "long": false,
  "logs": {
-  "P1": "5f332e2df1b872ae2e36adb49d112def033ab66d19af5f5e7390ae0dd96791a0"
+  "P1": "5f332e2df1b872ae2e36adb49d112def033ab66d19af5f5e7390ae0dd96791a0",
+  "P9": "ce10624ca562f6217b3c5b8581b89165b60f144629cfa576d10f1a81da05e42b"
  }
 }
