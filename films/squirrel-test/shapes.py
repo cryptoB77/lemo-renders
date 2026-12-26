@@ -51,7 +51,7 @@ def forest(seed=4, n=300, far=520):
         r = 2.6 + 68 * g.random() ** 1.45; a = g.uniform(0, 6.28); x, y = 2 + r * math.cos(a), r * math.sin(a); t = np.clip(x / 7.5, 0, 1)
         if math.hypot(x - 7.5 * t, y - .3 * t) < 1.5 or any(math.hypot(x - u, y - v) < 1.7 for u, v, _ in spots): continue
         da = (math.atan2(y - LAND[1], x - LAND[0]) - sun + math.pi) % (2 * math.pi) - math.pi
-        if abs(da) < .10 and math.hypot(x - LAND[0], y - LAND[1]) < 30: continue                                   # a lane for the low sun
+        if abs(da) < .17 and math.hypot(x - LAND[0], y - LAND[1]) < 45: continue                                   # a lane for the low sun
         spots.append((x, y, g.uniform(.16, .46)))
     for x, y, r in spots:
         p, t = tree(g, x, y, 11 + r * 26 + g.uniform(-2, 2), r); parts += p; twigs += t

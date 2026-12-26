@@ -76,7 +76,7 @@ def understory(seed=23, n=1500):
         r = 5 + 125 * g.random() ** 1.5; a = g.uniform(0, 6.28); x, y = LAND[0] + r * math.cos(a), LAND[1] + r * math.sin(a); t = np.clip(x / 7.5, 0, 1)
         if math.hypot(x - 7.5 * t, y - .3 * t) < 2.2 or math.hypot(x, y) < 2: continue
         da = (a - light_az + math.pi) % (2 * math.pi) - math.pi
-        if abs(da) < .10 and r < 30: continue                                                                          # keep the sun's lane open
+        if abs(da) < .17 and r < 45: continue                                                                          # keep the sun's lane open
         H = g.uniform(1.2, 5.5); p, rad = shapes.bough(g, (x, y, float(ground(x, y)) - .1), (g.normal(0, .15), g.normal(0, .15), 1), H, .012 + .006 * H, .004, .35, .07, .0); parts.append(tube(p, rad, 5, (1, 0, 0))[:3])
         m = int(8 + 7 * H); f = g.uniform(.3, 1., m); c = np.stack([np.interp(f * (len(p) - 1), np.arange(len(p)), p[:, j]) for j in range(3)], 1); d = g.normal(0, 1, (m, 3)) * [1, 1, .35]
         P.append(c + d * (.25 + .16 * H) * (1.1 - f)[:, None]); X.append(d + g.normal(0, .4, (m, 3))); S.append(g.uniform(1.1, 2.0, m) * (1 + r / 90))

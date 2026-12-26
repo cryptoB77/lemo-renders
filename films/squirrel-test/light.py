@@ -1,7 +1,7 @@
 """Light. plain(): flat working daylight for the build stills. morning(): step 4, the low sun, sky and mist."""
 import bpy, math
 from bl import link
-SUN_AZ, SUN_EL = math.radians(34), math.radians(13)
+SUN_AZ, SUN_EL = math.radians(34), math.radians(22)
 def _world(strength, sun_el, tint=(1, 1, 1)):
     w = bpy.data.worlds.new("sky"); bpy.context.scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear()
     sky = t.nodes.new("ShaderNodeTexSky"); sky.sky_type = "MULTIPLE_SCATTERING"; sky.sun_elevation = sun_el; sky.sun_rotation = math.pi / 2 - SUN_AZ; sky.sun_disc = False
@@ -24,4 +24,4 @@ def mist(sigma=.016, low=.022, box=(-95, 105, -100, 100, -6, 34)):
     o = mesh("mist", V, F, mat, None, None, smooth=False); o.visible_shadow = False; return o
 def morning():
     """Step 4: a low, warm sun from the front left, a soft blue sky for the shade, and mist that turns the sun into shafts."""
-    _world(.30, SUN_EL); _sun(9.5, (1., .70, .42), 1.6); mist(); bpy.context.scene.view_settings.exposure = 1.25
+    _world(.30, SUN_EL); _sun(14., (1., .74, .46), 1.6); mist(); bpy.context.scene.view_settings.exposure = 1.5
