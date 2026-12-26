@@ -1,0 +1,6 @@
+Before adding anything:
+- Cube (MESH) at (0.00, 0.00, 0.00)
+- Light (LIGHT) at (4.08, 1.01, 5.90)
+- Camera (CAMERA) at (7.36, -6.93, 4.96)
+
+Added: Mossy rock (14094 moss tufts), Soil under it, Morning sun, Rock camera. The original objects were not changed.
