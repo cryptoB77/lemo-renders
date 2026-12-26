@@ -17,7 +17,8 @@ not clips. Gates C10 and C15 read the file's size with ffprobe and refuse the wr
 
 ## First: the squirrel test (before episode 1)
 `lockstep.py test init animal-pov/runs/test-squirrel`: the squirrel, 8 seconds, never published, ending with his
-comparison with the online squirrel. Then episode 1 is the wood duckling unless he says otherwise
+comparison with the online squirrel. That film is 30 seconds and 1920x1080 wide, so T9 and T10 compare look and
+movement only, never length or shape. Then episode 1 is the wood duckling unless he says otherwise
 (`animal-pov/runs/ep01`, P8 and P2 filled for the duckling).
 The test runs the guide's prompts in its order: P2 stills and the owner's yes (T1-T7), then P3, P4, P5 one at a time,
 a reviewer and his yes on the look (T7a-T7e), the half-size film (T8), then P7 sound on it (T8b). P1, P9 are done in
@@ -110,6 +111,8 @@ reviewer report, fact and sources, and "start at A1".
 - The first ten episodes of the guide are in the idea bank (marked "WILD Guide").
 - Deliberate skip: the guide's `./make.sh` (running the public squirrel project) is not done. It is someone else's code;
   S3 reads it only. Run it only if the owner asks.
+- Licence: if any code is adapted from the public squirrel project (MIT), the film folder carries
+  `THIRD-PARTY-NOTICE.md` with its full MIT licence text, and each adapted part is marked in our code.
 - The guide's connector steps and "if Claude cannot see Blender" are replaced by headless `bpy`: if S1 fails, check
   the `pip install bpy` output and the Python version.
 - Honest size: the squirrel film was 10+ hours at highest effort; the guide advises starting with a simpler kind.

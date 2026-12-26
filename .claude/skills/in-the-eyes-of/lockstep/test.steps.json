@@ -91,13 +91,13 @@
   {
    "id": "T9",
    "place": "CODE",
-   "what": "Independent reviewer watched it beside the online squirrel film (x.com/i/status/2135352552531108343) if reachable, else says so; VERDICT: PASS",
+   "what": "Independent reviewer watched it beside the online squirrel film (x.com/i/status/2135352552531108343) if reachable, else says so; compares look and movement only (that film is 30 s, 1920x1080), never length or shape; VERDICT: PASS",
    "reviewer": true
   },
   {
    "id": "T10",
    "place": "WEB-AFTER",
-   "what": "Owner compared it and gave his verdict. The test is never published",
+   "what": "Owner compared look and movement (not length or shape) and gave his verdict. The test is never published",
    "owner": true
   }
  ]
