@@ -8,12 +8,14 @@
   "T5": "animal-pov/runs/test-squirrel/stills/4-light-and-mist.png still 4 of 5, frame 106, low morning sun and volume mist, 540x960 and 960x540, 32 samples; 416 s for both",
   "T6": "animal-pov/runs/test-squirrel/stills/5-camera-movement-strip.png still 5 of 5, strip of 8 frames (15, 52, 96, 150, 160, 172, 200, 228) at 270x480, 24 samples, about 40 s a frame",
   "T7": "\"yes\" (owner, 2026-12-26 13:07 Cairo, animal-pov/ANSWERS.md; three fixes go into T7a: paws, grey-green patch, floating leaves)",
-  "T7a": "animal-pov/runs/test-squirrel/stills/6-prompt3-same-shot.png P3 word for word; ten give-aways in T7a-prompt3.md; first three fixed plus the owner's three; same shot (frame 106) shown again"
+  "T7a": "animal-pov/runs/test-squirrel/stills/6-prompt3-same-shot.png P3 word for word; ten give-aways in T7a-prompt3.md; first three fixed plus the owner's three; same shot (frame 106) shown again",
+  "T7b": "animal-pov/runs/test-squirrel/stills/7-prompt4-imperfection.png P4 word for word after T7a was checked: holes, bites and dry patches in leaves, softer brown edges, patchy moss with dead tufts, dirt streaks, green film and lichen on bark, 16,000 dust motes, more variants (12 sprays, 24 fallen leaves, 14 moss tufts, 9 fronds, 10 grass tufts) at wider sizes and angles; frame 106, 474 s for both"
  },
  "waived": {},
  "long": false,
  "logs": {
   "P2": "cb21ed7871c52fefdcb88c12af25b74c9df6075e7429a047ab938f79531a8128",
-  "P3": "5db00df45d3fbbc6b42b425701ab93a4e48a1698e549fae38ba87d011541c251"
+  "P3": "5db00df45d3fbbc6b42b425701ab93a4e48a1698e549fae38ba87d011541c251",
+  "P4": "65a58d4cb3c2386a84204235752232af1396df03ff3e29952f7fd3e75b216f9c"
  }
 }

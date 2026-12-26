@@ -10,6 +10,10 @@ def bark(name="bark", moss=.0, hollow=False):
     crack = m.ramp(m.math("ADD", edge, m.math("MULTIPLY", fine, .10)), [(.05, (0, 0, 0)), (.22, (1, 1, 1))]); tone = m.math("ADD", m.math("MULTIPLY", m.n("ShaderNodeSeparateColor", {0: plate}), .45), m.math("MULTIPLY", fine, .55))
     col = m.ramp(tone, [(.15, (.050, .038, .030)), (.5, (.135, .110, .088)), (.85, (.250, .225, .190))]); col = m.mix(m.math("ADD", m.math("MULTIPLY", crack, .80), .12), (.016, .011, .008, 1), col)
     col = m.mix(m.ramp(big, [(.60, (0, 0, 0)), (.74, (.6, .6, .6))]), col, m.mix(fine, (.12, .14, .10, 1), (.24, .26, .19, 1)))                      # pale lichen
+    wp = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeNewGeometry", None, "Position")}, 2); run = m.noise(m.mapping(uv, (1, .045, 1)), 34., 4, .6); col = m.mix(m.math("MULTIPLY", m.step(run, .52, .70), .55), col, (.026, .020, .015, 1))             # dirt: dark wet streaks down the bark
+    foot = m.math("MULTIPLY", m.step(wp, 2.2, .1), m.step(m.noise(ob, 3.1, 4, .6), .40, .62)); col = m.mix(m.math("MULTIPLY", foot, .6), col, m.mix(fine, (.035, .050, .020, 1), (.085, .105, .040, 1)))                                         # green film near the ground
+    dot = m.voro(ob, 16., "F1", Randomness=1.); col = m.mix(m.math("MULTIPLY", m.math("LESS_THAN", dot, .11), m.step(big, .35, .55)), col, m.mix(m.noise(ob, 60., 2, .5), (.21, .23, .17, 1), (.34, .30, .12, 1)))                              # lichen dots, grey and yellow
+    col = m.mix(m.math("MULTIPLY", m.step(m.noise(ob, 140., 3, .7), .58, .76), .5), col, (.020, .015, .012, 1))                                                                                                           # fine dirt
     grit = m.noise(m.mapping(uv, (1, .5, 1)), 900., 4, .7); h = m.math("ADD", m.math("MULTIPLY", crack, .8), m.math("ADD", m.math("MULTIPLY", fine, .45), m.math("MULTIPLY", grit, .2))); nor = m.bump(h, .012, 1.)
     if moss:
         up = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeNewGeometry", None, "Normal")}, 2); mn = m.noise(ob, 7., 5, .6)

@@ -22,6 +22,15 @@ def mist(sigma=.009, low=.017, box=(-95, 105, -100, 100, -6, 34)):
     puff = m.noise(m.mapping(ob, (1, 1, 2.2)), .16, 3, .55); d = m.math("MULTIPLY", m.math("ADD", sigma, m.math("MULTIPLY", lowk, low)), m.math("ADD", .45, m.math("MULTIPLY", puff, 1.1)))
     v = m.node("ShaderNodeVolumePrincipled", {"Color": (.93, .95, 1., 1), "Density": d, "Anisotropy": .62}); t = m.t; out = t.nodes.new("ShaderNodeOutputMaterial"); t.links.new(v.outputs[0], out.inputs["Volume"]); mat = m.m
     o = mesh("mist", V, F, mat, None, None, smooth=False); o.visible_shadow = False; return o
+def dust(n=16000, seed=90):
+    """Dust in the light: tiny pale motes in the air round the run, each its own size, bright only where the sun reaches them."""
+    import numpy as np, track
+    from bl import Mat, mesh, scatter
+    from world import p3
+    g = np.random.default_rng(seed); a = np.linspace(0, 2 * np.pi, 7)[:-1]; V = np.array([(0, 0, 1.)] + [(np.cos(t), np.sin(t), 0) for t in a] + [(0, 0, -1.)]); F = np.array([(0, i + 1, (i + 1) % 6 + 1, (i + 1) % 6 + 1) for i in range(6)] + [(7, (i + 1) % 6 + 1, i + 1, i + 1) for i in range(6)])
+    m = Mat("dust"); d = m.n("ShaderNodeBsdfDiffuse", {"Color": (1., .93, .80, 1)}); mat = m.out(m.n("ShaderNodeMixShader", {0: .5, 1: d, 2: m.n("ShaderNodeBsdfTranslucent", {"Color": (1., .9, .75, 1)})})); proto = mesh("mote", V, F, mat)
+    P = p3(g.uniform(-.4, 7., n), g.uniform(-2.2, 2.2, n), g.uniform(.02, 2.6, n)); E = track.eye(np.linspace(0, 8, 400)); P = P[np.sqrt(((P[:, None] - E[None]) ** 2).sum(2)).min(1) > .07]; k = len(P)
+    o = scatter("dust", [proto], P, g.uniform(0, 6.28, (k, 3)), g.uniform(.0004, .0013, k) * np.where(g.random(k) < .08, 1.8, 1.), np.zeros(k, int)); o.visible_shadow = False; return o
 def morning():
     """Step 4: a low, warm sun from the front left, a soft blue sky for the shade, and mist that turns the sun into shafts."""
-    _world(.22, SUN_EL); _sun(21., (1., .74, .46), 1.6); mist(); bpy.context.scene.view_settings.exposure = 1.45
+    _world(.22, SUN_EL); _sun(21., (1., .74, .46), 1.6); mist(); dust(); bpy.context.scene.view_settings.exposure = 1.45

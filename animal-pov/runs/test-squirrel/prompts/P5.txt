@@ -1,0 +1,1 @@
+Make the camera move like an animal's head. It breathes, it stops to look, it shakes on landing, and it is a little late when the body turns. Add motion blur and keep only the near things in focus.

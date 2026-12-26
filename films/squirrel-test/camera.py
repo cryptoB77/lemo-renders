@@ -7,7 +7,7 @@ from bl import drive
 T3 = ((np.arange(track.NF)[:, None] + np.array([-.25, 0, .25])) / track.FPS).ravel(); F3 = T3 * track.FPS
 # quick looks: (time, turn left +, look up +) in degrees; a squirrel's head jumps between fixed looks, it does not pan
 LOOKS = [(0, 0, 0), (.34, 0, 0), (.42, 24, 5), (.80, 24, 5), (.87, -20, -3), (1.18, -20, -3), (1.26, 3, -16), (1.52, 3, -16), (1.62, 0, 0),
-         (3.05, 0, 0), (3.12, -13, 2), (3.36, -13, 2), (3.44, 0, 0), (5.80, 0, 0), (5.87, 26, 9), (6.02, 26, 9), (6.09, -15, 5), (6.20, -15, 5), (6.28, 0, 0),
+         (3.05, 0, 0), (3.12, -13, 2), (3.36, -13, 2), (3.44, 0, 0), (4.64, 0, 0), (4.71, 15, -7), (4.84, 15, -7), (4.90, -6, -11), (5.00, -6, -11), (5.06, 0, 0), (5.80, 0, 0), (5.87, 26, 9), (6.02, 26, 9), (6.09, -15, 5), (6.20, -15, 5), (6.28, 0, 0),
          (7.60, 0, 0), (7.66, 4, 7), (7.80, 4, 7), (7.88, 0, 0), (8.1, 0, 0)]
 FULL = False                                 # True from Prompt 5 on: breathing, landing shake, late turn, tremble
 def mj(x): x = np.clip(x, 0, 1); return x ** 3 * (10 - 15 * x + 6 * x * x)        # smooth eye-jump curve, as in film.py of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md)
@@ -24,7 +24,7 @@ def pose(t):
     d = unit(g - e); yaw = np.radians(_keys(t, 1)) + run * np.radians(1.6) * np.sin(st) + K * np.radians(.45) * tremble(t, 11) + K * np.radians(1.2) * hit * np.sin(2 * np.pi * 8 * dl); pit = np.radians(_keys(t, 2)) - run * np.radians(1.3) * np.sin(2 * st + .6) - K * np.radians(4.5) * hit * (dl < .5) + K * np.radians(.4) * tremble(t, 13) + K * still * np.radians(.25) * np.sin(2 * np.pi * .95 * t + 1.)
     v = (track.eye(t + .03) - track.eye(t - .03)) / .06; lat = v[:, 1] - d[:, 1] * (v * d).sum(1); roll = run * np.radians(2.4) * np.sin(st + .9) + np.radians(5.) * np.clip(lat, -1, 1) + K * np.radians(2.5) * hit * (dl < .5) + K * np.radians(.5) * tremble(t, 17)
     r0 = unit(np.cross(d, Z)); u0 = np.cross(r0, d); d = unit(d * (np.cos(yaw) * np.cos(pit))[:, None] - r0 * (np.sin(yaw) * np.cos(pit))[:, None] + u0 * np.sin(pit)[:, None])
-    r = unit(np.cross(d, Z)); u = np.cross(r, d); r2 = r * np.cos(roll)[:, None] + u * np.sin(roll)[:, None]; u2 = np.cross(r2, d); return e, np.stack([r2, u2, -d], 2), track.focus(t)
+    r = unit(np.cross(d, Z)); u = np.cross(r, d); r2 = r * np.cos(roll)[:, None] + u * np.sin(roll)[:, None]; u2 = np.cross(r2, d); return e, np.stack([r2, u2, -d], 2), np.minimum(track.focus(t), .18) if FULL else track.focus(t)        # Prompt 5: only the near things stay sharp
 def bake(cam, full=False):
     global FULL; FULL = full; e, M, _ = pose(T3); drive(cam, F3, e, M)
 def focus(t): return float(pose(np.array([t]))[2][0])
