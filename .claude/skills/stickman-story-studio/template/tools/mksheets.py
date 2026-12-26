@@ -37,7 +37,7 @@ def motion(b):
     bits = []
     if "walker(f," in b:
         bits.append("WALKER")
-    n = len(re.findall(r'P\(f, "', b))
+    n = len(re.findall(r'(?:P|dead)\(f, "', b))
     if n:
         bits.append("%d figure%s" % (n, "s" if n > 1 else ""))
     if 'card("s' in b:

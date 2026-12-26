@@ -27,7 +27,7 @@ def actors_of(body):
                           r'([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\(', body):
         w = mw.group(1); x0, x1, z0, z1 = map(float, mw.group(2, 3, 4, 5))
         out.append((w, (x0 + x1) / 2, (z0 + z1) / 2))
-    for mp in re.finditer(r'P\(f, "(\w+)", ([-\d.]+), ([-\d.]+)', body):
+    for mp in re.finditer(r'(?:P|dead)\(f, "(\w+)", ([-\d.]+), ([-\d.]+)', body):
         out.append((mp.group(1), float(mp.group(2)), float(mp.group(3))))
     return out
 
@@ -36,7 +36,7 @@ under = []
 for n, b in blocks:
     n = int(n)
     k = re.search(r"cam: \[K\(\d+, \[([-\d.]+), ([-\d.]+), ([-\d.]+)\], "
-                  r"\[[-\d.]+, [-\d.]+, [-\d.]+\], ([\d.]+)\)", b)
+                  r"\[[-\d.]+, [-\d.]+, [-\d.]+\], ([\d.]+)[,)]", b)
     if not k:
         continue
     px, py, pz, fov = map(float, k.group(1, 2, 3, 4))

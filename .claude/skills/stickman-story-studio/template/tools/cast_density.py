@@ -48,7 +48,7 @@ def in_frustum(cam, look, fov, pt):
 empty, motes_only, rowsout = [], [], []
 for n, b in blocks:
     k = re.search(r"cam: \[K\(\d+, \[([-\d.]+), ([-\d.]+), ([-\d.]+)\], "
-                  r"\[([-\d.]+), ([-\d.]+), ([-\d.]+)\], ([\d.]+)\)", b)
+                  r"\[([-\d.]+), ([-\d.]+), ([-\d.]+)\], ([\d.]+)[,)]", b)
     cam = tuple(map(float, k.group(1, 2, 3)))
     look = tuple(map(float, k.group(4, 5, 6)))
     fov = float(k.group(7))
@@ -59,7 +59,7 @@ for n, b in blocks:
                           r'([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\(', ppl):
         x0, x1, z0, z1 = map(float, mw.group(2, 3, 4, 5))
         actors.append(((x0 + x1) / 2, 0.95, (z0 + z1) / 2))
-    for mp in re.finditer(r'P\(f, "(\w+)", ([-\d.]+), ([-\d.]+), \{[^{}]*\}'
+    for mp in re.finditer(r'(?:P|dead)\(f, "(\w+)", ([-\d.]+), ([-\d.]+), \{[^{}]*\}'
                           r'(?:, \{([^{}]*)\})?\)', ppl):
         actors.append((float(mp.group(2)), 0.95 + _yof(mp.group(4)), float(mp.group(3))))
     seen = any(in_frustum(cam, look, fov, (p[0], p[1] + dy, p[2]))

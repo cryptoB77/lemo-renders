@@ -48,56 +48,92 @@ def proj(cam, f, r, u, fov, p):
     sv = (v[0]*u[0]+v[1]*u[1]+v[2]*u[2])/(visH/2)
     return su, sv, depth
 
-bad = []
-for n, b in blocks:
-    n = int(n)
-    k = re.search(r"cam: \[K\(\d+, \[([-\d.]+), ([-\d.]+), ([-\d.]+)\], \[([-\d.]+), ([-\d.]+), ([-\d.]+)\], ([\d.]+)\)", b)
-    cm = re.search(r'card\("s\d+", \[[^\]]*\], ([-\d.]+), ([-\d.]+), ([-\d.]+), ([\d.]+), ([\d.]+)', b)
-    if not (k and cm):
-        continue
-    cam = tuple(map(float, k.group(1,2,3))); look = tuple(map(float, k.group(4,5,6))); fov = float(k.group(7))
-    cx, cy, cz, cw, ch = map(float, cm.group(1,2,3,4,5))
-    f, r, u = basis(cam, look)
-    c = proj(cam, f, r, u, fov, (cx, cy, cz))
-    if not c:
-        continue
-    cu, cv, cdepth = c
-    visH = 2*cdepth*math.tan(math.radians(fov/2)); visW = visH*ASPECT
-    # the glyph band, not the whole plate
-    hw = (cw*(1-TEXT_INSET))/visW
-    hh = (ch*(1-TEXT_INSET))/visH
-    cbox = (cu-hw, cu+hw, cv-hh, cv+hh)
+# v1 gave each shot ONE camera, so testing the first K() was testing the whole shot. A v2 move walks
+# through up to twelve keyframes, and a card that is clear at frame a can be eclipsed by a figure
+# half way through a FOLLOW or ARC - exactly the defect this gate exists to catch. So test them all
+# and report the worst keyframe. The fov group ends at `[,)]` because a v2 K() carries a 5th
+# argument (roll); ending it at `)` silently dropped every moved shot out of the match.
+KALL = re.compile(r"K\((\d+), \[([-\d.]+), ([-\d.]+), ([-\d.]+)\], "
+                  r"\[([-\d.]+), ([-\d.]+), ([-\d.]+)\], ([\d.]+)[,)]")
+
+def cams_of(b):
+    """[(pos, look, fov), ...] for every camera keyframe of the shot."""
+    cs = re.search(r"cam: \[(.*?)\],\n", b, re.S)
+    out = []
+    for m in KALL.finditer(cs.group(1) if cs else ""):
+        g = m.groups()
+        out.append((tuple(map(float, g[1:4])), tuple(map(float, g[4:7])), float(g[7])))
+    return out
+
+
+def actors_of(b):
     m = re.search(r"people: \(f\) => \[(.*?)\]\s*,?\s*(?:\n|fx:)", b, re.S)
     acts = []
     if m:
-        for p in re.finditer(r'P\(f, "(\w+)", ([-\d.]+), ([-\d.]+)', m.group(1)):
-            acts.append((p.group(1), float(p.group(2)), float(p.group(3))))
+        for pp in re.finditer(r'(?:P|dead)\(f, "(\w+)", ([-\d.]+), ([-\d.]+)', m.group(1)):
+            acts.append((pp.group(1), float(pp.group(2)), float(pp.group(3))))
         for w in re.finditer(r'walker\(f, "(\w+)", ([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\([^)]*\), '
                              r'([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\(', m.group(1)):
-            acts.append((w.group(1), (float(w.group(2))+float(w.group(3)))/2,
-                         (float(w.group(4))+float(w.group(5)))/2))
+            acts.append((w.group(1), (float(w.group(2)) + float(w.group(3))) / 2,
+                         (float(w.group(4)) + float(w.group(5))) / 2))
+    return acts
+
+
+def plate_cover(cam, look, fov, plate, acts, insetw, inseth, thresh):
+    """Worst (actor, covered fraction) of a billboard plate at ONE camera, or None.
+
+    `plate` is (x, y, z, w, h). A letter OUTLINE grazing a body edge is not a defect - the round-3
+    reviewer looked at shots 105 and 62, where the text crosses a hat, and called them acceptable
+    because every glyph is complete. What breaks a word is a figure taking a real bite out of it:
+    shot 101 measured 11% and lost the stem of its T, shot 173 measured 11% and lay across a face.
+    """
+    px_, py_, pz_, pw, ph = plate
+    f, r, u = basis(cam, look)
+    c = proj(cam, f, r, u, fov, (px_, py_, pz_))
+    if not c:
+        return None
+    cu, cv, cdepth = c
+    visH = 2 * cdepth * math.tan(math.radians(fov / 2)); visW = visH * ASPECT
+    hw = (pw * insetw) / visW
+    hh = (ph * inseth) / visH
+    cbox = (cu - hw, cu + hw, cv - hh, cv + hh)
+    worst = None
     for w, ax, az in acts:
         sc = cast.get(w, {}).get("scale", 1.0)
         foot = proj(cam, f, r, u, fov, (ax, 0.0, az))
-        head = proj(cam, f, r, u, fov, (ax, 1.75*sc, az))
+        head = proj(cam, f, r, u, fov, (ax, 1.75 * sc, az))
         if not (foot and head):
             continue
-        if head[2] > cdepth:          # the actor is BEHIND the card: it cannot cover it
+        if head[2] > cdepth:          # the actor is BEHIND the plate: it cannot cover it
             continue
-        avH = 2*head[2]*math.tan(math.radians(fov/2)); avW = avH*ASPECT
-        aw = (BODY_W*sc)/avW
-        abox = (head[0]-aw, head[0]+aw, min(head[1],foot[1]), max(head[1],foot[1]))
+        avH = 2 * head[2] * math.tan(math.radians(fov / 2)); avW = avH * ASPECT
+        aw = (BODY_W * sc) / avW
+        abox = (head[0] - aw, head[0] + aw, min(head[1], foot[1]), max(head[1], foot[1]))
         ox = min(cbox[1], abox[1]) - max(cbox[0], abox[0])
         oy = min(cbox[3], abox[3]) - max(cbox[2], abox[2])
         if ox > 0 and oy > 0:
-            area = (ox*oy) / max(1e-6, (cbox[1]-cbox[0])*(cbox[3]-cbox[2]))
-            # A letter OUTLINE grazing a body edge is not a defect - the round-3 reviewer looked at
-            # shots 105 and 62, where the text crosses a hat, and called them acceptable because
-            # every glyph is complete. What breaks a word is a figure taking a real bite out of it:
-            # shot 101 measured 11% and lost the stem of its T, shot 173 measured 11% and lay across
-            # a face. The threshold sits between the two.
-            if 100*area >= BITE:
-                bad.append((n, w, round(100*area, 1)))
+            area = (ox * oy) / max(1e-6, (cbox[1] - cbox[0]) * (cbox[3] - cbox[2]))
+            if 100 * area >= thresh and (worst is None or area > worst[1]):
+                worst = (w, area)
+    return worst
+
+
+bad = []
+for n, b in blocks:
+    n = int(n)
+    cams = cams_of(b)
+    cm = re.search(r'card\("s\d+", \[[^\]]*\], ([-\d.]+), ([-\d.]+), ([-\d.]+), ([\d.]+), ([\d.]+)', b)
+    if not (cams and cm):
+        continue
+    plate = tuple(map(float, cm.group(1, 2, 3, 4, 5)))
+    acts = actors_of(b)
+    # the glyph band, not the whole plate
+    hits = [h for h in (plate_cover(c[0], c[1], c[2], plate, acts,
+                                    1 - TEXT_INSET, 1 - TEXT_INSET, BITE) for c in cams) if h]
+    if hits:
+        w, a = max(hits, key=lambda t: t[1])
+        bad.append((n, w, round(100 * a, 1)))
+
 
 # ---- the same test for WORD STAMPS -------------------------------------------------------------
 # Round 3 final: shot 233 is the LAST image of the film and its red HANGED stamp was half behind the
@@ -106,48 +142,23 @@ for n, b in blocks:
 stamp_bad = []
 for n, b in blocks:
     n = int(n)
-    k = re.search(r"cam: \[K\(\d+, \[([-\d.]+), ([-\d.]+), ([-\d.]+)\], \[([-\d.]+), ([-\d.]+), ([-\d.]+)\], ([\d.]+)\)", b)
+    cams = cams_of(b)
     sm = re.search(r'anim\("stamp\d+", \d+, \d+, pStampOf\("([^"]*)"\), u\([^)]*\), '
                    r'([-\d.]+), ([-\d.]+), ([-\d.]+), ([\d.]+), ([\d.]+)\)', b)
-    if not (k and sm):
+    if not (cams and sm):
         continue
-    cam = tuple(map(float, k.group(1,2,3))); look = tuple(map(float, k.group(4,5,6))); fov = float(k.group(7))
     word = sm.group(1)
-    sx, sy, sz, sw, sh = map(float, sm.group(2,3,4,5,6))
-    f, r, u = basis(cam, look)
-    c = proj(cam, f, r, u, fov, (sx, sy, sz))
-    if not c:
-        continue
-    su, sv, sdepth = c
-    visH = 2*sdepth*math.tan(math.radians(fov/2)); visW = visH*ASPECT
+    plate = tuple(map(float, sm.group(2, 3, 4, 5, 6)))
+    acts = actors_of(b)
     # pStampOf paints the red plate across most of its canvas and the word inside it; a figure over
-    # ANY of the plate eats a letter, so the whole plate has to be clear.
-    hw, hh = (sw*0.80)/visW, (sh*0.36)/visH
-    sbox = (su-hw, su+hw, sv-hh, sv+hh)
-    m = re.search(r"people: \(f\) => \[(.*?)\]\s*,?\s*(?:\n|fx:)", b, re.S)
-    acts = []
-    if m:
-        for p_ in re.finditer(r'P\(f, "(\w+)", ([-\d.]+), ([-\d.]+)', m.group(1)):
-            acts.append((p_.group(1), float(p_.group(2)), float(p_.group(3))))
-        for w_ in re.finditer(r'walker\(f, "(\w+)", ([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\([^)]*\), '
-                              r'([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\(', m.group(1)):
-            acts.append((w_.group(1), (float(w_.group(2))+float(w_.group(3)))/2,
-                         (float(w_.group(4))+float(w_.group(5)))/2))
-    for w_, ax, az in acts:
-        sc = cast.get(w_, {}).get("scale", 1.0)
-        foot = proj(cam, f, r, u, fov, (ax, 0.0, az))
-        head = proj(cam, f, r, u, fov, (ax, 1.75*sc, az))
-        if not (foot and head) or head[2] > sdepth:
-            continue
-        avH = 2*head[2]*math.tan(math.radians(fov/2)); avW = avH*ASPECT
-        aw = (BODY_W*sc)/avW
-        abox = (head[0]-aw, head[0]+aw, min(head[1],foot[1]), max(head[1],foot[1]))
-        ox = min(sbox[1], abox[1]) - max(sbox[0], abox[0])
-        oy = min(sbox[3], abox[3]) - max(sbox[2], abox[2])
-        if ox > 0 and oy > 0:
-            area = (ox*oy) / max(1e-6, (sbox[1]-sbox[0])*(sbox[3]-sbox[2]))
-            if 100*area >= BITE:
-                stamp_bad.append((n, word, w_, round(100*area, 1)))
+    # ANY of the plate eats a letter, so the box is the whole plate (0.80 x 0.36 of the canvas),
+    # wider than the card test's glyph band. The damage threshold is the same BITE.
+    hits = [h for h in (plate_cover(c[0], c[1], c[2], plate, acts, 0.80, 0.36, BITE)
+                        for c in cams) if h]
+    if hits:
+        w, a = max(hits, key=lambda t: t[1])
+        stamp_bad.append((n, word, w, round(100 * a, 1)))
+
 
 print("shots with a text card            : %d" % sum(1 for _n, b in blocks if 'card("s' in b))
 print("cards covered by a figure in front: %d   (target 0)" % len(bad))

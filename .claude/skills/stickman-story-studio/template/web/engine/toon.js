@@ -790,7 +790,7 @@ const mouth = (p, kind, mx, my, u, k = 1)=>{
             break;
     }
 };
-const faceFront = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache, stout = false)=>{
+const faceFront = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache, stout = false, browMin = null)=>{
     const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
     const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
     for (const side of [
@@ -800,7 +800,20 @@ const faceFront = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache,
         const x = fx + side * ex;
         const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
         eye(p, kind, x, ey, u, side, look, skin);
-        const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
+        // r2d (review M5): a `cap` or `hair` is cut BELOW the brow line, and `brim` deliberately
+        // excludes both, so the brows were painted straight on top of the hat - two black arcs on a
+        // red cap (sergius), and on a cream cap close to the skin tone the whole head read as bald
+        // with a stripe through it (boniface). browMin is the hat's own cut line; the brow is pushed
+        // just under it and nothing else moves. A character whose hat does not reach the brow passes
+        // browMin null and is pixel-for-pixel unchanged.
+        const [dI, dO] = F.brow;
+        let by = ey - (brim ? 17 : 20) * u;
+        if (browMin !== null && by < browMin + 3 * u) {
+            // never below the eye: `hair` is cut at 0.42*HH, WELL under the brow line, so clamping
+            // straight to the cut merged the brow into the eye (the review caught it on the monk and
+            // on philip). Off the hat if possible, on the forehead always.
+            by = Math.min(browMin + 3 * u, ey - 9 * u);
+        }
         if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
         else taper(p, [
             x - side * 8.5 * u,
@@ -824,11 +837,14 @@ const faceFront = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache,
     ], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
     if (expr === "nervous") p.ell(cx + 40 * u * (facing || 1), cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };
-const faceSide = (p, hx, hy, W, expr, lid, brim, skin, moustache, stout = false)=>{
+const faceSide = (p, hx, hy, W, expr, lid, brim, skin, moustache, stout = false, browMin = null)=>{
     const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
     const kind = eyeKind(F.eye[1], lid);
     eye(p, kind, ex, ey, u, 1, 0.6, skin);
-    const by = ey - (brim ? 17 : 20) * u, [dI, dO] = F.brow;
+    // r2d (review M5), side view: same clamp as faceFront - the cap's cut line is below the brow.
+    let by = ey - (brim ? 17 : 20) * u;
+    if (browMin !== null && by < browMin + 3 * u) by = Math.min(browMin + 3 * u, ey - 9 * u);
+    const [dI, dO] = F.brow;
     if (kind === "shock" || kind === "shockHalf") p.arc(ex, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
     else taper(p, [
         ex + 8 * u,
@@ -862,7 +878,32 @@ const faceSide = (p, hx, hy, W, expr, lid, brim, skin, moustache, stout = false)
     if (expr === "nervous") p.ell(hx - 30 * u, hy - 24 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };
 const BONNET = "#e9cf8f", BONNET_BRIM = "#d6b46a";
-const hatBehind = (p, o, H, cx, hc, light, thick, ow, side)=>{
+const hatBehind = (p, o, H, cx, hc, light, thick, ow, side, seed)=>{
+    if (o.hat === "tiara" || o.hat === "mitre") {
+        // The two ribbons (infulae) of a tiara or mitre. They are drawn HERE, before the head blob is
+        // filled, so the head occludes them and only the part that falls outside the silhouette shows -
+        // which is what infulae actually do. They were first written inside hatOn(), which runs AFTER
+        // the head is filled but BEFORE the face, so they were painted straight across the face: the
+        // pope and the bishop had two pale straps down their faces with the eyes showing between them,
+        // reading as a cage. They also have to hang WIDER and LOWER than they first did: at the
+        // original 0.58-0.92 of wb they sit inside the head outline, so once moved behind the head they
+        // would have been invisible. These reach past the jaw on both sides instead.
+        const W2 = 2 * H.a, HH2 = 2 * H.b, crown2 = hc - H.b;
+        const tall2 = o.hat === "mitre";
+        const yb2 = crown2 + 0.20 * HH2, wb2 = 0.30 * W2;
+        const col2 = o.cap || (tall2 ? "#f2efe4" : "#efe9dc");
+        const a2 = H.rot + rad(4 * (rnd(seed, 20) - 0.5));
+        for (const sgn of [-1, 1]) {
+            const rb = rotPts([
+                [cx + sgn * wb2 * 1.45, yb2 + 0.06 * HH2],
+                [cx + sgn * wb2 * 1.78, yb2 + 0.95 * HH2],
+                [cx + sgn * wb2 * 1.42, yb2 + 1.00 * HH2],
+                [cx + sgn * wb2 * 1.12, yb2 + 0.10 * HH2]
+            ], a2, cx, hc);
+            p.poly(rb, shade(col2, 0.88), ow * 0.8);
+        }
+        return;
+    }
     if (o.hat !== "bonnet") return;
     const bb = blobPts(cx - (side ? 12 : 0) * (H.a / 50), hc - 0.07 * 2 * H.b, {
         ...H,
@@ -872,8 +913,35 @@ const hatBehind = (p, o, H, cx, hc, light, thick, ow, side)=>{
         egg: 0.04,
         seed: H.seed + 3
     });
-    p.shadedFill(bb, BONNET, mul(BONNET, SH_CLOTH), light, H.a * 1.17);
+    // r2d: the bonnet was hard-coded straw (#e9cf8f) and read as a blond pudding-bowl haircut on the
+    // fisherman. o.cap now colours it, so a look() can put it well away from any hair colour.
+    const bcol = o.cap || BONNET;
+    p.shadedFill(bb, bcol, mul(bcol, SH_CLOTH), light, H.a * 1.17);
     p.inkRing(bb, ow * 0.85, thick);
+};
+// r2d: a BEARD, additive. Nothing without `o.beard` is touched. It is drawn over the head fill and
+// under the face, so the mouth and moustache still read on top of it. The old pope needs it to stop
+// reading as a third bishop once his mitre is taken away.
+const beardOn = (p, o, H, cx, hc, light, ow, thick, side)=>{
+    if (!o.beard) return;
+    const W = 2 * H.a, HH = 2 * H.b, u = W / 100;
+    const col = o.beard === true ? "#e4e1d8" : o.beard;
+    const pts = [];
+    // a rounded bib of hair from ear to ear, hanging below the chin
+    // r2d fix: it ran from the EYE LINE down and 0.92 of the head wide, so it read as a white mask
+    // over the mouth. A beard starts at the JAW and is narrower than the skull.
+    const BW = 0.33 * W, TOP = hc + 0.46 * H.b;
+    for (let i = 0; i <= 14; i++) {
+        const t = i / 14, a = Math.PI * (1 - t);
+        pts.push([cx + Math.cos(a) * BW, TOP + Math.sin(a) * 0.06 * H.b]);
+    }
+    for (let i = 14; i >= 0; i--) {
+        const x = cx + Math.cos(Math.PI * (1 - i / 14)) * BW;
+        const d = 1 - Math.pow(Math.abs(cx - x) / BW, 2);
+        pts.push([x, hc + H.b * 0.98 + (0.52 * H.b) * d]);
+    }
+    p.shadedFill(pts, col, mul(col, SH_CLOTH), light, 0.46 * W, 0.35);
+    p.inkRing(pts, ow * 0.8, thick);
 };
 const hatOn = (p, o, hp, H, cx, hc, light, seed, facing, side)=>{
     const W = 2 * H.a, HH = 2 * H.b, u = W / 100, crown = hc - H.b, ow = 0.85 * 5 * u;
@@ -1055,6 +1123,154 @@ const hatOn = (p, o, hp, H, cx, hc, light, seed, facing, side)=>{
             ]
         ])[0];
         p.ell(bx, by, 0.45 * W, 0.05 * HH, "#1d1b22", ow, 0, 360, a * 180 / Math.PI);
+    } else if (o.hat === "tiara") {
+        // THE PAPAL TIARA, redrawn r2d. The first version shared the mitre's code - a tall cone
+        // 0.95*HH high tapering from 0.30*W to 0.14*W - and the owner read it as "a striped party hat
+        // or a traffic cone", which is exactly what that profile is. A tiara is a BEEHIVE: wider at
+        // the base than it is anywhere above, bulging rather than straight-sided, markedly lower, with
+        // three banded crowns and an orb and cross on top.
+        // r2e: WIDER THAN THE SKULL and bulging. At 0.36*W on a full-width (0.5*W) head it perched
+        // like a cone on a ball, and prof() tapered almost straight to a point - the fourth reviewer
+        // still read it as a party hat and was right. A beehive is widest at its base, holds that
+        // width well up the dome, and only then rounds over.
+        const yb = crown + 0.14 * HH, ht = 0.94 * HH;
+        const wb = 0.48 * W;
+        const col = o.cap || "#f7f3ea", GOLD = o.buttons || "#c9a24a";
+        // the beehive profile: a convex taper, so the silhouette curves in instead of running straight
+        // to a point. w(t) keeps most of its width low down and rounds over at the top.
+        // holds ~0.88 of its base width at half height, then rounds over: a dome, not a cone.
+        const prof = (t) => wb * (1 - 0.14 * t) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 3.5)));
+        const L = [], Rt = [];
+        for (let i = 0; i <= 14; i++) {
+            const t = i / 14, w = prof(t), y = yb - ht * t;
+            L.push([cx - w, y]); Rt.push([cx + w, y]);
+        }
+        const body = R([...sag(yb, wb).reverse(), ...L.slice(1), ...Rt.slice(1).reverse()]);
+        p.shadedFill(body, col, mul(col, SH_FELT), light, wb, 0.4);
+        // three gold crowns, each with small jewels, clipped to the dome so they follow its narrowing
+        for (const k of [0.07, 0.33, 0.60]) {
+            const y = yb - ht * k, w = prof(k);
+            p.clip(body, () => p.band(R([[cx - wb - 4 * u, y], [cx + wb + 4 * u, y]]), GOLD, 0.085 * HH, 0.8 * u));
+            for (const j of [-0.55, 0, 0.55]) {
+                const [jx, jy] = R([[cx + j * w * 0.9, y]])[0];
+                p.dot(jx, jy, 2.6 * u, j === 0 ? "#8e2f33" : "#3f6f8e");
+            }
+        }
+        p.poly(body, null, ow);
+        // the orb and the little cross on top
+        const [ox, oy] = R([[cx, yb - ht - 0.045 * HH]])[0];
+        p.ell(ox, oy, 0.035 * W, 0.035 * W, GOLD, ow * 0.7, 0, 360, 0);
+        p.band(R([[cx, yb - ht - 0.075 * HH], [cx, yb - ht - 0.155 * HH]]), GOLD, 2.4 * u, 0.7 * u, "round");
+        p.band(R([[cx - 0.035 * W, yb - ht - 0.118 * HH], [cx + 0.035 * W, yb - ht - 0.118 * HH]]), GOLD, 2.4 * u, 0.7 * u, "round");
+    } else if (o.hat === "mitre") {
+        // r2b, owner-approved engine edit. NEW CASES ONLY: nothing reaches this branch unless a
+        // character is given one of the new `hat` values, so every existing character is untouched.
+        // mitre = the bishop's tall cleft cap. It carries the two ribbons (infulae) at the back.
+        // The tiara had its own branch split out in r2d; this path is unchanged.
+        const tall = true;
+        const yb = crown + 0.20 * HH, ht = (tall ? 1.05 : 0.95) * HH;
+        const wb = 0.30 * W, wt = tall ? 0.30 * W : 0.14 * W;
+        const col = o.cap || (tall ? "#f2efe4" : "#efe9dc");
+        let body;
+        if (tall) {
+            // a mitre is two peaks with a cleft between them, seen flat-on
+            body = R([
+                ...sag(yb, wb).reverse(),
+                [cx - wt, yb - ht * 0.72],
+                [cx - wt * 0.34, yb - ht],
+                [cx, yb - ht * 0.80],
+                [cx + wt * 0.34, yb - ht],
+                [cx + wt, yb - ht * 0.72]
+            ]);
+        } else {
+            body = R([
+                ...sag(yb, wb).reverse(),
+                [cx - wb * 0.86, yb - ht * 0.40],
+                [cx - wt, yb - ht * 0.84],
+                [cx, yb - ht],
+                [cx + wt, yb - ht * 0.84],
+                [cx + wb * 0.86, yb - ht * 0.40]
+            ]);
+        }
+        p.shadedFill(body, col, mul(col, SH_FELT), light, wb, 0.4);
+        // the bands: three gold tiers on the tiara, one on the mitre
+        const bands = tall ? [0.26] : [0.16, 0.46, 0.74];
+        for (const k of bands) {
+            p.clip(body, () => p.band(R([
+                [cx - wb - 4 * u, yb - ht * k],
+                [cx + wb + 4 * u, yb - ht * k]
+            ]), o.buttons || "#c9a24a", 0.11 * HH, 0.8 * u));
+        }
+        p.poly(body, null, ow);
+        // the infulae are drawn in hatBehind(), BEHIND the head - see the note there.
+    } else if (o.hat === "galero") {
+        // The cardinal's galero. REWRITTEN after the independent review, which read the first version
+        // as "a fedora, or a cowboy hat" - and it was right: a 0.34*HH trapezoid crown on a 0.62*W
+        // brim is a fedora. What makes a galero unmistakable is a LOW dome on a VERY wide brim with
+        // tasselled cords, so the silhouette alone says cardinal at any distance.
+        // r2c REGRESSION FIX, from the independent review. Lowering the crown from 0.34*HH to
+        // 0.17*HH without moving the base put the dome's apex at crown + 0.09*HH - BELOW the top of
+        // the skull - so the cardinal's bare scalp showed above his own hat and the brim crossed the
+        // brow. The hat has to be low AND sit on the crown, which means raising the base too.
+        const yb = crown + 0.16 * HH, ht = 0.30 * HH, wb = 0.30 * W, br = 0.80 * W;
+        const col = o.cap || "#8e2f33";
+        const arc = [];
+        for (let i = 0; i <= 10; i++) {
+            const t = Math.PI * (1 - i / 10);
+            arc.push([cx + wb * Math.cos(t), yb - ht * Math.sin(t)]);
+        }
+        const dome = R([...sag(yb, wb).reverse(), ...arc]);
+        p.shadedFill(dome, col, mul(col, SH_FELT), light, wb, 0.4);
+        p.poly(dome, null, ow);
+        const brim = R([
+            [cx - br, yb + 0.02 * HH],
+            [cx + br, yb + 0.02 * HH],
+            [cx + br * 0.88, yb + 0.12 * HH],
+            [cx - br * 0.88, yb + 0.12 * HH]
+        ]);
+        p.shadedFill(brim, col, mul(col, SH_FELT), light, br, 0.4);
+        p.poly(brim, null, ow);
+        // the tasselled cords: the one feature nothing else in the film has
+        const cord = shade(col, 0.72);
+        for (const sgn of [-1, 1]) {
+            const x0 = cx + sgn * br * 0.80, y0 = yb + 0.10 * HH;
+            const x1 = cx + sgn * br * 0.92, y1 = yb + 0.52 * HH;
+            p.band(R([[x0, y0], [x1, y1]]), cord, 2.6 * u, 0.8 * u, "round");
+            const [tx, ty] = R([[x1, y1 + 0.03 * HH]])[0];
+            p.ell(tx, ty, 0.035 * W, 0.055 * HH, cord, ow * 0.7, 0, 360, 0);
+        }
+    } else if (o.hat === "coif") {
+        // The judge's cap. The owner's brief allows "a distinctive flat cap OR coif", and after two
+        // tries at a coif this is a FLAT CAP, because a cap that hugs the skull cannot stop reading as
+        // hair on this engine. Try 1 was a flat black rectangle pasted on the forehead (the reviewer:
+        // "a bowl-cut fringe"); try 2 widened and curved it and added lappets, and it read as a black
+        // bob with a hairband, covering the brows. What separates headgear from hair here is a hard
+        // HORIZONTAL line sitting ABOVE the skull, so this is a squat biretta: a slab on a flat plate,
+        // clear of the brows, with a lighter top edge and a ridge down the middle.
+        const yb = crown + 0.14 * HH, ht = 0.30 * HH, wb = 0.34 * W;
+        const col = o.cap || "#2f2b38";
+        const body = R([
+            [cx - wb, yb],
+            [cx + wb, yb],
+            [cx + wb * 0.92, yb - ht],
+            [cx - wb * 0.92, yb - ht]
+        ]);
+        p.shadedFill(body, col, mul(col, SH_FELT), light, wb, 0.4);
+        p.poly(body, null, ow);
+        // the flat plate: the hard horizontal line that makes it a cap and not a haircut
+        const plate = R([
+            [cx - wb * 1.16, yb - ht],
+            [cx + wb * 1.16, yb - ht],
+            [cx + wb * 1.10, yb - ht - 0.07 * HH],
+            [cx - wb * 1.10, yb - ht - 0.07 * HH]
+        ]);
+        p.shadedFill(plate, shade(col, 1.25), mul(col, SH_FELT), light, wb, 0.4);
+        p.poly(plate, null, ow);
+        // the ridge
+        p.band(R([
+            [cx, yb - ht - 0.05 * HH],
+            [cx, yb - 0.03 * HH]
+        ]), shade(col, 0.74), 2.2 * u, 0.7 * u, "round");
     } else if (o.hat === "bonnet") {
         const [bx, by] = R([
             [
@@ -1062,7 +1278,7 @@ const hatOn = (p, o, hp, H, cx, hc, light, seed, facing, side)=>{
                 crown + 0.16 * HH
             ]
         ])[0];
-        p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);
+        p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, o.cap ? shade(o.cap, 0.80) : BONNET_BRIM);
         p.arc(bx, by, 0.5 * W + 3.5 * u, 0.2 * HH + 3.5 * u, 200, 340, 1.2 * u);
         const cy = hc + H.b * 0.98;
         p.stroke([
@@ -1078,7 +1294,7 @@ const hatOn = (p, o, hp, H, cx, hc, light, seed, facing, side)=>{
                 cx + 14 * u,
                 cy - 4 * u
             ]
-        ], 2 * u, BONNET_BRIM);
+        ], 2 * u, o.cap ? shade(o.cap, 0.80) : BONNET_BRIM);
     }
 };
 const BUILD = {
@@ -1433,6 +1649,47 @@ export const bodyFront = (p, o, opts)=>{
         ], "#c9ccd2", 3 * u, 1.2 * u, "round");
     }
     for (const a of arms)if (!a.front) drawArm(a);
+    // r2d: the pallium and the collar must draw in BOTH branches below. `if (dress) { ... }
+    // else { ...torso... }` skips the WHOLE torso block when a character wears the gown, which
+    // is why the pope lost his gold the moment the clergy were put in cassocks, and would have
+    // cost the second judge his white bib too. Neither is torso detail nor gown detail: they lie
+    // OVER whichever one the character has.
+    const overGown = () => {
+        // r2d: a white BIB/COLLAR at the throat, additive. Nothing without `o.collar` is touched.
+        // It is what separates the second judge from the first, who keeps the cap and a red band.
+        if (o.collar) {
+            const cc = o.collar === true ? "#f2f2ee" : o.collar;
+            for (const sg of [-1, 1]) {
+                p.poly([
+                    [tcx + sg * 0.10 * T.a, chin + 0.10 * HH],
+                    [tcx + sg * 0.86 * T.a, chin + 0.16 * HH],
+                    [tcx + sg * 0.60 * T.a, chin + 0.62 * HH],
+                    [tcx + sg * 0.08 * T.a, chin + 0.56 * HH]
+                ], cc, 1.6 * u);
+            }
+        }
+        // r2d: the PALLIUM, additive. The `dress` gown draws over the torso, which took the gold
+        // sash with it and left the pope a plain white figure with no gold below the tiara - fewer
+        // visible details than the brief asks for. This is the real thing instead of a belt: a band
+        // round the shoulders with two tails down the front, with small crosses on it.
+        if (o.pallium) {
+            const pc = o.pallium === true ? "#e8c45a" : o.pallium;
+            const yTop = chin + 0.17 * HH;
+            p.band([[tcx - 0.70 * T.a, yTop], [tcx + 0.70 * T.a, yTop]], pc, 0.10 * HH, 1.4 * u);
+            for (const sg of [-1, 1]) {
+                p.poly([
+                    [tcx + sg * 0.12 * T.a, yTop],
+                    [tcx + sg * 0.44 * T.a, yTop],
+                    [tcx + sg * 0.38 * T.a, yTop + 0.86 * HH],
+                    [tcx + sg * 0.09 * T.a, yTop + 0.86 * HH]
+                ], pc, 1.4 * u);
+            }
+            for (const ky of [0.22, 0.56]) {
+                p.band([[tcx - 0.33 * T.a, yTop + ky * HH], [tcx - 0.13 * T.a, yTop + ky * HH]], INK, 2.0 * u, 0);
+                p.band([[tcx - 0.23 * T.a, yTop + (ky - 0.06) * HH], [tcx - 0.23 * T.a, yTop + (ky + 0.06) * HH]], INK, 2.0 * u, 0);
+            }
+        }
+    };
     if (dress) {
         const D = {
             a: 0.5 * W * 0.98,
@@ -1448,6 +1705,7 @@ export const bodyFront = (p, o, opts)=>{
         const dp = blobPts(300, sole - 0.35 * HH - D.b, D);
         p.gradFill(dp, o.dress, mul(o.dress, SH_CLOTH), light);
         p.inkRing(dp, ow, thick);
+        overGown();
         const Sw = {
             a: 0.37 * W,
             b: 0.3 * HH,
@@ -1499,7 +1757,7 @@ export const bodyFront = (p, o, opts)=>{
                     ]
                 ], "#d9dde0", 1.5 * u);
             }
-            if (o.sash) p.band([
+            if (o.sash && !o.dress) p.band([
                 [
                     tcx - 1.3 * T.a,
                     torsoBot - 0.32 * HH
@@ -1517,6 +1775,12 @@ export const bodyFront = (p, o, opts)=>{
             }
         });
         if (o.sash) {
+            // r2b: the two LOWER corners of the sash tail used to sit at torsoBot + 0.05*HH and
+            // + 0.02*HH - i.e. BELOW the bottom of the torso - while p.inkRing() outlines the torso
+            // on the next line. So the tail hung outside the body with no outline round it and read
+            // as a bare yellow triangle coming out of the gown. Owner saw it and asked for it gone.
+            // Both corners are pulled up inside the torso silhouette; nothing else changes, and a
+            // character without `sash` is not touched at all.
             const s = facing || 1;
             p.poly([
                 [
@@ -1524,16 +1788,26 @@ export const bodyFront = (p, o, opts)=>{
                     torsoBot - 0.3 * HH
                 ],
                 [
-                    tcx + s * 0.75 * T.a,
-                    torsoBot + 0.05 * HH
+                    // r2b follow-up, from the independent review. The first fix pulled this apex to
+                    // -0.05*HH, which stopped the yellow tail hanging out of the gown in the shots the
+                    // owner saw - but a point-in-polygon sweep over all 8 sashed characters x 3
+                    // facings x 3 modes showed the apex was STILL outside the torso outline in every
+                    // one of them, by 2.5 to 4.4 u. It only looked fixed because inkRing() paints over
+                    // it, and that ring's half-width varies from 1.38 to 3.63 u with the light
+                    // direction - so in a shot lit from elsewhere the yellow nick would have come
+                    // back. At 0.60*T.a and -0.11*HH the apex is genuinely inside, with at least
+                    // 2.5 u of real geometric margin for every character and facing.
+                    tcx + s * 0.60 * T.a,
+                    torsoBot - 0.11 * HH
                 ],
                 [
                     tcx + s * 0.45 * T.a,
-                    torsoBot + 0.02 * HH
+                    torsoBot - 0.08 * HH
                 ]
             ], o.sash, 1.6 * u);
         }
         p.inkRing(tp, ow, thick);
+        overGown();
         if (hole !== undefined) {
             const hx = tcx - 0.18 * T.a, hy = tcy - 0.05 * T.b, hr = 0.3 * T.a;
             p.ell(hx, hy, hr + 3 * u, hr + 3 * u, "#d9b25a", 2.2 * u);
@@ -1543,6 +1817,42 @@ export const bodyFront = (p, o, opts)=>{
             if (k < 0.98) { p.ell(hx - (hr + 3 * u) * k, hy, (hr + 3 * u) * (1 - k), hr + 3 * u, mix(o.jacket, "#ffffff", 0.15), 2.2 * u); }
             else p.stroke([[hx - hr - 3 * u, hy - hr], [hx - hr - 9 * u, hy - hr * 0.2]], 2.5 * u);
         }
+    }
+    if (o.crozier && mode !== "sit") {
+        // r2b, owner-approved: a held shepherd's crook, so a bishop reads as a bishop.
+        // Placed HERE - after the torso fill and its ink ring, just before the front arm - so the
+        // shaft is in front of the gown and the hand is drawn over it, which reads as gripping it.
+        // It was first written beside the o.sword block, which runs before the back arms, the dress
+        // and the torso fill: at x 0.80 of the torso half-width that put the shaft INSIDE the torso
+        // and painted the gown straight over the middle of it, so the staff rendered as two
+        // disconnected gold marks - a hook by the cheek like an earring and a stub below the gown.
+        // The sword survives that treatment because it is short and hangs below the torso; a staff
+        // more than two body-heights long does not. Three fixes: take x from the HAND
+        // (hang() puts it near 1.15 of the torso half-width, not 0.80), run the shaft all the way to
+        // the floor instead of stopping a head's height above it, and put the crook above the crown.
+        const sC = facing || 1;
+        const gx = tcx + sC * 1.15 * T.a;
+        const top = crown - 0.30 * HH;
+        const colC = o.crozier === true ? "#c9a24a" : o.crozier;
+        p.band([
+            [gx, sole],
+            [gx, top]
+        ], colC, 7.5 * u, 1.6 * u, "round");
+        // the crook: curls forward off the top of the shaft and back over, above the head
+        const r = 0.22 * W, cr = [];
+        for (let i = 0; i <= 14; i++) {
+            const t = 1.4 * Math.PI * i / 14;
+            cr.push([
+                gx + sC * r * Math.sin(t),
+                top - r + r * Math.cos(t)
+            ]);
+        }
+        p.band(cr, colC, 7.5 * u, 1.6 * u, "round");
+        // r2d: a hand must visibly GRIP the shaft. The front arm is drawn over it, but on a back-arm
+        // figure nothing lands on the staff and it read as planted in the ground, so the grip is drawn
+        // explicitly at hand height.
+        const gy = torsoBot - 0.42 * HH;
+        p.band([[gx - 0.055 * W, gy], [gx + 0.055 * W, gy]], skin, 9 * u, 1.6 * u, "round");
     }
     for (const a of arms)if (a.front) {
         drawArm(a);
@@ -1638,13 +1948,15 @@ export const bodyFront = (p, o, opts)=>{
         cpx - 300,
         cpy - chin
     ] : null;
-    hatBehind(p, o, H, 300, hc, light, thick, ow, false);
+    hatBehind(p, o, H, 300, hc, light, thick, ow, false, seed);
     const hp = blobPts(300, hc, H);
     p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
     p.inkRing(hp, ow, thick);
+    beardOn(p, o, H, 300, hc, light, ow, thick, false);
     hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
     const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
-    faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+    const _hatCut = o.hat === "cap" ? crown + 0.30 * HH : o.hat === "hair" ? crown + 0.42 * HH : null;
+    faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", _hatCut);
     p.rot = null;
 };
 const ik = (hip, ank, l1, l2)=>{
@@ -1818,6 +2130,12 @@ export const bodySide = (p, o, opts)=>{
         noise: 0.006,
         seed: seed + 7
     };
+    // r2e, REVERTED after REVIEW5: a gown blob here broke the figure APART in the walking pose -
+    // torso, a hard gap, a separate floating white egg, and the legs drawn straight past it
+    // (out/pilot3/qc/s_036.jpg, the hero in his own film). It looked connected on a standing
+    // test figure, which is why I shipped it. Stick legs under a cassock are a smaller fault
+    // than a body in pieces, so the side view goes back to no gown until it can be built to
+    // follow the torso properly.
     const tcx = 300 + 2 * u, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
     const armCol = mix(o.jacket, INK, 0.5), farArm = mix(o.jacket, INK, 0.68);
     const S = [
@@ -1926,7 +2244,7 @@ export const bodySide = (p, o, opts)=>{
     }
     p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.clip(tp, ()=>{
-        if (o.belt) p.band([
+        if (o.belt && !o.dress) p.band([
             [
                 tcx - 0.65 * T.a,
                 chin - 0.05 * HH
@@ -1953,6 +2271,27 @@ export const bodySide = (p, o, opts)=>{
         }
     });
     p.inkRing(tp, ow, thick);
+    if (o.crozier && mode !== "sit") {
+        // r2c: the side view had no crozier at all, so a bishop who WALKS across a shot dropped his
+        // staff (the independent review flagged it). Same construction as the front view: shaft from
+        // the floor to above the crown, drawn after the torso ink ring so it is in front of the gown.
+        // The side figure always faces the same way, so the staff sits on the leading side.
+        const gxS = tcx + 1.05 * T.a;
+        const topS = crown - 0.30 * HH;
+        const colS = o.crozier === true ? "#c9a24a" : o.crozier;
+        p.band([
+            [gxS, sole],
+            [gxS, topS]
+        ], colS, 7.5 * u, 1.6 * u, "round");
+        const rS = 0.22 * W, crS = [];
+        for (let i = 0; i <= 14; i++) {
+            const t = 1.4 * Math.PI * i / 14;
+            crS.push([gxS + rS * Math.sin(t), topS - rS + rS * Math.cos(t)]);
+        }
+        p.band(crS, colS, 7.5 * u, 1.6 * u, "round");
+        const gyS = torsoBot - 0.42 * HH;
+        p.band([[gxS - 0.055 * W, gyS], [gxS + 0.055 * W, gyS]], skin, 9 * u, 1.6 * u, "round");
+    }
     if (rifle) {
         p.band([
             B0,
@@ -1966,13 +2305,15 @@ export const bodySide = (p, o, opts)=>{
     p.stroke(curve(near[0], near[1], near[2]), 5.2 * u, armCol);
     p.dot(near[2][0], near[2][1], 5.5 * u);
     const hx = 300 + 4 * u;
-    hatBehind(p, o, H, hx, hc, light, thick, ow, true);
+    hatBehind(p, o, H, hx, hc, light, thick, ow, true, seed);
     const hp = blobPts(hx, hc, H);
     p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
     p.inkRing(hp, ow, thick);
+    beardOn(p, o, H, hx, hc, light, ow, thick, true);
     hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
     const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
-    faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout");
+    const _hatCutS = o.hat === "cap" ? crown + 0.30 * HH : o.hat === "hair" ? crown + 0.42 * HH : null;
+    faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout", _hatCutS);
     p.rot = null;
 };
 export const swingKid = (p, o, kick, expr, light = DEF_LIGHT, blink = 0)=>{

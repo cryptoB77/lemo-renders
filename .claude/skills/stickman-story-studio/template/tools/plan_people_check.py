@@ -47,7 +47,7 @@ placed = {}
 for n, b in blocks:
     m = re.search(r"people: \(f\) => \[(.*?)\]\s*,?\s*(?:\n|fx:)", b, re.S)
     body = m.group(1) if m else ""
-    placed[int(n)] = len(re.findall(r'(?:P|walker)\(f, "', body))
+    placed[int(n)] = len(re.findall(r'(?:P|walker|dead)\(f, "', body))
 
 fails, soft = [], []
 for r in rows:

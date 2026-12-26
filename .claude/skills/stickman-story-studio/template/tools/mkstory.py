@@ -100,6 +100,7 @@ TRIAL_CORPSE = {74, 87, 91, 94}
 WALK_LEAD = 1.15
 # the carried body: a quarter turn is flat on the bearers' hands; the grave shots lay it lower and
 # the river shots tip it as it swings. 228's plan says "the body is gone", so it is NOT in that one.
+CORPSE_BODY = {4}        # corpse shots framed to show the WHOLE seated body, not the face
 CORPSE_LIE = {110: 1.72, 130: 1.52, 134: 1.56, 228: 0.0}
 CORPSE_Y = {110: 1.02, 130: 0.34, 133: 0.52, 134: 0.30, 228: 0.0}
 # "an open empty tomb ... the body is gone" - the corpse must not be in frame (reviewer item 12)
@@ -467,9 +468,20 @@ def shot_geometry(r, i):
             # The plan's lap and throne-arm framings (223, 224, 226) CANNOT be achieved: the dais
             # front is 0.78 m proud and hides the lap from every angle low enough to see it, so
             # these use the nearest plan-true framing, the body on the throne.
-            look_y = 1.60
+            # Raised by the 0.52 m the corpse moved when he was lifted OUT of the throne seat box
+            # and sat on top of it (see the dead() note). Head now near 2.14, feet on the seat at
+            # 1.30, so a face close-up looks at 2.05 and anything wider looks at 1.75 - mid-body,
+            # which is what shows "the whole seated body" the owner asked for instead of a head.
+            look_y = 2.05
+            if r["n"] in CORPSE_BODY:
+                # r2b section 6: the owner asked to SEE the whole seated body on the throne in one
+                # of the first two shots and to keep the other tight. Shot 1 stays the tight MCU
+                # (his earlier word: "a tight MCU is right for the film's first frame"), so shot 4
+                # is the one that opens out. Feet on the seat at 1.30, head top near 2.25, so the
+                # aim drops to mid-body and the move ends far enough back to hold the whole figure.
+                look_y = 1.72
         else:
-            look_y = 1.45
+            look_y = 1.75
     elif close:
         look_y = head_y(subj)                  # the deacon is a kid build: his head is lower
     else:
@@ -580,8 +592,19 @@ def actors_js(r, i, centre, right, d, fov, ct):
         if w == "formosus" and corpse_shot(r):
             if s == "L":
                 placed_at.append(("formosus", THRONE[0], THRONE[1]))
-                out.append('P(f, "formosus", %.2f, %.2f, { expr: "dazed", mode: "sit" }, { y: 0.78 })'
-                           % (THRONE[0], THRONE[1]))
+                # dead() instead of P(): grey-green skin, eyes shut (expr "neutral" + blink 1, so
+                # eyeKind() returns the closed "dash" - the old "dazed" spiral could never close and
+                # read as cartoon-dizzy, i.e. alive), and no breathing bob. All additive.
+                # ...and sit him ON the seat, not inside it. The throne's seat block fills
+                # y 0.78-1.30 at this x,z, and the figure's feet were at 0.78 - so the whole lower
+                # body was buried in the seat and only the head and chest cleared it. That is the
+                # "head and a torso behind the throne box" the owner saw. Feet on the seat surface,
+                # nudged forward off the back rest, and the seated body reads whole.
+                # ...and a slump. world.js already honours `roll` on a person record (it is what
+                # tips the carried body horizontal), so a small tilt costs no engine change and
+                # stops him sitting to attention like a living man.
+                out.append('dead(f, "formosus", %.2f, %.2f, {}, { y: 1.30, roll: 0.13 })'
+                           % (THRONE[0], THRONE[1] + 0.30))
             else:
                 # CONTINUITY section 6: the corpse is drawn in sit/fall mode, NEVER standing.
                 # Round 3: "sit" at y 0.42 was NOT standing, but it read as a man sitting upright on
@@ -602,8 +625,8 @@ def actors_js(r, i, centre, right, d, fov, ct):
                 else:
                     bx, bz = cx0 + rx * 1.05, cz0 + rz * 1.05
                 placed_at.append(("formosus", bx, bz))
-                out.append('P(f, "formosus", %.2f, %.2f, { expr: "dazed", mode: "sit" }, '
-                           '{ y: %.2f, roll: %.2f, noBob: true })'
+                out.append('dead(f, "formosus", %.2f, %.2f, {}, '
+                           '{ y: %.2f, roll: %.2f })'
                            % (bx, bz, hy, lie))
             continue
         if ct in ("insert close-up", "reaction cu", "mcu") and not axis_busy:
@@ -633,111 +656,143 @@ def actors_js(r, i, centre, right, d, fov, ct):
     return "[" + ", ".join(out) + "]", bool(out), placed_at
 
 
-def fit_billboard(cam, look, fov, x, y, z, w, h, margin=0.90):
-    """Keep a camera-facing plate wholly inside a title-safe box.
+def _basis(cam, look):
+    """forward / screen-right / screen-up unit vectors for a lens at `cam` aimed at `look`."""
+    fx_, fy_, fz_ = look[0] - cam[0], look[1] - cam[1], look[2] - cam[2]
+    n = math.sqrt(fx_ * fx_ + fy_ * fy_ + fz_ * fz_) or 1.0
+    fx_, fy_, fz_ = fx_ / n, fy_ / n, fz_ / n
+    rx_, rz_ = -fz_, fx_
+    rn = math.hypot(rx_, rz_) or 1.0
+    rx_, rz_ = rx_ / rn, rz_ / rn
+    ux_, uy_, uz_ = -(rz_ * fy_), (rz_ * fx_ - rx_ * fz_), (rx_ * fy_)
+    un = math.sqrt(ux_ * ux_ + uy_ * uy_ + uz_ * uz_) or 1.0
+    return (fx_, fy_, fz_), (rx_, 0.0, rz_), (ux_ / un, uy_ / un, uz_ / un)
+
+
+def shrink_to_fit(cams, x, y, z, w, h, margin=0.90):
+    """Scale a plate down until it fits inside the title-safe box at EVERY camera of the move.
+
+    fit_billboard can only MOVE a plate. On a SNAP_IN the lens ends 3.6x closer than it started, so
+    a card sized for the opening frame is far too big for the closing one and no position saves it:
+    shot 10's "A TRIAL / A DEAD JUDGE" rendered as "TRIAL / EAD JUDGE", cut by the left edge. That
+    is the same defect class round 3 fixed for the static cameras, re-opened by the moving ones.
+    """
+    k = 1.0
+    for (cam, look, fov) in cams:
+        F, _R, _U = _basis(cam, look)
+        dep = (x - cam[0]) * F[0] + (y - cam[1]) * F[1] + (z - cam[2]) * F[2]
+        if dep <= 0.1:
+            continue
+        visH = 2 * dep * math.tan(math.radians(fov / 2))
+        visW = visH * ASPECT
+        if w > margin * visW:
+            k = min(k, margin * visW / w)
+        if h > margin * visH:
+            k = min(k, margin * visH / h)
+    return max(0.28, k)
+
+
+def fit_billboard(cams, x, y, z, w, h, margin=0.90):
+    """Keep a camera-facing plate wholly inside a title-safe box at EVERY camera in `cams`.
 
     Cards and stamps are billboards (world.js copies the camera quaternion), so their screen size is
     just size/visible-extent and their screen CENTRE is the projection of (x, y, z). Round 3: shot 58
     lost the top of "BONIFACE VI" to the frame edge and shot 233 - the LAST frame of the film - showed
     "HA" because the stamp sat nearer the lens than the card at the same world x, so perspective
-    pushed it off the right edge. Nothing measured it: text_edge_check required all three channels
-    above 232 and the caption fill #eef2e6 has a blue channel of 230, so that gate never fired.
+    pushed it off the right edge.
+
+    v2: `cams` is a LIST of (cam, look, fov), one per camera keyframe. v1 had one camera per shot, so
+    one was enough. A v2 move travels, so a plate fitted at the first keyframe can leave the frame by
+    the last; each pass corrects against whichever keyframe is worst.
     """
-    cx, cy, cz = cam
-    fx, fy, fz = look[0] - cx, look[1] - cy, look[2] - cz
-    n = math.sqrt(fx * fx + fy * fy + fz * fz) or 1.0
-    fx, fy, fz = fx / n, fy / n, fz / n
-    rx_, rz_ = -fz, fx                                   # screen-right on the ground plane
-    rn = math.hypot(rx_, rz_) or 1.0
-    rx_, rz_ = rx_ / rn, rz_ / rn
-    ux, uy, uz = (fy * rz_ - fz * 0.0), 0.0, (fx * 0.0 - fy * rx_)   # up = f x right
-    ux, uy, uz = -(rz_ * fy), (rz_ * fx - rx_ * fz), (rx_ * fy)
-    un = math.sqrt(ux * ux + uy * uy + uz * uz) or 1.0
-    ux, uy, uz = ux / un, uy / un, uz / un
-    for _ in range(24):
-        vx, vy, vz = x - cx, y - cy, z - cz
-        depth = vx * fx + vy * fy + vz * fz
-        if depth <= 0.1:
+    for _ in range(48):
+        worst = None
+        for (cam, look, fov) in cams:
+            F, R, U = _basis(cam, look)
+            vx, vy, vz = x - cam[0], y - cam[1], z - cam[2]
+            depth = vx * F[0] + vy * F[1] + vz * F[2]
+            if depth <= 0.1:
+                continue
+            visH = 2 * depth * math.tan(math.radians(fov / 2))
+            visW = visH * ASPECT
+            su = (vx * R[0] + vz * R[2]) / (visW / 2)
+            sv = (vx * U[0] + vy * U[1] + vz * U[2]) / (visH / 2)
+            hw, hh_ = w / visW, h / visH
+            du = dv = 0.0
+            if su + hw > margin:  du = margin - (su + hw)
+            if su - hw < -margin: du = -margin - (su - hw)
+            if sv + hh_ > margin: dv = margin - (sv + hh_)
+            if sv - hh_ < -margin: dv = -margin - (sv - hh_)
+            mag = abs(du) + abs(dv)
+            if mag > 1e-4 and (worst is None or mag > worst[0]):
+                worst = (mag, du, dv, R, U, visW, visH)
+        if worst is None:
             return x, y, z
-        visH = 2 * depth * math.tan(math.radians(fov / 2))
-        visW = visH * ASPECT
-        su = (vx * rx_ + vz * rz_) / (visW / 2)          # NDC x of the centre
-        sv = (vx * ux + vy * uy + vz * uz) / (visH / 2)  # NDC y of the centre
-        hw, hh_ = w / visW, h / visH                     # half-size in NDC
-        du = dv = 0.0
-        if su + hw > margin:  du = margin - (su + hw)
-        if su - hw < -margin: du = -margin - (su - hw)
-        if sv + hh_ > margin: dv = margin - (sv + hh_)
-        if sv - hh_ < -margin: dv = -margin - (sv - hh_)
-        if abs(du) < 1e-4 and abs(dv) < 1e-4:
-            return x, y, z
+        _, du, dv, R, U, visW, visH = worst
         mu, mv = du * visW / 2, dv * visH / 2
-        x += rx_ * mu + ux * mv
-        y += uy * mv
-        z += rz_ * mu + uz * mv
+        x += R[0] * mu + U[0] * mv
+        y += U[1] * mv
+        z += R[2] * mu + U[2] * mv
     return x, y, z
 
 
-def clear_of_actors(cam, look, fov, x, y, z, w, h, actors, margin=0.90, inset=0.12):
-    """Move a text card off the figures, measured ON SCREEN.
+def clear_of_actors(cams, x, y, z, w, h, actors, margin=0.90, inset=0.12):
+    """Move a text card off the figures, measured ON SCREEN, at EVERY camera in `cams`.
 
     Round 3: giving cards a facing angle (so they stop rendering edge-on, shot 154) moved every
     floating card, and some landed on a head. Shot 101's "EVERY PRIEST" lost the stem of its T where
     a cardinal's cap met it, and shot 173's "THE DEAD MAN" lay straight across Stephen's face.
     stage_audit's occlusion test works on a 3-D cone from the lens and passed both, because card and
     actor never intersect in the WORLD - only on the screen. So test the screen.
+
+    v2: with a moving camera the figure crosses the card mid-shot, so the overlap is the WORST over
+    every keyframe, not the overlap at frame a.
     """
     if not actors:
         return x, y, z
     INSET = inset         # textCard pads its box; a stamp plate has no such padding
-    def basis():
-        fx_, fy_, fz_ = look[0] - cam[0], look[1] - cam[1], look[2] - cam[2]
-        n = math.sqrt(fx_*fx_ + fy_*fy_ + fz_*fz_) or 1.0
-        fx_, fy_, fz_ = fx_/n, fy_/n, fz_/n
-        rx_, rz_ = -fz_, fx_
-        rn = math.hypot(rx_, rz_) or 1.0
-        rx_, rz_ = rx_/rn, rz_/rn
-        ux_, uy_, uz_ = -(rz_*fy_), (rz_*fx_ - rx_*fz_), (rx_*fy_)
-        un = math.sqrt(ux_*ux_ + uy_*uy_ + uz_*uz_) or 1.0
-        return (fx_, fy_, fz_), (rx_, 0.0, rz_), (ux_/un, uy_/un, uz_/un)
-    F, R, U = basis()
-    def pr(p):
-        v = (p[0]-cam[0], p[1]-cam[1], p[2]-cam[2])
-        dep = v[0]*F[0] + v[1]*F[1] + v[2]*F[2]
+    bases = [(cam, look, fov) + _basis(cam, look) for (cam, look, fov) in cams]
+
+    def pr(cam, fov, F, R, U, p):
+        v = (p[0] - cam[0], p[1] - cam[1], p[2] - cam[2])
+        dep = v[0] * F[0] + v[1] * F[1] + v[2] * F[2]
         if dep <= 0.05:
             return None
-        vh = 2*dep*math.tan(math.radians(fov/2)); vw = vh*ASPECT
-        return ((v[0]*R[0] + v[2]*R[2])/(vw/2), (v[0]*U[0] + v[1]*U[1] + v[2]*U[2])/(vh/2), dep, vh, vw)
+        vh = 2 * dep * math.tan(math.radians(fov / 2)); vw = vh * ASPECT
+        return ((v[0] * R[0] + v[2] * R[2]) / (vw / 2), (v[0] * U[0] + v[1] * U[1] + v[2] * U[2]) / (vh / 2), dep, vh, vw)
+
     def overlaps(xx, yy, zz):
-        c = pr((xx, yy, zz))
-        if not c:
-            return 0.0
-        cu, cv, _dep, vh, vw = c
-        hw, hh_ = (w*(1-INSET))/vw, (h*(1-INSET))/vh
         worst = 0.0
-        for nm, ax, az in actors:
-            sc = CAST.get(nm, {}).get("scale", 1.0)
-            hd = pr((ax, 1.75*sc, az)); ft = pr((ax, 0.0, az))
-            if not (hd and ft):
+        for (cam, look, fov, F, R, U) in bases:
+            c = pr(cam, fov, F, R, U, (xx, yy, zz))
+            if not c:
                 continue
-            aw = (0.62*sc)/hd[4]
-            ox = min(cu+hw, hd[0]+aw) - max(cu-hw, hd[0]-aw)
-            oy = min(cv+hh_, max(hd[1], ft[1])) - max(cv-hh_, min(hd[1], ft[1]))
-            if ox > 0 and oy > 0:
-                worst = max(worst, (ox*oy)/max(1e-6, 4*hw*hh_))
+            cu, cv, _dep, vh, vw = c
+            hw, hh_ = (w * (1 - INSET)) / vw, (h * (1 - INSET)) / vh
+            for nm, ax, az in actors:
+                sc = CAST.get(nm, {}).get("scale", 1.0)
+                hd = pr(cam, fov, F, R, U, (ax, 1.75 * sc, az)); ft = pr(cam, fov, F, R, U, (ax, 0.0, az))
+                if not (hd and ft):
+                    continue
+                aw = (0.62 * sc) / hd[4]
+                ox = min(cu + hw, hd[0] + aw) - max(cu - hw, hd[0] - aw)
+                oy = min(cv + hh_, max(hd[1], ft[1])) - max(cv - hh_, min(hd[1], ft[1]))
+                if ox > 0 and oy > 0:
+                    worst = max(worst, (ox * oy) / max(1e-6, 4 * hw * hh_))
         return worst
+
     if overlaps(x, y, z) <= 0.01:
         return x, y, z
+    _F, R, _U = _basis(cams[0][0], cams[0][1])
     best = (overlaps(x, y, z), x, y, z)
     # try lifting the card above the heads first, then dropping it, then sliding it sideways
     # search up, down and sideways, and the diagonals: a card lifted clear of one head can still
     # graze a second, and a pure sideways move can run it into the frame edge.
-    DY = [k*0.07 for k in range(1, 40)] + [-k*0.07 for k in range(1, 22)]
-    DS = [0.0] + [k*0.11 for k in range(1, 32)] + [-k*0.11 for k in range(1, 32)]
+    DY = [k * 0.07 for k in range(1, 40)] + [-k * 0.07 for k in range(1, 22)]
+    DS = [0.0] + [k * 0.11 for k in range(1, 32)] + [-k * 0.11 for k in range(1, 32)]
     for ds in DS:
         for dy in [0.0] + DY:
-            nx, ny, nz = fit_billboard(cam, look, fov,
-                                       x + R[0]*ds, y + dy, z + R[2]*ds, w, h, margin)
+            nx, ny, nz = fit_billboard(cams, x + R[0] * ds, y + dy, z + R[2] * ds, w, h, margin)
             o = overlaps(nx, ny, nz)
             if o < best[0]:
                 best = (o, nx, ny, nz)
@@ -745,7 +800,7 @@ def clear_of_actors(cam, look, fov, x, y, z, w, h, actors, margin=0.90, inset=0.
                 return nx, ny, nz
     return best[1], best[2], best[3]
 
-def fx_js(r, centre, d, fov, has_people, cam, right, look_y=1.15, look=None, actors=None):
+def fx_js(r, centre, d, fov, has_people, cam, right, look_y=1.15, look=None, actors=None, cams=None, named=None):
     cx0, cz0 = centre
     rx, rz = right
     bits = []
@@ -812,8 +867,15 @@ def fx_js(r, centre, d, fov, has_people, cam, right, look_y=1.15, look=None, act
         # pitched (shot 58 sits at 2.03 looking at 1.15), so the true centre at the card's depth is
         # well below look_y and "BONIFACE VI" went off the TOP edge while this said it was inside.
         # fit_billboard projects properly and clamps both axes.
-        x, y, z = fit_billboard(cam, (cx0, look_y, cz0), fov, x, y, z, w, h, 0.90)
-        x, y, z = clear_of_actors(cam, look or (cx0, look_y, cz0), fov, x, y, z, w, h, actors, 0.90)
+        _cams = cams or [(cam, (cx0, look_y, cz0), fov)]
+        for _ in range(4):                 # shrink and refit: the shrink changes the fitted depth
+            k3 = shrink_to_fit(_cams, x, y, z, w, h, 0.90)
+            if k3 >= 0.999:
+                break
+            w, h = w * k3, h * k3
+            x, y, z = fit_billboard(_cams, x, y, z, w, h, 0.90)
+        x, y, z = fit_billboard(_cams, x, y, z, w, h, 0.90)
+        x, y, z = clear_of_actors(cams or [(cam, look or (cx0, look_y, cz0), fov)], x, y, z, w, h, actors, 0.90)
         card_half = w / 2.0
         card_y, card_h = y, h
         card_x, card_z = x, z
@@ -902,7 +964,7 @@ def fx_js(r, centre, d, fov, has_people, cam, right, look_y=1.15, look=None, act
         # 0.86 kept the stamp inside the FRAME but outside a 10/90 title-safe box - the round-3
         # reviewer measured shot 233's HANGED panel reaching 93.8% of frame width. 0.78 puts the
         # whole plate, not just its centre, inside title-safe.
-        px_, py_, pz_ = fit_billboard(cam, (cx0, look_y, cz0), fov, px_, py_, pz_, pw, ph, 0.78)
+        px_, py_, pz_ = fit_billboard(cams or [(cam, (cx0, look_y, cz0), fov)], px_, py_, pz_, pw, ph, 0.78)
         # ... and clear of anyone STANDING IN FRONT OF IT. Shot 233 is the last image of the film and
         # its HANGED stamp sat 0.55 m from the clerk, who is nearer the lens, so 31% of the plate was
         # behind his body and the word read "ANGED". The title-safe clamp says nothing about that.
@@ -910,30 +972,857 @@ def fx_js(r, centre, d, fov, has_people, cam, right, look_y=1.15, look=None, act
         # STAMP_WORD but resolve to a book or chalk; they keep the title-safe clamp above and
         # nothing else, so this change touches no shot that does not carry a stamp.
         if fn.startswith("pStampOf"):
-            px_, py_, pz_ = clear_of_actors(cam, look or (cx0, look_y, cz0), fov,
+            px_, py_, pz_ = clear_of_actors(cams or [(cam, look or (cx0, look_y, cz0), fov)],
                                             px_, py_, pz_, pw * 0.80, ph * 0.36, actors, 0.78, 0.0)
-    bits.append('anim("%s%d", %d, %d, %s, u(f, %d, %d), %.2f, %.2f, %.2f, %.2f, %.2f)'
-                % (key, r["n"], cw, ch, fn, r["a"], r["b"] + 1, px_, py_, pz_, pw, ph))
-    return ",\n    fx: (f) => [" + ", ".join(bits) + "]"
+    # r2e: shot 24 already carries a big foreground law book through FG_PROP, and this generic prop
+    # put a SECOND book at the focus point with nothing under it - prop_rest's only floating prop
+    # inside the pilot minute, and a duplicate of the beat besides.
+    # (skip only this prop - an early `return ""` here aborted the whole of fx_js and took shot 24's
+    #  foreground law book and its actors with it.)
+    if not (r["n"] in FG_PROP and fn == "pBook"):
+        bits.append('anim("%s%d", %d, %d, %s, u(f, %d, %d), %.2f, %.2f, %.2f, %.2f, %.2f, %d)'
+                    % (key, r["n"], cw, ch, fn, r["a"], r["b"] + 1, px_, py_, pz_, pw, ph, r["b"] + 1 - r["a"]))
+    plate = (card_x, card_y, card_z, card_half * 2.0, card_h) if card_half and card_x is not None else None
+    fg = fg_js(r, cams, named if named is not None else actors, plate) if cams else ""
+    amb = ambience_js(r) if r["n"] in EXTRA_SHOTS else ""
+    prop = fg_prop_js(r, cams, named if named is not None else actors, plate) if cams else ""
+    return ",\n    fx: (f) => [" + ", ".join(bits) + fg + prop + amb + "]"
+
+# ---------------------------------------------------------------- v2 MOVE LIBRARY (pilot, shots 1-29)
+# cadaver/LOOP/CAMERA-BRIEF.md. v1 used ONE move in all 29 pilot shots: a slow push with an identical
+# -1.5 deg fov ramp, no azimuth change and no roll anywhere. Measured, not guessed. These give each
+# shot a move chosen for its narration line. Lengths and scales are the brief's bands.
+#   kind:  snap | reveal | follow | arc | roll_low | push | hold | travel | still | descend
+# Fields are per-kind; see emit_move().
+MOVES = {
+    # MF-13: the plan's own slug for shot 1 is "MCU: face fills frame; END TIGHTER on the gold cap".
+    # A PULL_REVEAL does the opposite and ended on a head 6% of frame height in an empty hall - the
+    # opening frame of the film, emptier than v1's. A snap keeps the plan's direction AND gives
+    # frame 0 a verb, which is what the camera brief wanted the reveal for.
+     1: dict(kind="snap", drift=7, driftr=-0.20, dfov=6.4, zoom=2.7),
+     2: dict(kind="follow", drift=9, dfov=-3.4),
+     3: dict(kind="roll_low", drift=16, dfov=2.2, roll=-9.0, scale=1.12),
+    # eased from 3.6x: the hit used to land on the face. It now lands on the whole seated body.
+    # ceil 1.06: ends with the SEATED corpse at about half the frame height, so the whole body
+    # reads - slumped, arms down, feet on the seat - instead of a face filling the frame.
+     4: dict(kind="snap", drift=9, driftr=-0.22, dfov=-2.5, zoom=2.6, ceil=1.06, then="follow"),
+     5: dict(kind="follow", drift=2, driftr=-0.25, dfov=2.8),
+     6: dict(kind="roll_low", drift=8, dfov=-3.6, roll=11.0, scale=1.14),
+    # MF-4: the deacon is a child-scale figure (cast scale 0.82) who ALREADY filled 95% of the frame
+    # height in v1. A 3.58x hit cropped the reacting face off the right edge; aimed at him it cropped
+    # it off the bottom instead; at 2.55x he still came to 152% of frame height. A reaction shot has
+    # to show the whole FACE, so this one keeps the plan's 18-frame stillness and then moves gently.
+    # v1's composition here was clean and the reviewer said so - the move is what had to give.
+     7: dict(kind="hold", drift=6, driftr=-0.16, dfov=-2.2, hold=18, zoom=1.06, aim=(0.66, 1.18, -4.31)),
+     8: dict(kind="arc", dfov=-4.2, deg=44.0, split=True),
+    # MF-6: a 3.8x hit ended 1.7 m from a 7.4 m board, so the slate's frame, chalk rail, wall and
+    # lamp all left the picture and the title floated on a flat field - the environment deleted, in
+    # a pass briefed on richer environments. The plan's own slug is "straight-on, slow push to the
+    # slate". A push with a hard fov punch keeps the room and still lands the word.
+     9: dict(kind="push", drift=9, dfov=-6.0, scale=1.02),
+    10: dict(kind="snap", drift=9, driftr=-0.22, dfov=-3.9, zoom=2.6),   # M2: 3.5x ended on an empty wall, worse than v1
+    # r2d: the taller headgear changed where this push starts, and at the old 1.14 it measured 1.49 -
+    # outside the push band. 1.34 brings the MEASURED scale back inside (the gate reads the pixels,
+    # not the declared number).
+    11: dict(kind="push", drift=7, dfov=-5.0, scale=1.34),
+    13: dict(kind="follow", drift=2, driftr=-0.25, dfov=3.6),
+    14: dict(kind="arc", dfov=2.4, deg=35.0, scale=1.18, split=True),
+    15: dict(kind="roll_low", drift=14, dfov=4.4, roll=-13.0, scale=1.10),
+    # r2e: shot 16 was a card reading "HE ROSE FAST" over the narrator saying it. It is now the
+    # slate itself: a macro on the chalk as the first fact is struck through, with the dust lifting.
+    16: dict(kind="push", drift=12, dfov=-5.2, scale=1.30),
+    17: dict(kind="reveal", drift=25, dfov=8.6, wide=2.1, tilt=0.14, split=True),
+    18: dict(kind="follow", drift=2, driftr=-0.25, dfov=-4.6),
+    19: dict(kind="arc", dfov=-5.4, deg=52.0, split=True),
+    20: dict(kind="push", drift=18, dfov=-6.2, scale=1.10, split=True),
+    21: dict(kind="hold", drift=11, driftr=-0.20, dfov=-3.1, hold=22, zoom=3.6),
+    # MF-12: a 4.0x hit cropped the pope's hat at the top-left and blew the book up into a
+    # detail-less brown slab. Backed off to a medium hit, aimed a little high for hat room.
+    22: dict(kind="snap", drift=11, driftr=-0.22, dfov=-4.8, zoom=2.7, shake=True, split=True, aim=(-300.56, 1.45, 1.36)),
+    23: dict(kind="roll_low", drift=9, dfov=-2.9, roll=14.0, scale=1.16),
+    24: dict(kind="still", drift=7, driftr=-0.18, dfov=-0.1),
+    # r2d, the weakest stretch: 25 and 26 were BOTH arcs, back to back on the same two figures in the
+    # same room - the "same slow drift twice" the owner called out. They measure fine (3.08 and 2.96)
+    # so the fault was never speed, it was that they are the same shot twice. 25 becomes the reverse
+    # of the pair: a SNAP_IN on what the whisperers are looking at, from the other side of the axis.
+    # zoom 2.3 measured as a 2.39x scale, which the classifier reads as a PUSH with a 22-frame
+    # leg - outside the push band. A snap has to actually be a snap: 2.8 lands it at 2.5+.
+    # A SNAP does not fit here: set P is a small study, and wide_start backs the lens out through
+    # the shell (camcheck) and drops the subject to 31% against figure_check's 35% floor, whichever
+    # ceil it is given. The pair only has to STOP BEING TWO ARCS, so 25 presses in over the shoulder
+    # with a roll instead - a different move, inside the push band, and the lens stays in the room.
+    25: dict(kind="push", drift=11, dfov=-4.4, scale=1.22, roll=7.0),
+    # 26 stays the arc, but LOW and rolled, so the pair reads as reverse-then-sweep instead of twice
+    # the same swing.
+    26: dict(kind="arc", dfov=-3.3, deg=52.0, scale=1.14, roll=-9.0, split=True),
+    # Third round: the second reviewer saw 82 frames of near-identical framing here and could see
+    # neither the push nor the roll the plan assigns ("SLOW_PUSH + ROLL_LOW ... split: yes"). The
+    # measured roll WAS 6 deg, which is evidently too little to read. Promoted to a roll_low, which
+    # also drops the lens, with a stronger roll and a real scale change.
+    # ...but NOT a low one. roll_low drops the lens to look_y - 0.55, and in the study that puts the
+    # DESK between the lens and both principals: cross_check measured it hiding them to 1.09 m and
+    # 1.19 m, well above the 0.62 m knee line. The roll is what the reviewer could not see, not the
+    # height, so it is a push carrying a 12 deg roll instead of a 6 deg one.
+    # r2e: shot 27 was the second fact card. It is now a low arc behind the clerks as the document
+    # is set down - the same beat, acted instead of typed.
+    27: dict(kind="arc", drift=6, dfov=3.0, deg=30.0, scale=1.06),
+    28: dict(kind="push", drift=20, dfov=2.0, scale=1.26, roll=-12.0, split=True),
+    29: dict(kind="follow", drift=2, driftr=-0.25, dfov=-7.0, travel=True, split=True),
+}
+# the three locked inserts in range keep v1 geometry untouched
+MOVE_SKIP = {12}        # r2e: only the surviving locked card in this minute keeps v1 geometry
+
+# ---------------------------------------------------------------------------------------------
+# NAMED ROWS (r2d). The plan for shot 8 says "every cardinal on the benches points at the corpse at
+# once on 'guilty'", and the owner asked for a row of at least six, their arms rippling one after
+# another. The crowd system places people by station and cannot express a line that ACTS, so this
+# puts an explicit row in. `wave` is the engine's own raised-arm option (bodyFront opts), driven off
+# the shot's own progress so the point ripples down the line instead of six arms snapping together.
+# x, z, scale, seed per figure; the ripple lag is the index.
+ROWS = {
+    8: dict(id="cardinal", bench=[(-3.55, -5.45, 0.95), (-2.15, -5.15, 0.99), (-0.72, -4.98, 0.93),
+                                  (0.72, -4.98, 0.97), (2.15, -5.15, 0.92), (3.55, -5.45, 0.96)],
+            lead=0.52, speed=4.6),
+}
+
+
+def row_js(r):
+    """A row of figures that raise a pointing arm one after another."""
+    m = ROWS.get(r["n"])
+    if not m:
+        return ""
+    a, b = r["a"], r["b"] + 1
+    bits = []
+    for i, bench in enumerate(m["bench"]):
+        x, z, sc = bench[0], bench[1], bench[2]
+        who = bench[3] if len(bench) > 3 else m["id"]
+        w = ("Math.max(0, Math.min(1, u(f, %d, %d) * %.2f - %.2f))" % (a, b, m["speed"], m["lead"] * i))
+        if m.get("wave", True):
+            bits.append('X(f, "%s", %.2f, %.2f, { expr: "stern", wave: %s }, { seed: %d, scale: %.2f })'
+                        % (who, x, z, w, 150 + i * 3, sc))
+        else:
+            bits.append('X(f, "%s", %.2f, %.2f, { expr: "stern" }, { seed: %d, scale: %.2f })'
+                        % (who, x, z, 150 + i * 3, sc))
+    return ", ".join(bits)
+
+# ===================================================================================================
+# CROWD EXTRAS  (v2, step B)
+# ---------------------------------------------------------------------------------------------
+# Bassem, after watching the v1 picture: "the scenes are very empty". Measured: shot 8's line is
+# "every cardinal points" and the shot contained ONE cardinal; shot 17 is a PULL_REVEAL of a 30 m
+# square containing three people. The sets themselves are dressed - the benches, stalls, well and
+# hills are all built - but almost nobody is standing in them.
+#
+# An extra is ANOTHER INSTANCE OF AN EXISTING CAST ENTRY, never a new character: cast.json is locked
+# and no new named role is added. Each station names which entry it reuses and overrides `seed` (so
+# no two extras breathe or blink together) and `scale` (so no two are the same height).
+#
+# Extras are emitted as X(), not P(). Every gate finds the shot's NAMED cast with `P(f, "`, and
+# figure_check takes the LARGEST figure in the list as the subject size - so emitting extras as P()
+# would let one extra near the lens satisfy the 35% floor on a shot whose real subject is tiny.
+#
+# They are STANDING only. The sit pose is drawn in canvas space (toon.js: torsoBot = sole - 0.2*HH)
+# and I cannot verify a seated figure's height against a bench without looking at a render, so no
+# extra is seated until step D has stills. Standing uses the same code path as every existing actor.
+# The pilot is frames 0-1799: shots 1-29. Extras are confined to it, exactly like MOVES. The first
+# run let them into all 233 shots and card_clear immediately failed shot 173 (frame 11k) - a shot
+# nobody has reviewed in v2 and that is not in this pilot's scope.
+EXTRA_SHOTS = set(range(1, 30))
+EXTRA_GAP = 0.95        # m, minimum from any named actor (cross_check's own walker rule is 0.75)
+EXTRA_CAM_GAP = 1.70    # m, minimum from every camera keyframe, so no extra ends up on the lens
+EXTRA_MAX = 12          # per shot
+# The independent reviewer found ONE fault in 22 of the 29 shots: a crowd figure sliced by the frame
+# edge - and in nine of them an extra stood in front of, or dwarfed, the character the shot is about.
+# The cause was this rule. It accepted any station whose CENTRE was within 1.04 NDC, so a body
+# straddling the edge, or a head poking up over the bottom edge with its chest below frame (shot 28
+# read as a severed head on the desk), both passed. The rule is now: a crowd extra is either wholly
+# in the picture or not in it at all.
+EXTRA_EDGE = 0.90       # NDC: the whole BODY BOX, not the centre, must sit inside this
+EXTRA_TOP = 0.94        # NDC: the head may not be cut by the top edge
+EXTRA_CHEST = -0.94     # NDC: the chest may not fall below the bottom edge (no severed heads)
+HAT_TOP = 2.02          # m: the top of a HAT, not of a head. The second review found the top-edge
+                        # test passing shot 22 and still cutting the hats flat in shots 6 and 21 -
+                        # the hats are tall and are what gets clipped, so they set the headroom.
+EXTRA_OVERSIZE = 1.60   # an extra this much taller on screen than the subject is competing with it
+                        # instead of dressing the scene. The limit used to apply only in the centre
+                        # third, which let the third reviewer find seven shots (3, 5, 13, 18, 21,
+                        # 23, 24) where a big anonymous extra at the EDGE owned the frame while the
+                        # character the shot is about sat small behind it - "a fault v1 did not
+                        # have, because v1 had no extras". The limit now applies anywhere in frame.
+                        # 1.25 was too tight: it also removed the legitimate near-lens figures that
+                        # build the depth layer, and the foreground measure fell from 18/26 to
+                        # 15/26. The complaint was a guard at FOUR times the subject, so the bar is
+                        # set where a figure stops framing the shot and starts competing with it.
+
+# (x, z, cast entry reused, seed, height scale). Positions are read off web/sets.js geometry:
+# L benches sit at z = 1.2 + r*1.7 with their backs at z+0.32, so z = row + 0.9 stands an extra in
+# the ~1.1 m gap behind a bench back; the dais flanks clear the braziers at x +-3.0, z -6.0; the R
+# ring clears the well at (-304.2, 0.5) and the gate archway at z = -11.6; P and B are small rooms,
+# so they take one or two figures at the frame edge only.
+# (x, z, cast entry reused, seed, height scale). Positions are read off web/sets.js geometry AND
+# off the shots' own lenses, printed before they were chosen: every L camera sits at z -5.9 to +2.9
+# looking at the throne (-z), so the bench AISLES are behind the lens - the first version of this
+# table put 12 extras there and 97 of 120 station-shot pairs came back "behind-lens". The crowd
+# belongs in the NAVE, between the principals and the benches, which is the same 60% of bare floor
+# the round-1 candle-stand fix was about.
+#   L: clears the runner (x +-1.6), the candle-stands (x +-2.6 at z -3.4/-0.6/2.2/5.0, r 0.26), the
+#      braziers (x +-3.0, z -6.0, r 0.46), the dais (x +-3.4, z -8.6..-5.2) and the bench blocks
+#      (x 1.3..7.3 either side, from z 0.94 back).
+#   R: every R camera sits at z +1.8..+7.6 looking at z +1.2, so stations run z +2.9 down to -7.0;
+#      they stay inside the facade ring (side rows fill x < -308 and x > -292, the -z row fills
+#      z -14..-8) and clear the well at (-304.2, 0.5), r 1.45.
+#   P and B are small rooms whose camera stands inside them, so they take four figures each at the
+#      frame edge, all clear of the desk, shelf, chest, table, crate, stool and leaning plank.
+# A station may carry a 6th value: the height of the surface it stands on. Shots 1 and 4 are MCUs
+# aimed at the throne, so every nave station is literally BEHIND the lens and no crowd can exist in
+# them - the hall emptied and refilled across the first two cuts (second review, 3b). The only
+# figures that can be in those frames are ones flanking the throne itself, which means standing on
+# the dais (top y 0.78), not sunk into it.
+# r2d: EIGHT distinct costumed types in the crowd, not four. With the costume pass live, each id now
+# carries its own silhouette and palette, so a bench of extras no longer reads as one brown-and-purple
+# row - which is what was costing the film its detectable scene changes between neighbouring shots.
+EXTRA_STATIONS = {
+    "L": [(-1.95, -2.60, "monk", 31, 0.91), (1.95, -2.60, "cardinal", 32, 0.99),
+          (-3.60, -3.60, "guard", 33, 0.93), (3.60, -3.60, "fisherman", 34, 0.97),
+          (-3.60, -1.40, "deacon", 35, 1.00), (3.60, -1.40, "boniface", 36, 1.12),
+          (-1.90, 0.10, "spoletoKid", 37, 0.96), (1.90, 0.10, "spoletoDuke", 38, 0.89),
+          (-3.60, 0.40, "monk", 39, 0.95), (3.60, 0.40, "cardinal", 40, 1.01),
+          (-4.80, -5.40, "guard", 41, 1.17), (4.80, -5.40, "fisherman", 42, 1.13),
+          (-5.90, -2.20, "deacon", 43, 0.88), (5.90, -2.20, "boniface", 44, 1.02),
+          # NEAR layer: in front of the principals, between them and the usual L lens at z +1..+3
+          (-2.30, 1.30, "spoletoKid", 65, 1.04), (2.30, 1.30, "spoletoDuke", 66, 0.92),
+          (-1.15, 2.40, "monk", 67, 0.90), (1.15, 2.40, "cardinal", 68, 1.18),
+          # on the dais, flanking the throne: the only dressing a throne MCU can hold
+          (-2.15, -7.15, "guard", 77, 1.16, 0.78), (2.15, -7.15, "guard", 78, 1.12, 0.78),
+          (-2.95, -6.30, "guard", 79, 0.97, 0.78), (2.95, -6.30, "fisherman", 80, 0.93, 0.78)],
+    "R": [(-295.60, 2.40, "deacon", 45, 0.98), (-305.60, 2.20, "boniface", 46, 1.00),
+          (-293.60, -1.20, "spoletoKid", 47, 0.92), (-306.60, -0.40, "spoletoDuke", 48, 0.95),
+          (-297.60, -4.20, "monk", 49, 1.14), (-302.60, -4.80, "cardinal", 50, 0.90),
+          (-306.20, -3.60, "guard", 51, 1.02), (-293.40, -3.40, "fisherman", 52, 1.16),
+          (-300.40, -7.00, "deacon", 53, 0.97), (-295.20, -6.60, "boniface", 54, 0.93),
+          (-304.40, -6.80, "spoletoKid", 55, 1.01), (-298.30, 2.90, "spoletoDuke", 56, 0.99),
+          # NEAR layer: between the square's action at z +1.2 and the usual R lens at z +3..+7
+          (-302.90, 3.60, "monk", 69, 1.03), (-297.30, 3.90, "cardinal", 70, 0.89),
+          (-301.10, 5.10, "guard", 71, 1.19), (-298.90, 5.40, "fisherman", 72, 0.94)],
+    "P": [(297.20, -2.60, "deacon", 57, 0.96), (303.10, -1.80, "boniface", 58, 0.91),
+          (297.30, 0.60, "spoletoKid", 59, 1.13), (303.30, 1.20, "spoletoDuke", 60, 1.00),
+          # NEAR layer: between the desk at z -1.95 and the usual P lens at z +2.3..+3.1
+          (298.40, 1.35, "monk", 73, 0.90), (302.10, 1.45, "cardinal", 74, 1.04)],
+    # The board shots frame the slate tightly, so the wide B stations all fall outside. These two
+    # sit near the lens axis and close to the board: in frame at the wide start of shot 9, and
+    # cleanly past the lens by the end of the push. That is the "one clerk at the frame edge".
+    "B": [(-602.30, -2.10, "guard", 61, 0.98), (-598.00, -2.30, "fisherman", 62, 1.02),
+          (-603.60, -1.20, "deacon", 63, 0.96), (-596.90, -1.60, "boniface", 64, 1.15),
+          (-603.90, 1.30, "spoletoKid", 75, 0.91), (-596.80, 0.80, "spoletoDuke", 76, 1.03)],
+}
+
+
+def _seg_dist(px_, pz_, ax, az, bx_, bz_):
+    """distance from a point to the segment a-b on the ground plane."""
+    vx, vz = bx_ - ax, bz_ - az
+    L2 = vx * vx + vz * vz
+    t = 0.0 if L2 <= 1e-9 else max(0.0, min(1.0, ((px_ - ax) * vx + (pz_ - az) * vz) / L2))
+    return math.hypot(px_ - (ax + vx * t), pz_ - (az + vz * t))
+
+
+def _extra_ok(sx, sz, sc, cams, named, segs, chosen, base=0.0):
+    """Is this exact spot a good place for a crowd figure? Measured at EVERY keyframe of the move.
+
+    THE BUG THE SECOND REVIEW FOUND. The first version answered "is the figure wholly inside at SOME
+    keyframe?" and simply SKIPPED the keyframes where it straddled an edge. So a figure clean at the
+    cut could be sliced in half by the end of the move, and 15 of 29 shots still had one - the
+    reviewer spotted the pattern from the frames alone ("clean at f00519, sliced at f00547 and
+    f00575 ... which points at the test being done once per shot rather than per frame").
+
+    A figure may be wholly IN frame, or wholly OUT of it. What it may never do is sit astride the
+    edge. The one exception is a figure the camera travels PAST: it may cross the edge if, once it
+    starts leaving, it only ever gets further out and ends fully outside. That is a figure exiting
+    frame, which is ordinary cinema, not a figure parked half-visible.
+    """
+    if any(math.hypot(sx - ax, sz - az) < EXTRA_GAP for _nm, ax, az in named):
+        return False
+    if any(_seg_dist(sx, sz, a0, b0, a1, b1) < EXTRA_GAP for a0, b0, a1, b1 in segs):
+        return False
+    if any(math.hypot(sx - ex, sz - ez) < EXTRA_GAP for ex, ez, *_ in chosen):
+        return False
+    seen = False
+    margins = []          # EXTRA_EDGE - (|su| + half-width); positive = wholly inside
+    outside = []          # True when the figure is wholly off frame at that keyframe
+    for (cam, look, fov) in cams:
+        if math.dist((cam[0], cam[2]), (sx, sz)) < EXTRA_CAM_GAP:
+            return False
+        F, R, U = _basis(cam, look)
+        def pr(yy):
+            vv = (sx - cam[0], yy - cam[1], sz - cam[2])
+            dd = vv[0] * F[0] + vv[1] * F[1] + vv[2] * F[2]
+            if dd <= 0.4:
+                return None
+            h2 = 2 * dd * math.tan(math.radians(fov / 2)); w2 = h2 * ASPECT
+            return ((vv[0] * R[0] + vv[2] * R[2]) / (w2 / 2),
+                    (vv[0] * U[0] + vv[1] * U[1] + vv[2] * U[2]) / (h2 / 2), dd, w2)
+        mid, hd, ch = pr(base + 0.95), pr(base + HAT_TOP * sc), pr(base + 1.15 * sc)
+        if not (mid and hd and ch):
+            margins.append(None); outside.append(True)
+            continue
+        su, _sv, dep, vw = mid
+        ew = (0.62 * sc) / vw
+        margins.append(EXTRA_EDGE - (abs(su) + ew))
+        outside.append(abs(su) - ew >= 1.0)
+        if margins[-1] < 0:
+            continue                                   # judged below, as a run
+        # wholly inside the side edges here: now the top and bottom must hold too
+        if hd[1] > EXTRA_TOP or ch[1] < EXTRA_CHEST:
+            return False                               # head or hat cut at the top, or only a head
+        seen = True
+        for _nm, ax, az in named:
+            av = (ax - cam[0], 1.60 - cam[1], az - cam[2])
+            adep = av[0] * F[0] + av[1] * F[1] + av[2] * F[2]
+            if adep <= dep + 0.05:
+                continue                               # the extra is BEHIND the actor
+            avh = 2 * adep * math.tan(math.radians(fov / 2)); avw = avh * ASPECT
+            au = (av[0] * R[0] + av[2] * R[2]) / (avw / 2)
+            av2 = (av[0] * U[0] + av[1] * U[1] + av[2] * U[2]) / (avh / 2)
+            aw = (0.62 * 1.05) / avw
+            if abs(su - au) < (ew + aw) * 1.15 and abs(hd[1] - av2) < 0.55:
+                return False                           # it would cover a named head
+            # THE CROWD MUST NOT OUT-SIZE THE SUBJECT. New in the second review: "extras placed so
+            # close to the lens that they dominate or occlude the character the shot is about" -
+            # shot 18's guard stood four times Formosus's apparent size in front of him.
+            a_h = (1.75 * 1.05) / avh                  # the named subject's screen height
+            e_h = (1.75 * sc) / (2 * dep * math.tan(math.radians(fov / 2)))
+            if e_h > a_h * EXTRA_OVERSIZE:
+                return False                           # bigger than the subject, anywhere in frame
+    if not seen:
+        return False
+    # a straddle is allowed only as a clean exit: once it starts, it must keep leaving and end out
+    first_bad = next((i for i, m in enumerate(margins) if m is not None and m < 0), None)
+    if first_bad is not None:
+        run = [m for m in margins[first_bad:] if m is not None]
+        if any(run[i] > run[i - 1] + 1e-6 for i in range(1, len(run))):
+            return False                               # it comes back: it was parked on the edge
+        if not outside[-1]:
+            return False                               # it never finishes leaving
+        if any(m is not None and m < 0 for m in margins[:first_bad]):
+            return False
+    return True
+
+
+def extras_js(r, ppl_js, cams, placed_at):
+    """Return (js, extra_list) of crowd extras for this shot.
+
+    A station that would be sliced by the frame edge is NUDGED INWARD rather than dropped - the
+    reviewer's own prescription, "move every edge-straddler about 30 cm in or 60 cm out". Dropping
+    them instead cost shots 3, 8 and 11 their whole crowd, and shot 8's line is "every cardinal
+    points". The nudge runs along screen-right at the first keyframe and is then re-validated at
+    every keyframe, so a figure moved into frame for the cut cannot slide back out during the move.
+    """
+    stations = EXTRA_STATIONS.get(r["set"])
+    if r["n"] not in EXTRA_SHOTS:
+        return "", []
+    # A shot with no NAMED cast may still take a crowd figure: shots 9 and 15 are board shots with
+    # nobody in them, and the owner asked for a clerk at the frame edge in exactly those.
+    if not stations or not cams or r["n"] in INSERT_SHOTS:
+        return "", []
+    segs = []
+    for w in re.finditer(r'walker\(f, "(\w+)", ([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\([^)]*\), '
+                         r'([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\(', ppl_js):
+        segs.append((float(w.group(2)), float(w.group(4)), float(w.group(3)), float(w.group(5))))
+    walkers = {w.group(1) for w in re.finditer(r'walker\(f, "(\w+)"', ppl_js)}
+    named = [(nm, ax, az) for nm, ax, az in placed_at if nm not in walkers]
+
+    _F0, R0, _U0 = _basis(cams[0][0], cams[0][1])
+    NUDGE = [0.0, 0.30, -0.30, 0.60, -0.60, 0.90, -0.90, 1.20, -1.20]
+    chosen = []
+    for st in stations:
+        sx0, sz0, who, seed, sc = st[:5]
+        base = st[5] if len(st) > 5 else 0.0
+        for d in NUDGE:
+            sx, sz = sx0 + R0[0] * d, sz0 + R0[2] * d
+            if _extra_ok(sx, sz, sc, cams, named, segs, chosen, base):
+                chosen.append((round(sx, 2), round(sz, 2), who, seed, sc, base))
+                break
+        if len(chosen) >= EXTRA_MAX:
+            break
+    if not chosen:
+        return "", []
+    js = ", ".join('X(f, "%s", %.2f, %.2f, { expr: "%s" }, { seed: %d, scale: %.2f%s })'
+                   % (who, sx, sz, EXTRA_EXPR.get(r["set"], "neutral"), seed, sc,
+                      (", y: %.2f" % base) if base else "")
+                   for (sx, sz, who, seed, sc, base) in chosen)
+    return js, [(who, sx, sz) for (sx, sz, who, _sd, _sc, _b) in chosen]
+
+
+# the crowd's expression per set: a trial hall is grim, the street is not
+EXTRA_EXPR = {"L": "stern", "B": "neutral", "R": "neutral", "P": "stern"}
+
+
+# ===================================================================================================
+# FOREGROUND BLOCKERS  (v2, step B)
+# ---------------------------------------------------------------------------------------------
+# The pilot plan gives every shot a foreground object. The piece is placed in WORLD space from the
+# shot's own first keyframe, at FG_DIST from the lens and at a fixed screen offset to one side, so
+# the camera move parallaxes it across the frame. Sides alternate so two neighbouring shots never
+# carry the blocker on the same edge.
+#
+# Three rules it must obey, all measured at EVERY keyframe of the move:
+#   1. it stays out of frame centre  (pBars, round 3: a dark mass across the middle made the shot
+#      read as "a figure behind a black slab")
+#   2. it never covers a named actor's head
+#   3. it never covers the shot's text card or word stamp
+# If a side fails, the other side is tried; if both fail the shot gets no blocker rather than a bad one.
+# OFF by default, 2026-12-25, on the evidence of out/pilot-sheets/fg-evidence/: the mechanism works
+# (shot 24 measured PSNR 22.3 dB against the same frame with the piece stripped, shot 1 31.9 dB) but
+# the ARTWORK does not. A billboard drawn as a dark polygon renders with a hard straight edge and a
+# crisp corner in frame, so it reads as a black box pasted on the picture rather than an out-of-focus
+# object - the same failure pBars' round-3 note records ("the shot read as a figure behind a black
+# slab"). The engine's `soft` flag is only a material swap, not a blur, and the engine is locked, so
+# softening it properly is not a change I can make here.
+#
+# The depth layer is NOT lost: the crowd extras put real figures 1.7-3 m from the lens in most shots,
+# correctly lit and ink-outlined, and that is what is actually creating the foreground in the stills.
+# motion_check measures THAT (a figure nearer the lens than the subject), not this flag.
+# Set FG_ON = True to emit the billboards again; the table and placement search are kept intact.
+FG_ON = False
+FG_DISTS = (1.22, 0.92, 1.60)   # m from the lens, tried in order; all well inside the focus plane,
+                                # so the existing lensblur pass defocuses the piece for free
+FG_SUS = (0.80, 0.98, 1.16, 1.34)   # screen-x of its centre, tried outward: hard against one edge
+FG_INNER = 0.18         # NDC the inner edge must keep clear of frame centre
+FG_EXIT = 0.55          # NDC the inner edge must have reached before the piece may leave frame
+FG_SV = -0.20           # a little below centre, where a near object naturally sits
+FG_W = 0.56             # width as a fraction of the visible extent at that depth
+FG_H = 1.05             # height as a fraction - taller than the frame, so it bleeds top and bottom
+FG_CLEAR = 0.06         # NDC margin required between the blocker's edge and a head or a glyph band
+
+# shot -> (drawer, side).  The drawer is the pilot plan's foreground column; the side alternates.
+FG = {
+     1: ("pFgPost", -1),    2: ("pFgRail",  1),    3: ("pFgPost", -1),    4: ("pFgRail",  1),
+     5: ("pFgRail", -1),    6: ("pFgPost",  1),    7: ("pFgRail", -1),    8: ("pFgRail",  1),
+     9: ("pFgRail", -1),   10: ("pFgRail",  1),   11: ("pFgRail", -1),
+    13: ("pFgPost",  1),   14: ("pFgArch", -1),   15: ("pFgPost",  1),
+    17: ("pFgPost", -1),   18: ("pFgPost",  1),   19: ("pFgDrape", -1),  20: ("pFgPost",  1),
+    21: ("pFgPost", -1),   22: ("pFgRail",  1),   23: ("pFgRail", -1),   24: ("pFgRail",  1),
+    25: ("pFgPost", -1),   26: ("pFgRail",  1),   28: ("pFgPost", -1),   29: ("pFgPost",  1),
+}
+
+
+# ---------------------------------------------------------------------------------------------
+# SET AMBIENCE (v2). Owner, 2026-12-25: "Set B (shots 9, 12, 15) has no dressing: add the promised
+# lamp flicker, chalk dust and one clerk at the frame edge."
+# The lamp flicker is in web/sets.js + the frame loop (dyn.bFlames). This is the chalk dust: a small
+# drifting plate hung in front of the slate, so the board room has something alive in the air.
+# Additive - it is appended to whatever fx the shot already has, and never replaces one.
+SET_AMBIENCE = {
+    "B": ("chalkdust", "pChalkDust", (-600.40, 1.70, -3.10), (2.60, 2.20)),
+}
+
+
+def ambience_js(r):
+    amb = SET_AMBIENCE.get(r["set"])
+    if not amb or r["n"] in INSERT_SHOTS:
+        return ""
+    key, fn, (x, y, z), (w, h) = amb
+    return (', anim("%s%d", 384, 384, %s, u(f, %d, %d), %.2f, %.2f, %.2f, %.2f, %.2f, %d)'
+            % (key, r["n"], fn, r["a"], r["b"] + 1, x, y, z, w, h, r["b"] + 1 - r["a"]))
+
+
+# The plan gives shot 24 a "law book, huge in foreground" and it was never built. This is that one
+# prop, placed through the same clearance test the abandoned plates used (never across frame centre,
+# never over a named head, never over the glyph band), so it cannot eat the subject or the words.
+# shot -> (drawer, side, distance, screen-x, width share, height share)
+FG_PROP = {24: ("pLawBook", -1, 1.05, (1.04, 1.18, 1.32), 0.78, 0.86)}
+
+
+def fg_prop_js(r, cams, actors, card):
+    spec = FG_PROP.get(r["n"])
+    if not spec or r["n"] in INSERT_SHOTS or not cams:
+        return ""
+    drawer, side, dist, sus, wshare, hshare = spec
+    for sd in (side, -side):
+      for su0 in sus:
+        cam, look, fov = cams[0]
+        F, R, U = _basis(cam, look)
+        vh = 2 * dist * math.tan(math.radians(fov / 2)); vw = vh * ASPECT
+        ox, oy = su0 * sd * vw / 2, -0.30 * vh / 2
+        g = (cam[0] + F[0] * dist + R[0] * ox + U[0] * oy,
+             cam[1] + F[1] * dist + R[1] * ox + U[1] * oy,
+             cam[2] + F[2] * dist + R[2] * ox + U[2] * oy)
+        gw, gh = wshare * vw, hshare * vh
+        if _fg_ok(cams, g, gw, gh, actors, card):
+            return (', anim("lawbook%d", 512, 512, %s, u(f, %d, %d), %.2f, %.2f, %.2f, %.2f, %.2f, %d)'
+                    % (r["n"], drawer, r["a"], r["b"] + 1, g[0], g[1], g[2], gw, gh, r["b"] + 1 - r["a"]))
+    return ""
+
+
+def fg_js(r, cams, actors, card):
+    """Return the fx entry for this shot's foreground blocker, or ''.
+
+    `actors` is the shot's NAMED cast only, never the crowd extras: a foreground piece is SUPPOSED
+    to mask part of the background, and an extra standing at that edge being partly covered is what
+    a near layer looks like. What it must never cover is the subject the shot is about.
+
+    `card` is (x, y, z, w, h) of the shot's text plate, or None.
+
+    One placement does not fit every move, so this searches. A PULL_REVEAL drags anything near the
+    lens toward frame centre as the camera recedes (shot 1: a piece parked at screen-x 0.80 had
+    drifted to 0.34 by the last keyframe), and a SNAP_IN drives the lens straight through a piece at
+    1.2 m. So each side is tried at three distances and four offsets, nearest and widest first, and
+    the first combination that satisfies all three rules at every keyframe wins.
+    """
+    spec = FG.get(r["n"])
+    if not FG_ON or not spec or r["n"] in INSERT_SHOTS or not cams:
+        return ""
+    drawer, side0 = spec
+    for side in (side0, -side0):
+        for dist in FG_DISTS:
+            for su0 in FG_SUS:
+                cam, look, fov = cams[0]
+                F, R, U = _basis(cam, look)
+                vh = 2 * dist * math.tan(math.radians(fov / 2))
+                vw = vh * ASPECT
+                ox, oy = su0 * side * vw / 2, FG_SV * vh / 2
+                g = (cam[0] + F[0] * dist + R[0] * ox + U[0] * oy,
+                     cam[1] + F[1] * dist + R[1] * ox + U[1] * oy,
+                     cam[2] + F[2] * dist + R[2] * ox + U[2] * oy)
+                gw, gh = FG_W * vw, FG_H * vh
+                if _fg_ok(cams, g, gw, gh, actors, card):
+                    return (', anim("fg%d", 512, 512, %s, u(f, %d, %d), %.2f, %.2f, %.2f, %.2f, %.2f, %d)'
+                            % (r["n"], drawer, r["a"], r["b"] + 1, g[0], g[1], g[2], gw, gh, r["b"] + 1 - r["a"]))
+    return ""
+
+
+def _fg_ok(cams, g, gw, gh, actors, card):
+    """The blocker must clear frame centre, every NAMED head and the glyph band, at every keyframe.
+
+    A piece is allowed to LEAVE: on a push-in the lens travels past it, and world.js frustum-culls
+    it once it is outside. That only looks right if it was already at the edge when it went, so a
+    keyframe where it has passed the lens is accepted only when the last keyframe that still saw it
+    had it well outside (inner edge beyond FG_EXIT). A piece that vanishes from mid-frame pops.
+    """
+    last_inner = None
+    for (cam, look, fov) in cams:
+        F, R, U = _basis(cam, look)
+        v = (g[0] - cam[0], g[1] - cam[1], g[2] - cam[2])
+        dep = v[0] * F[0] + v[1] * F[1] + v[2] * F[2]
+        if dep <= 0.25:
+            if last_inner is None or last_inner < FG_EXIT:
+                return False                   # it would pop out of the middle of the frame
+            continue                           # already off the edge: letting it go is correct
+        vh = 2 * dep * math.tan(math.radians(fov / 2)); vw = vh * ASPECT
+        gu = (v[0] * R[0] + v[2] * R[2]) / (vw / 2)
+        gv = (v[0] * U[0] + v[1] * U[1] + v[2] * U[2]) / (vh / 2)
+        hw, hh_ = gw / vw, gh / vh
+        last_inner = abs(gu) - hw              # how far its INNER edge stays from frame centre
+        if last_inner < FG_INNER:
+            return False                       # rule 1: never across the middle
+        for nm, ax, az in actors or []:
+            sc = CAST.get(nm, {}).get("scale", 1.0)
+            av = (ax - cam[0], 1.60 * sc - cam[1], az - cam[2])
+            adep = av[0] * F[0] + av[1] * F[1] + av[2] * F[2]
+            if adep <= dep:
+                continue                       # the actor is NEARER than the blocker
+            avh = 2 * adep * math.tan(math.radians(fov / 2)); avw = avh * ASPECT
+            au = (av[0] * R[0] + av[2] * R[2]) / (avw / 2)
+            av2 = (av[0] * U[0] + av[1] * U[1] + av[2] * U[2]) / (avh / 2)
+            aw = (0.62 * sc) / avw
+            if abs(gu - au) < hw + aw + FG_CLEAR and abs(gv - av2) < hh_ + 0.26:
+                return False                   # rule 2: it would cover a named head
+        if card:
+            cv_ = (card[0] - cam[0], card[1] - cam[1], card[2] - cam[2])
+            cdep = cv_[0] * F[0] + cv_[1] * F[1] + cv_[2] * F[2]
+            if cdep > dep:
+                cvh = 2 * cdep * math.tan(math.radians(fov / 2)); cvw = cvh * ASPECT
+                cu = (cv_[0] * R[0] + cv_[2] * R[2]) / (cvw / 2)
+                cvv = (cv_[0] * U[0] + cv_[1] * U[1] + cv_[2] * U[2]) / (cvh / 2)
+                chw, chh = (card[3] * 0.88) / cvw, (card[4] * 0.88) / cvh
+                if abs(gu - cu) < hw + chw + FG_CLEAR and abs(gv - cvv) < hh_ + chh:
+                    return False               # rule 3: it would eat a letter
+    return True
+
+
+# ---------------------------------------------------------------------------------------------
+# LENS CLEARANCE OVER SET FURNITURE
+# The reviewer found shot 15 frame 820 unreadable: a flat pale slab filling the right half of the
+# picture with the silhouette's head clipped in two. Measured: the lens sat at (-600.22, 0.95, 2.41)
+# - inside the B-room TABLE's footprint (x -601.5..-598.5, z 1.6..2.9) and 13 cm above its top. The
+# low-roll move drops the camera to look_y - 0.55 without asking what is underneath it, and
+# camcheck only tests that the lens is inside the ROOM, not that it is clear of the furniture in it.
+# Boxes are read off web/sets.js; cylinders are given as their bounding box.
+SET_SOLIDS = {
+    # Only things the LENS CAN STAND ON. A first version added the throne as a 3.78 m box, which
+    # catapulted shot 1's opening keyframe from y 1.66 to y 4.13 and wrecked the shot: the throne
+    # back is a thin panel, not a plinth, and a lens near it is fine. Benches are their SEAT height
+    # (0.68) for the same reason - the backrest is a 12 cm board.
+    "L": [(-7.3, 1.3, 0.94, 8.26, 0.68), (1.3, 7.3, 0.94, 8.26, 0.68),       # the two bench blocks
+          (-3.4, 3.4, -8.6, -5.2, 0.78)]                                     # the dais
+         + [(sx * 2.6 - 0.3, sx * 2.6 + 0.3, z - 0.3, z + 0.3, 2.5)
+            for sx in (-1, 1) for z in (-3.4, -0.6, 2.2, 5.0)]               # candle-stands
+         + [(sx * 3.0 - 0.46, sx * 3.0 + 0.46, -6.46, -5.54, 1.9) for sx in (-1, 1)],  # braziers
+    "B": [(-601.5, -598.5, 1.6, 2.9, 0.82), (-597.4, -596.5, 2.4, 3.3, 0.83),  # table, crate
+          (-603.06, -602.34, 2.14, 2.86, 0.50),                                # stool
+          (-600.22, -599.98, 2.08, 2.32, 1.24)],                               # the table CANDLE
+    "P": [(298.3, 301.7, -0.95, 0.95, 0.86), (302.6, 304.3, -4.3, -3.4, 0.98),  # desk, chest
+          (299.58, 300.42, 1.5, 2.3, 0.56),                                     # stool
+          (298.73, 298.97, -0.62, -0.38, 1.42), (301.08, 301.32, 0.23, 0.47, 1.42)],  # desk candles
+    "R": [(-305.65, -302.75, -0.95, 1.95, 1.0)],                                # the well
+}
+LENS_OVER = 0.35        # m the lens must clear anything it stands over
+# ...and it must clear it HORIZONTALLY too. The first version only asked "is the lens inside this
+# footprint?", which put shot 15's lens 0.21 m from the board room's table candle: in the rendered
+# clip at 28.0 s a bright flame fills the middle of the frame. A prop just OUTSIDE the footprint is
+# still in your face, so the footprint is grown by this margin before the height clamp is applied.
+LENS_CLEAR = 0.45
+
+
+def solid_top(st, x, z, margin=None):
+    """Height of the tallest set solid under or beside (x, z) in set `st`, or 0."""
+    m = LENS_CLEAR if margin is None else margin
+    top = 0.0
+    for (x0, x1, z0, z1, h) in SET_SOLIDS.get(st, ()):
+        if x0 - m <= x <= x1 + m and z0 - m <= z <= z1 + m:
+            top = max(top, h)
+    return top
+
+
+# How tall a character reaches INCLUDING headgear. The body is 1.75 m, but a top hat adds a quarter
+# of a metre and it is the hat that gets cut: the third reviewer found shot 21 cutting the pope's hat
+# flat across the top edge for the whole held part of the shot, and shot 20 cutting the king's deeper
+# than v1 did. Heights are read off the cast sheet's hat types.
+# r2d: the NEW headgear is taller than anything the table was built for, and it is keyed by
+# CHARACTER, so the new hats were invisible to it - shot 4 cut the tiara off the title character's
+# head at the top of frame. These are the world heights the new hats actually reach.
+#   tiara  base crown+0.16*HH, 0.62*HH tall, orb and cross above it
+#   mitre  1.05*HH tall
+#   galero wide brim, low dome
+HAT_REACH = {"kingBulgaria": 2.02, "oldPope": 1.90, "boniface": 1.92, "spoletoDuke": 1.86,
+             "guard": 1.95, "philip": 1.84, "monk": 1.84,
+             "formosus": 2.16, "stephen": 2.16,          # tiara
+             "theodore": 2.24, "john": 2.24,             # mitre
+             "cardinal": 1.94,                           # galero
+             "lawyer": 1.98}                             # flat cap
+HAT_NDC = 0.95          # the top of the subject must stay this far inside the frame
+
+
+def hats_fit(cams, actors):
+    """True when every NAMED actor's head-and-hat stays inside the top of frame at every keyframe."""
+    for (cam, look, fov) in cams or ():
+        F, _R, U = _basis(cam, look)
+        for nm, ax, az in actors or ():
+            sc = CAST.get(nm, {}).get("scale", 1.0)
+            top = HAT_REACH.get(nm, 1.80) * sc
+            v = (ax - cam[0], top - cam[1], az - cam[2])
+            dep = v[0] * F[0] + v[1] * F[1] + v[2] * F[2]
+            if dep <= 0.2:
+                continue
+            vh = 2 * dep * math.tan(math.radians(fov / 2))
+            if (v[0] * U[0] + v[1] * U[1] + v[2] * U[2]) / (vh / 2) > HAT_NDC:
+                return False
+    return True
+
+
+def emit_move(r, p0, l0, f0, p1, l1, f1, a, b, pull=1.0):
+    """Return (cam_js, extra_fields, cams) for a v2 move, or (None, '', None) for the v1 two-key push.
+
+    `cams` is the list of (pos, look, fov) the move actually passes through. The card and stamp
+    layout needs it: v1 placed text against the shot's single camera, so on a moved shot the words
+    were fitted to a lens position the film no longer uses at that frame (card_clear caught shot 13,
+    where the FOLLOW swing put Formosus across 8% of the glyph band).
+    """
+    n = r["n"]
+    m = MOVES.get(n)
+    if not m or n in MOVE_SKIP:
+        return None, "", None
+    kind = m["kind"]
+    import math as _m
+    # `aim` overrides the look point for the move. A shot's focus point is where the SET is staged,
+    # which is not always what the shot is ABOUT: shot 7 is a reaction close-up on the deacon, who
+    # stands 0.72 m off the focus axis, so a strong push on the focus point drove his face off the
+    # right edge (the reviewer: "the reacting face is cut in half by the frame edge").
+    if m.get("aim"):
+        l0 = tuple(m["aim"]); l1 = tuple(m["aim"])
+    cams = []                     # (pos, look, fov) per keyframe, for the card/stamp layout
+    _set = r["set"]
+    # DRIFT (r2c round): a continuous slow orbit laid UNDER the whole shot, so the camera is never
+    # locked between spikes. Measured on the pilot, the snap and hold shots have the slowest medians
+    # in the film (shot 4: 0.38 px/frame) AND the fastest 90th percentiles (36.13) - a 9-24 frame
+    # spike inside a shot that is otherwise dead. The spike was never the problem; the other 80% was.
+    # Sizing comes from the arcs, which are the only shots that already pass: 0.47-0.62 deg/frame
+    # measures 2.96-4.44 px/frame, so roughly 0.2 deg/frame buys about 1.2 px/frame.
+    # It is applied HERE, to the keys the move already produces, so no key is added and the move's
+    # timing is untouched - which matters, because camPath() walks KEY-INDEX space (t = e * (n-1)),
+    # so inserting a key would silently re-time every other key in the shot.
+    _drift = m.get("drift", 0.0)
+    _driftr = m.get("driftr", 0.0)
+    def K(f, p, l, fov, roll=0.0):
+        if _drift or _driftr:
+            t = (f - a) / max(1, (b - a)) - 0.5
+            dx, dz = p[0] - l[0], p[2] - l[2]
+            ang = _m.radians(_drift * t)
+            ca, sa = _m.cos(ang), _m.sin(ang)
+            k = 1.0 + _driftr * t
+            # azimuth here is atan2(dx, dz), so this form ADDS `ang` to it. The mirror image
+            # (dx*ca - dz*sa, dx*sa + dz*ca) subtracts it, which made every drift fight the
+            # move's own swing instead of extending it: shot 29 fell from 0.294 to 0.064 deg
+            # per frame, shot 5 from 0.419 to 0.177.
+            p = (l[0] + (dx * ca + dz * sa) * k, p[1], l[2] + (dz * ca - dx * sa) * k)
+        p = (p[0], max(p[1], solid_top(_set, p[0], p[2]) + LENS_OVER), p[2])
+        cams.append(((round(p[0], 2), round(p[1], 2), round(p[2], 2)),
+                     (round(l[0], 2), round(l[1], 2), round(l[2], 2)), fov))
+        return 'K(%d, [%.2f, %.2f, %.2f], [%.2f, %.2f, %.2f], %.1f, %.4f)' % (
+            f, p[0], p[1], p[2], l[0], l[1], l[2], fov, _m.radians(roll))
+    d0 = _m.dist(p0, l0) * pull          # `pull` backs the whole move off; see hats_fit() below
+    az0 = _m.degrees(_m.atan2(p0[0] - l0[0], p0[2] - l0[2]))
+    def at(az, r_, y, look=None):
+        lk = look or l0
+        return [lk[0] + _m.sin(_m.radians(az)) * r_, y, lk[2] + _m.cos(_m.radians(az)) * r_]
+    # Each move declares its OWN fov ramp. v1 used -1.5 deg in all 29 pilot shots; a gate that only
+    # counts motion passes that, so the ramp is part of the move, varied per shot and clamped to the
+    # lens band (28-48 deg vertical = 50-80 deg horizontal on 16:9).
+    dfov = m.get("dfov", f1 - f0)
+    def fv(x):
+        return max(28.0, min(48.0, x))
+    fA = fv(f0)
+    fB = fv(f0 + dfov)
+
+    # A SNAP_IN multiplies whatever the shot already had. v1's close-ups already ran past the frame
+    # (shot 4 at 184% of frame height, shot 21 at 110%) and that IS the film's look - but a 3.6x hit
+    # on top of one took shot 4 to 376% and shot 21 to 341%, cropping the head top AND bottom. The
+    # answer is not a weaker hit, which would lose the beat; it is a WIDER START, which is what a
+    # snap-in is supposed to have. So the start is pushed out until the LANDING frame sits at or
+    # under v1's own biggest close-up, and the hit keeps its full strength.
+    # subject height as a share of frame height at the end of the hit. A shot may override it:
+    # the END framing of a snap is set by THIS, not by the zoom (the zoom scales the start and the
+    # end together, which is why sweeping it moved nothing), so a shot that must end WIDE lowers it.
+    SNAP_CEIL = m.get("ceil", 1.85)
+    # r2d: this was a FIXED 2.02 - "a top hat reaches here". The new headgear is taller (the tiara
+    # 2.16, the mitre 2.24 before scale), so a snap sized against 2.02 ends too close and crops it:
+    # shot 4 cut the tiara off the title character. Take the tallest hat actually in the shot.
+    HAT_H = max([HAT_REACH.get(w, 1.80) * CAST.get(w, {}).get("scale", 1.0)
+                 for w in (r.get("who") or [])] + [2.02])
+    _HAT_H_OLD = 2.02       # a top hat reaches here, not 1.75. The third reviewer found shot 21
+                            # cutting the pope's hat flat across the top edge for the whole held
+                            # part of the shot, and shot 20 cutting the king's deeper than v1 did.
+    def wide_start(d_now, z, fov_end):
+        # `pull` has to scale this too. d_now already carries it, but max() picked the unpulled
+        # `need` instead, so backing the move off had no effect at all on shot 21 - its hat stayed
+        # cut through every one of the six pull steps.
+        need = HAT_H * z / (2.0 * SNAP_CEIL * math.tan(math.radians(fov_end / 2))) * pull
+        return max(d_now, need)
+
+    def toward(y_from, r_from, r_to):
+        """Camera height that keeps the 3-D distance shrinking by the same factor as the radius,
+        so a SNAP_IN's measured scale equals its declared zoom instead of being diluted by y."""
+        return l0[1] + (y_from - l0[1]) * (r_to / r_from if r_from else 1.0)
+
+    keys = []; ease = "glide"
+    if kind == "arc":
+        deg = m["deg"]; sc = m.get("scale", 1.0)
+        keys = [K(int(a + (b - a) * i / 11.0),
+                  at(az0 - deg / 2 + deg * i / 11.0, d0 / (1.0 + (sc - 1.0) * i / 11.0), p0[1]), l0,
+                  fA + (fB - fA) * i / 11.0) for i in range(12)]
+        ease = "glide"
+    elif kind == "reveal":
+        wide = m["wide"]; tilt = m.get("tilt", 0.1)
+        # the brief's PULL_REVEAL leg is 30-36 frames; never longer than the shot minus a 4-frame tail
+        leg = max(9, min(36, max(30, int((b - a) * 0.55)), (b - a) - 4))
+        # the pull finishes AT the leg and the rest of the shot settles on the revealed frame.
+        # Letting it pull all the way to b spread shot 1's reveal over 43 frames, outside the
+        # brief's 30-36 band, and a reveal that never lands has no moment of arrival.
+        end = at(az0, d0 * wide, p0[1] + tilt * d0 * 1.6)
+        keys = [K(a, p0, l0, fv(f0 - dfov * 0.75)),
+                K(a + leg, end, l0, fv(f0 + dfov * 0.25)),
+                K(b, at(az0 + 1.6, d0 * wide * 1.008, p0[1] + tilt * d0 * 1.62), l0, fv(f0 + dfov * 0.34))]
+        ease = "outQuad"
+    elif kind == "snap":
+        z = m["zoom"]; hit = int(a + max(9, min(24, (b - a) * 0.35)))
+        d0 = wide_start(d0, z, fB)
+        p0 = at(az0, d0, l0[1] + (p0[1] - l0[1]))
+        keys = [K(a, p0, l0, fA),
+                K(hit, at(az0, d0 / z, toward(p0[1], d0, d0 / z)), l0, fv(f0 + dfov * 0.80)),
+                K(b, at(az0, d0 / (z * 1.04), toward(p0[1], d0, d0 / (z * 1.04))), l0, fB)]
+        ease = "snap"
+    elif kind == "hold":
+        h = m["hold"]; z = m.get("zoom", 3.5)
+        d0 = wide_start(d0, z, fB)
+        p0 = at(az0, d0, l0[1] + (p0[1] - l0[1]))
+        # the hit is 9-24 frames at the END of the stillness, then the shot settles. Running the
+        # snap from a+h all the way to b made shot 21's "SNAP_IN" a 49-frame creep.
+        hit = max(9, min(24, (b - a - h) - 6))
+        near = at(az0, d0 / z, toward(p0[1], d0, d0 / z))
+        keys = [K(a, p0, l0, fA), K(a + h, p0, l0, fA),
+                K(min(b, a + h + hit), near, l0, fv(f0 + dfov * 0.88)),
+                K(b, at(az0, d0 / (z * 1.015), toward(p0[1], d0, d0 / (z * 1.015))), l0, fB)]
+        ease = "snap"
+    elif kind == "roll_low":
+        rl = m["roll"]; sc = m.get("scale", 1.12)
+        y0 = max(0.38, l0[1] - 0.55)
+        keys = [K(a, at(az0, d0, y0), l0, fA, 0.0),
+                K(b, at(az0 + 7.0, d0 / sc, y0 + 0.06), l0, fB, rl)]
+        ease = "glide"
+    elif kind == "follow":
+        keys = [K(a, at(az0 - 11.0, d0 * 1.04, p0[1]), l0, fA),
+                K(int(a + (b - a) * 0.5), p0, l0, fv(f0 + dfov * 0.5)),
+                K(b, at(az0 + 11.0, d0 * 0.96, p1[1]), l1, fB)]
+        ease = "travel" if m.get("travel") else "linear"
+    elif kind == "push":
+        sc = m.get("scale", 1.10); rl = m.get("roll", 0.0)
+        keys = [K(a, p0, l0, fA, 0.0), K(b, at(az0 + 4.0, d0 / sc, p1[1]), l1, fB, rl)]
+        ease = "glide"
+    elif kind == "still":
+        keys = [K(a, p0, l0, fA), K(b, at(az0 + 1.2, d0 * 0.995, p0[1]), l0, fB)]
+        ease = "linear"
+    else:
+        return None, "", None
+    extra = ", path: 1, ease: \"%s\"" % ease
+    if m.get("shake"):
+        extra += ", shakeAt: %d" % (a + 6)
+    return "[" + ", ".join(keys) + "]", extra, cams
+
 
 def main():
     out, meta = [], []
     for i, r in enumerate(rows):
         p0, l0, f0, p1, l1, f1, centre, right, d, fov = shot_geometry(r, i)
-        ppl_js, has_people, placed_at = actors_js(r, i, centre, right, d, fov, ctype(r["cam"], r["n"]))
         a, b = r["a"], r["b"] + 1
+        ppl_js, has_people, placed_at = actors_js(r, i, centre, right, d, fov, ctype(r["cam"], r["n"]))
         light = LIGHT.get(r["light"], "day")
         name = r["nar"][:58].replace('"', "'")
         flash = ", flashAt: %d" % (a + 2) if re.search(r"flash", r["fx"], re.I) else ""
         shake = ", shakeAt: %d" % (a + 3) if re.search(r"shake", r["fx"], re.I) else ""
+        # back the move off until nobody's hat is cut by the top of frame. Three shots needed it
+        # (10, 20, 21) and hand-tuning three zooms would not have stopped the fourth.
+        # Shot 10 is a MACRO ON THE CHALK - its subject is the card, not the man standing behind
+        # it. Backing off to keep his cap whole brought him in FRONT of the words instead, and
+        # card_clear measured him over 7.8% of the glyph band. A clipped cap on a non-subject is the
+        # lesser fault, so the hat rule does not apply here.
+        _HAT_EXEMPT = {10}
+        _mv = _mvx = _mvcams = None
+        for _pull in ((1.0,) if r["n"] in _HAT_EXEMPT else (1.0, 1.10, 1.22, 1.36, 1.52, 1.70)):
+            _mv, _mvx, _mvcams = emit_move(r, p0, l0, f0, p1, l1, f1, a, b, _pull)
+            if _mv is None or hats_fit(_mvcams, placed_at):
+                break
+        # crowd extras go in AFTER the named cast (so every subject test still reads the real
+        # subject) and BEFORE the card layout (so the words dodge the extras too).
+        _row = row_js(r)
+        if _row:
+            _inner = ppl_js[1:-1].strip() if ppl_js.startswith("[") and ppl_js.endswith("]") else ""
+            ppl_js = "[" + (_inner + ", " + _row if _inner else _row) + "]"
+        _xjs, _xat = extras_js(r, ppl_js, _mvcams or [(tuple(p0), tuple(l0), f0)], placed_at)
+        if _xjs:
+            # "[]" + ", X(...)" would emit "[, X(...)]" - a SPARSE ARRAY whose first element is a
+            # hole, and world.js reads `P.scale` off every entry. Shots 9 and 15 have no named cast,
+            # so this fired the moment crowd was allowed into people-free shots.
+            inner = ppl_js[1:-1].strip() if ppl_js.startswith("[") and ppl_js.endswith("]") else ""
+            ppl_js = "[" + (inner + ", " + _xjs if inner else _xjs) + "]"
         out.append(
             '  // %3d %d-%d  %s/%s  %s\n' % (r["n"], r["a"], r["b"], r["set"], r["light"], ctype(r["cam"], r["n"])) +
-            '  { a: %d, b: %d, light: "%s", set: "%s", sunAz: %d, sunEl: %d, dof: DOF, focus: [%.2f, %.2f, %.2f], name: "%s"%s%s,\n'
+            '  { a: %d, b: %d, light: "%s", set: "%s", sunAz: %d, sunEl: %d, dof: DOF, focus: [%.2f, %.2f, %.2f], name: "%s"%s%s'
             % (a, b, light, r["set"], 120 if light in ("day", "golden") else 60,
-               40 if light == "day" else 30, l0[0], l0[1], l0[2], name, flash, shake) +
-            '    cam: [K(%d, [%.2f, %.2f, %.2f], [%.2f, %.2f, %.2f], %s), K(%d, [%.2f, %.2f, %.2f], [%.2f, %.2f, %.2f], %s)],\n'
-            % (a, p0[0], p0[1], p0[2], l0[0], l0[1], l0[2], f0, b, p1[0], p1[1], p1[2], l1[0], l1[1], l1[2], f1) +
-            '    people: (f) => %s%s },' % (ppl_js, fx_js(r, centre, d, fov, has_people, p0, right, l0[1], l0, placed_at)))
+               40 if light == "day" else 30, l0[0], l0[1], l0[2], name,
+               (flash if not _mv else ""), (shake if not _mv else "")) + _mvx + ",\n" +
+            (('    cam: %s,\n' % _mv) if _mv else
+             ('    cam: [K(%d, [%.2f, %.2f, %.2f], [%.2f, %.2f, %.2f], %s), K(%d, [%.2f, %.2f, %.2f], [%.2f, %.2f, %.2f], %s)],\n'
+              % (a, p0[0], p0[1], p0[2], l0[0], l0[1], l0[2], f0, b, p1[0], p1[1], p1[2], l1[0], l1[1], l1[2], f1))) +
+            '    people: (f) => %s%s },' % (ppl_js, fx_js(r, centre, d, fov, has_people, p0, right, l0[1], l0, placed_at + _xat, _mvcams, placed_at)))
         meta.append({"n": r["n"], "centre": list(centre), "people": who_in(r), "corpse": corpse_shot(r),
                      "card": r["n"] in CARDS, "insert": r["n"] in INSERT_SHOTS})
     json.dump(meta, open(os.path.join(HERE, "shotmeta.json"), "w"))
