@@ -16,9 +16,12 @@ folder; never resume a half-size run into the full one. Single approval stills a
 not clips. Gates C10 and C15 read the file's size with ffprobe and refuse the wrong one.
 
 ## First: the squirrel test (before episode 1)
-`lockstep.py test init animal-pov/runs/test-squirrel`: Prompt 2 alone (8 seconds, five stills, owner yes, half-size
-film, reviewer, his comparison with the online squirrel). Never published. Then episode 1 is the wood duckling
-unless he says otherwise (`animal-pov/runs/ep01`, P8 and P2 filled for the duckling).
+`lockstep.py test init animal-pov/runs/test-squirrel`: the squirrel, 8 seconds, never published, ending with his
+comparison with the online squirrel. Then episode 1 is the wood duckling unless he says otherwise
+(`animal-pov/runs/ep01`, P8 and P2 filled for the duckling).
+The test runs the guide's prompts in its order: P2 stills and the owner's yes (T1-T7), then P3, P4, P5 one at a time,
+a reviewer and his yes on the look (T7a-T7e), the half-size film (T8), then P7 sound on it (T8b). P1, P9 are done in
+S1-S3. P8 and the full-size P6 belong to real episodes; the test stays half size unless he asks.
 
 ## Lockstep (never skip)
 - Gates: `lockstep/setup.steps.json` (once) and `lockstep/episode.steps.json` (every episode). Tool:
@@ -42,7 +45,7 @@ exactly what it prints. The gate refuses to close without that log. Never retype
 | P9 read the squirrel code | S3 | clone github.com/Zambrini/squirrel-view-opus-5-6 into a new empty folder, read only, never run it; --fill "fox=<next animal>" |
 | P8 episode writer | E2 | --fill "number=1"; it runs for episode 1 too, so the first 8 s come from its shot list |
 | P2 first 8 seconds | C2a-C2e | five stills in the order the prompt says; --fill squirrel, hollow, branch, leaves, acorn |
-| P3, P4, P5 | C4, C5, C6 | one at a time, check the still after each |
+| P3, P4, P5 | C4, C5, C6 (test T7a-T7c) | one at a time, check the still after each |
 | P6 full render | C15 | Shorts: add --vertical (the only allowed wording change); longs: unchanged |
 | P7 sound | C16 | |
 **Animal note.** P2 and P7 say "furry paws", "claws on bark", "leaves on the landing". For another animal, keep the

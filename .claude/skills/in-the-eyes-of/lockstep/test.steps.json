@@ -46,11 +46,47 @@
    "owner": true
   },
   {
+   "id": "T7a",
+   "place": "CODE",
+   "what": "Prompt 3 (nature photographer) word for word: ten give-aways listed worst first, first three fixed, same shot shown again",
+   "prompt": "P3"
+  },
+  {
+   "id": "T7b",
+   "place": "CODE",
+   "what": "Prompt 4 (imperfection) word for word, sent after T7a was checked; still shown",
+   "prompt": "P4"
+  },
+  {
+   "id": "T7c",
+   "place": "CODE",
+   "what": "Prompt 5 (animal camera) word for word: breathing, stop to look, landing shake, late turn, motion blur, near focus; still and strip shown",
+   "prompt": "P5"
+  },
+  {
+   "id": "T7d",
+   "place": "CODE",
+   "what": "Independent reviewer on the stills after P3, P4, P5 against references/reviewer.md; VERDICT: PASS",
+   "reviewer": true
+  },
+  {
+   "id": "T7e",
+   "place": "CODE",
+   "what": "Owner approved the look",
+   "owner": true
+  },
+  {
    "id": "T8",
    "place": "GITHUB",
    "what": "Half-size 8-second squirrel film (540x960, 240 frames); evidence is the video file",
    "size": "half",
    "frames": 240
+  },
+  {
+   "id": "T8b",
+   "place": "CODE",
+   "what": "Prompt 7 (sound) word for word on the half-size film: each sound on its on-screen moment, no music, joined to the video",
+   "prompt": "P7"
   },
   {
    "id": "T9",
