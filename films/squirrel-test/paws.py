@@ -115,10 +115,11 @@ def events(sd):
     E.append((track.T_LAND + .02 + .5 * late, 5.94 + late, *leaf_paw(0, sd))); E.append((6.14 + late, 6.36 + late, *leaf_paw(1, sd)))
     E.append((6.53 + late, 6.84 + 2 * late, *leaf_paw(2, sd))); return E
 def acorn_path(T, e, f, u):
-    rest = np.array([ACORN[0], ACORN[1], BED.get("nut", G0 + .024)]); hold = e + f * .066 - u * .0235; k = ss(7.12, 7.68, T)[:, None]; return rest * (1 - k) + hold * k + Z * (.012 * np.sin(np.pi * k))
+    rest = np.array([ACORN[0], ACORN[1], BED.get("nut", G0 + .024)]); hold = e + f * .066 - u * .0235; k = ss(7.10, track.T_HOLD, T)[:, None]; return rest * (1 - k) + hold * k + Z * (.012 * np.sin(np.pi * k))
+HELD = [-.20, .80, -.56]                                                                                 # where the tip of the raised nut points (ahead, left, up): seen from the side, cap up on the right, so that it reads as an acorn and not as a ball
 def acorn_turn(T, e, f, u):
-    """How the nut lies (columns of M: tip direction, two sides): on its side in the leaves, then raised upright between the hands, leaning left; one quick turn near the end."""
-    l = np.cross(u, f); k, k2 = ss(6.96, 7.48, T)[:, None], ss(7.78, 7.92, T)[:, None]; a = unit(np.array([[-.40, .90, -.13]]) * (1 - k) + unit(-f * .34 + l * (.42 - .30 * k2) + u * .85) * k); y = unit(np.cross(np.where(np.abs(a[:, 2:]) > .97, [1., 0, 0], [0, 0, 1.]), a)); z = np.cross(a, y); r = np.radians(20 + 70 * k[:, 0] + 75 * k2[:, 0]); c, s = np.cos(r)[:, None], np.sin(r)[:, None]
+    """How the nut lies (columns of M: tip direction, two sides): on its side in the leaves, then raised between the hands with the cap up and to the right; one quick turn about its own length near the end."""
+    l = np.cross(u, f); k, k2 = ss(6.96, track.T_HOLD - .04, T)[:, None], ss(7.66, 7.80, T)[:, None]; a = unit(np.array([[-.40, .90, -.13]]) * (1 - k) + unit(f * HELD[0] + l * HELD[1] + u * HELD[2]) * k); y = unit(np.cross(np.where(np.abs(a[:, 2:]) > .97, [1., 0, 0], [0, 0, 1.]), a)); z = np.cross(a, y); r = np.radians(20 + 70 * k[:, 0] + 75 * k2[:, 0]); c, s = np.cos(r)[:, None], np.sin(r)[:, None]
     return np.stack([a, y * c + z * s, z * c - y * s], 2)
 _NUT = {}
 def nut_gap(p, c, a):
@@ -146,7 +147,7 @@ def perform(sd):
     # in the air: arms forward, hands open
     fly = ss(5.0, 5.14, T) * (1 - ss(track.T_LAND - .07, track.T_LAND - .02, T)); r2 = ss(5.05, 5.4, T)[:, None]; Wf = e + f * (.042 + .040 * r2) + l * sd * (.023 + .011 * r2) - u * (.058 - .018 * r2); Xf = unit(f * .95 + u * .20 + l * sd * .10); Zf = unit(u * .95 - f * .18 + l * sd * .16)
     # at the nut: over it from both sides, closed, turned up as it rises; the left hand holds a little higher; one quick turn of the nut near the end
-    ac = acorn_path(T, e, f, u); gr = ss(6.88, 7.10, T); up_ = ss(7.12, 7.66, T)[:, None]; turn = np.exp(-((T - (7.80 if sd > 0 else 7.90)) / .055) ** 2); opn = np.clip(1 - ss(6.98, 7.11, T) + .5 * turn, 0, 1)
+    ac = acorn_path(T, e, f, u); gr = ss(6.88, 7.10, T); up_ = ss(7.10, track.T_HOLD, T)[:, None]; turn = np.exp(-((T - (7.68 if sd > 0 else 7.78)) / .055) ** 2); opn = np.clip(1 - ss(6.98, 7.11, T) + .5 * turn, 0, 1)
     Xg = unit(unit(f * .84 - u * .44 - l * sd * .12) * (1 - up_) + unit(u * HOLD[0] + f * HOLD[1] + l * sd * HOLD[2]) * up_); Zg = unit(unit(l * sd * .76 + u * .62 + f * .06) * (1 - up_) + unit(l * sd * HOLD[3] + f * HOLD[4] + u * HOLD[5]) * up_)
     A = acorn_turn(T, e, f, u)[:, :, 0]; i = np.nonzero(gr > 0)[0]; Rg = frame(Xg, Zg); q = np.linspace(.004, .026, 45); rn = np.full(len(T), .0125); rn[i] = [q[np.argmin(np.abs(nut_gap(ac[j] + np.outer(q, Rg[j, :, 2]), ac[j], A[j])))] for j in i]; rn = np.convolve(np.pad(rn, 4, "edge"), np.ones(9) / 9, "valid")      # how thick the nut is where the palm lies on it
     Wg = ac + Rg[:, :, 2] * (rn + .0030 + .0085 * opn)[:, None] - Xg * (.0125 + HOLD[6] * up_[:, 0] - .003 * turn)[:, None] + u * (.014 * np.sin(np.pi * ss(6.84, 7.10, T)) + (.0014 if sd > 0 else -.0018) * up_[:, 0])[:, None]
@@ -160,7 +161,7 @@ def perform(sd):
         i = int(np.argmin(np.abs(T - (t0[j] + min(t1[j], t0[j] + .5)) / 2))); q = settle(j, sd, E[j][5], N[j], W[i], Rw[i], flex[i], spread[i]); m = down * (k == j) + down * (k2 == j) * (k != j) * (sw > .5); flex[:, :, 0] += m[:, None] * q; flex[:, :, 1] += m[:, None] * q * .5
     hold = gr * np.clip(1.05 - opn, 0, 1); i = np.nonzero(hold > .02)[0]; q = np.zeros((len(T), 4))                                                         # holding the nut: every finger pad on its skin
     for j in i[::3]: q[j] = clasp(sd, ac[j], A[j], W[j], Rw[j], flex[j], spread[j])
-    if len(i): q[i] = np.stack([np.interp(i, i[::3], q[i[::3], n]) for n in range(4)], 1); flex[:, :, 0] += hold[:, None] * q; flex[:, :, 1] += hold[:, None] * q * .5
+    if len(i): q[i] = np.stack([np.interp(i, i[::3], q[i[::3], n]) for n in range(4)], 1); q *= np.where(q < 0, gr[:, None], hold[:, None]); flex[:, :, 0] += q; flex[:, :, 1] += q * .5        # a finger that must open to stay out of the nut opens all the way
     return dict(S=S, C=e - f * .021 + l * sd * .0065 - u * .052, E=elbow_out(T, S, W, -f * .4 + l * sd * .6 - u * .9, sd), W=W, R=Rw, flex=flex, spread=spread), ac
 
 KERN = np.exp(-.5 * (np.arange(-9, 10) / 3.2) ** 2); KERN = KERN / KERN.sum()                             # evens out one frame either way

@@ -289,12 +289,12 @@ def acorn_outline():
     c, n = CUPLINE(), NUTLINE(); q = np.concatenate([c[:np.argmax(c[:, 1])], n[n[:, 1] > -.0020][::-1]]); return np.stack([np.interp(z := np.linspace(q[0, 1], q[-1, 1], 220), q[:, 1], q[:, 0]), z], 1)
 def acorn_mesh(name, cup=True, nut=True, R=.0080, L=.0214, scales=150):
     """Acorn about 2 cm long, its axis along +x, tip forward. A round, streaked nut in a cup of overlapping scales that sit in a sunflower spiral, and a short stalk.
-    Shape and materials after geo_floor.acorn and mats.py of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md); ours is plumper, lighter and has a flatter cup."""
+    Shape and materials after geo_floor.acorn and mats.py of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md); ours is plumper and has a flatter cup; dark enough to stay brown in full sun."""
     nm, cm = bpy.data.materials.get("nut"), bpy.data.materials.get("cup"); k = R / .0080
     if not nm:
         m = Mat("nut"); v = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeUVMap")}, 1); ob = m.coord(); st = m.noise(m.mapping(ob, (55, 900, 900)), 1., 4, .6); bl = m.noise(ob, 130., 3)
-        col = m.ramp(m.math("ADD", m.math("MULTIPLY", st, .7), m.math("MULTIPLY", bl, .3)), [(.30, (.115, .046, .013)), (.50, (.300, .138, .038)), (.70, (.480, .262, .086))]); col = m.mix(m.step(v, .11, .02), col, (.40, .29, .15, 1)); col = m.mix(m.math("MULTIPLY", m.step(v, .46, .62), .6), col, (.47, .335, .150, 1))
-        nm = m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": m.math("ADD", .20, m.math("MULTIPLY", bl, .22)), "Specular IOR Level": .5, "Coat Weight": .25, "Coat Roughness": .14, "Normal": m.bump(st, .00010, .5)}))
+        col = m.ramp(m.math("ADD", m.math("MULTIPLY", st, .7), m.math("MULTIPLY", bl, .3)), [(.30, (.065, .022, .006)), (.50, (.160, .060, .014)), (.70, (.260, .112, .029))]); col = m.mix(m.step(v, .11, .02), col, (.40, .29, .15, 1)); col = m.mix(m.math("MULTIPLY", m.step(v, .46, .62), .6), col, (.25, .145, .050, 1))
+        nm = m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": m.math("ADD", .20, m.math("MULTIPLY", bl, .22)), "Specular IOR Level": .28, "Coat Weight": .22, "Coat Roughness": .10, "Normal": m.bump(st, .00010, .5)}))
         m = Mat("cup"); c = m.attr("c"); ob = m.coord(); n = m.noise(ob, 1500., 3, .7); col = m.mix(m.step(c, .08, .95), (.055, .034, .018, 1), (.290, .222, .138, 1)); col = m.n("ShaderNodeHueSaturation", {"Color": col, "Value": m.math("ADD", .62, m.math("MULTIPLY", n, .75))}); cm = m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .85, "Specular IOR Level": .2, "Sheen Weight": .3, "Sheen Roughness": .4, "Normal": m.bump(n, .00022, 1.)}))
     parts, first = [], 0
     if nut:
