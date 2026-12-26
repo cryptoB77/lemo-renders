@@ -26,6 +26,10 @@ Not clips, so unchanged: single approval stills, thumbnails and covers, and the 
 quote a render. Proof with the gate: `ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 FILE`.
 Keep half-size frames and chunks in their OWN folder, so a resumed full render can never pick them up.
 Nvidia 3D: `mkdir -p ../../99-exports/half && bash ../tools/render_long.sh <Comp> ../../99-exports/half/<slug>.mp4 public/<slug>/mix.wav 60 0.5`; after his yes the same command without `half/` and with scale `1`. Single clips: `npx remotion render ... --scale=0.5`.
+**The lock (in `render_long.sh`):** above scale 0.5 it refuses until the half-size WHOLE film is approved. After his yes:
+`bash ../tools/render_long.sh approve <Comp> <half.mp4> public/<slug>/mix.wav "his words"`. A later change in `src/` or the
+video's `public/` folder needs a new preview. Full films render ONLY through this script, never with a typed
+`npx remotion render`. Run `install.sh` again so an older install gets the lock. Never edit `approvals/` by hand.
 
 ## The owner's standing rules for this skill (2026-12-11)
 1. **No attachments, ever.**

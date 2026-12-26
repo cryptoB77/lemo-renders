@@ -1,5 +1,5 @@
 {
- "SKILL.md": "d3fb74e59050a03bc0ecbaae52c5856cfbfc00be1e0353e5aa318a8f47dd5e70",
+ "SKILL.md": "1caeb5d336fdc715d6594169cdee5a3b5f259b8f1ee68021e79a5ced3714e33d",
  "channels/_TEMPLATE.md": "b21a15e7c5081598d21aa94268222c69e27e59ef2b1f7b888eb84c254d1a36a8",
  "channels/gesmak.md": "a7e502fc72ccd5235860dbe93d2f090ed96fd8be28897c12495760438706a363",
  "channels/oddly-true.md": "d9c32cc1041e5154712d208443411e8a7cdd01845133ece7d8d3f3c76e064669",
@@ -21,7 +21,7 @@
  "template/handback.py": "bd9ddd6b1d61044f8a0c8200f7a79ffec8289a65aeeeae50c8fb7c71a2bfd004",
  "template/insert.py": "7cb634fea5f949d7c3716822be3b34f0141895da29f3b36c3d56eb057922625b",
  "template/mapwords.py": "c8f1d334bed503436e0240ecb870ddd216a23e426eb0835f56523d39ff14df6d",
- "template/render.mjs": "d1548bec58d532882431f70d013fe3bbcd929370e06e86f19a1c260228384b99",
+ "template/render.mjs": "4642d565411f99e452e9a0e78af0716d03c2989f6a2272976acc7f85e0daa685",
  "template/rulecheck.py": "22d082d6a22f840a836c315a63529e4068287bca7ec3760bdd45f5fc0be2535e",
  "template/sheet.py": "3759e4f4e48250146806ce94d5f5b146eee62c3c929e279dc9d40b9752307590",
  "template/timing.py": "777dad6a2e67a1bc3ab2b191e35bb71ec6ef786a9ecd44ab81ff905a27637bc1",

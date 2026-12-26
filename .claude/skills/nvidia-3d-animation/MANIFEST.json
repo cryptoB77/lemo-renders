@@ -3,8 +3,8 @@
  "made": "2026-12-11",
  "files": {
   "SKILL.md": {
-   "sha256": "03a34a83681dd96608550440c7306343707cf39800505da2dd96a74cce0b733b",
-   "bytes": 28753
+   "sha256": "0ef974a1234b8685fe18f87aca03bad5dcee5c2ec94f850a7c324cc0c35e2a71",
+   "bytes": 29222
   },
   "channels/_TEMPLATE.md": {
    "sha256": "13b1627dcba8e1fc182b484631a25952c8f4f907d5b3dc1fadb04a93b11aa1af",
@@ -15,8 +15,8 @@
    "bytes": 4605
   },
   "engine.tar.gz": {
-   "sha256": "b6cf7b3b7d4d81ba29fcc31e5bd4fc770e44be26ae3667303c3297a7b12fdc29",
-   "bytes": 7461118
+   "sha256": "9284eba334b44e70077b691a2d29cea72d250f32af58d9abce5f68cbb93b1843",
+   "bytes": 7461677
   },
   "example-ai-bubble/music-plan.md": {
    "sha256": "958c0a90a82fe771c97b37e3a35067a08269c8f1bdbe37b2201008f4ec55cd66",

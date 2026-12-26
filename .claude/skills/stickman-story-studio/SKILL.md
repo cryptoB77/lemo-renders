@@ -19,6 +19,11 @@ Not clips, so unchanged: single approval stills, thumbnails and covers, and the 
 quote a render. Proof with the gate: `ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 FILE`.
 Keep half-size frames and chunks in their OWN folder, so a resumed full render can never pick them up.
 Stickman: `node render.mjs out/half "0-N" --w 540 --h 960 --workers 2` (long: `--w 960 --h 540`). GitHub `render-stickman`: inputs width/height at half.
+**The lock (in `render.mjs`):** above half size it refuses more than 5 frames in a row until the preview is approved.
+After his yes: `node render.mjs approve <half preview.mp4> --quote "his words"` (long: add `--story ../chapters/chNN.js`, one
+approval per chapter). It writes `web/half-approval.json`, pushed with `web/`. Any change in `web/` after that needs a new
+preview. Time full-size speed with 5 frames at most (this replaces the 40-frame full-size test run). Never edit the
+approval file or the lock by hand.
 
 ## Channel and format (every time, before Step 0)
 1. **Which channel?**
