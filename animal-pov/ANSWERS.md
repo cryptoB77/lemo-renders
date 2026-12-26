@@ -11,3 +11,8 @@ Gate T7: yes. Fix these three in the Prompt 3 round (T7a), on top of the three w
 2. Branch: remove the flat grey-green patch in the middle of the moss.
 3. Floating leaves: the big leaves on the right with dark outlines look like stickers. Attach them to a twig or remove them.
 The prompts themselves stay word for word. Show the same shot again so the three fixes can be seen.
+
+## 2026-12-26 14:28 Cairo, in-the-eyes-of skill update (question of 13:20)
+Owner's words: "yes" (to: add lessons 1 and 6 now to the skill, in both the repo and the account copy).
+Done by the web chat: lesson 1 (T9/T10 compare look and movement only) and lesson 6 (MIT notice in the film folder).
+Lessons 2, 3, 4, 5, 7 wait until the test ends (after T10). Nothing else changes; carry on with the current gate.
