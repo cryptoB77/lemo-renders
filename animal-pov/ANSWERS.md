@@ -16,3 +16,26 @@ The prompts themselves stay word for word. Show the same shot again so the three
 Owner's words: "yes" (to: add lessons 1 and 6 now to the skill, in both the repo and the account copy).
 Done by the web chat: lesson 1 (T9/T10 compare look and movement only) and lesson 6 (MIT notice in the film folder).
 Lessons 2, 3, 4, 5, 7 wait until the test ends (after T10). Nothing else changes; carry on with the current gate.
+
+## 2026-12-26 16:44 Cairo, squirrel test, gate T7d (question of 16:34)
+Owner's words: "I approve option A with these 3 changes and 1 extra review round." Then, after the how was explained:
+"Yes, I approve all. Also, you're open to use anything of the script, the public script of the Skrill project that will be
+of value and benefit to us. There's no need to invent the wheel here, and we have the license to do so. So make sure you go
+through it thoroughly and see what you need to take from it. If not, take all of it. I don't mind."
+
+1. Option A: fix the paws and the small points of review round 2, then ONE more (third) review. If it fails, stop and write
+   a question; no fourth round.
+2. The three changes:
+   a. Paws: replace the separate capsule pieces with the public project's method (geo_paw.py, pawpose.py, rig.py): one
+      continuous skin, claws, clumped fur. Adapt the colours to our squirrel.
+   b. One paw close-up (a run frame and a grab frame) first. Look at it before re-rendering everything.
+   c. Brighten the lower half of the run shot (frame 106). Nothing anywhere gets darker or simpler.
+3. Before building, read ALL of the public project's files thoroughly and write `runs/test-squirrel/squirrel-code-reuse.md`
+   again as a table, one row per file: take / adapt / leave, why, and which gate or prompt it helps. Earlier "cannot, needs
+   a library" answers are reopened: you may install scipy, scikit-image and other free libraries with pip where needed
+   (workspace and GitHub workflow). Anything of value may be taken, up to all of it.
+4. You may run your adapted copy. Read each file before running it; do not run make.sh as it is (Mac script).
+5. Unchanged: MIT notice in `films/squirrel-test/THIRD-PARTY-NOTICE.md`, list every adapted file there; the prompts and
+   gates run word for word; full quality; never publish their film.
+6. Web chat's channel-safety line (not the owner's words): code and techniques yes, but our story, camera path, timing and
+   sound stay our own approved ones, so a published video is not a copy of theirs (YouTube reused content risk).
