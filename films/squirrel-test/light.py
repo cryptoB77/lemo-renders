@@ -34,13 +34,16 @@ def dust(n=16000, seed=90):
 def bib():
     """The squirrel's own pale chest, lit by the low sun, throws a soft warm light on whatever its hands hold. After extras.belly of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md)."""
     d = bpy.data.lights.new("bib", "AREA"); d.shape = "ELLIPSE"; d.size, d.size_y = .070, .090; d.color = (1., .86, .68); d.energy = 0; o = link(bpy.data.objects.new("bib", d)); o.visible_camera = False; o.cycles.use_motion_blur = False
+    get = bpy.data.objects.get; held = [q for q in map(get, ("acorn", "claws_L", "claws_R", "skin_L", "skin_R", "fur_hand_L", "fur_hand_R", "fur_fore_L", "fur_fore_R")) if q]          # it lights hands, forearms and nut, not the chest it stands for
+    for key, obs in (("receiver_collection", held), ("blocker_collection", held[:1])):
+        c = bpy.data.collections.new("bib_" + key[:4]); setattr(o.light_linking, key, c); [c.objects.link(q) for q in obs]
 def bib_at(t):
     """Its strength (sun x slope x white fur) and place at time t: weak while the chest is over the branch, full when it sits up."""
     import numpy as np, track; from world import ss; from mathutils import Matrix, Vector
     o = bpy.data.objects.get("bib")
     if not o: return
     e, q = track.eye(np.array([t]))[0], track.eye(np.array([t - .03, t + .03])); f = q[1] - q[0]; f[2] = 0; w = min(1., float(np.linalg.norm(f)) / .02); f = f / (np.linalg.norm(f) + 1e-9) * w + np.array([1., 0, 0]) * (1 - w); f /= np.linalg.norm(f); a = float(track.turn(t)); f = np.array([f[0] * np.cos(a) - f[1] * np.sin(a), f[0] * np.sin(a) + f[1] * np.cos(a), 0])
-    o.data.energy = .040 * float(.15 + .40 * ss(1.4, 2.3, t) + .45 * ss(track.T_LAND, track.T_LAND + .5, t)); o.matrix_world = Matrix.Translation(Vector(e - f * .018 - np.array([0, 0, .060]))) @ Vector((-f[0], -f[1], -.22)).to_track_quat("Z", "Y").to_matrix().to_4x4()
+    o.data.energy = .040 * float(.15 + .40 * ss(1.4, 2.3, t) + .45 * ss(track.T_LAND, track.T_LAND + .5, t)); o.matrix_world = Matrix.Translation(Vector(e - f * .014 - np.array([0, 0, .060]))) @ Vector((-f[0], -f[1], -.22)).to_track_quat("Z", "Y").to_matrix().to_4x4()
 def morning():
     """Step 4: a low, warm sun from the front left, a soft blue sky for the shade, and mist that turns the sun into shafts."""
     _world(.25, SUN_EL); _sun(17., (1., .72, .43), 1.3); mist(); dust(); bib(); bpy.context.scene.view_settings.exposure = 1.36

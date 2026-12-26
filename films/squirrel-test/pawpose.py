@@ -25,7 +25,7 @@ def elbow(S, W, pole):
 # finger poses in degrees: three joints for each of the four fingers (index first), then the spread of the four. They add to the slight curl of the rest pose.
 FLEX = dict(press=[(-6, 8, 5), (-6, 9, 5), (-6, 9, 5), (-6, 8, 4)], reach=[(-15, 5, 6), (-17, 4, 5), (-16, 5, 5), (-12, 7, 6)], tuck=[(32, 44, 28)] * 4, relax=[(12, 24, 16)] * 4, hook=[(0, 30, 32), (0, 32, 34), (0, 32, 34), (0, 30, 30)],
             grip=[(10, 24, 20), (12, 26, 20), (12, 26, 20), (10, 24, 18)])
-SPREAD = dict(press=(10, 3, -4, -12), reach=(12, 4, -4, -15), tuck=(-4, -1, 1, 5), relax=(0, 0, 0, 0), hook=(12, 4, -5, -14), grip=(4, 1, -1, -5))
+SPREAD = dict(press=(10, 3, -4, -12), reach=(12, 4, -4, -15), tuck=(-4, -1, 1, 5), relax=(0, 0, 0, 0), hook=(12, 4, -5, -14), grip=(9, 3, -3, -10))
 def fingers(**w):
     """Weighted mixture of named poses -> bend (n,4,3), spread (n,4) in radians."""
     s = sum(w.values()) + 1e-9; return sum(np.radians(np.array(FLEX[k], float))[None] * (v / s)[:, None, None] for k, v in w.items()), sum(np.radians(np.array(SPREAD[k], float))[None] * (v / s)[:, None] for k, v in w.items())
@@ -35,16 +35,16 @@ class Paw:
     def __init__(s, d, side):
         s.side = side; m = np.array([1, side, 1.]); V, F, ti, ba = d["V"], d["F"], d["ti"], d["ba"]; pts = (V[F[ti]] * ba[..., None]).sum(1)[:, None] + np.einsum("nki,nij->nkj", d["loc"], s._tri(V, F, ti)); o = slice(None, None, side)
         s.V, s.F, s.ba, s.ti, s.W = V * m, F[:, o], ba[:, o], ti, d["W"]; s.H, s.T, s.PAR = d["H"] * m, d["T"] * m, d["PAR"]; s.CV, s.CF, s.CB, s.CC = d["CV"] * m, d["CF"][:, o], d["CB"], d["CC"]; s.hx, s.hz, s.hue = d["hx"], d["hz"], d["hue"]
-        s.loc = np.einsum("nkj,nij->nki", pts * m - (s.V[s.F[ti]] * s.ba[..., None]).sum(1)[:, None], s._tri(s.V, s.F, ti)); s.nz = [np.nonzero(s.W[:, b] > 0)[0] for b in range(18)]
+        s.loc = np.einsum("nkj,nij->nki", pts * m - (s.V[s.F[ti]] * s.ba[..., None]).sum(1)[:, None], s._tri(s.V, s.F, ti)); s.nz = [np.nonzero(s.W[:, b] > 0)[0] for b in range(19)]
     @staticmethod
     def _tri(V, F, ti): a, b, c = V[F[ti, 0]], V[F[ti, 1]], V[F[ti, 2]]; e = unit(b - a); n = unit(np.cross(b - a, c - a)); return np.stack([e, np.cross(n, e), n], 1)
-    def rigid(s, W, R, E, flex=None, spread=None, S=None):
-        """Pure turn and centre of forearm (0), hand (1) and upper arm (17) at one moment: what the blur of the coat needs."""
-        x0, x7 = unit(s.T[0] - s.H[0]), unit(s.T[17] - s.H[17]); Q = arc(R @ x0, unit(W - E)) @ R; Q7 = arc(Q @ x7, unit(S - E)) @ Q; return {0: Q, 1: R, 17: Q7}, {0: (W + E) / 2, 1: W + R[:, 0] * .008, 17: (E + S) / 2}
-    def bones(s, W, R, E, flex, spread, S):
+    def rigid(s, W, R, E, flex=None, spread=None, S=None, C=None):
+        """Pure turn and centre of forearm (0), hand (1), upper arm (17) and chest side (18) at one moment: what the blur of the coat needs."""
+        x0, x7 = unit(s.T[0] - s.H[0]), unit(s.T[17] - s.H[17]); Q = arc(R @ x0, unit(W - E)) @ R; Q7 = arc(Q @ x7, unit(S - E)) @ Q; Q8 = arc(Q7 @ unit(s.T[18] - s.H[18]), unit(C - S)) @ Q7; return {0: Q, 1: R, 17: Q7, 18: Q8}, {0: (W + E) / 2, 1: W + R[:, 0] * .008, 17: (E + S) / 2, 18: (S + C) / 2}
+    def bones(s, W, R, E, flex, spread, S, C):
         """Matrix and place of each bone at one moment; forearm and upper arm are fitted between the joints."""
-        A = np.zeros((18, 3, 3)); t = np.zeros((18, 3)); rot = s.rigid(W, R, E, flex, spread, S)[0]; x0, x7 = s.T[0] - s.H[0], s.T[17] - s.H[17]; l0, l7 = np.linalg.norm(x0), np.linalg.norm(x7); pull = lambda x, k: np.eye(3) + (k - 1) * np.outer(x, x)
-        A[0] = rot[0] @ pull(x0 / l0, np.linalg.norm(W - E) / l0); t[0] = W - A[0] @ s.T[0]; A[17] = rot[17] @ pull(x7 / l7, np.linalg.norm(S - E) / l7); t[17] = E - A[17] @ s.H[17]
+        A = np.zeros((19, 3, 3)); t = np.zeros((19, 3)); rot = s.rigid(W, R, E, flex, spread, S, C)[0]; x0, x7 = s.T[0] - s.H[0], s.T[17] - s.H[17]; l0, l7 = np.linalg.norm(x0), np.linalg.norm(x7); pull = lambda x, k: np.eye(3) + (k - 1) * np.outer(x, x)
+        A[0] = rot[0] @ pull(x0 / l0, np.linalg.norm(W - E) / l0); t[0] = W - A[0] @ s.T[0]; A[17] = rot[17] @ pull(x7 / l7, np.linalg.norm(S - E) / l7); t[17] = E - A[17] @ s.H[17]; A[18] = rot[18]; t[18] = S - A[18] @ s.H[18]
         for i in range(4):
             A[1 + i] = R; t[1 + i] = W
             for j in range(3):
