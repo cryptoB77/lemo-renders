@@ -77,6 +77,9 @@ Watch with `gh api repos/cryptoB77/lemo-renders/actions/runs` (`gh workflow run`
   A film over 90 MB is in parts: list with `git ls-tree --name-only FETCH_HEAD <run id>/`, `git show` each part in
   order into picture.mp4 (`>` for the first, `>>` for the rest).
   Check the frame count and look at frames. Never delete releases, branches or runs.
+- **Never lighten the scene to fit a renderer (owner, 2026-12-26):** the final film keeps every tree, leaf, hair,
+  sample and pixel the approved stills have. Find a faster place to render it whole (more slices, a GPU); if none,
+  wait for GPU rentals. Half size stays for previews only.
 - **GPU later:** if a slice is estimated over 5 hours, or the owner says it is too slow, use `cloud-gpu-blender-render`:
   time it, quote dollars (provider, GPU, hourly price, hours, total), wait for his yes, stop the rental after.
 
