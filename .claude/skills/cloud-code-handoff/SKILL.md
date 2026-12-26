@@ -14,6 +14,8 @@ The owner's Mac (Intel, macOS 12.7.6) offers only Opus 5 in its Code tab. Claude
 - **The Mac is the fallback** (Node, local render), used when the cloud preflight fails or he says so.
 - Heavy renders that the cloud VM cannot finish go to GitHub Actions on the same repo (free runners), as tested on 2026-12-20.
 
+**Inputs travel through the repo, never as attachments (owner 2026-12-26).** Before giving the hand-off prompt, the web chat pushes every file the video needs (script, voice audio, images, music) to `runs/<slug>/inputs/` on `main` of the public repo `cryptoB77/lemo-renders`, with `SHA256SUMS` (`rm -f SHA256SUMS; find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS`, run inside that folder), and names the folder on the prompt's INPUTS line. Claude Code runs `git pull`, then `sha256sum -c SHA256SUMS` inside it, and stops if anything is missing. Never ask the owner to attach or drag a file into the Claude Code chat. API keys never go there. A file whose licence forbids redistribution (for example Mixamo) is dragged into the WEB chat, which pushes it to the PRIVATE repo `cryptoB77/automated-channels` under `runs/<slug>/inputs/`; Claude Code adds that repo and fetches only that folder (sparse, blobless clone). Not yet tried by us.
+
 ## Rule 2: cloud preflight (first step of every Claude Code part, free)
 Before any build, in the cloud session:
 1. Required hosts are reachable (npm registry, the kit's asset host, GitHub). If one is refused, name the exact host and stop; the web chat asks him to allow it in the cloud environment. Never a workaround host.
@@ -62,7 +64,7 @@ Before asking the session for a new arrangement of characters ("X in front"), ch
 A web-chat handover carries: the branch, the last commit, whether QUESTIONS.md is unanswered, and what the session is waiting for.
 
 ## Rule 6: the repo copy of a skill is updated with the skill (owner rule, 2026-12-26)
-Whenever a skill is changed (new .skill file, proposal card or edit in any chat), update `.claude/skills/<name>/` in `cryptoB77/lemo-renders` in the same turn: push the branch and `main`, then compare. A cloud session reads only the repo, so an old copy runs old rules. Public repo: no keys, no other creators' reference frames (`refs/`, `quality-bar/`), no unreleased narration. If the push cannot happen, say so and name the stale skill.
+Whenever a skill is changed (new .skill file, proposal card or edit in any chat), update `.claude/skills/<name>/` in `cryptoB77/lemo-renders` in the same turn: push the branch and `main`, then compare. A cloud session reads only the repo, so an old copy runs old rules. Public repo: no keys, no other creators' reference frames (`refs/`, `quality-bar/`). Scripts, voice and images of our own videos are OK there (owner 2026-12-26). If the push cannot happen, say so and name the stale skill.
 
 ## Rule 4: the existing rules still win
 One stage per reply with the checklist table, independent reviewer at big gates, price every spend in dollars first, nothing published or uploaded automatically, never send a video before the last reviewer has finished.
