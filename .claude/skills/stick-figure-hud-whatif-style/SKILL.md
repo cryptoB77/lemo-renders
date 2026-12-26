@@ -21,7 +21,7 @@ A simple stick-figure hero living a "what if" story in real, lit places, with a 
 - TEXT: Poppins; small letter-spaced white labels; glow (amber or coral) behind the number that matters; a thin dark outline where text sits on a bright background; numbers pop in with a slight overshoot and count up; burst rays and a filled pill ("NEW RECORD") on a payoff; captions white with a dark outline. Never a garbled brand mark.
 - HOUR BADGE: round badge with a second pulsing ring, top left, amber (coral for danger).
 - GAUGES: every progress beat has one, not only a number. A slim upright bar on the LEFT EDGE (about 44 px of 1080 wide, from about 24 % to 61 % of the height): fuel or power, or a record climb with the human record drawn as a coral tick and the label "— RECORD n" above the bar. Props that get used up (sugar cubes on a plate) stay in the scene next to the hero.
-- SAFE AREA: text and key subjects inside 8 to 80 % of the height (badge ring included).
+- SAFE AREA (80% RULE, owner 2026-12-11): text and key subjects inside 8 to 80 % of the height (badge ring included), right edges inside x 940 of 1080 below mid-screen, backgrounds may bleed, no empty lower half.
 
 ## 3. Shot grammar (what the source does)
 - Average shot about 3.4 s (38 shots in 130 s). Range 1.5 s (snap inserts) to 9 s (the choice screen). For a long, average 3.5 to 5 s; never hold one picture longer than 8 s without a move, a counter or a new element.
@@ -63,7 +63,9 @@ A simple stick-figure hero living a "what if" story in real, lit places, with a 
 
 ## 8. Build method
 - Free code. Reference renderer: `what-if-daily/look-b/film.py` in the private repo (Python, cairo, OpenCV, 1080x1920): hero rig, three rooms, badge, gauges, glow text, camera. It was built for one 12 s test timed to one published Short: reuse its parts and time shots, captions and counters to each new voice.
-- Record the narration first, time each line, then give every line its shots. Render in resumable pieces.
+- Rig the hero once and reuse it in every scene (animation-studio); build the HUD kit once (badge, counter, gauge, compare card, choice buttons, countdown).
+- Record the narration first, time each line, then give every line its shots. One encoded file per scene, joined without re-encoding; render in resumable pieces.
+- Trailer Shorts of a long are built natively in 9:16, never cropped from the 16:9.
 - Longs: 16:9 versions of the rooms and HUD are NOT built yet; build and test them with the first long (final master 3840x2160, tests half size). Cloud renders take their inputs from the repo, never as attachments.
 - Before the full build: a 10 to 20 s moving test (hook + first step) goes to the owner for a yes.
 - The automated n8n What If Daily pipeline makes its own picture slides; this look is for videos made in chat or Claude Code.
