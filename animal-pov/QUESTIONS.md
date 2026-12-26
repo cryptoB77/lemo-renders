@@ -1,5 +1,29 @@
 # Questions (Claude Code asks here)
 
+## 2026-12-26 16:34 Cairo, squirrel test, gate T7d (waiting for an answer, BLOCKS the test)
+My message, word for word: "The independent reviewer failed the look twice, and two rounds is the limit. Round 1 had three
+must-fixes: blur in the run, paws, unreadable acorn. Blur and acorn are now fixed. The paws are not: your fix 1 is about
+half done. In the hollow and the run the hands look like bare human hands, with too little fur and no visible claws. At the
+stop, the landing and the grab the fingers melt together into mittens. I agree with the reviewer. Your fix 2 (grey-green patch)
+and fix 3 (floating leaves) are done."
+
+Exact question: may I do one more paw round and then a third review?
+Options:
+A) Yes: fix the paws, plus these small ones in the same round: paw cut off at the bottom of the wide hollow frame, stepped
+   blur on the quick looks, white fern frond, white slivers on the branch, brown leaf edges, flat faces on the nut. Then one
+   third review.
+B) Yes, but the paws only, then a third review.
+C) Stop the squirrel test here.
+Going to the film with the paws as they are is not an option: T7d closes only on a PASS.
+My recommendation: A. The paws are on screen for most of the 8 seconds, and the same hands method will be used for the
+next animals. Cost $0. This round took about 2.5 hours, mostly rendering; expect about the same.
+What I would do to the paws: dense short rust fur with dark roots on the back of the hand and fingers, thinner fingers that
+taper into the claw, claws that stay visible in the run, four spread fingers at the stop, the landing and the grab. Nothing in
+the scene gets lighter.
+Files to look at, in `animal-pov/runs/test-squirrel/`: `stills/9-r2-f106-run.png` (bare hands), `stills/9-r2-f205-grab.png`
+(mittens), `stills/9-r2-f228-acorn.png` (the ending, good now), `stills/9-r2-strip.png` (all moments),
+`T7d-review-round2.md` (report), `T7d-fixes-round1.md` (what changed).
+
 ## 2026-12-26 13:20 Cairo, in-the-eyes-of skill update (waiting for an answer)
 My message, word for word: "I have no skill edit in progress, and I have changed nothing under .claude/skills. What I have
 is a list of lessons from stills 1 to 5 that I would add to the in-the-eyes-of skill. The web chat writes them if you approve."
