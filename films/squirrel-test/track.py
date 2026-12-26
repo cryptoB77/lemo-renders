@@ -2,7 +2,7 @@
 import numpy as np
 from world import *
 FPS, NF = 30, 240
-T_OUT, T_RUN, T_TIP, T_JUMP, T_LAND, T_ACORN = 1.75, 2.25, 4.85, 5.05, 5.62, 6.75
+T_OUT, T_RUN, T_TIP, T_JUMP, T_LAND, T_ACORN = 1.75, 2.25, 4.62, 5.05, 5.62, 6.75        # the run ends early: it stops at the tip to look (Prompt 5)
 def interp(t, K):
     """Smooth path through keys [(time, value)]."""
     k = np.array([q[0] for q in K], float); v = np.array([q[1] for q in K], float).reshape(len(K), -1); i = np.clip(np.searchsorted(k, t, "right") - 1, 0, len(k) - 2)

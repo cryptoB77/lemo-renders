@@ -24,7 +24,7 @@ def pose(t):
     d = unit(g - e); yaw = np.radians(_keys(t, 1)) + run * np.radians(1.6) * np.sin(st) + K * np.radians(.45) * tremble(t, 11) + K * np.radians(1.2) * hit * np.sin(2 * np.pi * 8 * dl); pit = np.radians(_keys(t, 2)) - run * np.radians(1.3) * np.sin(2 * st + .6) - K * np.radians(4.5) * hit * (dl < .5) + K * np.radians(.4) * tremble(t, 13) + K * still * np.radians(.25) * np.sin(2 * np.pi * .95 * t + 1.)
     v = (track.eye(t + .03) - track.eye(t - .03)) / .06; lat = v[:, 1] - d[:, 1] * (v * d).sum(1); roll = run * np.radians(2.4) * np.sin(st + .9) + np.radians(5.) * np.clip(lat, -1, 1) + K * np.radians(2.5) * hit * (dl < .5) + K * np.radians(.5) * tremble(t, 17)
     r0 = unit(np.cross(d, Z)); u0 = np.cross(r0, d); d = unit(d * (np.cos(yaw) * np.cos(pit))[:, None] - r0 * (np.sin(yaw) * np.cos(pit))[:, None] + u0 * np.sin(pit)[:, None])
-    r = unit(np.cross(d, Z)); u = np.cross(r, d); r2 = r * np.cos(roll)[:, None] + u * np.sin(roll)[:, None]; u2 = np.cross(r2, d); return e, np.stack([r2, u2, -d], 2), np.minimum(track.focus(t), .18) if FULL else track.focus(t)        # Prompt 5: only the near things stay sharp
+    r = unit(np.cross(d, Z)); u = np.cross(r, d); r2 = r * np.cos(roll)[:, None] + u * np.sin(roll)[:, None]; u2 = np.cross(r2, d); return e, np.stack([r2, u2, -d], 2), np.minimum(track.focus(t), .12) if FULL else track.focus(t)        # Prompt 5: only the near things stay sharp
 def bake(cam, full=False):
     global FULL; FULL = full; e, M, _ = pose(T3); drive(cam, F3, e, M)
 def focus(t): return float(pose(np.array([t]))[2][0])
