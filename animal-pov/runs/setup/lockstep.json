@@ -3,7 +3,8 @@
  "done": {
   "S1": "animal-pov/runs/setup/S1-preflight.md bpy 5.3.1, ffmpeg, push e62ebb7",
   "S2": "animal-pov/runs/setup/S2/mossy-rock.png P1 word for word; scene list in S2/scene-list.txt",
-  "S3": "animal-pov/runs/setup/S3-squirrel-code-notes.md P9 word for word, fill fox=wood duckling, commit 58a137c read only"
+  "S3": "animal-pov/runs/setup/S3-squirrel-code-notes.md P9 word for word, fill fox=wood duckling, commit 58a137c read only",
+  "S4": "animal-pov/runs/setup/S4/picture.mp4 run 51872482855, 8 of 8 frames, 540x960, frame 5 looked at"
  },
  "waived": {},
  "long": false,
