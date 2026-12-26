@@ -21,7 +21,7 @@ meta = {m["n"]: m for m in json.load(open(os.path.join(HERE, "shotmeta.json")))}
 
 SHOT = re.compile(
     r"\{ a: (\d+), b: (\d+).*?cam: \[K\(\d+, \[([-\d.]+), ([-\d.]+), ([-\d.]+)\], "
-    r"\[([-\d.]+), ([-\d.]+), ([-\d.]+)\], ([\d.]+)\).*?people: \(f\) => \[(.*?)\](.*?)(?=\n  \{ a:|\n\];)",
+    r"\[([-\d.]+), ([-\d.]+), ([-\d.]+)\], ([\d.]+)[,)].*?people: \(f\) => \[(.*?)\](.*?)(?=\n  \{ a:|\n\];)",
     re.S)
 
 def in_frustum(cam, look, fov, pt):
@@ -64,7 +64,7 @@ def main():
         # A P() may carry a y offset ({ y: 0.78 } lifts the corpse onto the dais). Testing every
         # actor at a standing figure's 0.95 m called four corpse close-ups out of frame when the
         # body was simply higher than the test point.
-        for mp in re.finditer(r'P\(f, "(\w+)", ([-\d.]+), ([-\d.]+), \{[^{}]*\}'
+        for mp in re.finditer(r'(?:P|dead)\(f, "(\w+)", ([-\d.]+), ([-\d.]+), \{[^{}]*\}'
                               r'(?:, \{([^{}]*)\})?\)', ppl):
             actors.append((mp.group(1), float(mp.group(2)), float(mp.group(3)),
                            _yof(mp.group(4))))

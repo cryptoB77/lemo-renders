@@ -38,7 +38,7 @@ for n, b in blocks:
             for w in re.finditer(r'walker\(f, "(\w+)", ([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\([^)]*\), '
                                  r'([-\d.]+) \+ \(([-\d.]+) - [-\d.]+\) \* u\(', body)]
     stat = [(p.group(1), float(p.group(2)), float(p.group(3)))
-            for p in re.finditer(r'P\(f, "(\w+)", ([-\d.]+), ([-\d.]+)', body)]
+            for p in re.finditer(r'(?:P|dead)\(f, "(\w+)", ([-\d.]+), ([-\d.]+)', body)]
     for w, wx, wz in walk:
         for s_, sx, sz in stat:
             d = math.hypot(wx - sx, wz - sz)

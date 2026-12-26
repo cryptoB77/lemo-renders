@@ -5,15 +5,24 @@ The four Illuminated Manuscript cards (shots 12, 16, 27, 40) and the two Shotcra
 (136, 168) are NOT here: they are standalone inserts, built and watched separately, then dropped
 over their frames with insert.py. story.js renders the plain set under them.
 """
-INSERT_SHOTS = {12, 16, 27, 40, 136, 168}
+# r2e: 16 and 27 are no longer locked cards - they are in-engine shots now (INSERT-PLAN.md). They
+# only re-read the line the narrator was already speaking, and between them they held 133 frames of
+# the pilot minute at a measured 0.009 px/frame. 12, 136 and 168 stay: those are the chapter and
+# information inserts the owner wants kept. 40 goes into the roll-out plan, not this minute.
+INSERT_SHOTS = {12, 40, 136, 168}
 
 # shot -> (lines, place) ; place: "slate" (set B board), or an (x,y,z,w,h) card in another set
 CARDS = {
     # ROUND 3 (Bassem, web chat): shot 202 showed a figure and a chalk stroke with no word at all.
     202: (["STEPHEN"], "float"),
       9: (["A DEAD MAN", "ON TRIAL"], "slate"),
-     10: (["TRIAL", "A DEAD JUDGE"], "float"),
-     13: (["THREE FACTS"], "float"),
+    # 10 REMOVED (r2c section 5, owner's note): shot 9 already says "A DEAD MAN ON TRIAL" and this
+    # card said "TRIAL / A DEAD JUDGE" over the very next line - the same idea twice in 4 seconds,
+    # and it does not match its OWN narration ("in a courtroom? And why did it cost"). The shot keeps
+    # its chalk animation and the macro on the chalk tip, so it is a picture, not a bare plate.
+    # 13 REMOVED (r2c section 5, owner's note): the narrator SAYS "Three facts about the dead man
+    # first" over this shot, so the card only re-read the line. The picture is the walking figure and
+    # the three chalk lines that appear in turn, which is the information the words cannot carry.
      58: (["BONIFACE VI", "15 DAYS"], "slate"),
      59: (["MILK", "DAY 16"], "float"),   # the gag needs BOTH: milk lasts longer than day 16
      62: (["DISPUTED", "VI or VII"], "float"),
