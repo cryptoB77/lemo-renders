@@ -3,51 +3,63 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 14555
+   "bytes": 15480,
+   "sha256": "4400d3c6aaa1e8a1b5f36fb135f6f7e964fee2471e5ef12dc855c3663db6a845"
   },
   {
    "path": "channels/_TEMPLATE.md",
-   "bytes": 712
+   "bytes": 712,
+   "sha256": "0fdf82b6e57ecbdc9f297e98d213d37eaa0b8af66638c97c24a3e4d62e9403df"
   },
   {
    "path": "lockstep/zack-d-films-photoreal-3d-explainer.steps.json",
-   "bytes": 5578
+   "bytes": 5578,
+   "sha256": "eab9f72f057f9dc5ebd5840c25ddb10d43a4ab4698685bd964d316c8840a79df"
   },
   {
    "path": "references/comparison.md",
-   "bytes": 4919
+   "bytes": 4919,
+   "sha256": "3016a81d69fd43375d465ee7d4d8b56f6e368a8f91659e874fec1612511500ee"
   },
   {
    "path": "references/deep-prompt.md",
-   "bytes": 31611
+   "bytes": 31611,
+   "sha256": "21b7cbf77f03c1c8136f4878303878fb54e4c6605bc0cb75d7239dfefa66864f"
   },
   {
    "path": "references/mixamo-and-assets.md",
-   "bytes": 2409
+   "bytes": 2409,
+   "sha256": "143f048ef9884252a6ae51f40be6649ce8c2066a06dc54a6a35beee64e1e088a"
   },
   {
    "path": "references/style-guide.md",
-   "bytes": 23549
+   "bytes": 23549,
+   "sha256": "d51c298daa82e9e5ce56f9447f8cc2391514f2a11ac5860c82f2bc8c445dbb90"
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8777
+   "bytes": 8837,
+   "sha256": "82b52a342ab086689e43a39eea87ca8e92e85894cf438adbb3e7329a92b7d799"
   },
   {
    "path": "tools/lockstep.py",
-   "bytes": 9173
+   "bytes": 9154,
+   "sha256": "991f576ca481ddfd85a1274900b586a5b569ad26ca72b36c4cc0917c9587d4f4"
   },
   {
    "path": "tools/rulecheck.py",
-   "bytes": 7537
+   "bytes": 7537,
+   "sha256": "6b2ccfa4a1ca1fd5f6c658ffe4ac51cf841327abc1ba3ed9ff8adb3225b98e3b"
   },
   {
    "path": "tools/setup_env.sh",
-   "bytes": 2628
+   "bytes": 2628,
+   "sha256": "0fe124165bb64922601be9b87e00d604ddcdbfe4d91e702f24867ef1f41efd27"
   },
   {
    "path": "tools/style.json",
-   "bytes": 409
+   "bytes": 409,
+   "sha256": "fb95802651ce16405d51dd3e962e8f3e74930784fc00b2e29de34622bb70eddc"
   }
  ]
 }

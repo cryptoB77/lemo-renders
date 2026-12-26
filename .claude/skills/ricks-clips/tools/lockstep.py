@@ -3,6 +3,7 @@
 Run with `python3 -I`. Standard library only.
 
   lockstep.py init      RUN                          start a run: writes RUN.lockstep.json in the current folder
+  lockstep.py carry     RUN W8 prompt.txt | RUN C13 HANDBACK.md   gates done in an earlier chat
   lockstep.py check     RUN GATE                     exit 1 and list the open earlier gates (clear = exit 0)
   lockstep.py mark      RUN GATE --evidence TEXT     record evidence for a gate (refused while earlier gates are open)
   lockstep.py waive     RUN GATE "owner words, date" owner-approved deviation (his own words in quotes)
@@ -72,8 +73,35 @@ def main(argv):
     cmd = argv[0]
     if cmd == "init":
         run = argv[1]
+        if os.path.exists(path_of(run)) and "--force" not in argv:
+            sys.exit("REFUSED: run '%s' already exists (progress would be lost). Use --force only if the owner wants a restart." % run)
         save(run, {"done": {}, "waived": {}})
         print("run started:", run)
+    elif cmd == "carry":
+        run, through, ev = argv[1], argv[2], argv[3]
+        d = load(run)
+        txt = ""
+        if file_ok(ev):
+            with open(ev, encoding="utf-8") as f:
+                txt = f.read()
+        if through == "W8":
+            go = re.search(r"(?m)^OWNER GO\s*:\s*([\"“][^<>\n]{3,}[\"”])\s*$", txt)
+            if "Use the ricks-clips skill, CLAUDE CODE part" not in txt or not go:
+                sys.exit("REFUSED: carry W8 needs the saved hand-off prompt file with the owner's words on its OWNER GO line")
+            note = "carried in: OWNER GO " + go.group(1)
+        elif through == "C13":
+            if os.path.basename(ev) != "HANDBACK.md" or "# HANDBACK:" not in txt or "with the ricks-clips skill" not in txt:
+                sys.exit("REFUSED: carry C13 needs this skill's HANDBACK.md (written by handoff.py back)")
+            note = "carried in: " + ev
+        else:
+            sys.exit("REFUSED: carry only through W8 or C13")
+        for g in gates:
+            if g["id"] not in d["done"] and g["id"] not in d["waived"]:
+                d["done"][g["id"]] = note
+            if g["id"] == through:
+                break
+        save(run, d)
+        print("gates carried through", through)
     elif cmd == "check":
         d = load(argv[1])
         m = open_before(d, gates, argv[2])
@@ -93,11 +121,26 @@ def main(argv):
         g = by_id[gate]
         if not ev:
             sys.exit("REFUSED: empty evidence")
-        if g.get("reviewer") and not file_ok(ev):
-            sys.exit("REFUSED: %s is a reviewer gate: evidence must be an existing non-empty report file" % gate)
-        if looks_like_path(ev) and not file_ok(ev):
+        report, said = ev, ev
+        if g.get("reviewer"):
+            m2 = re.match(r'^(.+?)\s+((?:owner:?\s*)?["“].*["”])$', ev) if g.get("owner") else None
+            if g.get("owner") and not m2:
+                sys.exit('REFUSED: %s needs both: the report file, then the owner\'s words in quotes, e.g. report.md "yes go"' % gate)
+            if m2:
+                report, said = m2.group(1), m2.group(2)
+            if not (file_ok(report) and os.path.getsize(report) >= 150):
+                sys.exit("REFUSED: %s is a reviewer gate: evidence must be an existing report file of at least 150 bytes" % gate)
+        if g.get("reviewer"):
+            root = os.path.realpath(os.path.join(HERE, ".."))
+            if os.path.realpath(report).startswith(root + os.sep) and os.path.relpath(os.path.realpath(report), root).split(os.sep)[0] in ("SKILL.md", "MANIFEST.json", "references", "lockstep", "tools", "prompts", "templates", "channels", "assets", "scripts"):
+                sys.exit("REFUSED: a skill file is not a reviewer report")
+            with open(report, encoding="utf-8", errors="replace") as f:
+                lines = [l.strip() for l in f if l.strip()]
+            if not lines or lines[-1] != "VERDICT: PASS":
+                sys.exit("REFUSED: %s: the report must end with the line VERDICT: PASS (fix the findings, have the reviewer re-check)" % gate)
+        elif looks_like_path(ev) and not file_ok(ev):
             sys.exit("REFUSED: '%s' looks like a file but does not exist or is empty" % ev)
-        if g.get("owner") and not re.search(r"[\"“”].{3,}[\"“”]", ev):
+        if g.get("owner") and not re.search(r"[\"“”].{3,}[\"“”]", said):
             sys.exit("REFUSED: %s is an owner gate: put the owner's own words in quotes" % gate)
         d["done"][gate] = ev
         save(run, d)

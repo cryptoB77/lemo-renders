@@ -18,12 +18,12 @@ Full look description and the do-not-copy list: `references/look-spec.md`. Read 
 1. **Web chat, before (W1-W8):** idea, script or beat sheet, independent reviewer, production sheet, claims, audio plan, budget, then ONE paste prompt for Claude Code, built and linted.
 2. **Claude Code, video only (C1-C13):** audio, art, tests, independent look review (C7R), render, checks, independent final reviewer, `HANDBACK.md`.
    Cloud-first on the public repo `cryptoB77/lemo-renders` (follow `cloud-code-handoff`); the Mac is the fallback. The repo copy has no `refs/` folder.
-   Never commit the hand-off prompt, script, voice audio, rendered video or refs/ to that public repo: code and our own art only. If a step would need them in the repo, run on the Mac.
+   **Inputs travel through the repo, never as attachments (owner 2026-12-26).** Before giving the hand-off prompt, the web chat pushes the script, voice audio, images and music of this video to `runs/<slug>/inputs/` on `main` of the public repo `cryptoB77/lemo-renders`, with `SHA256SUMS` (`rm -f SHA256SUMS; sha256sum * > SHA256SUMS`, run inside that folder), and names the folder on the prompt's INPUTS line. Claude Code runs `git pull`, then `sha256sum -c SHA256SUMS` inside it, and stops if anything is missing. Never ask the owner to attach or drag a file into the Claude Code chat. Keys, the refs/ study stills and other people's files never go to the public repo. A file whose licence forbids redistribution (for example Mixamo) is dragged into the WEB chat, which pushes it to the PRIVATE repo `cryptoB77/automated-channels` under `runs/<slug>/inputs/`; Claude Code adds that repo and fetches only that folder (sparse, blobless clone: the repo is about 7 GB). Not yet tried by us.
 3. **Web chat, after (A1-A7):** QC against the stills, thumbnail, package, schedule, upload (only on the owner's go), registers, upgrade review.
 One stage per reply. After each stage show the lockstep table. Never skip ahead: `python3 -I tools/lockstep.py check RUN GATE` refuses.
 
 ## Owner rules (all channels)
-1. **Nothing attached.** The hand-off prompt has the script, production sheet, claims and style pick inline. Files travel only as the owner drags them in.
+1. **Nothing attached.** The hand-off prompt has the script, production sheet, claims and style pick inline. Files reach Claude Code through `runs/<slug>/inputs/` in the repo, never as attachments.
 2. **Research yourself**, list sources in the description; never copy another channel's story, characters, frames, voice, sound or title. Third-party videos are studied by measuring, never reproduced. No named third-party channel in our titles.
 3. **Script gate first:** finish the script reviewer (W3R) before any style pick, visual plan or spend. Always wait for each independent reviewer's report before the next stage.
 4. **Style pick per section** through lemo-opuscar (real clips; load the Style and Spine Browser artifact 76a8de10-bdb8-4a0d-9dc2-39f8a0a96cd0; best style per section wins; the spine wins ties). Update the Channel looks register when a look is set.
@@ -34,7 +34,7 @@ One stage per reply. After each stage show the lockstep table. Never skip ahead:
 9. **Price every spend in dollars first** and wait for the yes. The default route here is free code; any paid image or clip needs a dollar price and the owner's yes. Never put a key in a prompt, repo or chat.
 10. **Never publish or upload** without the owner's go. Upload only through YouTube Studio in Claude in Chrome (a new tab, video muted), after the package is complete.
 11. **Whole video watched** before anything is sent; no file goes to the owner before the independent reviewer has finished (unless he asks).
-12. **Handover discipline:** long chats get a handoff; files used more than once are pushed to the repo the same turn (never to a public repo, except cryptoB77/lemo-renders for code renders, which holds no keys and no unreleased narration).
+12. **Handover discipline:** long chats get a handoff; files used more than once are pushed to the repo the same turn (never to a public repo, except cryptoB77/lemo-renders for code renders, which holds no keys; the owner accepts this video's script, voice and images being public there, 2026-12-26).
 13. Timestamps above 60 s are written as minutes:seconds.
 
 ## Build route (free by default)
@@ -87,6 +87,7 @@ Format: 16:9, 3840x2160, 360-900 s
 Voice: <ElevenLabs eleven_v4 voice, id, pace>
 APPROVED BUDGET: <dollar caps per paid step, or "$0 free code route">
 STYLE PICK: <lemo-opuscar pick per section, with the library style names>
+INPUTS: runs/<slug>/inputs/   (pushed with SHA256SUMS; write none if there are no files)
 ASSET LIST: <each asset: source, licence, who downloads it>
 OWNER GO: "<the owner's own words approving this build, in quotes>"
 LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/lockstep.py init RUN` and `python3 -I tools/lockstep.py carry RUN W8 prompt.txt`, then gates C1-C13 in order (C7R after C7); read references/look-spec.md first; the reviewers at C7R and C12 are separate agents; show the table after each gate.

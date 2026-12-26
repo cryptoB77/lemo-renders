@@ -110,6 +110,10 @@ def main(a):
             lines = [l.strip() for l in open(first, encoding="utf-8").read().splitlines() if l.strip()] if isfile else []
             if not lines or lines[-1] != "VERDICT: PASS":
                 sys.exit("REFUSED: reviewer report must END with the line VERDICT: PASS")
+            if os.path.getsize(first) < 150:
+                sys.exit("REFUSED: a reviewer report is at least 150 bytes: what was checked and what was found")
+            if os.path.realpath(first).startswith(os.path.realpath(os.path.join(HERE, "..")) + os.sep):
+                sys.exit("REFUSED: a skill file is not a reviewer report")
             if any(v.split()[0] == first for k, v in d["done"].items() if k != g["id"]):
                 sys.exit("REFUSED: this report already closed another gate; each gate needs its own")
         if g.get("owner") and not re.search(r'["“”].{2,}["“”]', ev):

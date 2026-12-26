@@ -23,6 +23,8 @@ REQUIRED = [
     ("Working title:", "working title"),
     ("Voice:", "voice line"),
     ("APPROVED BUDGET", "approved budget with caps"),
+    ("OWNER GO", "owner's own words approving the build"),
+    ("INPUTS:", "repo folder of the input files, or none"),
     ("STYLE PICK", "lemo-opuscar style pick block"),
     ("LOCKSTEP", "lockstep block"),
     ("=== SCRIPT", "inline script"),
@@ -47,13 +49,23 @@ def lint(path):
     m = re.search(r"STYLE PICK[^:\n]*:\s*(none|n/?a|-+|tbd)\b", t, re.I)
     if m:
         fails.append("STYLE PICK says None: at least one library style is required")
-    m = re.search(r"=== SCRIPT[^\n]*\n(.*?)(?:\n===|\Z)", t, re.S)
+    m = re.search(r"^=== SCRIPT[^\n]*\n(.*?)(?=^===|\Z)", t, re.S | re.M)
     if m:
         n = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'’-]*", m.group(1)))
         if not 205 <= n <= 245:
             fails.append("script block holds %d words (205-245 expected)" % n)
     if "sk-" in t or re.search(r"api[_-]?key\s*[:=]\s*\S{12,}", t, re.I):
         fails.append("looks like a key inside the prompt: never put keys in prompts")
+    if not re.search(r"(?m)^OWNER GO\s*:\s*[\"“][^<>\n]{3,}[\"”]\s*$", t):
+        fails.append("OWNER GO line needs the owner's own words in quotes")
+    if not re.search(r"(?m)^APPROVED BUDGET[^:\n]*:[^\n]*\d", t):
+        fails.append("APPROVED BUDGET has no amount")
+    for head in ("SCRIPT", "PRODUCTION SHEET", "CLAIMS AND SOURCES"):
+        b = re.search(r"^=== %s[^\n]*\n(.*?)(?=^===|^LOCKSTEP block|\Z)" % head, t, re.S | re.M)
+        if not b or not b.group(1).strip():
+            fails.append("=== %s block is missing or empty" % head)
+    if re.search(r"<[A-Za-z][^<>\n]{60,}>", t):
+        fails.append("long placeholder left")
     for f in fails:
         print("FAIL", f)
     if not fails:
@@ -92,6 +104,7 @@ def back(a):
     if checks and os.path.isfile(checks):
         chk = open(checks, encoding="utf-8").read().strip()[-900:]
     out = opt("--out", "HANDBACK.md")
+    branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip() or "the work branch"
     body = f"""# HANDBACK: {title}
 
 Made in Claude Code with the ricks-clips skill. Nothing was published or uploaded.
@@ -112,9 +125,9 @@ Made in Claude Code with the ricks-clips skill. Nothing was published or uploade
 {chk or 'no log given'}
 ```
 
-## Paste this into a NEW web chat, then drag in the video, the .srt and the cover candidates
+## Push this file to the repo, then paste this into a NEW web chat and drag in the video, the .srt and the cover candidates
 ```
-Use the ricks-clips skill, WEB CHAT part (after the render). Run the gates A1-A7 in order, one per reply, with the lockstep table after each.
+Use the ricks-clips skill, WEB CHAT part (after the render). First fetch this video's HANDBACK.md from cryptoB77/lemo-renders (path: {os.path.abspath(out).split('lemo-renders/')[-1]}, on branch {branch}), then run `python3 -I tools/lockstep.py init {slug}` and `python3 -I tools/lockstep.py carry {slug} C13 <that HANDBACK.md>`. Then run the gates A1-A7 in order, one per reply, with the lockstep table after each.
 Slug: {slug}. Working title: "{title}". Channel: {opt('--channel', 'not set yet')}. Format: vertical Short, {mmss(d['dur'])}.
 I attach: the video ({os.path.basename(video)}){', the .srt' if srt else ''}{', the cover candidates' if cover else ''}. Nothing else is needed.
 First action: load ricks-clips, lockstep, lemo-opuscar, video-qc-before-send, youtube-video-package, youtube-studio-upload, shorts-retention. Say which were loaded. Then run preflight and show the open gates.
