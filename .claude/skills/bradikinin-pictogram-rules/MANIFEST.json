@@ -1,0 +1,73 @@
+{
+ "skill": "bradikinin-pictogram-rules",
+ "files": [
+  {
+   "path": "SKILL.md",
+   "bytes": 13102
+  },
+  {
+   "path": "channels/_TEMPLATE.md",
+   "bytes": 886
+  },
+  {
+   "path": "lockstep/bradikinin-pictogram-rules.steps.json",
+   "bytes": 6392
+  },
+  {
+   "path": "references/look-spec.md",
+   "bytes": 3238
+  },
+  {
+   "path": "refs/01.jpg",
+   "bytes": 25941
+  },
+  {
+   "path": "refs/02.jpg",
+   "bytes": 20670
+  },
+  {
+   "path": "refs/03.jpg",
+   "bytes": 27950
+  },
+  {
+   "path": "refs/04.jpg",
+   "bytes": 25857
+  },
+  {
+   "path": "refs/05.jpg",
+   "bytes": 18611
+  },
+  {
+   "path": "refs/06.jpg",
+   "bytes": 31243
+  },
+  {
+   "path": "refs/07.jpg",
+   "bytes": 64178
+  },
+  {
+   "path": "refs/08.jpg",
+   "bytes": 66513
+  },
+  {
+   "path": "tools/handoff.py",
+   "bytes": 8126
+  },
+  {
+   "path": "tools/lockstep.py",
+   "bytes": 7179
+  },
+  {
+   "path": "tools/rulecheck.py",
+   "bytes": 7329
+  },
+  {
+   "path": "tools/setup_env.sh",
+   "bytes": 2628
+  },
+  {
+   "path": "tools/style.json",
+   "bytes": 439
+  }
+ ]
+}

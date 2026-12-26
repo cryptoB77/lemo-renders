@@ -1,0 +1,112 @@
+---
+name: ifverse-cinematic-stickman
+description: "Use when the owner asks for a video in the Ifverse Cinematic Stickman look or names the ifverse-cinematic-stickman skill, or pastes a ifverse-cinematic-stickman handoff or handback prompt (the look of Ifverse) (for ordinary work in a similar look prefer stickman-story-studio). Web chat does the gates before and after; Claude Code makes only the video."
+---
+
+# Cinematic Stickman (ifverse-cinematic-stickman)
+
+**Look:** black stick figures with a warm rim light in layered flat-vector scenes with soft gradients, depth blur and letterbox bars: a "what if you ..." story with real measurements on screen (the Ifverse look).
+**Format:** 16:9 with letterbox bars, about 6-15 min. Slow to render at 4K because of the blur layers. Final master 3840x2160; every test render half size. Trailer Shorts are NOT built by this skill yet: make them as a separate run with shorts-retention (1080x1920, 8-80 % safe area).
+**Script:** 900-2,400 spoken words at 2.0-3.0 words/s (provisional, not measured on their audio; the generated voice is the real clock).
+**Reference channel:** Ifverse (youtube.com/@IfverseTales). 65.4K subscribers, 49 videos, 5:48-17:53. Top videos 4.7M, 1.4M, 710K; the hits continue as parts 2 and 3. (Checked 26 Dec 2026.) Study by measuring, never copy.
+**Source:** the owner's tutorial video (https://youtu.be/9AEl1WTpdJ8) named the channel; the look was studied from real frames.
+**Overlap with skills we already own:** Closest: stickman-story-studio (3D toon stickman). This one is layered 2.5D with film lighting.
+
+Full look description and the do-not-copy list: `references/look-spec.md`. Read it before W2.
+
+## How this skill works
+1. **Web chat, before (W1-W8):** idea, script or beat sheet, independent reviewer, production sheet, claims, audio plan, budget, then ONE paste prompt for Claude Code, built and linted.
+2. **Claude Code, video only (C1-C13):** audio, art, tests, independent look review (C7R), render, checks, independent final reviewer, `HANDBACK.md`.
+   Cloud-first on the public repo `cryptoB77/lemo-renders` (follow `cloud-code-handoff`); the Mac is the fallback. The repo copy has no `refs/` folder.
+   Never commit the hand-off prompt, script, voice audio, rendered video or refs/ to that public repo: code and our own art only. If a step would need them in the repo, run on the Mac.
+3. **Web chat, after (A1-A7):** QC against the stills, thumbnail, package, schedule, upload (only on the owner's go), registers, upgrade review.
+One stage per reply. After each stage show the lockstep table. Never skip ahead: `python3 -I tools/lockstep.py check RUN GATE` refuses.
+
+## Owner rules (all channels)
+1. **Nothing attached.** The hand-off prompt has the script, production sheet, claims and style pick inline. Files travel only as the owner drags them in.
+2. **Research yourself**, list sources in the description; never copy another channel's story, characters, frames, voice, sound or title. Third-party videos are studied by measuring, never reproduced. No named third-party channel in our titles.
+3. **Script gate first:** finish the script reviewer (W3R) before any style pick, visual plan or spend. Always wait for each independent reviewer's report before the next stage.
+4. **Style pick per section** through lemo-opuscar (real clips; load the Style and Spine Browser artifact 76a8de10-bdb8-4a0d-9dc2-39f8a0a96cd0; best style per section wins; the spine wins ties). Update the Channel looks register when a look is set.
+5. **Voice:** ElevenLabs `eleven_v4` only. Every generated audio is downloaded and sent to the owner as audio at once.
+6. **Sound:** about -14 LUFS, true peak -1 dBTP. Beat sync on the music's real hits (music-beat-sync, listen). Music as several short cues (music-cue-design), never one long bed. Descriptions say the music is original, made with Suno, when used. Never write "AI voice" in a description.
+7. **Vertical Shorts:** 1080x1920 only; text and key subjects inside 8-80 % of the height; backgrounds may bleed. **Longs:** final master 3840x2160 (tests half size); thumbnail text 3 words or fewer; packaging before narration.
+8. **Series from the start** (no one-off videos). Shorts of a long are trailers, with the question title (broad-specific-titles).
+9. **Price every spend in dollars first** and wait for the yes. The default route here is free code; any paid image or clip needs a dollar price and the owner's yes. Never put a key in a prompt, repo or chat.
+10. **Never publish or upload** without the owner's go. Upload only through YouTube Studio in Claude in Chrome (a new tab, video muted), after the package is complete.
+11. **Whole video watched** before anything is sent; no file goes to the owner before the independent reviewer has finished (unless he asks).
+12. **Handover discipline:** long chats get a handoff; files used more than once are pushed to the repo the same turn (never to a public repo, except cryptoB77/lemo-renders for code renders, which holds no keys and no unreleased narration).
+13. Timestamps above 60 s are written as minutes:seconds.
+
+## Build route (free by default)
+HTML layered scene (Canvas/SVG layers with blur, bloom and grade, or three.js planes for real depth), vector rig for the figures, filmed headless to MP4. Free, but the hardest of the three and slow to render on long films: render in pieces.
+
+## The gates (lockstep/ifverse-cinematic-stickman.steps.json)
+| Gate | Where | What |
+|---|---|---|
+| W1 | web | Channel slot, ideal viewer, one-line promise; topic passes the owner's 4-point topic test and the originality/monetization check (originality-opinion-procedure, topic-selection-rules). New series from the start: name, part number, next part. |
+| W2 | web | Visual DNA confirmed: read references/look-spec.md, open refs/, watch at least one more current video of the reference with SOUND (voice, music, pacing, first 30 s), update the spec, then show the owner the DNA and the NOT-COPIED list and get his yes BEFORE any style bible. No style pick here. (owner’s own words) |
+| W3 | web | Script written in second person: "what if you had X", a measured normal-versus-you comparison early, stakes that rise, a cost of the power, a hook into the next part; channel name at the end only; sources for every science number. |
+| W3R | web | Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). (reviewer report file) |
+| W4 | web | Only after W3R: lemo-opuscar style pick per section (real clips, owner votes; a supporting style may not replace the look in look-spec.md). Then the production sheet: shots with time, action, camera, on-screen words, audio; model sheet and palette. |
+| W5 | web | Claims and sources list (fact-checked, weak sources fixed BEFORE the package); copyright and monetization-safety check (music licence, no third-party characters/songs, repetitive-content rule). |
+| W6 | web | Voice (ElevenLabs eleven_v4) and music/SFX cue plan (several short cues, hits on the number reveals); written, nothing generated yet. |
+| W7 | web | ASSET LIST with source and licence (own drawn art, fonts, Suno music, SFX; any paid item priced in dollars) and APPROVED BUDGET with caps; the owner's yes in his own words. (owner’s own words) |
+| W8 | web | Hand-off prompt built with everything inline and linted (tools/handoff.py lint = PASS); owner says go. (owner’s own words) |
+| C1 | code | Environment check passed (tools/setup_env.sh prints ENV OK), disk checked before any large render (df). |
+| C2 | code | Hand-off read in full; script measured (rulecheck script); lockstep run initialised. |
+| C3 | code | Audio made first (voice if any, music cues), downloaded and sent to the owner at once; real duration measured; beat or shot sheet re-timed to it. |
+| C4 | code | Character and prop kit drawn as our own vectors per the channel profile (hero, accent colour, fonts); licences in ASSETS.md; nothing traced or cut from the reference; the kit sheet is checked by a separate agent, then shown to the owner and approved in his own words. (owner’s own words) |
+| C5 | code | First-frame test rendered at half size and looked at. |
+| C6 | code | Hardest-action test (the most difficult shot in the production sheet) rendered at half size and looked at. |
+| C7 | code | Last-frame test rendered at half size and looked at; end card checked if the format needs one. |
+| C7R | code | Look review before the full render: an independent agent that did not build compares the test frames and one 15 s half-size test clip with references/look-spec.md line by line (each line PASS or FAIL with a timestamp), checks the NOT-COPIED list and that the channel's own hero, colour and fonts are used; every FAIL fixed. If refs/ is absent (repo copy), say so in the report: the A1 side-by-side check is then the first look-match proof. (reviewer report file) |
+| C8 | code | Full render done in resumable pieces (tracked or foreground, never a detached background job). |
+| C9 | code | tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame). |
+| C10 | code | Sound: music cues on the beat (hook cut, counters, text pops), voice-over-music balance, SFX hit the contact frame. |
+| C11 | code | Whole video watched end to end (frames every 3 s plus the last 12) and a contact sheet viewed; notes written with mm:ss timestamps. |
+| C12 | code | Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. (reviewer report file) |
+| C13 | code | HANDBACK.md written by tools/handoff.py back; video, .srt and cover candidates ready; nothing published. |
+| A1 | web | QC in the new web chat: whole video watched; 8 of our frames placed side by side with refs/ (technique matches, nothing copied); owner's notes by mm:ss fixed (video-qc-before-send). |
+| A2 | web | Thumbnail (16:9, 3 words or fewer, crest top left). |
+| A3 | web | Package: main title + 2-3 fallbacks (broad-specific question title), whole description as one copy block, hashtags, tags, .srt, series, playlist, pinned comment, community post. |
+| A4 | web | Schedule at the middle hour of vidIQ's recommended window (Cairo time); no Short on a long's day. |
+| A5 | web | Upload through YouTube Studio in Claude in Chrome ONLY after the owner's go. (owner’s own words) |
+| A6 | web | Registers updated: Channel looks register, style used, assets and costs. |
+| A7 | web | Upgrade review: what failed or surprised, fixed as a class in this skill (propose_skills card). |
+
+Run (with `export PATH="$HOME/.ricks-node/bin:$PATH"`): `python3 -I tools/lockstep.py init RUN`, then `check`, `mark RUN GATE --evidence FILE_OR_TEXT`, `preflight`, `table`. `waive` only with the owner's own words in quotes. After the render: `init RUN`, `carry RUN C13 HANDBACK.md`, then A1-A7.
+
+## Hand-off prompt (gate W8): paste into Claude Code
+Build it with everything inline, then `python3 -I tools/handoff.py lint prompt.txt`.
+```
+Use the ifverse-cinematic-stickman skill, CLAUDE CODE part. Your job is ONLY the video: never publish, upload or post anything.
+Nothing is attached. Everything is below.
+Skill files: use the installed skill; if it is not installed, read `.claude/skills/ifverse-cinematic-stickman/` in cryptoB77/lemo-renders (references/look-spec.md is the only visual reference there).
+Slug: <slug>   Working title: "<title>"   Channel: <channel>   Series: <name, part N, next part>
+Format: 16:9, 3840x2160, 360-900 s
+Voice: <ElevenLabs eleven_v4 voice, id, pace>
+APPROVED BUDGET: <dollar caps per paid step, or "$0 free code route">
+STYLE PICK: <lemo-opuscar pick per section, with the library style names>
+ASSET LIST: <each asset: source, licence, who downloads it>
+OWNER GO: "<the owner's own words approving this build, in quotes>"
+LOCKSTEP: first `python3 -I tools/lockstep.py init RUN` then `carry RUN W8 'OWNER GO: "the same words as on the OWNER GO line"'`, then gates C1-C13 in order (C7R after C7); read references/look-spec.md first; the reviewers at C7R and C12 are separate agents; show the table after each gate.
+=== SCRIPT
+<the whole script, one sentence per line>
+=== PRODUCTION SHEET
+<shots with time, action, camera, words on screen, audio; hero, accent colour and fonts from the channel profile>
+=== CLAIMS AND SOURCES
+<claim, source URL, checked; or "fiction, no real-world claims">
+```
+
+## Honest limits
+- No film has been made with this skill yet: nothing here is proven. The C5-C7R tests decide whether the look holds.
+- The study covered frames from 2 videos, muted. Voice, music, writing quality and retention were not checked.
+- The reference channel is young; its view counts can fall, and other channels may copy the same look. Check the demand again at W1.
+- The alike-frame and frozen-stretch checks in rulecheck.py can WARN on calm or dark scenes; look before changing anything.
+- Copyright: original characters, art, music and stories only.
+
+## Files
+`references/look-spec.md`; `refs/` (8 study stills, third-party, analysis only, never in a video or a public repo); `channels/_TEMPLATE.md`; `lockstep/`; `tools/`; `MANIFEST.json`.
+
+## Lessons log
+(empty)

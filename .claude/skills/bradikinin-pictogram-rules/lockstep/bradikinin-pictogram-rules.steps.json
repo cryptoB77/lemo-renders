@@ -1,0 +1,163 @@
+{
+ "skill": "bradikinin-pictogram-rules",
+ "gates": [
+  {
+   "id": "W1",
+   "place": "web",
+   "what": "Channel slot, ideal viewer, one-line promise; topic passes the owner's 4-point topic test and the originality/monetization check (originality-opinion-procedure, topic-selection-rules). New series from the start: name, part number, next part."
+  },
+  {
+   "id": "W2",
+   "place": "web",
+   "what": "Visual DNA confirmed: read references/look-spec.md, open refs/, watch at least one more current video of the reference with SOUND (voice, music, pacing, first 30 s), update the spec, then show the owner the DNA and the NOT-COPIED list and get his yes BEFORE any style bible. No style pick here.",
+   "owner": true
+  },
+  {
+   "id": "W3",
+   "place": "web",
+   "what": "Script written: a normal situation that turns strange, numbered rules (usually 7), each rule an open loop, one rule that is a trap, payoff at the end; channel name at the end only; sources for any real-world claim."
+  },
+  {
+   "id": "W3R",
+   "place": "web",
+   "what": "Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan).",
+   "reviewer": true
+  },
+  {
+   "id": "W4",
+   "place": "web",
+   "what": "Only after W3R: lemo-opuscar style pick per section (real clips, owner votes; a supporting style may not replace the look in look-spec.md). Then the production sheet: shots with time, action, camera, on-screen words, audio; model sheet and palette."
+  },
+  {
+   "id": "W5",
+   "place": "web",
+   "what": "Claims and sources list (fact-checked, weak sources fixed BEFORE the package); copyright and monetization-safety check (music licence, no third-party characters/songs, repetitive-content rule)."
+  },
+  {
+   "id": "W6",
+   "place": "web",
+   "what": "Voice (ElevenLabs eleven_v4, calm narrator) and music/SFX cue plan (quiet bed pieces per rule, a hit on every rule card); written, nothing generated yet."
+  },
+  {
+   "id": "W7",
+   "place": "web",
+   "what": "ASSET LIST with source and licence (own drawn art, fonts, Suno music, SFX; any paid item priced in dollars) and APPROVED BUDGET with caps; the owner's yes in his own words.",
+   "owner": true
+  },
+  {
+   "id": "W8",
+   "place": "web",
+   "what": "Hand-off prompt built with everything inline and linted (tools/handoff.py lint = PASS); owner says go.",
+   "owner": true
+  },
+  {
+   "id": "C1",
+   "place": "code",
+   "what": "Environment check passed (tools/setup_env.sh prints ENV OK), disk checked before any large render (df)."
+  },
+  {
+   "id": "C2",
+   "place": "code",
+   "what": "Hand-off read in full; script measured (rulecheck script); lockstep run initialised."
+  },
+  {
+   "id": "C3",
+   "place": "code",
+   "what": "Audio made first (voice if any, music cues), downloaded and sent to the owner at once; real duration measured; beat or shot sheet re-timed to it."
+  },
+  {
+   "id": "C4",
+   "place": "code",
+   "what": "Character and prop kit drawn as our own vectors per the channel profile (hero, accent colour, fonts); licences in ASSETS.md; nothing traced or cut from the reference; the kit sheet is checked by a separate agent, then shown to the owner and approved in his own words.",
+   "owner": true
+  },
+  {
+   "id": "C5",
+   "place": "code",
+   "what": "First-frame test rendered at half size and looked at."
+  },
+  {
+   "id": "C6",
+   "place": "code",
+   "what": "Hardest-action test (the most difficult shot in the production sheet) rendered at half size and looked at."
+  },
+  {
+   "id": "C7",
+   "place": "code",
+   "what": "Last-frame test rendered at half size and looked at; end card checked if the format needs one."
+  },
+  {
+   "id": "C7R",
+   "place": "code",
+   "what": "Look review before the full render: an independent agent that did not build compares the test frames and one 15 s half-size test clip with references/look-spec.md line by line (each line PASS or FAIL with a timestamp), checks the NOT-COPIED list and that the channel's own hero, colour and fonts are used; every FAIL fixed. If refs/ is absent (repo copy), say so in the report: the A1 side-by-side check is then the first look-match proof.",
+   "reviewer": true
+  },
+  {
+   "id": "C8",
+   "place": "code",
+   "what": "Full render done in resumable pieces (tracked or foreground, never a detached background job)."
+  },
+  {
+   "id": "C9",
+   "place": "code",
+   "what": "tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame)."
+  },
+  {
+   "id": "C10",
+   "place": "code",
+   "what": "Sound: music cues on the beat (hook cut, counters, text pops), voice-over-music balance, SFX hit the contact frame."
+  },
+  {
+   "id": "C11",
+   "place": "code",
+   "what": "Whole video watched end to end (frames every 3 s plus the last 12) and a contact sheet viewed; notes written with mm:ss timestamps."
+  },
+  {
+   "id": "C12",
+   "place": "code",
+   "what": "Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved.",
+   "reviewer": true
+  },
+  {
+   "id": "C13",
+   "place": "code",
+   "what": "HANDBACK.md written by tools/handoff.py back; video, .srt and cover candidates ready; nothing published."
+  },
+  {
+   "id": "A1",
+   "place": "web",
+   "what": "QC in the new web chat: whole video watched; 8 of our frames placed side by side with refs/ (technique matches, nothing copied); owner's notes by mm:ss fixed (video-qc-before-send)."
+  },
+  {
+   "id": "A2",
+   "place": "web",
+   "what": "Thumbnail (16:9, 3 words or fewer, crest top left)."
+  },
+  {
+   "id": "A3",
+   "place": "web",
+   "what": "Package: main title + 2-3 fallbacks (broad-specific question title), whole description as one copy block, hashtags, tags, .srt, series, playlist, pinned comment, community post."
+  },
+  {
+   "id": "A4",
+   "place": "web",
+   "what": "Schedule at the middle hour of vidIQ's recommended window (Cairo time); no Short on a long's day."
+  },
+  {
+   "id": "A5",
+   "place": "web",
+   "what": "Upload through YouTube Studio in Claude in Chrome ONLY after the owner's go.",
+   "owner": true
+  },
+  {
+   "id": "A6",
+   "place": "web",
+   "what": "Registers updated: Channel looks register, style used, assets and costs."
+  },
+  {
+   "id": "A7",
+   "place": "web",
+   "what": "Upgrade review: what failed or surprised, fixed as a class in this skill (propose_skills card)."
+  }
+ ]
+}

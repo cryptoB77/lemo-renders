@@ -1,0 +1,37 @@
+{
+ "skill": "monk-mode-films-flat-story",
+ "display": "Flat Story Film",
+ "kind": "long",
+ "ratio": "16:9",
+ "size": [
+  3840,
+  2160
+ ],
+ "seconds": [
+  150,
+  300
+ ],
+ "words": [
+  0,
+  0
+ ],
+ "wps": [
+  0,
+  0
+ ],
+ "reference_names": [
+  "Rick's Clips",
+  "Zelva",
+  "Magnates Media",
+  "DoomPerk",
+  "Doom Perk",
+  "Zack D",
+  "Lopia",
+  "GeoGlobeTales",
+  "Miko",
+  "Goretska",
+  "Bradikinin",
+  "Monk Mode",
+  "Ifverse"
+ ]
+}

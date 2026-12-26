@@ -1,0 +1,37 @@
+{
+ "skill": "bradikinin-pictogram-rules",
+ "display": "Pictogram Rules",
+ "kind": "long",
+ "ratio": "16:9",
+ "size": [
+  3840,
+  2160
+ ],
+ "seconds": [
+  420,
+  600
+ ],
+ "words": [
+  900,
+  1600
+ ],
+ "wps": [
+  2.0,
+  2.8
+ ],
+ "reference_names": [
+  "Rick's Clips",
+  "Zelva",
+  "Magnates Media",
+  "DoomPerk",
+  "Doom Perk",
+  "Zack D",
+  "Lopia",
+  "GeoGlobeTales",
+  "Miko",
+  "Goretska",
+  "Bradikinin",
+  "Monk Mode",
+  "Ifverse"
+ ]
+}

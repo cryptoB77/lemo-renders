@@ -1,0 +1,37 @@
+{
+ "skill": "ifverse-cinematic-stickman",
+ "display": "Cinematic Stickman",
+ "kind": "long",
+ "ratio": "16:9",
+ "size": [
+  3840,
+  2160
+ ],
+ "seconds": [
+  360,
+  900
+ ],
+ "words": [
+  900,
+  2400
+ ],
+ "wps": [
+  2.0,
+  3.0
+ ],
+ "reference_names": [
+  "Rick's Clips",
+  "Zelva",
+  "Magnates Media",
+  "DoomPerk",
+  "Doom Perk",
+  "Zack D",
+  "Lopia",
+  "GeoGlobeTales",
+  "Miko",
+  "Goretska",
+  "Bradikinin",
+  "Monk Mode",
+  "Ifverse"
+ ]
+}
