@@ -42,7 +42,7 @@ const MOVES = {
   roll_low: (C) => (C.some((c) => c.pos[1] < c.look[1] && Math.abs(c.roll) >= 0.087)) || "needs a low angle with at least 5 degrees of roll",
 };
 const WHY = ["surprise", "disbelief", "realisation", "deadpan"];
-const usedMoves = {}; let holds = 0, lastHold = -9, pushes = 0;
+const hard = []; const usedMoves = {}; let holds = 0, lastHold = -9, pushes = 0;
 const events = []; let cuts = 0; const usedTypes = new Set(); const whys = new Map(); const perShot = [];
 const fails = [], notes = []; const bad = (rule, n, msg) => fails.push({ rule, shot: n, msg });
 if (!shots.length) bad("shots", 0, "the story must `export const SHOTS`");
@@ -56,6 +56,18 @@ for (let i = 0; i < shots.length; i++) {
   const F = await page.evaluate(([a, b]) => { const out = []; for (let f = a; f < b; f++) out.push(window.inspect(f, (f - a) % 10 === 0 || f === Math.floor((a + b) / 2))); return out; }, [s.a, s.b]);
   const M = F[Math.floor(F.length / 2)], mv = view(M.cam), onScreen = M.people.filter((p) => p.screen.inFrame), big = Math.max(0, ...M.people.map((p) => p.screen.h));
   const dirY = mv.dir[1], down = (-Math.asin(dirY) * 180) / Math.PI;
+  // Rick's lens and framing (vertical 9:16): wide angle, camera close and at chest height, faces off the caption line
+  const narrow = Math.min(...F.map((x) => x.cam.fov));
+  if (narrow < 70 && (s.lens || "").trim().split(/\s+/).length < 4) bad("lens", n, `field of view ${narrow.toFixed(0)}: Rick never goes under 70 (base 87.7); if this line needs a long lens say why in lens:"..." (4 words or more)`);
+  if (["hook_mcu", "two_shot", "over_shoulder"].includes(s.type)) {
+    const lead = M.people.reduce((a, p) => (p.screen.h > (a?.screen.h ?? 0) ? p : a), null);
+    if (lead) { const at = (M.cam.pos[1] - lead.y) / (lead.screen.tall || 1.75); if (at < 0.3 || at > 0.9) bad("camera height", n, `camera at ${at.toFixed(2)} of the character's height: chest height is 0.6-0.75 (0.3 for a low angle)`); }
+  }
+  for (const p of M.people) if (p.screen.inFrame && p.screen.h >= 0.25 && p.screen.y > 0.67 && p.screen.y < 0.75) { bad("caption line", n, `${p.id}'s face sits on the caption line (67-75% of the height)`); break; }
+  // join: short cross-fade by default, hard cut only as a punch or a reply
+  if (!["fade", "cut"].includes(s.join)) bad("join", n, 'join must be "fade" (default) or "cut"');
+  else if (s.join === "cut") { if (i) hard.push(n); }
+  else if (s.beat === "timejump" ? s.fade < 5 || s.fade > 16 : s.fade < 5 || s.fade > 8) bad("join", n, `cross-fade of ${s.fade} frames: 5 to 8 (up to 16 only on a time jump)`);
   // framing distance (master camera rules and the Rick's Clips numbers)
   if (len_ < 16) bad("framing", n, `${len_} frames: at least 16 between framings`);
   // shot variety: declared type, proven by the picture
@@ -122,7 +134,7 @@ for (let i = 0; i < shots.length; i++) {
   // look check: faces not blocked, people not too small, outdoor sets built
   const blocked = {}; F.forEach((x) => x.people.forEach((p) => { if (p.screen.blocked) blocked[p.id] = (blocked[p.id] || 0) + 1; }));
   for (const who in blocked) if (blocked[who] >= 2) bad("blocked face", n, `${who} is behind a set piece`);
-  if (M.people.length && s.type !== "insert_cu") { const min = ["wide_reveal", "birds_eye", "env_move"].includes(s.type) ? 0.08 : 0.18; if (big < min) bad("too small", n, `tallest person is ${(big * 100).toFixed(0)}% of the height (need ${min * 100}%): stage in depth`); }
+  if (M.people.length && s.type !== "insert_cu") { const min = ["wide_reveal", "birds_eye", "env_move"].includes(s.type) ? 0.08 : 0.25; if (big < min) bad("too small", n, `tallest person is ${(big * 100).toFixed(0)}% of the height (need ${min * 100}%): stage in depth`); }
   if (i === 0 && !onScreen.length && !s.focus) bad("frame 0", n, "nobody and no focus object in the first frame");
   if (M.outdoor) { const k = await page.evaluate(() => window.scenery()); if (!k.hills || !k.trees || !(k.mountains || k.houses)) bad("world", n, "outdoor shot needs hills, trees and mountains or distant houses (engine/scenery.js)"); }
   // sound events this shot asks for
@@ -210,7 +222,10 @@ if (total >= 900) {
   if (sum("pull_reveal") < need) bad("rick move", 0, `${sum("pull_reveal")} pull_reveal shot(s), need ${need}`);
   if (sum("travel") < need) bad("rick move", 0, `${sum("travel")} travel (fly-into-the-next-place) shot(s), need ${need}`);
   const any = Math.max(1, Math.round(mins));
-  if (sum("follow", "arc", "descend", "whip", "roll_low", "zoom_hit") < any) bad("rick move", 0, `need ${any} shot(s) of follow, arc, descend, whip, roll_low or zoom_hit (whichever the script calls for)`);
+  const kinds = ["follow", "arc", "roll_low", "descend", "whip", "zoom_hit"].filter((k) => usedMoves[k]);
+  if (kinds.length < 2 || sum(...kinds) < 2 * any) bad("rick move", 0, `need ${2 * any} shot(s) from at least 2 of follow, arc, roll_low, descend, whip, zoom_hit (Rick: 1-2 of each per Short); got ${kinds.join(", ") || "none"}`);
+  if (hard.length > Math.round(2 * mins)) bad("join", hard[0], `${hard.length} hard cuts, at most ${Math.round(2 * mins)} (Rick: 6 in 4 videos; the rest are cross-fades or camera moves)`);
+  if (total / shots.length > 75) bad("pace", 0, `a new shot every ${(total / shots.length / 30).toFixed(1)} s on average: Rick changes view every 1.8-2.5 s`);
   if (pushes < Math.round(25 * mins)) bad("rick push", 0, `${pushes} pushes, need ${Math.round(25 * mins)} (Rick: 25-45 a minute, on spoken words: push:[frame])`);
   if (!holds && !NOHOLD) bad("hold", 0, "no reaction hold: mark the best reaction beat with hold:{from,to,why}, or run with --no-hold and say why in PLAN.md");
 }
@@ -234,6 +249,12 @@ if (total >= 900) {
   }
 }
 if (total >= 900) { if (shots[0].b - shots[0].a > 40 && !["snap_in", "pull_reveal", "zoom_hit"].includes(shots[0].move)) bad("hook", 1, "a new framing by frame 40 (Rick): cut, or move snap_in, pull_reveal or zoom_hit on the hook"); }
+const wordsFile = path.resolve("work", "words.json");
+if (fs.existsSync(wordsFile) && shots.length > 1) {
+  const W = JSON.parse(fs.readFileSync(wordsFile, "utf8")).map((w) => w.f);
+  const off = shots.slice(1).map((s, i) => [i + 2, Math.min(...W.map((f) => Math.abs(f - s.a)))]).filter(([, d]) => d > 4);
+  if (off.length > 0.2 * (shots.length - 1)) for (const [n, d] of off) bad("join on word", n, `new shot starts ${d} frames from the nearest word: start it on the word (within 4 frames; Rick 85%)`);
+} else if (total >= 900) notes.push("no work/words.json yet: run the gate again after the voice so joins are checked against the words");
 await browser.close(); srv.close();
 const pass = !fails.length;
 if (pass && total >= 900) fs.writeFileSync(HISTORY, JSON.stringify([...hist.filter((h) => h.film !== FILM), { film: FILM, types: seq, moves: shots.map((s) => s.move || "") }], null, 1));

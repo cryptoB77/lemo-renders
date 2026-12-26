@@ -31,6 +31,11 @@ around each action). Files: <preview.mp4>, <PLAN.md>, <cast sheet>, web/gate.jso
    moments, 7-frame shake on impacts, Rick's moves (snap-in, pull-reveal, travel, follow, arc, descend, whip, low roll) zoom hit) and word pushes used with the story; each shot's `why` really is about its narrated line and the framing does what it says (FAIL generic reasons or an order that feels like a fixed cycle).
 7. World: hills, trees, mountains or distant houses, painted textures, set pieces that fall or open in eased staggered parts.
 8. The six contact-sheet checks (a)-(f) above.
+9a. Joins: short cross-fades that land on a word; a hard cut only on a punch or a reply; at least 2 fly-throughs a minute that
+   really pass by or through something; the blur reads as speed, not as a double image.
+9b. Lens and framing: wide and sharp; a foreground object cut by the frame edge in 7 of 10 shots, never across a face; face
+   near 45% of the height; three sizes per beat; per 60 s a point-of-view shot, 2 object close-ups, a top-down or cutaway,
+   a shot through something, at most 1 Dutch angle.
 9. Sound: whooshes on camera moves, thunks on stamps and impacts, rumble and crash on collapses, metal on weapons, ting on
    reveals, sting on the twist, ambience; no effect louder than the narrator; music fits era and mood.
 Last line, exactly: VERDICT: PASS   or   VERDICT: FAIL   (PASS only if no line above is FAIL).

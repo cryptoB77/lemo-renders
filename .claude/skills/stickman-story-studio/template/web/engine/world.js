@@ -76,9 +76,9 @@ export class World {
     let S = this.story.frame(f, this);   // per-frame spec
     if (this.probe) S = { ...S, cam: this.probe.cam, people: this.probe.noPeople ? [] : S.people, flash: 0 };
     const L = LIGHTS[S.light], K = LOOK[S.light];
-    let c = S.cam;
+    let c = this.camOverride || S.cam;
     // Rick's Clips push: push:[frame, ...] on a shot, on the spoken word: 17% closer over 4 frames, back out over 6
-    const shot = !this.probe && (this.story.SHOTS || []).find((s) => f >= s.a && f < s.b);
+    const shot = !this.probe && !this.camOverride && (this.story.SHOTS || []).find((s) => f >= s.a && f < s.b);
     for (const p of shot?.push || []) {
       const t = f - p, e = t <= 0 || t >= 10 ? 0 : t < 4 ? t / 4 : (10 - t) / 6, k = 1 + 0.17 * e * e * (3 - 2 * e);
       if (e) c = { ...c, pos: c.pos.map((v, i) => c.look[i] + (v - c.look[i]) / k) };
@@ -89,8 +89,9 @@ export class World {
     cam.layers.enable(NOINK);
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     // sun frozen per shot: story passes sunKey (shot id) so it does not swim with camera moves
-    if (!this._sun || this._sunKey !== S.sunKey) { this._sun = this.sunDir(cam, S.sunAz ?? L.az, S.sunEl ?? L.el); this._sunKey = S.sunKey; }
-    const sunDir = this._sun;
+    const suns = (this._suns ||= new Map());   // one per shot, kept: a cross-fade draws two shots in turn
+    if (!suns.has(S.sunKey)) suns.set(S.sunKey, this.sunDir(cam, S.sunAz ?? L.az, S.sunEl ?? L.el));
+    const sunDir = suns.get(S.sunKey);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
     const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 70);
