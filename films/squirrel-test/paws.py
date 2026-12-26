@@ -33,7 +33,7 @@ def fur(g, name, L, r0, r1, wy, wz, n, length, cover, lift, mat, belly=.0, rad=.
     x = g.uniform(x0 - (.95 * r0 if caps else 0), L, n); ph = g.uniform(-cover, cover, n); r = (r0 + (r1 - r0) * np.clip(x, 0, L) / L) * np.sqrt(np.clip(1 - (np.minimum(x, 0) / r0) ** 2, .04, 1)); root = p3(x, r * np.sin(ph) * wy, r * np.cos(ph) * wz); nr = p3(0 * x, np.sin(ph), np.cos(ph)); ln = length * g.uniform(.6, 1.2, n) * (1 + .5 * (np.abs(ph) > 1.6)) * (1 - taper * np.clip(x / L, 0, 1)) * np.where(g.random(n) < .07, 1.42, 1.)
     d = unit(p3(1 + 0 * x, 0, 0) * 1. + nr * (lift * g.uniform(.6, 1.4, n))[:, None] + g.normal(0, .16, (n, 3))); s = np.array([0, .33, .67, 1.])[None, :, None]; jit = g.normal(0, .12, (n, 1, 3))
     P = root[:, None] + (d[:, None] * s + nr[:, None] * (.25 * s * (1 - s)) + jit * s * s) * ln[:, None, None]; rr = rad * np.array([1., .9, .6, .12])[None] * g.uniform(.8, 1.2, (n, 1))
-    return hair(name, P, rr, mat, dict(hue=g.random(n), belly=np.clip((np.abs(ph) - 1.9) * 2, 0, 1) * belly + 0 * x))
+    return hair(name, P, rr, mat, dict(hue=g.random(n), belly=np.clip((np.abs(ph) - 2.15 + g.normal(0, .22, n)) * 1.5, 0, 1) * belly * .75))
 
 class Limb:
     def __init__(s, sd, g):
@@ -70,7 +70,7 @@ FLEX = dict(press=(-8, 18, 16), reach=(-14, 6, 6), tuck=(32, 46, 30), grip=(22, 
 def body(T):
     e = track.eye(T); v = (track.eye(T + .02) - track.eye(T - .02)) / .04; v[:, 2] = 0; w = np.clip(np.linalg.norm(v, axis=1) / .3, 0, 1)[:, None]; f = unit(unit(v) * w + np.array([1., 0, 0]) * (1 - w) + [1e-6, 0, 0]); u = Z + 0 * f; return e, f, u, np.cross(u, f)
 def limb_pt(s, lat):
-    a = limb_axis(s); T = unit(limb_axis(s + .01) - a); A = unit(np.cross(T, Z)); up = np.cross(A, T); r = float(limb_r(s)); ph = lat / r; n = up * math.cos(ph) - A * math.sin(ph); return a + n * (r + .004), n, T
+    a = limb_axis(s); T = unit(limb_axis(s + .01) - a); A = unit(np.cross(T, Z)); up = np.cross(A, T); r = float(limb_r(s)); ph = lat / r; n = up * math.cos(ph) - A * math.sin(ph); return a + n * (r + .0085), n, T
 def ground_pt(x, y, h=.013): return np.array([x, y, float(ground(x, y)) + h]), np.array([0, 0, 1.]), np.array([1., 0, 0])
 def events(sd):
     """Footfalls of one paw: (touch, lift, point, normal, forward)."""

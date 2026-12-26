@@ -20,7 +20,7 @@ def setup(w, h, samples):
     if STAGE >= 3: import paws; paws.build()
     light.morning() if STAGE >= 4 else light.plain(STAGE >= 2)
     cd = bpy.data.cameras.new("eye"); cam = link(bpy.data.objects.new("eye", cd)); s.camera = cam; cd.type = "PANO"; cd.panorama_type = "FISHEYE_EQUISOLID"; cd.fisheye_lens = 17.; cd.fisheye_fov = math.radians(180)
-    cd.sensor_width = 36; cd.sensor_fit = "AUTO"; cd.clip_start = .004; cd.clip_end = 600; cd.dof.use_dof = True; cd.dof.aperture_fstop = 16
+    cd.sensor_width = 36; cd.sensor_fit = "AUTO"; cd.clip_start = .004; cd.clip_end = 600; cd.dof.use_dof = STAGE >= 8; cd.dof.aperture_fstop = 11        # near focus is Prompt 5's job
     if STAGE >= 5: camera.bake(cam, STAGE >= 8)
     if STAGE >= 8: r.use_motion_blur = True; r.motion_blur_shutter = .42; r.motion_blur_position = "CENTER"
 

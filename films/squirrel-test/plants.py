@@ -112,9 +112,9 @@ def tufts(n=8, seed=40):
     g = np.random.default_rng(seed); mm = moss_mat(); out = []
     for k in range(n):
         V, F, tip = [], [], []
-        for i in range(30):
-            a, e = g.uniform(0, 6.28), g.uniform(.05, 1.2); L = g.uniform(.6, 1.2); d = np.array([math.cos(a) * math.sin(e), math.sin(a) * math.sin(e), math.cos(e)]); w = np.array([-math.sin(a), math.cos(a), 0]) * .06; mid = d * L * .55 + [0, 0, .08]; b = len(V)
-            V += [w, -w, mid - w * .8, mid + w * .8, d * L + [0, 0, .04]]; F += [(b, b + 1, b + 2, b + 3), (b + 3, b + 2, b + 4, b + 4)]; tip += [0, 0, .6, .6, 1]
+        for i in range(70):                                                                                   # many short, thin, curled stems: a cushion, not grass
+            a, e = g.uniform(0, 6.28), g.uniform(.15, 1.45) ** .8; L = g.uniform(.3, .85); d = np.array([math.cos(a) * math.sin(e), math.sin(a) * math.sin(e), math.cos(e)]); w = np.array([-math.sin(a), math.cos(a), 0]) * g.uniform(.022, .04); o = np.array([g.normal(0, .3), g.normal(0, .3), 0]); mid = d * L * .5 + [0, 0, .10 * L]; b = len(V)
+            V += [o + w, o - w, o + mid - w * .8, o + mid + w * .8, o + d * L * np.array([.8, .8, 1.]) + [0, 0, .02]]; F += [(b, b + 1, b + 2, b + 3), (b + 3, b + 2, b + 4, b + 4)]; tip += [0, 0, .6, .6, 1]
         out.append(mesh("tuft", np.array(V), np.array(F), mm, None, dict(tip=np.array(tip, float)), smooth=False))
     return out
 def moss(seed=42):
@@ -127,7 +127,7 @@ def moss(seed=42):
     n = 260000; r = np.sqrt(g.uniform(.01, 14 ** 2, n)); a = g.uniform(0, 6.28, n); x, y = LAND[0] + r * np.cos(a), LAND[1] + r * np.sin(a); k = fbm(p3(x * .9, y * .9), 75, 4) > .60; P.append(p3(x, y, ground(x, y) - .002)[k]); N.append(gnormal(x, y)[k])      # cushions on the ground
     n = 70000; a = g.uniform(0, 6.28, n); z = g.uniform(0, 1., n) ** 1.6 * 1.3; rr = trunk_R(z) * (1 + .3 * np.exp(-z / .42) * 0); k = fbm(p3(np.cos(a) * 2, np.sin(a) * 2, z * 2), 77, 3) - .25 * z > .42
     P.append(p3((rr + .012) * np.cos(a), (rr + .012) * np.sin(a), z + ground(0, 0) - .05)[k]); N.append(unit(p3(np.cos(a), np.sin(a), .5 + 0 * a))[k])                                # the foot of the home oak
-    P, N = np.concatenate(P), np.concatenate(N); n = len(P); return scatter("moss", tufts(), P, normal_euler(N + g.normal(0, .25, (n, 3)), g.uniform(0, 6.28, n)), g.uniform(.010, .024, n), g.integers(0, 8, n))
+    P, N = np.concatenate(P), np.concatenate(N); n = len(P); return scatter("moss", tufts(), P, normal_euler(N + g.normal(0, .25, (n, 3)), g.uniform(0, 6.28, n)), g.uniform(.0055, .0125, n), g.integers(0, 8, n))
 
 # ---------------------------------------------------------------- undergrowth
 def green(name, a, b, c, trans=.35):
