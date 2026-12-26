@@ -21,7 +21,7 @@ Honesty rules: nothing shows that lives protect a channel from spam removal; ori
 ### A2. Prep (start 7 days before)
 - Pick one theme tied to the newest long. Claude reads that channel's comments first and lists real viewer questions.
 - Schedule the stream in Studio so it has a watch page; title and thumbnail ask the theme question. Community post 24 h before, wording different every time.
-- Claude delivers ONE phone-friendly document, never separate script and slides: setup, checklists, each slide picture above its words in live order, empty-chat lines, after-live, sources. Also send the slides PDF for upload.
+- Claude delivers ONE phone-friendly document, never separate script and slides: setup, checklists, each slide picture above its words in live order, empty-chat lines, after-live, sources. Also send the slides PDF for upload. The document includes the text of the pinned chat message and every like and subscribe line in its place in the script (see A3, Asks).
 
 ### A3. Run sheet (about 30 min)
 No 'how we researched this video' segment and no new story told live (owner 2026-12-26). The live is a conversation with games and votes.
@@ -34,10 +34,20 @@ No 'how we researched this video' segment and no new story told live (owner 2026
 4. 17:00 Something people are talking about this week in the niche (checked facts only).
 5. 21:00 Feedback: what made you stop watching, what should be better.
 6. 25:00 Topic vote: 3 candidates, plus viewer suggestions. Say we research and check the data before we commit.
-7. Close: one subscribe-and-like ask (once, never while a question is waiting) and the next live's month.
+7. Close: the last like-and-subscribe ask (see Asks below) and when the next live is. Name the month only if its date is set; otherwise say "soon".
+
+**Asks (owner 2026-12-26: a live may ask more than once, unlike a video):**
+- About three spoken asks in a 30-minute live, one every 10 to 15 minutes at most, because viewers join at different times. For a longer live keep that spacing, not the number three.
+  1. Like only: at the end of the opening, about 3:00, once the first votes are read out. Example: "If you're on the jury tonight, tap like so more people find this case."
+  2. Subscribe only: about 21:00, at the end of the news part, after a few answers are read out. Greet late joiners and name the channel. Example: "If you just joined, this is The Open Case. Subscribe so you don't miss the next one."
+  3. Like and subscribe together: in the close, tied to the next live. Example: "We'll do this again soon, so like the stream and subscribe so that you don't miss it."
+- Each ask gives a reason, is worded differently and takes one sentence. Never while a question or a vote is waiting for its answer.
+- One pinned chat message carries the ask the rest of the time: how to vote, then like, then subscribe. Pin it when going live.
+- Evidence: this spacing is advice from streaming blogs (checked 2026-12-26), not tested data; the YouTube creator page checked gives no number. After each live, compare likes and subscribers gained around each ask and adjust.
 - Open with 'You asked, we made it' when a video came from an earlier live.
 - Answer chat whenever it comes; 'I will check that' when unsure.
 - Empty chat: keep going from the run sheet and the collected comment questions, so the replay is worth watching. Never complain about numbers.
+
 
 ### A4. Safety and after
 - Chat: hold links, block words on; no personal details; no promises about money, health or legal matters.
