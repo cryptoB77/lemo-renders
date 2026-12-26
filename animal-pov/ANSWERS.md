@@ -42,3 +42,15 @@ through it thoroughly and see what you need to take from it. If not, take all of
    plants, post, the way movement and sound are made), compare theirs with ours on stills or clips and keep the better
    one; adopt theirs wherever it wins. Our story, camera path, timing and sound stay ours; their methods for making them
    may be used on our own. Put the verdict (ours / theirs, evidence file) in the reuse table.
+
+## 2026-12-26 16:59 Cairo, after he watched the public film (replaces points 5-6 above where they differ)
+Owner's words: "what we said definitely stays, especially when it comes to camera pass timing and sound. If theirs are
+better, we adopt theirs. Probably our story would still remain ours. We could take what's working and apply changes to it
+so that it doesn't have the same. It doesn't look like theirs exactly." ("camera pass" = camera path.) Also: "I don't
+mind switching to max effort if it would affect the quality" and "most likely what we'll be doing is using the rented
+GPUs". He leans to longs rather than Shorts.
+- Camera path, timing and sound: adopt theirs where better, changed so the film is not a copy. Story stays ours.
+- This session runs at max effort (he types /effort max). Re-read SKILL.md: it now has these rules.
+- Build the set, paws and camera so they can carry a long 16:9 story later (reusable scenes, no one-shot tricks). The
+  test itself stays 8 seconds and unchanged in its gates.
+- No GPU rental and no spend now; give the dollar figure at C14.

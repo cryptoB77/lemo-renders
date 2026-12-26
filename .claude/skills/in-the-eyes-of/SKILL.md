@@ -6,9 +6,23 @@ description: Use for any video in the series "The world through the eyes of a [a
 
 First-person animal films, all code (no downloaded models, photos or video AI), from the owner's WILD Guide.
 The camera is the animal's head. Channel slot: Sakina (nothing on it is renamed or deleted without the owner's word).
-Format now: vertical Short, 1080x1920, 30 fps, 30-60 s. Every scene is also framed for 16:9 (longs later).
+Format (owner 2026-12-26): he leans to LONGS (16:9, one connected story, 8 minutes or more), with vertical Shorts as
+trailers for them; plan stories that can stretch that far (goal, danger, setbacks, chapters). Final format and length are
+decided after the test, with a YouTube demand check and the C14 price. Every scene is also framed for 9:16.
 Honest limits: the guide's own 30 s squirrel film took 10+ hours of Claude at highest effort; CPU render speed for a
 full forest is unknown until gate C14 measures it.
+
+## Effort and render host (owner 2026-12-26)
+- The Claude Code part runs at **max effort**: the guide's squirrel film took over ten hours at the highest setting. He
+  types `/effort max` in the session before "go"; it lasts for that session only, so every HANDOFF block says it first.
+  Max uses much more of his plan; it does not by itself prove better quality, so the reviews and stills still decide.
+- Final films will most likely render on a rented GPU (he tops up at the start of a month). Stills and half-size
+  previews stay free. Every rental is priced in dollars and waits for his yes.
+
+## Adopt what is better (owner 2026-12-26)
+Compare the public squirrel project's way with ours on stills or clips and keep the better one: paws, fur, lighting,
+textures, plants, blur, post, camera path, timing, sound. Our story stays our own. Anything taken from their camera
+path, timing or sound is changed enough that the film does not look or sound like theirs.
 
 ## HALF SIZE BEFORE FINAL (owner 2026-12-26)
 Every clip or film rendered before the final render is half width and half height: 540x960 (long: 960x540), in its own
@@ -93,8 +107,8 @@ Watch with `gh api repos/cryptoB77/lemo-renders/actions/runs` (`gh workflow run`
 - Realistic film: "AI use" switch ON at upload. Re-check YPP rules at A3.
 - Title, description, tags, hashtags, filename: main keyword early; main title + 2-3 fallbacks. Description says nothing
   about "AI voice" (there is none). Sound is made by code; no music.
-- Longs (16:9, 8-10 min, one connected story, not stitched Shorts): first one after 8 episodes if at least 2 beat 60%
-  stayed-to-watch; if none do, stop the series. Vertical watch time does not count toward the watch hours.
+- Longs (16:9, 8 minutes or more, one connected story, not stitched Shorts): `episode init RUN --long`. Vertical watch
+  time does not count toward the watch hours. (Replaces the old "first long after 8 Shorts" rule, owner 2026-12-26.)
 - Idea bank: private repo, `ideas/in-the-eyes-of/idea-bank.md`. Never publish the unused list.
 - Publishing: only with the owner's go, through `youtube-studio-upload`.
 
@@ -109,8 +123,8 @@ reviewer report, fact and sources, and "start at A1".
   We only see paws, nose or beak, never the whole animal.
 - S1 creates `animal-pov/` with `series-log.md`, `QUESTIONS.md` and `ANSWERS.md`.
 - The first ten episodes of the guide are in the idea bank (marked "WILD Guide").
-- Deliberate skip: the guide's `./make.sh` (running the public squirrel project) is not done. It is someone else's code;
-  S3 reads it only. Run it only if the owner asks.
+- The guide's `./make.sh` (running the public project as it is) is not done: it is a Mac script. S3 reads the code. The
+  owner allows adapting and running parts of it (2026-12-26): read each file before running it.
 - Licence: if any code is adapted from the public squirrel project (MIT), the film folder carries
   `THIRD-PARTY-NOTICE.md` with its full MIT licence text, and each adapted part is marked in our code.
 - The guide's connector steps and "if Claude cannot see Blender" are replaced by headless `bpy`: if S1 fails, check
