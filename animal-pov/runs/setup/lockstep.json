@@ -1,6 +1,8 @@
 {
  "kind": "setup",
- "done": {},
+ "done": {
+  "S1": "animal-pov/runs/setup/S1-preflight.md bpy 5.3.1, ffmpeg, push e62ebb7"
+ },
  "waived": {},
  "long": false,
  "logs": {}
