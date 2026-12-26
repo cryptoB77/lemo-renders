@@ -3,31 +3,25 @@ name: "stick-figure-hud-whatif-style"
 description: "Use when making a What If Daily video (long or Short): the channel's look, a stick-figure hero in lit rooms with ring badges, gauges and glowing numbers."
 ---
 
-# Stick-figure + HUD "what if" animation style
+# "What If" look: stick-figure hero in lit rooms with a HUD
 
 > **LOCKSTEP (owner rule 2026-12-05):** run under the `lockstep` skill (`lockstep/stick-figure-hud-whatif-style.steps.json`, draft: review on first use); checklist table after every stage.
 
-Studied 2026-11-22 from Stickadox, "What If You Had an IQ of 1000" (2:10, 1.29M views, outlier 457x, 3.5% engagement). This skill keeps the FORMAT LANGUAGE only. Never copy its scenes, wording, title, character or exact colours (YouTube reused-content rule, owner's copyright rule). Use it with animation-studio (drawing in code), music-beat-sync and video-qc-before-send.
+The channel look is section 2 (owner 2026-12-26: "B is definitely better"). Story format studied 2026-11-22 from Stickadox, "What If You Had an IQ of 1000" (2:10, 1.29M views, outlier 457x, 3.5% engagement). This skill keeps the FORMAT LANGUAGE only. Never copy its scenes, wording, title, character or exact colours (YouTube reused-content rule, owner's copyright rule). Use it with animation-studio (drawing in code), music-beat-sync and video-qc-before-send.
 
 ## 1. What the style is
-2D flat vector motion graphics (After Effects look): a simple stick-figure hero living a story, cut together with infographic/HUD shots (counters, bars, badges, diagrams). Every few seconds the picture changes and a number moves. The story climbs a ladder of powers, then hits a catch the power cannot solve, and ends on a question for the viewer.
+A simple stick-figure hero living a "what if" story in real, lit places, with a HUD of badges, gauges and glowing numbers on top. Every few seconds the picture changes and a number moves. The story climbs a ladder of powers, then hits a catch the power cannot solve, and ends on a question for the viewer. Applies to Shorts and longs; the map-explainer videos keep their own style.
 
 ## 2. Our version (do not change without the owner)
-- HERO: the What If Daily hero: round lavender head with a dark outline, two big round white eyes with dark pupils, short brows, small smile; bright yellow hoodie with hood and two drawstrings; black mitten hands; thin black stick legs with small feet; soft oval ground shadow. Reference: what-if-daily/v10/host/what-if-daily-hero-lavender-reference.png in the automated-channels repo. He never changes clothes or colours.
-- OTHER PEOPLE: simple stick figures in muted grey-blue, smaller and plainer than the hero, one prop each to say who they are (apron, glasses, cap).
-- PALETTE (channel look, not the source's navy and gold): deep plum and indigo backgrounds (#1b1433, #2a1f4d, #3a2d6b), lavender #b3aef5, hero yellow #ffd23f, coral #ff6b5e for danger and warnings, amber #ffb347 for counters and highlights, off-white #f4f1ff for text. Night scenes with soft light cones; layered silhouettes for depth; glow only on tech/HUD elements. Flat fills, no grain, no realistic shadows.
-- TEXT: one bold rounded sans (open licence), ALL CAPS for labels, big numbers in amber. Never a real logo or brand mark.
-
-## 2b. ADOPTED LOOK (owner 2026-12-26, "B is definitely better"): lit rooms, same hero, same HUD
-Applies to Shorts and longs. The map-explainer videos keep their own style. Where this section and an older line below differ, this section wins.
-- PICTURE: a real place for every beat (kitchen at night, chess room at sunset, red alarm room), in 3 depth layers: blurred far wall with its own light, sharp hero, furniture and props in front. One main light per room with a soft glow, a thin warm or cool rim light on the hero's lit side, gentle vignette, a little floating dust. Studied from the technique of the Ifverse channel; never copy its character, rooms, labels or topics.
-- HERO: unchanged (lavender head, yellow hoodie, mitten hands, stick legs). Do not darken him.
-- SHOTS: a new shot every 2 to 4 s (wide, close-up, insert), each with a slow push-in; the background moves less than the front. No black bars on Shorts.
-- TEXT (the old look's, owner: "the text in A looked better"): Poppins; amber or coral glow behind the number that matters; small letter-spaced white labels; a thin dark outline only where a label sits on a bright background; numbers pop in with a slight overshoot and count up; burst rays and a filled pill ("NEW RECORD") on a payoff; captions as before (white, dark outline).
-- GADGETS (kept from the old look): the round HOUR badge with its second pulsing ring (coral for danger); a horizontal fuel or power bar with its props on a tray (sugar cubes eaten one by one); a vertical record gauge with the human record drawn as a coral line. Every progress beat gets a gauge, not only a number.
-- SAFE AREA: text and subjects inside 8 to 80 % of the height.
-- BUILD: free code. Reference renderer: `what-if-daily/look-b/film.py` in the private repo (Python, cairo, OpenCV, 1080x1920). It was built for one 12 s test on one Short: reuse its hero, HUD, gauges and rooms, and time the shots to each new voice. Longs need a 16:9 version of the rooms (not built yet; final master 3840x2160).
-- CHECK: independent reviewer watches the whole clip before the owner sees it.
+- HERO: round lavender head with a dark outline, two big round white eyes with dark pupils, short brows, small smile; bright yellow hoodie with hood and two drawstrings; black mitten hands; thin black stick legs with small feet; soft ground shadow. Never darken him or change clothes or colours. Reference: what-if-daily/v10/host/what-if-daily-hero-lavender-reference.png in the automated-channels repo.
+- OTHER PEOPLE: simple stick figures in muted grey-blue, smaller and plainer than the hero, one prop each (apron, glasses, cap).
+- PICTURE: a real place for every beat (for example kitchen at night, chess room at sunset, red alarm room), in 3 depth layers: blurred far wall with its own light, sharp hero, furniture and props in front. One main light per room with a soft glow, a thin warm or cool rim light on the hero's lit side, gentle vignette, a little floating dust. The technique was studied from the Ifverse channel; never copy its character, rooms, labels or topics.
+- PALETTE: rooms lean plum and indigo; yellow is the hero; amber #ffb347 for counters and highlights, coral #ff6b5e for danger and records, lavender #b3aef5 for gauge frames, off-white #f4f1ff for labels.
+- SHOTS: a new shot every 2 to 4 s (wide, close-up, insert), each with a slow push-in; the far layer moves less than the front. No black bars on Shorts.
+- TEXT: Poppins; small letter-spaced white labels; glow (amber or coral) behind the number that matters; a thin dark outline where text sits on a bright background; numbers pop in with a slight overshoot and count up; burst rays and a filled pill ("NEW RECORD") on a payoff; captions white with a dark outline. Never a garbled brand mark.
+- HOUR BADGE: round badge with a second pulsing ring, top left, amber (coral for danger).
+- GAUGES: every progress beat has one, not only a number. A slim upright bar on the LEFT EDGE (about 44 px of 1080 wide, from about 24 % to 61 % of the height): fuel or power, or a record climb with the human record drawn as a coral tick and the label "— RECORD n" above the bar. Props that get used up (sugar cubes on a plate) stay in the scene next to the hero.
+- SAFE AREA: text and key subjects inside 8 to 80 % of the height (badge ring included).
 
 ## 3. Shot grammar (what the source does)
 - Average shot about 3.4 s (38 shots in 130 s). Range 1.5 s (snap inserts) to 9 s (the choice screen). For a long, average 3.5 to 5 s; never hold one picture longer than 8 s without a move, a counter or a new element.
@@ -42,6 +36,7 @@ Applies to Shorts and longs. The map-explainer videos keep their own style. Wher
   8. COUNTDOWN: big numbers 10 to 1 while the picture cuts between the two outcomes.
 - Camera: mostly static; slow push-ins on emotion; SNAP ZOOM on a discovery; pan when the hero walks; shake only on an impact.
 - Transitions: hard cuts. A quick wipe or match cut only between infographic shots. No dissolves.
+- Infographic-only shots (type 3) sit on a lit, blurred room, never a flat colour.
 
 ## 4. Motion language
 - Puppet animation: limbs rotate at joints, held poses for drama, blinks, eyes and brows carry the acting. Squash and stretch only on jumps and impacts.
@@ -67,11 +62,19 @@ Applies to Shorts and longs. The map-explainer videos keep their own style. Wher
 - Sound effects on every visible event, quiet and clean (the owner dislikes cheap ones): soft beep for HUD rings, tick for counters, whoosh for snap zooms and page flips, low thud for impacts, crowd cheer for wins, a lens whir for machines. Put cuts and counter starts on the music's hits (music-beat-sync).
 
 ## 8. Build method
-- Draw in code (animation-studio): rig the hero once (head, eyes, brows, mouth, hoodie, hands, legs) and reuse it in every scene; build the HUD kit once (badge, counter, bar, compare card, choice buttons, countdown).
-- Record the narration first, time each line, then give every line its shots. One encoded file per scene, joined without re-encoding.
-- 16:9 at 1080p for longs with the action inside the centre so 9:16 Shorts can be cropped; 9:16 for Shorts with text and key subjects filling 8-80% of the height (80% RULE, owner 2026-12-11: bottom 20% clear of text and subjects, backgrounds may bleed, right edges inside x 940 of 1080 below mid-screen, no empty lower half).
-- Before the full build: a 20 to 30 s style test (hook + first step) goes to the owner for a yes.
-- Before sending: full check per video-qc-before-send, plus the independent reviewer for longs.
+- Free code. Reference renderer: `what-if-daily/look-b/film.py` in the private repo (Python, cairo, OpenCV, 1080x1920): hero rig, three rooms, badge, gauges, glow text, camera. It was built for one 12 s test timed to one published Short: reuse its parts and time shots, captions and counters to each new voice.
+- Record the narration first, time each line, then give every line its shots. Render in resumable pieces.
+- Longs: 16:9 versions of the rooms and HUD are NOT built yet; build and test them with the first long (final master 3840x2160, tests half size). Cloud renders take their inputs from the repo, never as attachments.
+- Before the full build: a 10 to 20 s moving test (hook + first step) goes to the owner for a yes.
+- The automated n8n What If Daily pipeline makes its own picture slides; this look is for videos made in chat or Claude Code.
+
+## 8b. Check before sending (independent reviewer, whole clip; every item was a real fault on 2026-12-26)
+1. No gauge, label or number crosses the hero's face, body, arms or legs in ANY shot, including close-ups and raised arms.
+2. Badge and counter stay on screen through every punch-in or insert.
+3. Props keep their state across cuts (a moved chess piece stays moved, eaten cubes stay eaten).
+4. Feet and limbs are not cut off by floor bands; no stray shapes at the frame edges after a zoom.
+5. Counters, captions and cuts land with the voice.
+6. Plus video-qc-before-send; nothing goes to the owner before the reviewer has finished.
 
 ## 9. Originality and safety checklist
 - Our hero, our palette, our scenes, our numbers with sources. No scene from the source (construction crack, surveillance machine, person-of-the-year stage).
