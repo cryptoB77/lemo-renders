@@ -46,6 +46,14 @@ If the repo cannot be attached, say so and do not hand over a script file.
 ## Order rule (owner 2026-12-15)
 For every video the script gate is finished BEFORE any style pick or visual plan: all script-reverse-engineer steps R1-R6 marked with evidence, the independent reviewer's report read and its fixes applied, channel-system G5 passed. Preflight lists style work (lemo-opuscar, visual-production-system) as BLOCKED until then. Each independent reviewer's report is awaited before the next stage starts, never skipped or run in parallel with the next stage.
 
+## Pattern to lesson: prompt at once (owner rule 2026-12-26, all work, any chat)
+Applies to every kind of work: renders, fix rounds, scripts, packaging, uploads, workflows, handoffs, job applications.
+1. TRIGGER: the same kind of error, fix, workaround or owner correction shows up a second time, or a written lesson failed to stop a repeat.
+2. PROMPT AT ONCE, in the same reply, without waiting for the job to end: one line each for what happened (both times), which skill changes and the exact edit, then the propose_skills card (or a whole .skill file if other files change). Work carries on while he decides.
+3. Prefer a gate or a step over a note: when the rule can be checked, add the check or the step-list line, and say so if the repo is not attached and it is still only a note.
+4. After he saves it, update the lemo-renders copy in the same turn. Never edit a skill without his yes.
+5. Look back at the end of every fix round and every handoff: name any pattern found, or say there was none.
+
 ## After each video: upgrade review (owner rule 2026-12-11)
 When a video is done (sent and approved, or published), before closing the job, Claude writes a short list of what should change for next time, taken from the evidence of this video: the QC and reviewer files, the owner's notes, every fix round, anything done by hand, any step that was slow or costly. Each item is one line: what happened, which skill or script it would change, the exact edit, and the benefit in time or dollars. Rank them. Claude does NOT edit any skill on its own: the owner reads the list and picks which upgrades go in. For each one he picks, Claude shows the propose_skills card in the same reply (a whole .skill file if other files change; never a chat patch). Items he does not pick are dropped, not carried forward. If nothing needs upgrading, the list says so in one line.
 
