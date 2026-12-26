@@ -1,0 +1,26 @@
+"""The squirrel's 8 seconds: where the eye is, where it looks, focus. t in seconds; plain version until the camera step."""
+import numpy as np
+from world import *
+FPS, NF = 30, 240
+T_OUT, T_RUN, T_TIP, T_JUMP, T_LAND, T_ACORN = 1.75, 2.25, 4.85, 5.05, 5.62, 6.75
+def interp(t, K):
+    """Smooth path through keys [(time, value)]."""
+    k = np.array([q[0] for q in K], float); v = np.array([q[1] for q in K], float).reshape(len(K), -1); i = np.clip(np.searchsorted(k, t, "right") - 1, 0, len(k) - 2)
+    u = ss(0, 1, (np.asarray(t, float) - k[i]) / (k[i + 1] - k[i])); return v[i] + (v[i + 1] - v[i]) * u[..., None]
+def limb_top(s, h=0.): s = np.asarray(s, float); return limb_axis(s) + Z * (limb_r(s) + h)[..., None]
+S0, S1 = .62, 2.60
+A = limb_top(np.array([S1 + .05]), .058)[0]; B = np.array([LAND[0], LAND[1], G0 + .075]); TF = T_LAND - T_JUMP; V0 = (B - A) / TF + Z * .5 * 9.81 * TF
+def eye(t):
+    t = np.atleast_1d(np.asarray(t, float))
+    hol = interp(t, [(0, (.275, .012, 1.512)), (.55, (.318, .006, 1.520)), (1.1, (.372, -.004, 1.530)), (T_OUT, (.47, 0, 1.530)), (T_RUN, tuple(limb_top(np.array([S0]), .060)[0]))])
+    s = S0 + (S1 - S0) * ss(0, 1, (t - T_RUN) / (T_TIP - T_RUN)) ** .9 + .05 * ss(T_TIP, T_JUMP, t); run = limb_top(s, .060 - .012 * ss(T_TIP, T_JUMP - .05, t))
+    q = np.clip(t - T_JUMP, 0, TF)[:, None]; fly = A + V0 * q - Z * .5 * 9.81 * q * q
+    gr = interp(t, [(T_LAND, tuple(B)), (6.0, (LAND[0] + .05, LAND[1], G0 + .070)), (6.7, (ACORN[0] - .135, ACORN[1] - .004, G0 + .072)), (7.3, (ACORN[0] - .14, ACORN[1], G0 + .078)), (8.0, (ACORN[0] - .15, ACORN[1], G0 + .112))])
+    return np.where((t < T_RUN)[:, None], hol, np.where((t < T_JUMP)[:, None], run, np.where((t < T_LAND)[:, None], fly, gr)))
+def gaze(t):
+    """Point the eye looks at."""
+    t = np.atleast_1d(np.asarray(t, float)); e = eye(t); ac = np.array([ACORN[0], ACORN[1], G0 + .012])
+    ahead = limb_top(np.clip(e[:, 0] + .9, 0, 3.6), .0); far = e + [3., .2, -.25]
+    out = np.where((t < T_OUT)[:, None], far, np.where((t < T_TIP - .5)[:, None], ahead, B + [.3, 0, 0]))
+    w = ss(T_LAND - .1, 6.3, t)[:, None]; out = out * (1 - w) + ac * w; w2 = ss(7.25, 7.9, t)[:, None]; return out * (1 - w2) + (e + [.30, .0, -.085]) * w2
+def focus(t): return np.linalg.norm(gaze(t) - eye(t), axis=1)

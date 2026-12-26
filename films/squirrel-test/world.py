@@ -1,0 +1,44 @@
+"""Shared maths and layout of the set. Metres, z up. Pure numpy, so the same numbers drive meshes, camera and paws."""
+import numpy as np
+Z = np.array([0., 0., 1.])
+def ss(a, b, x):
+    t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def unit(v): return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
+
+def _h(ix, iy, iz, seed):
+    h = (ix * 374761393 + iy * 668265263 + iz * 1274126177 + seed * 974711) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1103515245) & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
+def vnoise(p, seed=0):
+    """Smooth value noise 0..1 for points (..., 3)."""
+    p = np.asarray(p, float); i = np.floor(p).astype(np.int64); f = p - i; f = f * f * (3 - 2 * f); o = 0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (f[..., 0] if dx else 1 - f[..., 0]) * (f[..., 1] if dy else 1 - f[..., 1]) * (f[..., 2] if dz else 1 - f[..., 2])
+                o = o + w * _h(i[..., 0] + dx, i[..., 1] + dy, i[..., 2] + dz, seed)
+    return o
+def fbm(p, seed=0, octaves=5, gain=.5):
+    p = np.asarray(p, float); o = 0; a = 1; s = 0
+    for k in range(octaves): o = o + a * vnoise(p * 2 ** k + 17.3 * k, seed + k); s += a; a *= gain
+    return o / s
+def ridged(p, seed=0, octaves=4):
+    p = np.asarray(p, float); o = 0; a = 1; s = 0
+    for k in range(octaves): o = o + a * (1 - np.abs(2 * vnoise(p * 2 ** k + 9.1 * k, seed + k) - 1)) ** 2; s += a; a *= .5
+    return o / s
+def p3(x, y, z=0.): x, y, z = np.broadcast_arrays(np.asarray(x, float), y, z); return np.stack([x, y, z], -1)
+
+# ---------------------------------------------------------------- layout
+HOLE = dict(z=1.52, a=.066, b=.078, depth=.30)          # hollow mouth on the +x side of the home oak (half width, half height)
+LAND = np.array([4.02, .10]); ACORN = np.array([4.30, .13])   # where it lands, where the acorn lies
+def trunk_R(z): return .40 + .24 * np.exp(-np.clip(z, 0, None) / .30) - .004 * np.asarray(z, float)
+def limb_axis(s):
+    """Centre line of the mossy limb, s = metres from the trunk axis."""
+    s = np.asarray(s, float); return p3(s, .11 * np.sin(1.05 * s + .3) * ss(.3, 1.6, s) + .015 * np.sin(4.1 * s), 1.335 - .035 * s + .035 * np.sin(1.4 * s - .4) * ss(.3, 1.2, s))
+def limb_r(s): s = np.asarray(s, float); return .086 * np.clip(1 - s / 3.9, .02, 1) ** .7 + .035 * np.exp(-(s / .30) ** 2)
+def ground(x, y):
+    x = np.asarray(x, float); y = np.asarray(y, float); q = p3(x, y)
+    z = .9 * (fbm(q * .05, 3, 3) - .5) + .34 * (fbm(q * .33, 7, 4) - .5) + .06 * (fbm(q * 2.1, 11, 4) - .5)
+    r = np.hypot(x, y); z = z + .16 * np.exp(-r / .9)                                   # the oak stands on a low mound
+    d = np.hypot(x - LAND[0], y - LAND[1]); return z * (1 - .75 * np.exp(-(d / 1.2) ** 2))  # a calmer bed where it lands
+G0 = float(ground(*LAND))
