@@ -13,14 +13,15 @@ Honesty rules: nothing shows that lives protect a channel from spam removal; ori
 
 ### A1. Setup (once per channel)
 - Check in Studio: channel verified, live streaming enabled, no live restriction in the past 90 days. Turn it on several days before the first live.
-- No camera needed: owner's own voice over our own slides, maps, timelines or stills (free streaming software such as OBS; test on his Mac privately before the first live, explain in plain steps).
+- Owner appears on camera (2026-12-26): phone as camera, laptop for studio and script. StreamYard free in the browser; phone joins by invite link; slides uploaded as PDF inside the studio, no screen share. Claude is not connected during the live. Test on the free plan before relying on it.
+- A rehearsal set to Private one week before the first live.
 - Own material only: no film clips, no third-party music.
 - Never a pre-recorded or looped video presented as live.
 
 ### A2. Prep (start 7 days before)
 - Pick one theme tied to the newest long. Claude reads that channel's comments first and lists real viewer questions.
 - Schedule the stream in Studio so it has a watch page; title and thumbnail ask the theme question. Community post 24 h before, wording different every time.
-- Claude writes a one-page run sheet with the facts checked and sources listed.
+- Claude delivers ONE phone-friendly document, never separate script and slides: setup, checklists, each slide picture above its words in live order, empty-chat lines, after-live, sources. Also send the slides PDF for upload.
 
 ### A3. Run sheet (about 30 min)
 No 'how we researched this video' segment and no new story told live (owner 2026-12-26). The live is a conversation with games and votes.
