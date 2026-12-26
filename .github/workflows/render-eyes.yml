@@ -77,6 +77,8 @@ jobs:
         run: |
           url="https://x-access-token:$TOKEN@github.com/${{ github.repository }}.git"
           git clone -q --depth 1 -b eyes-film-out "$url" o 2>/dev/null || { git init -q o; git -C o checkout -q -b eyes-film-out; git -C o remote add origin "$url"; }
-          mkdir -p "o/$RUN" && cp picture.mp4 "o/$RUN/"
+          mkdir -p "o/$RUN"
+          # GitHub refuses files over 100 MB: large films go up in numbered parts
+          if [ "$(stat -c %s picture.mp4)" -gt 90000000 ]; then split -b 90M -d picture.mp4 "o/$RUN/picture.mp4.part"; else cp picture.mp4 "o/$RUN/"; fi
           cd o && git config user.email "actions@github.com" && git config user.name "render-bot"
           git add -A && git commit -q -m "render-eyes run $RUN" && git push -q origin eyes-film-out

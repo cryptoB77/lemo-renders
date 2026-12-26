@@ -59,7 +59,9 @@ Watch with `gh api repos/cryptoB77/lemo-renders/actions/runs` (`gh workflow run`
   `inputs[width]=1080`, `inputs[height]=1920`, intended samples); state seconds per frame and total hours.
 - C15, only after C13: same command with all frames, 1080x1920 and the samples timed at C14. A failed run is resumed
   with `inputs[resume_run]=<id>` and the same shards (frames kept 5 days). Changed scene code: never resume.
-- Fetch: `git fetch origin eyes-film-out && git show origin/eyes-film-out:<run id>/picture.mp4 > picture.mp4`.
+- Fetch: `git fetch origin eyes-film-out && git show FETCH_HEAD:<run id>/picture.mp4 > picture.mp4`.
+  A film over 90 MB is in parts: list with `git ls-tree --name-only FETCH_HEAD <run id>/`, `git show` each part in
+  order and append (`>>`) into picture.mp4.
   Check the frame count and look at frames. Never delete releases, branches or runs.
 - **GPU later:** if a slice is estimated over 5 hours, or the owner says it is too slow, use `cloud-gpu-blender-render`:
   time it, quote dollars (provider, GPU, hourly price, hours, total), wait for his yes, stop the rental after.
