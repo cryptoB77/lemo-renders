@@ -34,7 +34,7 @@ c. The lower half of the run shot is brighter: see the table below.
 - Where the hands are during the run: in every bound of 11 frames at least one hand is above the lowest fifth of the picture for about
   half of the time, then the body passes over them and they leave at the bottom (`10-r3-f118-run.png` is such a moment, `f106` is the one
   before it). Corrected on 2026-12-27: this line said "43 to 80 percent of the height"; the third reviewer measured the right hand of
-  frame 106 down to 89 percent, and he is right. What was done about it: `T7d-after-review.md`, S4.
+  frame 106 down to 89 percent, and that is right. What was done about it: `T7d-after-review.md`, S4.
 - The landing was a smear for five frames (167 to 171): no hand could be seen in it. The exposure is as short there as in the run, so
   the hands smear 9 to 29 pixels instead of 25 to 102, and we see them reach down, touch and fold. The shake itself is unchanged.
 - The right hand was cut by the edge of the picture just before the hop to the acorn (frames 190 to 192). The head now looks right a
