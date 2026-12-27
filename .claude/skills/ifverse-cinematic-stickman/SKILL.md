@@ -19,7 +19,7 @@ Measured on the first 4 minutes of their four most viewed videos (numbers only i
 called the measured-style one (with a few big moves) definitely better.
 1. **Joins:** hard cuts, at least 8 in 10. No long soft fades. Cuts are not timed to words; one view per thought, 1.7-3 s.
 2. **Camera:** most views locked; about 1 in 4 a slow push-in at 1-3 % a second (at most 4); pull-outs rare. Constant speed.
-3. **Big moments only:** up to 7 travelling moves a minute (snap zoom or fly-through, the rate in the clip he accepted), never three in a row. This is our addition, not theirs.
+3. **Travelling moves (snap zoom, fly-through, fast pull-back, whip pan), measured on their channel with a blind second count:** about 3 a minute on average, at most 5 (their busiest video; the quietest had under 1). Sometimes in back-to-back pairs, up to 6 in 30 s. Use them for reveals; whip pans change the scene.
 4. **Frame:** bars 2.0:1 (30 px at 960x540, 120 px at 3840x2160). Labels and numbers stay fixed on screen and never cover a face.
 5. **Story:** voice from 0.0 s on a concrete moment with the power already working; a "normal person vs you" number early; a goal or an
    opponent; characters speak lines to each other (second voice); the title card between about 0:10 and 0:35, over a MOVING picture
@@ -33,6 +33,25 @@ called the measured-style one (with a few big moves) definitely better.
 **Art route, PENDING TEST (approved 2026-12-27, not run yet):** places painted by an image model as separate flat layers
 (Nano Banana Pro on kie, about $0.09 a picture), characters redrawn once in code with more hands, folds, faces and poses, one light and
 colour pass over both. Test: pool deck and seabed beside our current ones, cap $1, waits for his top-up. Do not treat it as the standard until he picks it.
+
+## WHEN TO USE EACH MOVE (studied 27 Dec 2026 and checked by a blind second reviewer)
+Few rules are firm. Treat "weak" and "one video" as options, not laws. Numbers are cases that fit / cases seen.
+| Move or change | Use it to... | How solid |
+|---|---|---|
+| Hard cut | carry on: the default join (about 9 in 10) | no special story job |
+| Fast push-in | land on the thing being named, often as the way into the next shot | medium (13/16) |
+| Fast pull-back | widen from a detail to the whole it belongs to (crowd, board, diagram, world) | medium (13/15), partly true of any pull-back |
+| Torn-edge wipe | switch from the plus section (the gain) to the minus section (the cost) | strong (6/6), one video only |
+| Short dissolve | move to a new section, place or time. Most new sections still cut or whip. Rare: about 1 join in 20 | medium-strong (14/17) |
+| Whip pan | jump to the next item, test or setup | weak (6/9), 2 of 4 videos |
+| White or burst flash | accent a speed or reflex beat | weak (4/5), one video only |
+| Punch-ins, then pull-back | tell three people's or items' fates one by one, then show the total | one list only |
+| Follow | track a ball or object in flight | 3/3, one video only |
+| Tilt or pan | carry the eye to the next picture | weak (3 cases) |
+| Cut in a dialogue | show the person speaking | only 3 cases looked at |
+| Slow push-in, locked frame | no story pattern found. Keep slow push-ins to about 1 view in 4; let something move inside a locked frame | none |
+
+In the production sheet, every travelling move names its job from this table. A move with no job stays a locked frame.
 
 ## How this skill works
 1. **Web chat, before (W1-W8):** idea, script or beat sheet, independent reviewer, production sheet, claims, audio plan, budget, then ONE paste prompt for Claude Code, built and linted.

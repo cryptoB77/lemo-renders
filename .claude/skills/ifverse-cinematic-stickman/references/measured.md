@@ -25,3 +25,19 @@ measured (flat or blurred backgrounds, or too short); their camera is unknown. T
 
 Limits: dissolve counts include some animated reveals; voices were not listened to, so separate character voices are
 not confirmed; 4 minutes per video, not whole videos.
+
+## Travelling moves (27 Dec; replaces any earlier statement)
+Fast moves of the whole picture: snap zoom, pull-back, push-through, punch-in, whip pan. Clear moves only, first 4:00 of each video.
+| Video (study order) | First count | Blind second count | Per minute (second) |
+|---|---|---|---|
+| v1 | 9 | 18 (12 without whips) | 4.5 |
+| v2 | 9 | 9 | 2.25 |
+| v3 | 0 | 3 (all whips) | 0.75 |
+| v4 | 17 | 19 | 4.75 |
+| All | 35 | 49 (+11 doubtful) | 3.1 |
+The first count used a zoom detector and missed whip pans; without whips the two counts agree closely (35 and 40). The second is adopted.
+Eye judgement, no numeric threshold for "fast"; zooms under about 10 % may be missed.
+
+## When each move is used (blind second review; replaces the first reading)
+Table in SKILL.md. Correction: the automatic pass listed 65 dissolves, only about 17 are real crossfades (the rest were changes inside a shot);
+checked on frames. So dissolves are about 1 join in 20, average shot length is a little longer than first measured, and 6 torn-edge wipes were missed.

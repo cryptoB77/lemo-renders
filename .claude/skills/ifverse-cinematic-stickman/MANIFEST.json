@@ -3,8 +3,8 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 17540,
-   "sha256": "f238a0baee2cff646ccffd1f15a82563b0f407b253aa913ccfec0a91e5c9dd62"
+   "bytes": 19297,
+   "sha256": "ee982e639d64080329a541508f91e2076229801552e996d423cbcd4089e34494"
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -13,8 +13,8 @@
   },
   {
    "path": "lockstep/ifverse-cinematic-stickman.steps.json",
-   "bytes": 6614,
-   "sha256": "6ea2ba4d5555475ca026b671249568d883c3f23989269bad9a99192d185dfd3f"
+   "bytes": 6679,
+   "sha256": "fd020e0f3605476a6c0be3dcd51d3b8eac4260ee65a341d1b055a2d20ee5a18b"
   },
   {
    "path": "references/example-test3/film.html",
@@ -43,8 +43,8 @@
   },
   {
    "path": "references/measured.md",
-   "bytes": 2237,
-   "sha256": "60f688467f450af310a09acf8fcb5bc896843e19147608360a2617629f5991a0"
+   "bytes": 3287,
+   "sha256": "bdab13718c8d926ff3eb1be447b1eebf1625cb43d5fa5816c60bce0d86cb4270"
   },
   {
    "path": "refs/01.jpg",
@@ -88,8 +88,8 @@
   },
   {
    "path": "tools/camera_check.py",
-   "bytes": 1748,
-   "sha256": "0c2e9592425a17b376850cd86ea7e3bde7fbbf451f3474c4896978bb1d40e686"
+   "bytes": 1685,
+   "sha256": "de7a3966d6a57a089046fd7bd2e2366613bb62d1b438e917d4bc2410c5ee5e5a"
   },
   {
    "path": "tools/handoff.py",
