@@ -9,10 +9,10 @@ export const H = { tamu: 1.5, haru: 2.11, bek: 1.72, king: 1.75, cook: 1.7, crow
 export const PIT = { half: 0.68, depth: 2.4, doorT: 0.06 }, DOCK = { r: 1.02, bars: 20, barH: 1.5 };
 export const TIGER_FEET: V3 = [0.02, -1.9, 0.0];              // it rears up on its hind legs in the pit
 // ---- left of the dock: witness stand and chair ----
-export const POST = { at: [-1.1, -0.85] as [number, number], w: 0.46, h: 1.0 }, LEVER_KNOB: V3 = [-0.66, 1.42, -0.73];
-export const CHAIR: V3 = [-1.9, 0, -0.7];
+export const POST = { at: [-1.19, -0.85] as [number, number], w: 0.46, h: 1.0 }, LEVER_KNOB: V3 = [-0.78, 1.42, -0.73];
+export const CHAIR: V3 = [-1.99, 0, -0.7];
 // ---- right of the dock: cushion pillar, sack, dungeon door ----
-export const PILLAR = { at: [1.72, 0.55] as [number, number], h: 1.12 }, CUSHION: V3 = [1.72, 1.22, 0.55], SACK: V3 = [2.2, 0, 0.98], SIGN: V3 = [0.8, 3.1, -2.2];
+export const PILLAR = { at: [1.72, 0.55] as [number, number], h: 1.12 }, CUSHION: V3 = [1.72, 1.22, 0.55], SACK: V3 = [2.2, 0, 0.98], SIGN: V3 = [0.86, 3.1, -2.2];
 export const DUNGEON = { at: [4.9, 0, -2.2] as V3, yaw: -Math.atan2(0.9, 0.43), w: 1.7, h: 2.9 };   // yaw: the door looks at the dock
 export const DOOR_N: V3 = [-0.902, 0, 0.431], MAT: V3 = [4.05, 0.03, -1.79];
 // ---- the high bench (behind the dock) ----

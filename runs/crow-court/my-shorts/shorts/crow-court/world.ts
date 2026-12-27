@@ -18,9 +18,9 @@ export const dungeonDeg = (F: number) => (F < 177 ? 0 : F < 992 ? 78 * sm(k01(F,
 export const gold = (F: number) => (F >= 177 && F < 229 ? sm(k01(F, 178, 198)) : F >= 992 && F < 1065 ? 0.35 + 0.65 * sm(k01(F, 992, 1004)) : 0);
 
 type Pre = { sun: [number, number, number]; col: string; k: number; sky: string; ground: string; fill: number; bounce: number; env: number; ink: string };
-const DAY: Pre = { sun: [-0.52, 0.8, -0.5], col: "#fff0cf", k: 4.1, sky: "#d9dcff", ground: "#ffdca6", fill: 1.2, bounce: 0.85, env: 0.26, ink: "#3b1a14" };
-const PRE: Record<Place, Pre> = { court: DAY, lane: DAY, park: { ...DAY, sun: [-0.4, 0.85, 0.35] }, tally: { ...DAY, sun: [-0.4, 0.85, 0.35], bounce: 0.6 }, print: DAY,
-  store: { sun: [-0.5, 0.75, 0.4], col: "#7f9cff", k: 1.7, sky: "#5f82f2", ground: "#5a6cc8", fill: 2.3, bounce: 0.15, env: 0.12, ink: "#0b0d26" } };
+const DAY: Pre = { sun: [-0.52, 0.8, -0.5], col: "#fff0cf", k: 4.1, sky: "#a99cff", ground: "#dfa6a8", fill: 1.45, bounce: 0.62, env: 0.16, ink: "#3b1a14" };
+const PRE: Record<Place, Pre> = { court: DAY, lane: DAY, park: { ...DAY, sun: [-0.72, 0.62, -0.05], k: 4.6, bounce: 0.3 }, tally: { ...DAY, sun: [-0.4, 0.85, 0.35], bounce: 0.6 }, print: DAY,
+  store: { sun: [-0.5, 0.75, 0.4], col: "#6f9cff", k: 0.95, sky: "#2560f4", ground: "#3f74f0", fill: 1.45, bounce: 0.04, env: 0.05, ink: "#0b0d26" } };
 export type FigureLight = { dir: [number, number, number]; color: string; ambient: string; shadow: string; strength: number };
 
 /** painted sky: warm at the horizon, clear blue #94D5FB, deeper on top, big soft clouds that drift, a glow round the sun. Colours are written as they look on screen */
@@ -42,7 +42,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, url: (p:
   const P = palette("#E5C58A", "#1fb3bd", "#EDB13A"), L = mountLight(scene, gl, P, { sun: DAY.sun, strength: DAY.k, warm: DAY.col, fill: DAY.fill, skyCol: DAY.sky, groundCol: DAY.ground, soft: 1.7 });
   const bounce = new THREE.DirectionalLight("#ffdfb0", DAY.bounce); bounce.position.set(0.35, 0.3, 1); scene.add(bounce, bounce.target);
   const torch = new THREE.PointLight("#ffc24e", 0, 16, 1.3); torch.position.set(DUNGEON.at[0] + DOOR_N[0] * 0.7, 1.9, DUNGEON.at[2] + DOOR_N[2] * 0.7); scene.add(torch);
-  const lantern = new THREE.PointLight("#ffb045", 0, 4.2, 1.4); scene.add(lantern);
+  const lantern = new THREE.PointLight("#ffb045", 0, 2.7, 1.5); scene.add(lantern);
   const dome = skyDome(); scene.add(dome); scene.fog = new THREE.Fog("#dcebf2", 34, 260);
   type Built = { C: ReturnType<typeof buildCourt>; Q: ReturnType<typeof buildPlaces> }; let B: Built | null = null;
   const shafts = new THREE.Group(); let curEnv: THREE.Texture | null = null;
@@ -62,11 +62,11 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, url: (p:
       (dome.material as THREE.ShaderMaterial).uniforms.uS.value.set(...pre.sun).normalize(); (dome.material as THREE.ShaderMaterial).uniforms.uT.value = t; INK.color.set(pre.ink);
       const gd = gold(F), sun = new THREE.Vector3(...pre.sun); L.move(sun); L.sun.color.set(pre.col).lerp(new THREE.Color("#ffc87a"), gd * 0.6); L.sun.intensity = pre.k * (1 - 0.3 * gd); L.sky.color.set(pre.sky).lerp(new THREE.Color("#ffd08a"), gd * 0.3); L.sky.groundColor.set(pre.ground); L.sky.intensity = pre.fill * (1 - 0.28 * gd);
       bounce.intensity = pre.bounce * (1 - 0.3 * gd); scene.environmentIntensity = pre.env; torch.intensity = 24 * gd * (1 + 0.04 * Math.sin(F * 1.7)); scene.fog!.color.set(p === "store" ? "#1b2766" : "#dcebf2");
-      lantern.intensity = p === "store" ? 3.0 * (1 + 0.03 * Math.sin(F * 1.3)) : 0; lantern.position.set(...Q.lanternAt);
+      lantern.intensity = p === "store" ? 1.7 * (1 + 0.03 * Math.sin(F * 1.3)) : 0; lantern.position.set(...Q.lanternAt);
       L.fit(cam, p === "court" || p === "lane" ? 24 : 12, 11);
       wave(C.flags, t); shafts.visible = p === "court";
       const a = (doorDeg(F) * Math.PI) / 180; C.doors[0].rotation.z = a; C.doors[1].rotation.z = -a;
-      C.bars.position.y = -DOCK.barH - 0.12 + (DOCK.barH + 0.12) * barsUp(F); C.bars.visible = barsUp(F) > 0;
+      C.bars.position.y = -(DOCK.barH + 0.005) * (1 - barsUp(F));   // when down, only their gold knobs stick out of the rim
       C.hinge.rotation.y = (dungeonDeg(F) * Math.PI) / 180;
       C.book.position.set(BOOK[0] - 0.95, BENCH.h + 0.17, BOOK[2]); C.book.rotation.set(-Math.PI / 2 + 0.1, 0, 0.18);   // at rest it lies on the sloped desk
     },

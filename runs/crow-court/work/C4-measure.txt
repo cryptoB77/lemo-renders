@@ -1,8 +1,22 @@
-Measured with work/tools/measure.py. Day targets: L50 51-76, L90-L50 >= 20, no hue family > 80 %, L<5 <= 3 %.
-SetViews-0.png: L50 68, L90-L50 20, C50 34, C90 63, L<5 0.1%, L>95 2.2% | orange-brown 80, green 1, blue-violet 19, pink-red 0
-SetViews-1.png: L50 47, L90-L50 39, C50 41, C90 63, L<5 0.1%, L>95 3.9% | orange-brown 91, green 0, blue-violet 8, pink-red 1
-SetViews-5.png: L50 65, L90-L50 15, C50 43, C90 60, L<5 4.0%, L>95 0.3% | orange-brown 82, green 0, blue-violet 18, pink-red 0
-SetViews-10.png: L50 62, L90-L50 21, C50 40, C90 64, L<5 0.1%, L>95 1.6% | orange-brown 86, green 1, blue-violet 13, pink-red 0
-SetViews-12.png: L50 64, L90-L50 23, C50 34, C90 63, L<5 0.1%, L>95 2.2% | orange-brown 84, green 1, blue-violet 15, pink-red 0
-SetViews-15.png: L50 40, L90-L50 8, C50 12, C90 24, L<5 9.8%, L>95 0.2% | orange-brown 20, green 0, blue-violet 44, pink-red 36
-SetViews-17.png: L50 72, L90-L50 16, C50 52, C90 67, L<5 0.0%, L>95 1.8% | orange-brown 18, green 61, blue-violet 21, pink-red 0
+Measured with work/tools/measure.py, every view. Day: L50 51-76, contrast (L90-L50) >= 20, no colour family > 80 %, L<5 <= 3 %. Night interior: L50 8-22. A miss is marked.
+set-still-540x960.png: L50 63, L90-L50 25, C50 30, C90 55, L<5 0.0%, L>95 2.2% | orange-brown 66, green 0, blue-violet 20, pink-red 14 | ok
+balcony.jpg: L50 62, L90-L50 21, C50 28, C90 41, L<5 0.0%, L>95 0.0% | orange-brown 76, green 0, blue-violet 23, pink-red 1 | ok
+bench.jpg: L50 77, L90-L50 18, C50 36, C90 53, L<5 0.3%, L>95 11.2% | orange-brown 50, green 0, blue-violet 21, pink-red 29 | MISS: L50, contrast
+box.jpg: L50 53, L90-L50 29, C50 28, C90 40, L<5 0.2%, L>95 0.0% | orange-brown 88, green 0, blue-violet 5, pink-red 7 | MISS: orange-brown
+cushion.jpg: L50 49, L90-L50 34, C50 25, C90 62, L<5 0.0%, L>95 0.1% | orange-brown 51, green 0, blue-violet 23, pink-red 26 | MISS: L50
+desk.jpg: L50 21, L90-L50 29, C50 38, C90 57, L<5 0.1%, L>95 0.4% | orange-brown 49, green 0, blue-violet 5, pink-red 46 | MISS: L50
+dungeon.jpg: L50 59, L90-L50 20, C50 40, C90 59, L<5 0.1%, L>95 0.3% | orange-brown 74, green 0, blue-violet 21, pink-red 5 | ok
+exhibit.jpg: L50 40, L90-L50 25, C50 29, C90 56, L<5 1.5%, L>95 0.0% | orange-brown 49, green 0, blue-violet 2, pink-red 49 | MISS: L50
+gate.jpg: L50 47, L90-L50 9, C50 22, C90 32, L<5 0.0%, L>95 0.0% | orange-brown 83, green 5, blue-violet 6, pink-red 6 | MISS: L50, contrast, orange-brown
+gold.jpg: L50 60, L90-L50 24, C50 38, C90 56, L<5 0.0%, L>95 1.5% | orange-brown 83, green 0, blue-violet 14, pink-red 2 | MISS: orange-brown
+hook.jpg: L50 58, L90-L50 28, C50 32, C90 55, L<5 0.2%, L>95 3.8% | orange-brown 72, green 0, blue-violet 8, pink-red 20 | ok
+loop.jpg: L50 78, L90-L50 14, C50 29, C90 36, L<5 0.2%, L>95 3.5% | orange-brown 67, green 14, blue-violet 18, pink-red 1 | MISS: L50, contrast
+low.jpg: L50 52, L90-L50 36, C50 29, C90 54, L<5 0.3%, L>95 4.5% | orange-brown 70, green 0, blue-violet 9, pink-red 20 | ok
+park.jpg: L50 54, L90-L50 33, C50 30, C90 46, L<5 0.0%, L>95 1.4% | orange-brown 16, green 66, blue-violet 18, pink-red 0 | ok
+rail.jpg: L50 42, L90-L50 40, C50 35, C90 51, L<5 0.1%, L>95 1.1% | orange-brown 67, green 0, blue-violet 4, pink-red 29 | MISS: L50
+stairs.jpg: L50 55, L90-L50 24, C50 31, C90 42, L<5 0.0%, L>95 0.0% | orange-brown 88, green 0, blue-violet 11, pink-red 1 | MISS: orange-brown
+store.jpg: L50 22, L90-L50 17, C50 22, C90 34, L<5 11.7%, L>95 0.3% | orange-brown 11, green 0, blue-violet 67, pink-red 22 | MISS: contrast, black
+tally.jpg: L50 29, L90-L50 38, C50 17, C90 49, L<5 0.0%, L>95 0.4% | orange-brown 7, green 93, blue-violet 0, pink-red 0 | MISS: L50, green
+tiers.jpg: L50 52, L90-L50 31, C50 25, C90 39, L<5 0.0%, L>95 1.0% | orange-brown 82, green 1, blue-violet 7, pink-red 10 | MISS: orange-brown
+wide.jpg: L50 59, L90-L50 29, C50 29, C90 54, L<5 0.1%, L>95 2.2% | orange-brown 70, green 0, blue-violet 16, pink-red 14 | ok
+witness.jpg: L50 49, L90-L50 34, C50 27, C90 53, L<5 0.1%, L>95 3.3% | orange-brown 75, green 1, blue-violet 4, pink-red 19 | MISS: L50
