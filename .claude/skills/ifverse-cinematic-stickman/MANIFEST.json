@@ -3,8 +3,8 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 17598,
-   "sha256": "782cc80d4414b38ea395f8c58c2cb3a49900202c7e98847af47ea9620cfbc395"
+   "bytes": 17680,
+   "sha256": "b816aa58386a44ce73ec0cd4bc3ec5443683f239d39c017087c2d40f55bc88ad"
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -43,8 +43,8 @@
   },
   {
    "path": "references/measured.md",
-   "bytes": 2833,
-   "sha256": "af2f5fa2b86bc3ef524f4d7b9bb6baad6cd4e82b655a3e60ecd7eb7c8add9d04"
+   "bytes": 2915,
+   "sha256": "75292c4d0cdf0f3dcc6c85677af6280317800cb2c6f9ea60aaf8782dfd8e0ab4"
   },
   {
    "path": "refs/01.jpg",
@@ -88,8 +88,8 @@
   },
   {
    "path": "tools/camera_check.py",
-   "bytes": 1661,
-   "sha256": "734352efc21fc46c480bb05d4d48202ddf68693ddedf424151109f7a4d6655f1"
+   "bytes": 1680,
+   "sha256": "24eb91f4526374e83ccf68761131ad71fb03c4989b103160fe3e57921a333257"
   },
   {
    "path": "tools/handoff.py",

@@ -26,8 +26,14 @@ measured (flat or blurred backgrounds, or too short); their camera is unknown. T
 Limits: dissolve counts include some animated reveals; voices were not listened to, so separate character voices are
 not confirmed; 4 minutes per video, not whole videos.
 
-## Travelling moves (second pass, 27 Dec, replaces any earlier statement that they have none)
-Fast zooms of the whole picture (push-through, pull-back, punch-in). Candidates by a zoom detector, then judged by eye by one viewer
-(not independently checked). First 4:00 of each video: MroF1XmHOZw, 4kHPfx6Gy00, 9iB2XSmhxKo, -GFNcSZYgtY in study order v1-v4:
-9, 9, 0, 17 moves. Total 35 in 16 minutes = 2.2 a minute (about 1.7 counting only the clear ones). Busiest 4.3 a minute.
-Slower moves are not counted. The first camera pass measured only the middle of shots it could track and missed these.
+## Travelling moves (27 Dec; replaces any earlier statement)
+Fast moves of the whole picture: snap zoom, pull-back, push-through, punch-in, whip pan. Clear moves only, first 4:00 of each video.
+| Video (study order) | First count | Blind second count | Per minute (second) |
+|---|---|---|---|
+| v1 | 9 | 18 (12 without whips) | 4.5 |
+| v2 | 9 | 9 | 2.25 |
+| v3 | 0 | 3 (all whips) | 0.75 |
+| v4 | 17 | 19 | 4.75 |
+| All | 35 | 49 (+11 doubtful) | 3.1 |
+The first count used a zoom detector and missed whip pans; without whips the two counts agree closely (35 and 40). The second is adopted.
+Eye judgement, no numeric threshold for "fast"; zooms under about 10 % may be missed.

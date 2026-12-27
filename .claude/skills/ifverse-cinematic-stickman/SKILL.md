@@ -19,7 +19,7 @@ Measured on the first 4 minutes of their four most viewed videos (numbers only i
 called the measured-style one (with a few big moves) definitely better.
 1. **Joins:** hard cuts, at least 8 in 10. No long soft fades. Cuts are not timed to words; one view per thought, 1.7-3 s.
 2. **Camera:** most views locked; about 1 in 4 a slow push-in at 1-3 % a second (at most 4); pull-outs rare. Constant speed.
-3. **Travelling moves (snap zoom, fly-through, fast pull-back), measured on their channel:** about 2 a minute on average, at most 4 (their busiest video; another had none). They sometimes come 3-4 close together. Use them for reveals.
+3. **Travelling moves (snap zoom, fly-through, fast pull-back, whip pan), measured on their channel with a blind second count:** about 3 a minute on average, at most 5 (their busiest video; the quietest had under 1). Sometimes in back-to-back pairs, up to 6 in 30 s. Use them for reveals; whip pans change the scene.
 4. **Frame:** bars 2.0:1 (30 px at 960x540, 120 px at 3840x2160). Labels and numbers stay fixed on screen and never cover a face.
 5. **Story:** voice from 0.0 s on a concrete moment with the power already working; a "normal person vs you" number early; a goal or an
    opponent; characters speak lines to each other (second voice); the title card between about 0:10 and 0:35, over a MOVING picture
