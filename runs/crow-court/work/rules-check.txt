@@ -8,7 +8,7 @@ PASS  rule 9 | Haru never inside the court after 14
 PASS  rule 15 | the one ask 1685-1745, upper part
 PASS  rule 16 | Tamu never below floor level | lowest 0.05 m
 PASS  rule 16 | Tamu's feet above the tiger's lower jaw
-PASS  rule 18 | loop: 1908 matches frame 0 | worst 0.5 % of the frame (tiger)
+PASS  rule 18 | loop: 1908 matches frame 0 | worst 0.6 % of the frame (tiger)
 PASS  rule 19 | holds only 10b and 12b
 PASS  rule 21 | skin colours
 PASS  rule 26 | twist: roll 3-5 deg, low hit 1198, drone 1204 | roll 4.4

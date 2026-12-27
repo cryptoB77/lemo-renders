@@ -6,6 +6,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { Joined } from "../../kit/joins";
 import { SHOTS, FRAMES } from "./shots";
 import { WIDTH, HEIGHT } from "./layout";
+import { SetViews, SET_VIEWS } from "./SetViews";
 import { Scene } from "./Scene";
 import { Captions, Ask } from "./Captions";
 
@@ -24,4 +25,6 @@ const size = { durationInFrames: FRAMES, fps: 30, width: WIDTH, height: HEIGHT }
 registerRoot(() => (<>
   <Composition id="CrowCourt" component={CrowCourt} {...size} defaultProps={{ captions: true, cast: "flat" as const }} />
   <Composition id="CrowCourtNoCaptions" component={CrowCourt} {...size} defaultProps={{ captions: false, cast: "flat" as const }} />
+  {/* stills of the empty set only (gate C4), never rendered as a clip */}
+  <Composition id="SetViews" component={SetViews} {...size} durationInFrames={SET_VIEWS.length} />
 </>));

@@ -1,0 +1,8 @@
+Measured with work/tools/measure.py. Day targets: L50 51-76, L90-L50 >= 20, no hue family > 80 %, L<5 <= 3 %.
+SetViews-0.png: L50 68, L90-L50 20, C50 34, C90 63, L<5 0.1%, L>95 2.2% | orange-brown 80, green 1, blue-violet 19, pink-red 0
+SetViews-1.png: L50 47, L90-L50 39, C50 41, C90 63, L<5 0.1%, L>95 3.9% | orange-brown 91, green 0, blue-violet 8, pink-red 1
+SetViews-5.png: L50 65, L90-L50 15, C50 43, C90 60, L<5 4.0%, L>95 0.3% | orange-brown 82, green 0, blue-violet 18, pink-red 0
+SetViews-10.png: L50 62, L90-L50 21, C50 40, C90 64, L<5 0.1%, L>95 1.6% | orange-brown 86, green 1, blue-violet 13, pink-red 0
+SetViews-12.png: L50 64, L90-L50 23, C50 34, C90 63, L<5 0.1%, L>95 2.2% | orange-brown 84, green 1, blue-violet 15, pink-red 0
+SetViews-15.png: L50 40, L90-L50 8, C50 12, C90 24, L<5 9.8%, L>95 0.2% | orange-brown 20, green 0, blue-violet 44, pink-red 36
+SetViews-17.png: L50 72, L90-L50 16, C50 52, C90 67, L<5 0.0%, L>95 1.8% | orange-brown 18, green 61, blue-violet 21, pink-red 0

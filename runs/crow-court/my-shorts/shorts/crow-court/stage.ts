@@ -43,7 +43,7 @@ export const people = (F: number): Person[] => {
   if (F < 84) P.push(tiger(-0.85 * k01(F, 62, 82)));   // it ducks as the doors come down
   const down = F >= 742, front = F >= 1231;
   P.push(at("king", front ? [0.62, 0, 1.5] : down ? [4.15, 0, 2.3] : KING_BALC, H.king), at("cook", front ? [-0.8, 0, 1.45] : down ? [1.95, 0, 2.3] : COOK_BALC, H.cook));
-  P.push(at("bek", front ? [1.12, 0, 1.25] : down ? [3.05, 0, 2.3] : F >= 353 && F < 394 ? [-1.72, 0, 0.3] : [-3.4, 0, 0.9], H.bek));
+  P.push(at("bek", front ? [1.12, 0, 1.25] : down ? [3.05, 0, 2.3] : F >= 353 && F < 394 ? [-1.76, 0, -0.12] : [-3.4, 0, 0.9], H.bek));
   P.push(at("haru", F < 1260 ? HARU_AT : mix([-1.75, 0, -6.4], [-2.1, 0, -9.6], k01(F, 1260, 1290)), H.haru), ...FOLK.map((p, i) => at("folk" + i, p, H.folk)));
   return P;
 };
