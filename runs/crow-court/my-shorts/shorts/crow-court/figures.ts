@@ -66,7 +66,7 @@ const drawTiger = (c: C2) => {
 const drawPaw = (c: C2) => { shape(c, "M40 230 C20 120 90 40 200 40 C320 40 380 120 360 230 Z", "#F0862A", { rim: "#FFD48A" }); for (const x of [120, 200, 280]) { shape(c, `M${x - 16} 190 L${x} 250 L${x + 16} 190 Z`, "#FFFDF4", { ink: 6 }); } line(c, "M150 100 L146 190 M250 100 L254 190", 8); shape(c, "M150 44 C170 70 176 84 178 104 C192 80 200 60 206 42 Z", INK, { ink: 0 }); shape(c, "M250 52 C258 72 262 82 268 96 C280 82 288 74 296 66 Z", INK, { ink: 0 }); };
 
 /** bored face on loose limbs: he hangs as if this happens every Tuesday */
-const hanging = (): Pose3 => ({ hips: [0, 1.21, 0], turn: 0.12, lean: [0.05, 0], bend: [0.03, 0], head: { tilt: -0.1, flare: 1, hatY: 0.02 },
+const hanging = (): Pose3 => ({ hips: [0, 1.21, 0], turn: 0.12, lean: [0.09, 0], bend: [0.03, 0], head: { tilt: -0.12, flare: 1, hatY: 0.05 },
   footR: { p: [-0.2, 0.0, 0.06], heading: -0.9, toe: 0.75 }, footL: { p: [0.26, 0.1, 0.1], heading: 0.9, toe: 0.85 }, kneePoleR: [-0.5, 0, 1], kneePoleL: [0.6, 0, 1],
   handR: [-0.34, 1.08, 0.26], handL: [0.6, 1.2, 0.18], elbowPoleR: [-1, 0.1, 0], elbowPoleL: [1, 0.1, 0], face: { ...TAMU2.bored } });
 
@@ -81,7 +81,9 @@ export const standIns = (F: number, cam: THREE.PerspectiveCamera, _light: { dir:
     const k = new THREE.Vector3(...LEVER_KNOB).sub(cam.position), t = o.clone().sub(cam.position).dot(n) / k.dot(n), hit = cam.position.clone().addScaledVector(k, t).sub(o);
     const cc = drawn(1260, 1040, (x) => drawCrow(x, [480 + hit.dot(r) * 900, 1000 - hit.y * 900])), cm = card(cc, 1.4, 1040 / 900), q = o.clone().addScaledVector(r, (630 - 480) / 900); put(cm, q.x, c.y + (1000 - 520) / 900, q.z, yaw);
     put(card(drawn(1200, 1040, (x) => drawTiger(x)), 1.5, 1.3), 0.1, 0.62 - 0.65 + 0.04, -0.12);
-    for (const x of [-0.5, 0.56]) put(card(drawn(400, 260, (y) => drawPaw(y)), 0.36, 0.234), x, FLOOR_DOCK + 0.1, 0.72);
+    // air streaks above his feet, hands and head: he is dropping, not floating
+    put(card(drawn(800, 1000, (y) => { y.lineCap = "round"; for (const [x, y0, y1, w] of [[262, 10, 270, 17], [350, 0, 110, 13], [470, 0, 120, 14], [170, 250, 560, 17], [640, 400, 640, 17], [240, 640, 850, 15], [560, 640, 860, 15], [398, 660, 800, 11]]) { const q = y.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, "rgba(255,255,255,0)"); q.addColorStop(1, "rgba(255,255,255,0.95)"); y.strokeStyle = q; y.lineWidth = w; y.beginPath(); y.moveTo(x, y0); y.lineTo(x, y1); y.stroke(); } }), 1.5, 1.875), b.x + 0.02, b.y + 1.12, b.z - 0.25);
+    for (const x of [-0.45, 0.5]) put(card(drawn(400, 260, (y) => drawPaw(y)), 0.36, 0.234), x, FLOOR_DOCK + 0.1, 0.72);
   } else { const m = new THREE.MeshStandardMaterial({ color: "#1f8c85" }); for (const p of people(F)) { const b = new THREE.Mesh(new THREE.BoxGeometry(p.h * 0.3, p.h, 0.12), m); b.position.set(p.x, p.y + p.h / 2, p.z); group.add(b); kill.push(() => b.geometry.dispose()); } kill.push(() => m.dispose()); }
   return { group, dispose: () => kill.forEach((f) => f()) };
 };

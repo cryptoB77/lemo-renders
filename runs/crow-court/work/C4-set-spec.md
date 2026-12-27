@@ -19,3 +19,6 @@ Own geometry, built in code from layout.ts. Look targets: inputs/look/ (mood, co
 | Beyond the gate | lane: low walls, trees, box, stone stair up from the dungeon with the same rim as the pit, poster LOST: ONE TIGER | |
 | Other places | store room (night, one lantern), park with a net (day), tally board, paper world with the hanging print | |
 Measured targets: L50 51 to 76 by day, L90 - L50 at least 20, no hue family over 80 percent, black under 3 percent. Signs readable at 540 px width. Bench at least 3x a person.
+
+## After the reviews
+What changed is in C4-fixes-round1.md and C4-fixes-round2.md; where they differ from the text above, they win.

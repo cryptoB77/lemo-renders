@@ -20,7 +20,7 @@ export const gold = (F: number) => (F >= 177 && F < 229 ? sm(k01(F, 178, 198)) :
 type Pre = { sun: [number, number, number]; col: string; k: number; sky: string; ground: string; fill: number; bounce: number; env: number; ink: string };
 const DAY: Pre = { sun: [-0.52, 0.8, -0.5], col: "#fff0cf", k: 4.1, sky: "#a99cff", ground: "#dfa6a8", fill: 1.45, bounce: 0.62, env: 0.16, ink: "#3b1a14" };
 const PRE: Record<Place, Pre> = { court: DAY, lane: DAY, park: { ...DAY, sun: [-0.72, 0.62, -0.05], k: 4.6, bounce: 0.3 }, tally: { ...DAY, sun: [-0.4, 0.85, 0.35], bounce: 0.6 }, print: DAY,
-  store: { sun: [-0.5, 0.75, 0.4], col: "#6f9cff", k: 0.95, sky: "#2560f4", ground: "#3f74f0", fill: 1.45, bounce: 0.04, env: 0.05, ink: "#0b0d26" } };
+  store: { sun: [-0.5, 0.75, 0.4], col: "#9db8ee", k: 1.0, sky: "#5f83cc", ground: "#6d86bd", fill: 1.2, bounce: 0.04, env: 0.05, ink: "#0b0d26" } };
 export type FigureLight = { dir: [number, number, number]; color: string; ambient: string; shadow: string; strength: number };
 
 /** painted sky: warm at the horizon, clear blue #94D5FB, deeper on top, big soft clouds that drift, a glow round the sun. Colours are written as they look on screen */
@@ -30,9 +30,9 @@ const skyDome = () => { const m = new THREE.ShaderMaterial({ side: THREE.BackSid
   float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); }
   float fb(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a*ns(p); p = p*2.02 + 7.1; a *= 0.5; } return v; }
   void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.0); vec3 c = mix(vec3(0.985, 0.945, 0.82), vec3(0.64, 0.86, 0.985), smoothstep(0.0, 0.2, h)); c = mix(c, vec3(0.45, 0.755, 0.965), smoothstep(0.2, 0.75, h));
-    vec2 uv = d.xz / (max(d.y, 0.0) + 0.42) * 2.1 + vec2(uT * 0.004 + 3.4, 1.2); float n = fb(uv + 2.7), e = fb(uv * 3.1 + 9.0); float m = smoothstep(0.5, 0.6, n + 0.1 * (e - 0.5)) * smoothstep(0.02, 0.12, d.y);
+    vec2 uv = d.xz / (max(d.y, 0.0) + 0.42) * 2.1 + vec2(uT * 0.004 + 5.1, 1.2); float n = fb(uv + 2.7), e = fb(uv * 3.1 + 9.0); float m = smoothstep(0.5, 0.6, n + 0.1 * (e - 0.5)) * smoothstep(0.02, 0.12, d.y);
     float up = fb(uv + 2.7 - normalize(d.xz + 1e-4) * 0.13); vec3 cl = mix(vec3(0.80, 0.89, 0.97), vec3(1.0, 0.985, 0.94), smoothstep(-0.02, 0.09, n - up + 0.03)); c = mix(c, cl, m * 0.92);
-    float s = max(dot(d, normalize(uS)), 0.0); c = mix(c, vec3(1.0, 0.965, 0.83), 0.62 * pow(s, 9.0)); gl_FragColor = vec4(c, 1.0); }` });
+    float s = max(dot(d, normalize(uS)), 0.0); c = mix(c, vec3(1.0, 0.965, 0.83), 0.26 * pow(s, 14.0)); gl_FragColor = vec4(c, 1.0); }` });
   const o = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), m); o.frustumCulled = false; o.renderOrder = -10; return o; };
 /** soft shafts of sun (additive planes) with the slant of the real sun */
 const shaftTex = () => { const [c, g] = cv(128, 512), im = g.createImageData(128, 512); for (let y = 0; y < 512; y++) for (let x = 0; x < 128; x++) { const u = x / 127, v = y / 511, a = Math.pow(Math.sin(Math.PI * u), 1.6) * Math.pow(Math.sin(Math.PI * Math.min(1, v * 1.05)), 0.8) * (0.8 + 0.2 * Math.sin(u * 23)); const i = (y * 128 + x) * 4; im.data[i] = 255; im.data[i + 1] = 226; im.data[i + 2] = 160; im.data[i + 3] = 255 * a; } g.putImageData(im, 0, 0); return new THREE.CanvasTexture(c); };
@@ -52,7 +52,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, url: (p:
       for (const [n, f, w] of [["CCSign", "archivo-black-latin-400-normal", "400"]] as const) { const ff = new FontFace(n, `url(${url(`fonts/${f}.woff2`)})`, { weight: w }); (document.fonts as unknown as { add: (f: FontFace) => void }).add(await ff.load()); }
       const M = mats(); B = { C: buildCourt(M), Q: buildPlaces(M, url) }; scene.add(B.C.g, B.Q.g);
       const sky = await setSky(scene, gl, url("sky/kloppenheim_06_puresky_2k.hdr"), L.sunDir, { env: DAY.env, bg: 1, blur: 0, envCap: 2.5 }); scene.background = null; curEnv = sky.env; void curEnv;
-      const t = shaftTex(), m = new THREE.MeshBasicMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false, opacity: 0.17, side: THREE.DoubleSide });
+      const t = shaftTex(), m = new THREE.MeshBasicMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false, opacity: 0.1, side: THREE.DoubleSide });
       for (const [x, z, w, r] of [[-1.9, -2.6, 1.3, 0], [-0.4, -1.5, 0.8, 0.1], [2.4, -1.9, 1.1, 0], [-4.4, -5.4, 1.6, 0]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, 9), m); q.position.set(x, 3.6, z); q.rotation.z = -0.52 + r; q.renderOrder = 5; shafts.add(q); } shafts.userData.noInk = true; B.C.g.add(shafts);
       await B.Q.load();
     },

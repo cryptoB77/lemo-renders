@@ -35,4 +35,7 @@ Loop: at 1908 the crow, its wing and the tiger stand in the same places and size
 3. The two bored stills are rough edits: their limbs are wrong.
 
 ## Findings per scene
-Empty until the first picture or still exists: filled in Part 2 and Part 3.
+C5 stills (27 Dec 2026):
+- frame 0: doors open upward, bars down (only their gold knobs show), crow on the post with its wing on the lever, tiger below, bench empty (nobody rigged yet). Tamu has no polishing cloth in the stand-in: add it at the rig.
+- 1a to 3a: LOST poster hidden until 19b. Three crow feathers lie in front of the dock from frame 0; keep them there.
+- 17 to 18b: no wig, bald Haru as the table says. In 18b four printed crows land round the board on some, other, crows and learned.
