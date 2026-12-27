@@ -37,3 +37,6 @@ Fast moves of the whole picture: snap zoom, pull-back, push-through, punch-in, w
 | All | 35 | 49 (+11 doubtful) | 3.1 |
 The first count used a zoom detector and missed whip pans; without whips the two counts agree closely (35 and 40). The second is adopted.
 Eye judgement, no numeric threshold for "fast"; zooms under about 10 % may be missed.
+
+## When each move is used
+See the table in SKILL.md. Method: the 49 clear moves of the blind second count, matched to their transcribed words and frames.

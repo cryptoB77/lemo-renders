@@ -3,8 +3,8 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 17680,
-   "sha256": "b816aa58386a44ce73ec0cd4bc3ec5443683f239d39c017087c2d40f55bc88ad"
+   "bytes": 18986,
+   "sha256": "1404cbb1e13a65c1e0fbc2e8525a4b4e988993b07dc91d6da08d9726b0a14db6"
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -13,8 +13,8 @@
   },
   {
    "path": "lockstep/ifverse-cinematic-stickman.steps.json",
-   "bytes": 6614,
-   "sha256": "6ea2ba4d5555475ca026b671249568d883c3f23989269bad9a99192d185dfd3f"
+   "bytes": 6679,
+   "sha256": "fd020e0f3605476a6c0be3dcd51d3b8eac4260ee65a341d1b055a2d20ee5a18b"
   },
   {
    "path": "references/example-test3/film.html",
@@ -43,8 +43,8 @@
   },
   {
    "path": "references/measured.md",
-   "bytes": 2915,
-   "sha256": "75292c4d0cdf0f3dcc6c85677af6280317800cb2c6f9ea60aaf8782dfd8e0ab4"
+   "bytes": 3070,
+   "sha256": "705e63b0593f0c5d13b13b6bfd1d1a8521ce4aa83222f8cee6a6ce6cfccbc8b8"
   },
   {
    "path": "refs/01.jpg",

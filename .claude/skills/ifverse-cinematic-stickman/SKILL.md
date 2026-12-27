@@ -34,6 +34,22 @@ called the measured-style one (with a few big moves) definitely better.
 (Nano Banana Pro on kie, about $0.09 a picture), characters redrawn once in code with more hands, folds, faces and poses, one light and
 colour pass over both. Test: pool deck and seabed beside our current ones, cap $1, waits for his top-up. Do not treat it as the standard until he picks it.
 
+## WHEN TO USE EACH MOVE (studied 27 Dec 2026: picture and spoken words at each move; one viewer's reading)
+| Move | Use it when the story... | Seen |
+|---|---|---|
+| Hard cut | carries on: a new view for the next thought. The default. | most joins |
+| Fast push-in | goes to the one detail that matters now, or into the next place ("above 140 is rare", into the "0" of a million, the chest pocket) | 16 |
+| Fast pull-back | shows the scale or where we are: the whole crowd, the whole board, the full diagram, the wider world | 15 |
+| Whip pan | jumps to the next item in a run of examples or tests ("test two", "test three", a ball, then a car) | 10, only in 2 of 4 videos |
+| Repeated punch-in, then pull-back | counts off a spoken list of three, then shows the total ("All 29") | 1 list |
+| Follow or tilt | tracks a thrown or hit object | 4 |
+| Short dissolve | lets time pass or turns the argument ("the catch", "there's a cost"). Weak pattern. | about 1 join in 6 |
+| White flash | marks an impact: a goal, a knock, a sharp reveal | rare |
+| Slow push-in | no clear link to the words was found; keep it to about 1 view in 4 | |
+| Locked frame | everything else | most views |
+
+A move with none of these jobs is not used. In the production sheet, every travelling move names its job from this table.
+
 ## How this skill works
 1. **Web chat, before (W1-W8):** idea, script or beat sheet, independent reviewer, production sheet, claims, audio plan, budget, then ONE paste prompt for Claude Code, built and linted.
 2. **Claude Code, video only (C1-C13):** audio, art, tests, independent look review (C7R), render, checks, independent final reviewer, `HANDBACK.md`.
