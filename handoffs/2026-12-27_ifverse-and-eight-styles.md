@@ -55,3 +55,5 @@
 - Monk Mode sample chosen (their 4 most viewed, 27 Dec: 2.9M, 731K, 442K, 361K; whole videos, about 13 min). Download script for his Mac:
   `playbooks/monk-mode-study-tools/monk-download.sh` (makes monk1-4.mp4 in Downloads/ricks-study/monk/small). Waiting for those files. The videos never go in this repo.
 - Measuring note: `ifverse-study-tools/cam.py` hides near-black figures. Monk Mode figures are light with dark outlines, so the mask must change and be calibrated again before any number is quoted.
+- 27 Dec, 23:00: Style and Spine Browser: Ifverse entry now has our approved art test as clip 2 (clip 1 stays the real channel, labelled reference).
+- Image model: owner switched painted places, objects, map scenes and thumbnail objects from Nano Banana Pro to Nano Banana 3 (kie: $0.02 1K, $0.03 2K, $0.045 4K). Cards sent for on-purpose-style, map-diorama-prompts, remotion-terrain-flyover, reference-board-and-stills (none of these has a copy in this repo). Realistic faces, real logos and the n8n workflows wait for tests (`pending-edits.md`, private repo).
