@@ -121,7 +121,7 @@
   },
   {
    "id": "C10",
-   "place": "GITHUB",
+   "place": "CODE",
    "what": "Small rough film of the WHOLE episode: half size (540x960), low samples; evidence is the video file itself",
    "size": "half",
    "frames": 900
@@ -145,12 +145,12 @@
   },
   {
    "id": "C14",
-   "place": "GITHUB",
-   "what": "One or two full-size frames timed on a GitHub runner; total hours stated. Free route if it fits, else GPU priced in dollars and owner asked"
+   "place": "CODE",
+   "what": "One or two full-size frames timed on the render host; total hours stated. Free cloud route if it fits, else paid machine priced in dollars and owner asked; never GitHub-hosted runners"
   },
   {
    "id": "C15",
-   "place": "GITHUB",
+   "place": "CODE",
    "what": "Prompt 6 (full render) word for word (vertical size for Shorts): every frame a separate image, batches of 50, existing frames skipped, black frames redrawn, joined into one MP4; frame count checked; evidence is the video file itself",
    "prompt": "P6",
    "vertical": true,

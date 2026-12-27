@@ -19,8 +19,8 @@
   },
   {
    "id": "S4",
-   "place": "GITHUB",
-   "what": "render-eyes workflow smoke test at half size 540x960 (evidence is the video file): all frames present, one frame looked at, picture fetched from branch eyes-film-out",
+   "place": "CODE",
+   "what": "Render smoke test in the cloud session at half size 540x960 (evidence is the video file): a few frames drawn with scene.py and joined, all present, one frame looked at; no GitHub-hosted runner",
    "size": "half"
   }
  ]

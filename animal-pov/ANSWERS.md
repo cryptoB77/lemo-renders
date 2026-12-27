@@ -59,3 +59,14 @@ GPUs". He leans to longs rather than Shorts.
 Owner: "Think National Geographic, only from animals' POV perspective", "something new every 30 to 60 seconds", and on
 length: "do the length that is enough with no padding, even if it doesn't cross the 8-minute mark". Insects join the
 series (housefly, dragonfly, butterfly and others), each with its real way of seeing.
+
+## 2026-12-27 13:12 Cairo, squirrel test, gate T7e (question of 09:40)
+Owner's words: "yes" (to: film the new version, render it with the three helpers, and let the web chat update the skill).
+1. Gate T7e: yes, the new version (stills/11-*). Change nothing in the look before the film.
+2. Render: option A, this cloud session plus three helper sessions, $0. Each takes one continuous quarter of the 240
+   frames. Condition (in what he approved): every machine also draws the same check frame (106), and you compare the
+   four with each other and with 11-f106-run.png before joining. If a difference can be seen, stop and write a question.
+   No GitHub-hosted render, no paid machine.
+3. Skill: updated by the web chat (no renders on GitHub runners). Pull main before T8. S4 and earlier stay closed.
+For T10, noted now, do not change for this film: fingers wrap the acorn like hooks and the claws read as wire; the cap
+looks a bit like a pinecone; in the run the paws often sit at the bottom edge or out of view.

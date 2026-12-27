@@ -73,7 +73,7 @@ Parked: the guide's home walkthrough, product film and client message are kept i
 
 ## Where the work happens
 Web chat: E1-E7 and A1-A4. Claude Code cloud session on cryptoB77/lemo-renders (newest Opus; Fable 5.2 at C2, C7,
-C12, C17): S1-S4, C1-C18. GitHub runners: every film render. The owner's Mac (Intel, macOS 12) cannot run Blender 5.1.
+C12, C17): S1-S4, C1-C18 and every film render (see Rendering; never GitHub-hosted runners). The owner's Mac (Intel, macOS 12) cannot run Blender 5.1.
 Follow `cloud-code-handoff`: preflight first, push after every gate, a HANDOFF block after every step, questions in
 `animal-pov/QUESTIONS.md`, answers in `ANSWERS.md` ("check" / "go"). Voice, images and paid calls: none needed.
 
@@ -85,23 +85,22 @@ Follow `cloud-code-handoff`: preflight first, push after every gate, a HANDOFF b
 - Open mid-movement (mid-leap, mid-run), not on a still view out of a hole: the biggest swipe risk.
 - No floor of repeated instances that reads as a pattern; no text on screen.
 
-## Rendering (free first)
-Commit the film folder, push the branch and merge to main (the film folder and run log only), then:
-`gh api repos/cryptoB77/lemo-renders/actions/workflows/render-eyes.yml/dispatches -f ref=main -f 'inputs[film]=<slug>' -f 'inputs[frames]=<n>' -f 'inputs[width]=540' -f 'inputs[height]=960' -f 'inputs[samples]=16'`
-Watch with `gh api repos/cryptoB77/lemo-renders/actions/runs` (`gh workflow run` and `gh release` are refused here).
-- C10 small film: 540x960, 16 samples. C14: 2 full-size frames (`inputs[frames]=2`, `inputs[shards]=1`,
-  `inputs[width]=1080`, `inputs[height]=1920`, intended samples); state seconds per frame and total hours.
-- C15, only after C13: same command with all frames, 1080x1920 and the samples timed at C14. A failed run is resumed
-  with `inputs[resume_run]=<id>` and the same shards (frames kept 5 days). Changed scene code: never resume.
-- Fetch: `git fetch origin eyes-film-out && git show FETCH_HEAD:<run id>/picture.mp4 > picture.mp4`.
-  A film over 90 MB is in parts: list with `git ls-tree --name-only FETCH_HEAD <run id>/`, `git show` each part in
-  order into picture.mp4 (`>` for the first, `>>` for the rest).
-  Check the frame count and look at frames. Never delete releases, branches or runs.
+## Rendering (never on GitHub-hosted runners, owner 2026-12-26: GitHub terms)
+Do not dispatch `render-eyes.yml` or any other Actions render. Order:
+1. **The cloud session, $0** (uses his plan), in resumable foreground pieces:
+   `python3 films/<slug>/scene.py <first> <end, not included> <outdir> <W> <H> <samples>`; good frames are skipped on rerun.
+   If it is too slow, ask to add up to three helper sessions (owner said yes for the squirrel test, 2026-12-27): each
+   draws one continuous block plus the same check frame; compare the check frames before joining, and stop if a
+   difference can be seen. Push finished pieces to the work branch so a restart loses only the current frame.
+2. **Paid, only after his yes, priced in dollars:** Modal's free monthly credit (set a spending limit) or a rented GPU
+   (`cloud-gpu-blender-render`): time it, quote provider, GPU, hourly price, hours and total; stop it after the file is
+   checked. Neither is tested yet for this skill.
+- C10 small film: 540x960, low samples. C14: time 2 full-size frames; state seconds per frame, total hours and dollars.
+- C15, only after C13: all frames at 1080x1920 (long: 1920x1080) with the samples timed at C14. Changed scene code:
+  never resume old frames. Join with ffmpeg, check the frame count and look at frames.
 - **Never lighten the scene to fit a renderer (owner, 2026-12-26):** the final film keeps every tree, leaf, hair,
   sample and pixel the approved stills have. Find a faster place to render it whole (more slices, a GPU); if none,
   wait for GPU rentals. Half size stays for previews only.
-- **GPU later:** if a slice is estimated over 5 hours, or the owner says it is too slow, use `cloud-gpu-blender-render`:
-  time it, quote dollars (provider, GPU, hourly price, hours, total), wait for his yes, stop the rental after.
 
 ## Story, safety, money
 - Each episode: its own place, goal and ending (log in `animal-pov/series-log.md`). A new animal in the same clip is
@@ -117,7 +116,7 @@ Watch with `gh api repos/cryptoB77/lemo-renders/actions/runs` (`gh workflow run`
 ## Handoff (E7) and handback (C18)
 The handoff is one code block, nothing attached: "Use the in-the-eyes-of skill, CLAUDE CODE part. Branch, run folder,
 next gate, model, animal, shot list with lengths, sounds, fact, bracket fills, animal note, style pick, budget $0
-(free runners), owner words on record." The handback for a new web chat lists: film file, frame count, .srt, covers,
+(unless he approved a paid render), owner words on record." The handback for a new web chat lists: film file, frame count, .srt, covers,
 reviewer report, fact and sources, the branch and run folder, and "start at A1". The new web chat first fetches that branch from lemo-renders and works in that run folder (its `lockstep.json` carries the earlier gates; no `init`).
 
 ## Also from the guide
