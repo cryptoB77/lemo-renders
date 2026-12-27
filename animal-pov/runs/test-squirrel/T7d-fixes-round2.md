@@ -59,3 +59,41 @@ c. The lower half of the run shot is brighter: see the table below.
 - Dark damp leaves poked through the bright leaf under the right hand; both leaf layers are now pressed flat there.
 - Loose leaves drift down far from the eye (never nearer than 40 cm) and a few small ones jump at the landing. In a still they
   hang in the air; they are falling leaves, not the floating leaves of the owner's third fix.
+
+## Brightness and amount (measured on the stills, round 2 to now; 0 is black, 255 is white)
+| Picture | whole picture | lower half | almost black | burnt white |
+|---|---|---|---|---|
+| hollow | 103 to 120 | 49 to 103 | 6.3 to 0.7 % | 1.7 to 0.0 % |
+| run | 106 to 137 | 36 to 89 | 15.4 to 3.0 % | 3.5 to 0.0 % |
+| stop at the tip | 87 to 125 | 50 to 90 | 5.3 to 2.1 % | 1.3 to 0.0 % |
+| grab | 95 to 110 | 71 to 98 | 4.4 to 1.7 % | 1.9 to 0.0 % |
+| acorn | 108 to 124 | 88 to 123 | 1.5 to 0.1 % | 2.4 to 0.0 % |
+| hollow, 16:9 | 98 to 111 | 68 to 102 | 1.0 to 1.0 % | 1.1 to 0.0 % |
+| run, 16:9 | 95 to 115 | 49 to 90 | 2.8 to 1.1 % | 1.5 to 0.0 % |
+| grab, 16:9 | 79 to 93 | 75 to 94 | 8.4 to 1.9 % | 0.1 to 0.0 % |
+| acorn, 16:9 | 82 to 108 | 80 to 112 | 1.7 to 0.5 % | 0.3 to 0.0 % |
+
+Amount: moss cushions 4,450 to 7,264, hairs per paw 182,000, litter 24 leaves more, samples per frame 32 to 64 (up to 96), nothing
+taken out of the scene.
+
+## The pictures of round 3 (`stills/10-r3-*`)
+Size of the test film, 540x960 (wide: 960x540), 64 to 96 samples, motion blur and lens blur as in the film.
+| File | Second | What it shows |
+|---|---|---|
+| f000-open | 0.0 | the first frame: out of the dark hollow |
+| f030-hollow, -wide | 1.0 | both hands on the gnawed lip |
+| f055-look | 1.8 | a quick look while it steps out (one of the fastest frames) |
+| f106-run, -wide | 3.5 | the run along the branch |
+| f118-run | 3.9 | the run where the pale patch was (the owner's second fix) |
+| f143-stop | 4.8 | it stops at the tip and looks down |
+| f160-leap | 5.3 | in the air |
+| f170-hit | 5.7 | the hit of the landing (one of the fastest frames) |
+| f190-landing | 6.3 | both hands down, the acorn ahead |
+| f205-grab, -wide | 6.8 | at the acorn |
+| f220-lift | 7.3 | the acorn comes up (one of the fastest frames) |
+| f228-acorn, -wide | 7.6 | the ending, held still |
+| strip | | the full-quality pictures side by side, in film order |
+| all | | every sixth frame of the film, small and LOW quality (12 samples): poses, places and continuity only |
+| landing-frame-by-frame | 5.5 to 5.8 | frames 164 to 175 one after the other, small and LOW quality |
+
+Time: 473 seconds a picture on average (254 to 671) on 4 processors, so about 31 hours for the 240 frames on one such machine.
