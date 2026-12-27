@@ -92,9 +92,10 @@ Do not dispatch `render-eyes.yml` or any other Actions render. Order:
    If it is too slow, ask to add up to three helper sessions (owner said yes for the squirrel test, 2026-12-27): each
    draws one continuous block plus the same check frame; compare the check frames before joining, and stop if a
    difference can be seen. Push finished pieces to the work branch so a restart loses only the current frame.
-2. **Paid, only after his yes, priced in dollars:** Modal's free monthly credit (set a spending limit) or a rented GPU
-   (`cloud-gpu-blender-render`): time it, quote provider, GPU, hourly price, hours and total; stop it after the file is
-   checked. Neither is tested yet for this skill.
+2. **Modal** (`cloud-gpu-blender-render` has the sign-in and prices): time a few frames, say the estimated cost and the
+   credit left before the run; anything beyond the free credit needs his yes in dollars.
+3. **A RunPod GPU pod, only after his yes on a price in dollars:** quote GPU, hourly price, hours and total; stop it as
+   soon as the file is downloaded and checked. Neither machine is timed yet for this skill.
 - C10 small film: 540x960, low samples. C14: time 2 full-size frames; state seconds per frame, total hours and dollars.
 - C15, only after C13: all frames at 1080x1920 (long: 1920x1080) with the samples timed at C14. Changed scene code:
   never resume old frames. Join with ffmpeg, check the frame count and look at frames.

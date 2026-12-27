@@ -168,7 +168,7 @@ def stage_afterreply():
     alive = subprocess.run("ps aux | grep -E 'hb.sh|render.mjs' | grep -v grep | wc -l", shell=True, capture_output=True, text=True).stdout.strip()
     surv = (beats[-1] - a["start"]) / 60 if beats else 0
     if done and n >= 120: res("afterreply", True, f"detached render finished after the reply ended ({n}/120 frames): renders can run between replies")
-    else: res("afterreply", False, f"detached jobs were stopped about {surv:.1f} min after they started (heartbeat last seen then; render reached {n}/120 frames; {alive} still alive). Renders do NOT continue after a reply ends: render only inside a working turn (10 min per command, RESUME=1), or in Claude Code / GitHub Actions")
+    else: res("afterreply", False, f"detached jobs were stopped about {surv:.1f} min after they started (heartbeat last seen then; render reached {n}/120 frames; {alive} still alive). Renders do NOT continue after a reply ends: render only inside a working turn (10 min per command, RESUME=1), or in Claude Code")
 
 def stage_persist():
     m = S.get("marker")
