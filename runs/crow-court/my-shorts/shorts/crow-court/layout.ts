@@ -17,7 +17,7 @@ export const DUNGEON = { at: [4.9, 0, -2.2] as V3, yaw: -Math.atan2(0.9, 0.43), 
 export const DOOR_N: V3 = [-0.902, 0, 0.431], MAT: V3 = [4.05, 0.03, -1.79];
 // ---- the high bench (behind the dock) ----
 export const BENCH = { x0: -0.55, x1: 3.35, z0: -2.2, z1: -4.3, h: 5.2, floor: 4.05 };
-export const HARU_AT: V3 = [1.4, BENCH.floor, -3.1], BOOK: V3 = [1.4, 5.75, -2.55], PORTRAIT: V3 = [0.42, 5.78, -3.8];
+export const HARU_AT: V3 = [1.4, BENCH.floor, -3.1], BOOK: V3 = [1.4, 5.75, -2.55], PORTRAIT: V3 = [0.12, 5.8, -4.13];
 // ---- walls, balcony, gate, spectators, rail ----
 export const WALL = { left: -8, right: 6.2, back: -9, front: 9.5, h: 5.6 }, GATE = { x: -2.2, w: 2.3, h: 3.3 };
 export const BALCONY = { x0: 4.35, x1: 6.2, z0: -0.9, z1: 2.1, y: 3.9 }, KING_BALC: V3 = [4.9, 3.9, 0.45], COOK_BALC: V3 = [5.5, 3.9, 1.05];

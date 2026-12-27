@@ -37,3 +37,13 @@
 33. [L] Something new every 2.5 s. Over 35 percent near-white pixels fails.
 34. [L] Study a style by measuring it; never copy scripts, characters, shots, frames, voices or sounds.
 Every new owner note becomes the next number here.
+
+## Owner's answers, 27 Dec 2026, 04:38 Cairo (ANSWERS.md: "Yes, all approved.")
+35. [L] The set still is approved. Its look is not redesigned.
+36. [M] The sun patch stays beside his head, with a soft edge and a visible sunbeam; it must read as sunlight, not as a yellow sheet.
+37. [M] The moving test comes in two labelled versions, same voice, parts and length (0-91). Version 1: bored 0-10, glance 11-15, scream on 16. Version 2: glance on frame 0, scream on frame 8. The owner picks after seeing both move.
+38. [L] In frame 0 the boy reads as falling: body tilted, legs, headwrap and cloth trailing upward, in both versions.
+39. [L] The tiger's front legs are visible and joined to its paws.
+40. [L] The portrait behind the judge shows Haru with yesterday's small wig, fully visible beside the throne in 5b.
+41. [L] Shots 17, 18a and 18b are approved as shown.
+42. [L] All parts of all figures are painted, or all are flat. A part missing from a painted sheet stops the build.

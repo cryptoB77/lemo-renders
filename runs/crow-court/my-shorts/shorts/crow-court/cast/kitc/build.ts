@@ -206,7 +206,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
     ? once(`clothes3|${JSON.stringify(sty.clothes)}|${kl}`, () => paintMat({ map: clothesTex(sty.clothes!, M.spineLen), shade: [0.64, 0.56, 0.76], bright: 0.06, rim: 0.14, paint: 0.6, light: env.light }))
     : once(`clothes|${sty.stripeA}|${sty.stripeB}|${sty.button}|${kl}`, () => paintMat({ map: stripesTex(sty.stripeA, sty.stripeB, M.spineLen, sty.button), shade: [0.84, 0.78, 0.88], bright: 0.04, rim: 0.1, paint: 0.5, light: env.light }));
   const gT = beanGeo(jt, 0, sty.width ?? 1, toCam0, seed), gTh = beanGeo(jt, M.inkTorso, sty.width ?? 1, toCam0, seed); trash.push(gT, gTh);
-  g.add(new THREE.Mesh(gT, clothesMat), new THREE.Mesh(gTh, inkInner));
+  { const a = new THREE.Mesh(gT, clothesMat), b = new THREE.Mesh(gTh, inkInner); a.name = "torso"; b.name = "torso"; g.add(a, b); }
 
   // --- arms and legs: 0.06 D stroke through the joints; ball hands; hook feet ---
   const gt = g as THREE.Group, bg = trash as THREE.BufferGeometry[];
@@ -295,7 +295,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   const toCam = cam.clone().sub(jt.head); const dist = toCam.length(); toCam.normalize();
   const BIAS = 0.42, kc = 1 - BIAS / dist;
   if (sty.headOnly) g.children.forEach((c) => (c.visible = false));   // logo: the head without the body
-  const head = new THREE.Group();
+  const head = new THREE.Group(); head.name = "head";
   head.position.copy(jt.head).addScaledVector(toCam, BIAS); head.scale.setScalar(kc);
   const headTurn = pose.head?.turn ?? pose.turn;
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jt.headAxis).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headTurn));
@@ -304,13 +304,13 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   // it sits 0.013 D lower: the line is 1.5 times thicker at the chin (sheet §3)
   const yf0 = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf0 = new THREE.Vector3().crossVectors(yf0, toCam);
   const ring = new THREE.Mesh(once(`gRing3|${seed}`, () => ringGeo(seed)), ink);
-  ring.position.copy(head.position); ring.scale.setScalar(kc);
+  ring.name = "headball"; ring.position.copy(head.position); ring.scale.setScalar(kc);
   ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf0, yf0, toCam)); g.add(ring);
   // skin: irregular ball facing the camera (the head outline does not turn with the body)
-  const skin = new THREE.Mesh(once(`gSkin|${seed}`, () => skinGeo(seed)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kc); skin.quaternion.copy(ring.quaternion); g.add(skin);
+  const skin = new THREE.Mesh(once(`gSkin|${seed}`, () => skinGeo(seed)), skinMat); skin.name = "headball"; skin.position.copy(head.position); skin.scale.setScalar(kc); skin.quaternion.copy(ring.quaternion); g.add(skin);
   // bandana: cap with polka dots, gradient and a sheen patch; ink edge; knot at the back
   if (sty.hair) head.add(makeHair(sty.hair, env.light));
-  if (sty.hat) { const o = makeHat(sty.hat, env.light, pose.head?.flare ?? 0); o.position.y += pose.head?.hatY ?? 0; o.rotation.x += pose.head?.hatTilt ?? 0; head.add(o); }
+  if (sty.hat) { const o = makeHat(sty.hat, env.light, pose.head?.flare ?? 0); o.position.y += pose.head?.hatY ?? 0; o.rotation.x += pose.head?.hatTilt ?? 0; o.name = "headwrap"; head.add(o); }
   if (sty.hat === undefined) {
     const bandanaMat = once(`band|${sty.bandana}|${kl}`, () => paintMat({ map: bandanaTex(sty.bandana, sty.dots, CAP_R, CAP_THETA, limBandanaU), shade: [0.72, 0.56, 0.62], bright: 0.04, rim: 0.1, sheen: 0.5, paint: 1, light: env.light }));
     const bandanaPlainMat = once(`bandP|${sty.bandana}|${kl}`, () => paintMat({ color: sty.bandana, shade: [0.72, 0.56, 0.62], bright: 0.04, rim: 0.1, paint: 1, light: env.light }));
@@ -437,7 +437,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
     g.scale.setScalar(k); g.position.set(pose.hips[0] * (1 - k), ys * (1 - k), pose.hips[2] * (1 - k)); g.userData.size = { k, pivot: [pose.hips[0], ys, pose.hips[2]] };
   }
   applySiteLight(g, env.site); // also with no site: it resets the shared cached materials to neutral
-  g.userData.trash = trash; g.userData.joints = jt;
+  g.userData.trash = trash; g.userData.joints = jt; g.userData.toCam = toCam.clone(); g.userData.headAt = head.position.clone(); g.userData.kc = kc;
   return g;
 }
 

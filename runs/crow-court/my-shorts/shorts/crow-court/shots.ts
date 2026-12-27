@@ -14,7 +14,7 @@ type Row = { id: string; a: number; b: number; join: string; type: string; why: 
 const rows = LIST as unknown as Row[];
 export const ID = (id: string) => rows.findIndex((r) => r.id === id);
 /** the point of the key object of every insert */
-const EYE: V3 = [0.14, 2.3, 0.1], CROWN: V3 = [1.4, 6.26, -3.1];
+const EYE: V3 = [0.2, 2.2, -0.04], CROWN: V3 = [1.4, 6.26, -3.1];
 const FOCUS: Record<string, V3> = { "2a": CUSHION, "3a": [SACK[0], 0.4, SACK[2]], "4b": [CHAIR[0], 0.6, CHAIR[2]], "5b": PORTRAIT, "7b": BOOK, "11b": MAT, "13a": EYE, "13c": CROWN, "17": BOARD.at };
 export const SHOTS: Shot[] = rows.map((r) => ({ a: r.a, b: r.b, type: r.type, why: r.why, beat: r.beat, light: r.light, join: r.join as Shot["join"], push: r.push,
   ...(r.light_why ? { light_why: r.light_why } : {}), ...(r.move ? { move: r.move } : {}), ...(r.hold ? { hold: r.hold } : {}), ...(r.twist ? { twist: true } : {}), ...(FOCUS[r.id] ? { focus: FOCUS[r.id] } : {}) }));
@@ -50,12 +50,12 @@ const PLAN: Record<string, Key[]> = {
   "2c": [[177, s([0.75, 1.55, -0.2], -58, -14, 4.0, 84, 0)], [228, s([0.8, 1.6, -0.25], -66, -20, 3.3, 84, 6.5), soft]],
   "3a": [[229, s([2.05, 0.52, 0.9], 2, 20, 1.7)], [268, s([2.12, 0.46, 0.94], 20, 25, 1.5), lin]],
   "3b": [[269, s([STORE + 0.2, 0.98, 0.1], -12, 1, 2.6)], [317, s([STORE + 0.24, 1.0, 0.1], 8, -1, 2.3), lin]],
-  "3c": [[318, s([STORE + 0.45, 1.15, 0.3], 14, 2, 2.4)], [333, s([STORE + 0.52, 1.25, 0.34], 6, 0, 0.5), out3], [352, s([STORE + 0.525, 1.253, 0.345], 3, 0, 0.42), lin]],
+  "3c": [[318, s([STORE + 0.56, 1.15, 0.3], 14, 2, 2.4)], [333, s([STORE + 0.645, 1.25, 0.31], 6, 0, 0.5), out3], [352, s([STORE + 0.65, 1.253, 0.31], 3, 0, 0.42), lin]],
   "4a": [[353, s([-1.4, 1.3, -0.52], -20, -1, 2.4)], [393, s([-1.38, 1.32, -0.52], -6, 1, 2.15), lin]],
-  "4b": [[394, s([-1.52, 0.98, -0.77], 12, 6, 1.78)], [416, s([-1.56, 0.97, -0.77], 4, 8, 1.68), lin]],
+  "4b": [[394, s([-1.56, 1.06, -0.77], 12, 6, 1.8)], [416, s([-1.6, 1.06, -0.77], 4, 8, 1.7), lin]],
   "4c": [[417, "prev"], [462, s([-3.3, 1.75, -2.6], 14, 3, 9.2, 86), io]],
   "5a": [[463, "prev"], [508, s([hx, 5.75, hz + 0.1], -32, -26, 4.6), soft, out3]],
-  "5b": [[509, s([0.52, 5.76, -3.7], -8, 1, 1.75)], [573, s([0.6, 5.8, -3.65], 8, -3, 1.5), lin]],
+  "5b": [[509, s([0.24, 5.78, -4.0], -8, 1, 1.75)], [573, s([0.32, 5.82, -3.95], 8, -3, 1.5), lin]],
   "6a": [[574, s([hx, 5.55, hz], 16, 1, 2.75)], [606, s([hx, 5.55, hz], 6, 2, 2.45), lin]],
   "6b": [[607, "prev"], [622, P([-0.1, 5.86, -3.1], [4.62, 5.36, -1.4], 84), io], [659, P([-0.05, 5.84, -3.05], [4.72, 5.3, -1.2], 82), lin]],
   "7a": [[660, s([hx, 5.66, hz + 0.1], -16, -26, 3.2)], [681, s([hx, 5.68, hz + 0.1], -12, -26, 3.05), lin], [685, s([hx, 5.72, hz + 0.1], -11, -26, 2.45), lin], [700, s([hx, 5.74, hz + 0.1], -7, -24, 2.35), lin]],
@@ -69,7 +69,7 @@ const PLAN: Record<string, Key[]> = {
   "11b": [[1022, s([4.15, 0.6, -1.85], -70, 12, 1.75)], [1064, s([4.12, 0.5, -1.83], -58, 16, 1.6), lin]],
   "12a": [[1065, s([hx, 5.55, hz], -12, -2, 2.8)], [1106, s([hx, 5.56, hz], 4, -1, 2.5), lin]],
   "12b": [[1107, s([hx, 5.6, hz], 16, -6, 4.8)], [1123, s([hx, 5.74, hz], 6, 0, 1.3), out3], [1154, s([hx, 5.75, hz], 2, 1, 1.2), lin]],
-  "13a": [[1155, s([0.12, 2.29, 0.1], 24, 2, 0.7)], [1178, s([0.13, 2.295, 0.1], 18, 2, 0.6), lin], [1197, s([0.75, 3.4, -1.3], 2, 11, 12.5, 86), io]],
+  "13a": [[1155, s([0.18, 2.19, -0.03], 24, 2, 0.7)], [1178, s([0.195, 2.198, -0.04], 18, 2, 0.6), lin], [1197, s([0.75, 3.4, -1.3], 2, 11, 12.5, 86), io]],
   "13b": [[1198, "prev"], [1228, s([hx, 6.05, hz], 6, 7, 5.4, 84, 4.4), soft], [1230, s([hx, 6.06, hz], 6, 7, 5.2, 84, 4.4), lin]],
   "13c": [[1231, "prev"], [1246, s([hx, 6.02, hz], 2, 3, 1.4, 82, 0), out3], [1259, s([hx, 6.04, hz], -1, 2, 1.32, 82, 0), lin]],
   "14": [[1260, P([-0.12, 0.48, 3.8], [0.0, 1.12, 1.3], 84)], [1289, P([0.02, 0.5, 3.66], [0.02, 1.1, 1.3], 84), lin]],
@@ -106,8 +106,8 @@ export const camera = (F: number): CamFrame => {
 };
 /** everyone who is in the picture on this frame: true feet and heights from stage.ts, without those behind the camera or wholly outside the frame */
 const eye = new THREE.PerspectiveCamera();
-export const people = (F: number): Person[] => { const c = camera(F); eye.fov = c.fov; eye.aspect = 9 / 16; eye.near = 0.02; eye.far = 3000; eye.position.set(...c.pos); eye.up.set(0, 1, 0); eye.lookAt(...c.target); eye.rotateZ((c.roll ?? 0) * R); eye.updateProjectionMatrix(); eye.updateMatrixWorld();
-  return everyone(F).filter((p) => [0, 0.25, 0.5, 0.75, 0.88, 1].some((k) => { const v = new THREE.Vector3(p.x, p.y + p.h * k, p.z), z = v.clone().applyMatrix4(eye.matrixWorldInverse).z; v.project(eye); return z < -0.05 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.02; })); };
+export const people = (F: number, v: 1 | 2 = 1): Person[] => { const c = camera(F); eye.fov = c.fov; eye.aspect = 9 / 16; eye.near = 0.02; eye.far = 3000; eye.position.set(...c.pos); eye.up.set(0, 1, 0); eye.lookAt(...c.target); eye.rotateZ((c.roll ?? 0) * R); eye.updateProjectionMatrix(); eye.updateMatrixWorld();
+  return everyone(F, v).filter((p) => [0, 0.25, 0.5, 0.75, 0.88, 1].some((k) => { const v = new THREE.Vector3(p.x, p.y + p.h * k, p.z), z = v.clone().applyMatrix4(eye.matrixWorldInverse).z; v.project(eye); return z < -0.05 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.02; })); };
 export const words = (WORDS as { w: string; a: number; b: number }[]).map((w, i, A) => { const f0 = Math.round(w.a * 30); let e = i + 1; while (e < A.length && Math.round(A[e].a * 30) <= f0) e++;
   return { t: w.w, f0, f1: Math.max(Math.round(w.b * 30), w.b - w.a < 0.02 && e < A.length ? Math.round(A[e].a * 30) : 0) }; });
 /** sound cues that the picture and the mix share (frame, kind); the full effect list is written at C11 */

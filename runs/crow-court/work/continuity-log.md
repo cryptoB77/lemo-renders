@@ -39,3 +39,10 @@ C5 stills (27 Dec 2026):
 - frame 0: doors open upward, bars down (only their gold knobs show), crow on the post with its wing on the lever, tiger below, bench empty (nobody rigged yet). Tamu has no polishing cloth in the stand-in: add it at the rig.
 - 1a to 3a: LOST poster hidden until 19b. Three crow feathers lie in front of the dock from frame 0; keep them there.
 - 17 to 18b: no wig, bald Haru as the table says. In 18b four printed crows land round the board on some, other, crows and learned.
+C6 rigs (27 Dec 2026):
+- Tamu carries the gold polishing cloth in his right hand (screen left); in 2a it is in the hand that reaches out to the cushion.
+- The tiger's paws hang over the gold rim in 1a and 1b, pull back from frame 60 and are gone before the doors close (84). They come back 1897-1907 for the loop.
+- The crow lets go of the lever at 62 and points at Tamu from 70.
+- 1b: Tamu hangs 14 cm further left than in 1a, so the COURT sign stays readable.
+- Crow's eye close-ups (3c, 13a): the camera now aims at the rigged eye. The figure mirrored in the eye is still to be drawn (C7).
+- Shot 9: the crow's legs do not frame the book yet; the camera passes the check but the picture needs work at C7/C8.

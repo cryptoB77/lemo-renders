@@ -2,6 +2,7 @@
 // A figure with folded legs (Haru kneeling in the box) gets the feet it would stand on, so that 0.88 h is where its real head is.
 import type { Person } from "../../checkers/shot_check";
 import type { V3 } from "../../checkers/camera_check";
+import { actFrame, type Version } from "./acting";
 import { H, TIGER_FEET, POST, HARU_AT, KING_BALC, COOK_BALC, FOLK, RAIL, STORE, PARK, LOOP, BOX, LID } from "./layout";
 
 export type Place = "court" | "store" | "park" | "tally" | "print" | "lane";
@@ -13,8 +14,8 @@ const at = (id: string, p: V3, h: number): Person => ({ id, x: p[0], y: p[1], z:
 export const FLOOR_DOCK = 0.05;   // the closed doors stand 5 cm proud of the paving
 
 /** Tamu's fall: bored drift, the hang of the glance, the drop; 1b restages it from higher up; the doors catch him on 2.8 s */
-export const tamuFall = (F: number) => F <= 10 ? 0.62 - 0.1 * sm(k01(F, 0, 10)) : F < 16 ? 0.52 - 0.02 * k01(F, 10, 15) : F < 35 ? 0.5 - 0.36 * k01(F, 15, 34) ** 1.6
-  : F < 61 ? 1.35 - 0.75 * k01(F, 35, 60) ** 1.5 : F < 84 ? 0.6 - 0.55 * k01(F, 61, 84) ** 2 : FLOOR_DOCK + 0.22 * Math.sin(Math.PI * k01(F, 84, 91));
+export const tamuFall = (frame: number, v: Version = 1) => { const F = actFrame(frame, v); return F <= 10 ? 0.62 - 0.1 * sm(k01(F, 0, 10)) : F < 16 ? 0.52 - 0.02 * k01(F, 10, 15) : F < 35 ? 0.5 - 0.36 * k01(F, 15, 34) ** 1.6
+  : F < 61 ? 1.35 - 0.75 * k01(F, 35, 60) ** 1.5 : F < 84 ? 0.6 - 0.55 * k01(F, 61, 84) ** 2 : FLOOR_DOCK + 0.22 * Math.sin(Math.PI * k01(F, 85, 91)); };
 /** where the crow stands (feet) */
 export const CROW_POST: V3 = [POST.at[0], POST.h, POST.at[1]];
 export const crowAt = (F: number): V3 => {
@@ -30,7 +31,7 @@ export const crowAt = (F: number): V3 => {
 /** Haru runs through the gate and down the lane, then dives into the box */
 export const haruRun = (F: number): V3 => F < 1770 ? mix([-2.2, 0, -10], [BOX.x + 0.2, 0, BOX.z + 3.2], k01(F, 1712, 1769)) : mix([BOX.x + 0.2, 0, BOX.z + 1.6], [BOX.x, -0.62, BOX.z], sm(k01(F, 1772, 1788)));
 
-export const people = (F: number): Person[] => {
+export const people = (F: number, v: Version = 1): Person[] => {
   const place = placeAt(F), tiger = (dy = 0, L: V3 = [0, 0, 0]) => at("tiger", [TIGER_FEET[0] + L[0], TIGER_FEET[1] + L[1] + dy, TIGER_FEET[2] + L[2]], H.tiger);
   if (place === "store") return F < 353 ? [at("tamu", [STORE, 0, 0], H.tamu), at("crow", mix([STORE + 0.5, 0.15, 0.3], [STORE + 0.5, 0.5, 0.3], sm(k01(F, 285, 292))), H.crow)]
     : [at("haru", [STORE, 0, -0.9], H.haru)];
@@ -38,7 +39,7 @@ export const people = (F: number): Person[] => {
     : [at("crow", [PARK - 0.55, 0.9, 2.2], H.crow), at("crow2", [PARK + 0.12, 0.9, 2.32], H.crow), at("researcher", [PARK - 0.1, 0, -0.4], H.researcher)];
   if (place === "tally" || place === "print") return [];
   if (place === "lane") return [...(F < 1797 || F >= 1853 ? [at("haru", haruRun(F), H.haru)] : [])/* shut in the box 1797-1853, then he peeps out */, ...(F >= 1806 ? [at("crow", crowAt(F), H.crow)] : []), ...(F >= 1890 ? [tiger(-1.0 * (1 - sm(k01(F, 1890, 1907))), LOOP)] : [])];
-  const P: Person[] = [at("tamu", [-0.07 + 0.13 * sm(k01(F, 61, 90)), F < 92 ? tamuFall(F) : FLOOR_DOCK, 0], H.tamu), at("crow", crowAt(F), H.crow)];
+  const P: Person[] = [at("tamu", [(F >= 35 && F < 61 ? -0.21 : -0.07) + 0.13 * sm(k01(F, 61, 90)), F < 92 ? tamuFall(F, v) : FLOOR_DOCK, 0], H.tamu), at("crow", crowAt(F), H.crow)];
   if (F >= 1663) return [at("tamu", [-0.42, 0, 1.6], H.tamu), at("king", [0.55, 0, 1.55], H.king), at("cook", [1.75, 0, 0.2], H.cook), at("bek", [-1.9, 0, 0.9], H.bek), ...FOLK.map((p, i) => at("folk" + i, p, H.folk)), ...(F >= 1712 ? [at("haru", haruRun(F), H.haru)] : [])];
   if (F < 84) P.push(tiger(-0.85 * k01(F, 62, 82)));   // it ducks as the doors come down
   const down = F >= 742, front = F >= 1231;

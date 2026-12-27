@@ -53,7 +53,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, url: (p:
       const M = mats(); B = { C: buildCourt(M), Q: buildPlaces(M, url) }; scene.add(B.C.g, B.Q.g);
       const sky = await setSky(scene, gl, url("sky/kloppenheim_06_puresky_2k.hdr"), L.sunDir, { env: DAY.env, bg: 1, blur: 0, envCap: 2.5 }); scene.background = null; curEnv = sky.env; void curEnv;
       const t = shaftTex(), m = new THREE.MeshBasicMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false, opacity: 0.1, side: THREE.DoubleSide });
-      for (const [x, z, w, r] of [[-1.9, -2.6, 1.3, 0], [-0.4, -1.5, 0.8, 0.1], [2.4, -1.9, 1.1, 0], [-4.4, -5.4, 1.6, 0]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, 9), m); q.position.set(x, 3.6, z); q.rotation.z = -0.52 + r; q.renderOrder = 5; shafts.add(q); } shafts.userData.noInk = true; B.C.g.add(shafts);
+      for (const [x, z, w, r] of [[-1.9, -2.6, 1.3, 0], [-0.4, -1.5, 0.8, 0.1], [2.4, -1.9, 1.1, 0], [-4.4, -5.4, 1.6, 0]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, 9), m); q.position.set(x, 3.6, z); q.rotation.z = 0.55 - r; q.renderOrder = 5; shafts.add(q); } shafts.userData.noInk = true; B.C.g.add(shafts);
       await B.Q.load();
     },
     update: (F: number, cam: THREE.PerspectiveCamera) => {

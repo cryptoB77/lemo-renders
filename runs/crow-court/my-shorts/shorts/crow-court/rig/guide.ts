@@ -1,0 +1,15 @@
+// PARTS GUIDE (bundled by work/tools/export_parts.mjs, runs in a page): every part of the three figures as its own picture, with box and pivot.
+import { partCanvas, shape, line, type C2, type Part, type Sheet } from "./puppet";
+import { CROW, CROW_PPM } from "./crow";
+import { TIGER, TIGER_PPM, furCanvas } from "./tiger";
+import { BOY_PARTS } from "./boy";
+const U = 400, G = "#F2A62B", K = "#E0A06B", T = "#12807A";   // the boy: 400 px = one head width
+const DRAW: Record<keyof typeof BOY_PARTS, (c: C2, w: number, h: number) => void> = {
+  head: (c, w, h) => { const p = new Path2D(); p.ellipse(w / 2, h / 2, U * 0.5, U * 0.465, 0, 0, 7); c.fillStyle = K; c.fill(p); c.lineWidth = 18; c.strokeStyle = "#321D26"; c.stroke(p); },
+  headwrap: (c, w, h) => { const y = h * 0.78; shape(c, `M${w / 2 - 10} ${y - 200} C${w / 2 - 170} ${y - 230} ${w / 2 - 170} ${y - 330} ${w / 2 - 120} ${y - 330} C${w / 2 - 60} ${y - 320} ${w / 2 - 20} ${y - 260} ${w / 2} ${y - 200} C${w / 2 + 20} ${y - 280} ${w / 2 + 80} ${y - 350} ${w / 2 + 130} ${y - 340} C${w / 2 + 180} ${y - 320} ${w / 2 + 140} ${y - 230} ${w / 2 + 10} ${y - 200} Z`, G); shape(c, `M${w / 2 - 225} ${y + 60} C${w / 2 - 220} ${y - 120} ${w / 2 - 110} ${y - 200} ${w / 2} ${y - 200} C${w / 2 + 110} ${y - 200} ${w / 2 + 220} ${y - 120} ${w / 2 + 225} ${y + 60} C${w / 2 + 100} ${y} ${w / 2 - 100} ${y} ${w / 2 - 225} ${y + 60} Z`, G); },
+  tail: (c, w, h) => shape(c, `M${w / 2 - 20} 20 C20 ${h * 0.35} 26 ${h * 0.8} ${w / 2 - 40} ${h - 20} L${w / 2} ${h - 60} L${w / 2 + 44} ${h - 20} C${w - 26} ${h * 0.8} ${w - 20} ${h * 0.35} ${w / 2 + 20} 20 Z`, G),
+  tunic: (c, w, h) => { shape(c, `M${w / 2 - 122} 20 C${w / 2 - 130} ${h * 0.4} ${w / 2 - 170} ${h * 0.7} ${w / 2 - 146} ${h * 0.86} C${w / 2 - 110} ${h - 10} ${w / 2 + 110} ${h - 10} ${w / 2 + 146} ${h * 0.86} C${w / 2 + 170} ${h * 0.7} ${w / 2 + 130} ${h * 0.4} ${w / 2 + 122} 20 Z`, T); line(c, `M${w / 2 - 150} ${h * 0.72} L${w / 2 + 150} ${h * 0.72}`, 40, G); },
+  sash: (c, w, h) => shape(c, `M${w / 2 - 16} 20 L30 ${h - 30} L${w / 2} ${h - 60} L${w - 30} ${h - 30} L${w / 2 + 16} 20 Z`, G), pouch: (c, w, h) => shape(c, `M30 30 L${w - 30} 30 L${w - 24} ${h - 30} L24 ${h - 30} Z`, "#B4692F"),
+};
+const boy: Sheet = Object.fromEntries((Object.keys(BOY_PARTS) as (keyof typeof BOY_PARTS)[]).map((k) => { const b = BOY_PARTS[k], w = b.w * U, h = b.h * U; return [k, { box: [0, 0, w, h], pivot: [b.pivot[0] * w, b.pivot[1] * h], draw: (c: C2) => DRAW[k](c, w, h) } as Part]; }));
+(window as unknown as { GUIDE: () => unknown }).GUIDE = () => ([["boy", boy, U * 2], ["crow", CROW, CROW_PPM], ["tiger", { ...TIGER, foreleg: { box: [0, 0, 256, 512], pivot: [128, 0], draw: (c: C2) => c.drawImage(furCanvas(), 0, 0) } }, TIGER_PPM]] as [string, Sheet, number][]).map(([figure, sheet, ppm]) => ({ figure, ppm, parts: Object.entries(sheet).map(([name, p]) => ({ name, w: Math.round(p.box[2] - p.box[0]), h: Math.round(p.box[3] - p.box[1]), pivot: [Math.round(p.pivot[0] - p.box[0]), Math.round(p.pivot[1] - p.box[1])], png: partCanvas(p).toDataURL("image/png") })) }));
