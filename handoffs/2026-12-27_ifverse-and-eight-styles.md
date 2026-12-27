@@ -33,7 +33,7 @@
 
 ## Open notes
 - Test 3 reviewer fixes (face on inverted head, rope joined, "Air is not your problem", friend label) were not re-reviewed.
-- camera_check travel limit is our own number, taken from the clip he accepted, not from their channel.
+- Travelling moves now use their measured rate (about 2 a minute, at most 4). Test 3 had about 7 a minute, so it fails that one check: use fewer next time.
 - `shorts-retention` step list is stale in automated-channels: run `step_guard.py build shorts-retention` before a ticket.
 - Rules that apply: price in dollars and wait for yes; half size before final; never push refs/ or keys to this public repo;
   no video to him before an independent reviewer has finished (or label it "before review").

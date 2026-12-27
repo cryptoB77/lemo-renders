@@ -25,3 +25,9 @@ measured (flat or blurred backgrounds, or too short); their camera is unknown. T
 
 Limits: dissolve counts include some animated reveals; voices were not listened to, so separate character voices are
 not confirmed; 4 minutes per video, not whole videos.
+
+## Travelling moves (second pass, 27 Dec, replaces any earlier statement that they have none)
+Fast zooms of the whole picture (push-through, pull-back, punch-in). Candidates by a zoom detector, then judged by eye by one viewer
+(not independently checked). First 4:00 of each video: MroF1XmHOZw, 4kHPfx6Gy00, 9iB2XSmhxKo, -GFNcSZYgtY in study order v1-v4:
+9, 9, 0, 17 moves. Total 35 in 16 minutes = 2.2 a minute (about 1.7 counting only the clear ones). Busiest 4.3 a minute.
+Slower moves are not counted. The first camera pass measured only the middle of shots it could track and missed these.
