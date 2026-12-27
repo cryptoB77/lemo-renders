@@ -130,7 +130,7 @@ const SC = {
     layer(-60, () => { X.fillStyle = 'rgba(20,130,160,.82)'; X.beginPath(); X.moveTo(-2400, 900); for (let x = -2400; x <= 2400; x += 80) X.lineTo(x, 340 + Math.sin(x * .012 + T * 3) * 18); X.lineTo(2400, 900); X.fill(); }, 0);
     layer(-330, () => { laneRope(440); }); },
   surface() { sky('#ffd9a0', '#7fd3e6'); layer(900, () => { glow(480, -330, 330, '#fff2b0'); hotel(); palm(-800, 80, 480); palm(560, 80, 500); }); layer(220, () => { rect(-2400, 60, 4800, 70, '#e8ddca'); umbrella(-60, 90); lounger(-440, 85); lounger(420, 85); });
-    layer(0, () => { person(-290, 290, 86, { who: PAL, pose: 'pant', expr: 'gasp' }); person(300, 40, 80, { pose: 'float', expr: 'calm', look: [-.8, .3] }); });
+    layer(0, () => { person(-290, 290, 86, { who: PAL, pose: 'pant', expr: 'gasp' }); person(330, -125, 74, { pose: 'float', expr: 'calm', look: [-.8, .3] }); });
     layer(-40, () => { X.fillStyle = 'rgba(20,130,160,.6)'; X.beginPath(); X.moveTo(-2400, 900); for (let x = -2400; x <= 2400; x += 80) X.lineTo(x, 225 + Math.sin(x * .012 + T * 3) * 18); X.lineTo(2400, 900); X.fill(); bubbles(14, 70, -600, 250, 1200, 320, 12, 120); }, 0);
     layer(-330, () => laneRope(450)); },
   edge() { sky('#ffc98a', '#f29b6b'); layer(900, () => { glow(-500, -300, 420, '#fff0c0'); hotel(); palm(-620, 120, 520); }); layer(250, () => { umbrella(600, 170); lounger(-600, 180); });
@@ -200,10 +200,10 @@ function hud(i) {
   if (s === 'edge') { label(90, 'YOUR FRIEND', '50 SEC', '#d9c8ff', LN[4][0] + .5); label(1830, 'YOU', '9 MIN +', '#ffd23f', LN[4][0] + 1.1, 'right'); }
   if (s === 'title') { const p = out(clamp(t0(5) / .25)), q = out(clamp((t0(5) - .55) / .25)); words(960, 500, 'WHAT IF YOU NEVER', 110, '#fff', 'center', p); words(960, 660, 'HAD TO BREATHE?', 160, '#ffd23f', 'center', q); }
   if (s === 'chart') words(960, 150, 'THE BET', 76, '#ffd23f', 'center');
-  if (s === 'lungs') label(1830, 'AIR', 'NO PROBLEM', '#7dffc4', LN[12][0] + .15, 'right');
+  if (s === 'lungs') label(90, 'AIR', 'NO PROBLEM', '#7dffc4', LN[12][0] + .15);
   if (s === 'crush') label(90, 'PRESSURE AT 90 m', '10x SURFACE', '#ff6a6a', LN[13][0] + .15);
   if (s === 'pull') label(90, 'ANCHOR', '200 kg', '#ffd257', LN[14][0] + .3);
-  if (s === 'taut') { const p = out(clamp((t0(15) - 1.0) / .3)); if (p > 0) words(90, 260, 'WHO IS PULLING?', 100, '#7dffc4', 'left', p); }
+  if (s === 'taut') { const p = out(clamp((t0(15) - 1.0) / .3)); if (p > 0) words(1830, 960, 'WHO IS PULLING?', 100, '#7dffc4', 'right', p); }
 }
 window.init = (timing) => { LN = timing.lines; DUR = timing.dur; V = VIEWS.map((v, i) => ({ ...v, t: i === 0 ? 0 : LN[i][0] - .06 })); return V.map(v => [v.s, v.type, v.fly ? 'fly' : v.snap ? 'snap' : 'cut', v.t, v.push]); };
 window.seek = (f) => {
