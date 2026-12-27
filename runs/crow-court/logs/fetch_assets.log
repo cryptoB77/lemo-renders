@@ -1,0 +1,14 @@
+(node:26478) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> cartoon-shorts-kit@1.0.0 fetch-assets
+> node scripts/fetch_assets.mjs
+
+(node:26490) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloaded  tex/rough_linen_col_1k.jpg  (0.8 MB)
+downloaded  tex/rough_linen_nor_1k.jpg  (0.9 MB)
+downloaded  tex/rough_linen_rough_1k.jpg  (1.1 MB)
+downloaded  sky/kloppenheim_06_puresky_2k.hdr  (4.4 MB)
+downloaded  sky/rogland_moonlit_night_2k.hdr  (6.8 MB)
+downloaded  sky/spruit_sunrise_2k.hdr  (5.9 MB)
