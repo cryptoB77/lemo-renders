@@ -1,0 +1,45 @@
+CODE-ONLY LOOK TEST: Double Take crow court, opening 3 seconds. 27 Dec 2026.
+Repo: cryptoB77/lemo-renders. Model: Opus 5.6, High effort.
+
+THE QUESTION
+Can code alone give a cartoon picture as rich as our painted target, with characters that act well? No bought pictures, no AI picture or video model.
+
+BUDGET AND LIMITS
+- $0.00. No paid call of any kind.
+- No rendering on GitHub-hosted runners. Render inside this session.
+- Half size only (540x960, 30 fps), frames 0 to 91. Full-size stills are allowed for checking detail.
+- This is a test, not the film. Do not change anything in runs/crow-court/, its lock files, its gate code or the skill files. Never edit or bypass a lock. If one refuses a render, stop and ask.
+- All art is our own. Copy no artwork, character or scene from anyone.
+
+START
+1. export NODE_USE_ENV_PROXY=1. git fetch origin. Create your own claude/ branch from origin/claude/serene-brahmagupta-4bol54 (it holds the court already built in code), then merge origin/main into it.
+2. Run sha256sum -c SHA256SUMS in runs/crow-court/inputs. A mismatch: stop and tell me.
+3. Copy the working folder to runs/crow-court-codelook/ and work only there. Set it up as the ricks-clips skill says.
+4. Read: inputs/style-guide.md, inputs/shot-list.json (frames 0 to 91), inputs/look/picture-D-frame0-target.png (the quality bar), inputs/look/cast-sheet-approved.png and bored-face-target.png. Characters: the cast/ folder of shorts/crow-court, and brand/double-take from commit 47dfb29 (branch claude/relaxed-darwin-1ll3g3).
+
+WHAT TO BUILD
+Boy (Tamu), crow and tiger, fully rigged, in the court, for frames 0 to 91, with captions, the approved voice (inputs/voice_en.wav) and the gavel hit. Keep the approved designs and colours exactly.
+
+RICHNESS, all in code:
+- Depth: foreground, middle and far layers that move differently, with soft focus far away and close up.
+- Light: warm sun from behind, a clear light edge on every figure, coloured soft shadows, contact shadows, light beam and glow.
+- Surfaces: brush texture, wood grain, stone, cloth folds, dark outline of uneven thickness.
+- Life: dust in the light, cloth and feathers following movement, a living background that never competes with the faces.
+- Picture finish: colour grade, gentle motion blur on fast moves.
+
+ACTING (this matters more than the background)
+Boy: bored with loose limbs, glances down at the tiger, then screams, all inside the first 1.17 seconds. Wind-up, action, stop. Weight, overlap and follow-through, no floating, no stiff puppet swings. The crow and the tiger react too.
+
+HOW TO WORK
+Render a few frames, look at them next to the target, write down the 3 weakest things, fix them, render again. At most 4 rounds. Then render frames 0 to 91.
+
+JUDGING
+Use fresh independent agents that did not build it. Give them the frames, the clip's frame strip and the target picture, without telling them which you made or what you hope for. Each scores 0 to 10: (a) richness against the target, (b) movement (10 = not stiff at all), (c) guessed audience age, (d) what would make them swipe away. Pass = richness 8 or more, movement 8 or more, age 13 or more. Fix what they name, once, and re-judge with a new agent. Report the real scores, also if it fails.
+
+DELIVER
+In runs/crow-court-codelook/out/: the clip, a comparison sheet (your frame 0 beside the target), REPORT.md (scores, weaknesses, seconds per frame, estimated render time for the whole 63.8 s film in this look). Commit and push to your branch (git add -f for clips). Send me nothing to judge before the reviewers have finished.
+
+QUESTIONS
+No question cards. Decide camera and framing yourself and list your choices in the report. To ask about money, closed work or a rule: write runs/crow-court-codelook/QUESTIONS.md with options and your pick, push, stop and say "question waiting".
+
+END by writing "CODE TEST DONE", the branch and the commit hash.
