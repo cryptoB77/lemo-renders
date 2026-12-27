@@ -41,7 +41,7 @@
   {
    "id": "W7",
    "place": "web",
-   "what": "ASSET LIST with source and licence (own drawn art, fonts, Suno music, SFX; any paid item priced in dollars) and APPROVED BUDGET with caps; the owner's yes in his own words.",
+   "what": "ASSET LIST with source and licence (painted places: number of pictures, model and dollar price read that day; own drawn art, fonts, Suno music, SFX) and APPROVED BUDGET with caps; the owner's yes in his own words.",
    "owner": true
   },
   {
@@ -68,7 +68,7 @@
   {
    "id": "C4",
    "place": "code",
-   "what": "Character and prop kit drawn as our own vectors per the channel profile (hero, accent colour, fonts); licences in ASSETS.md; nothing traced or cut from the reference; the kit sheet is checked by a separate agent, then shown to the owner and approved in his own words.",
+   "what": "Art kit per references/art-kit/PROMPTS.md: places painted as separate layers inside the approved cap, characters and hand props drawn in code per the channel profile (hero, accent colour, fonts); licences in ASSETS.md; nothing traced or cut from the reference; the kit sheet (every place, face and enlarged hand) is checked by a separate agent, caricature check included, then shown to the owner and approved in his own words.",
    "owner": true
   },
   {

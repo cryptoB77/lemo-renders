@@ -2,8 +2,11 @@
 
 What was checked: frames from 2 videos, muted, in the owner's Chrome, plus channel pages. NOT checked: voice, music, sound effects, transcripts, retention. Gate W2 closes those gaps.
 
+## Our approved target (27 Dec 2026)
+`art-kit/approved-look.jpg`: the owner approved it. C7R compares test frames with this picture first, then with the lines below.
+
 ## Visible evidence
-- **Characters:** near-black bodies, thick limbs, large round heads, readable fingered hands, simple shoes or boots; warm cream-orange rim light; small expressive white eyes (our own shape); one coloured garment or hat to tell people apart.
+- **Characters:** near-black bodies, thick limbs, large round heads, readable fingered hands, simple shoes or boots; warm cream-orange rim light; small expressive cream eyes (our own shape: ovals with a pupil, or closed chevrons), without ears, lips, teeth or tongue; one coloured garment or hat to tell people apart.
 - **Art:** flat vector shapes with soft gradients; steam and dust particles.
 - **Scenes:** 3-4 depth layers (blurred foreground object, sharp subject, hazy background), one warm light source with soft bloom; each location has its own 2-3 colour grade.
 - **Frame:** letterbox 2.0:1, measured 27 Dec (black bars about 5.6 % of the height each, 120 px at 3840x2160); all text inside the picture area.
@@ -21,4 +24,4 @@ Also never: their voice, music, sound effects, channel name, avatar, banner, cor
 - Canvas: CSS 1920x1080 filmed at scale 2 (3840x2160); tests at 1920x1080.
 - Head about one third of the figure; limbs about 3 % of the frame height thick (estimates).
 - Background blur done once per layer at quarter size and reused; render in pieces.
-- Page: one HTML file with `window.seek(t)`, filmed frame by frame in headless Chrome (puppeteer), JPEG frames to ffmpeg. GSAP from npm if used; record versions in ASSETS.md. Fonts are OFL files saved with the project.
+- Page: `art-kit/art.html`, filmed frame by frame by `art-kit/render.py`. GSAP from npm if used; record versions in ASSETS.md. Fonts are OFL files saved with the project.

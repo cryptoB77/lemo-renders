@@ -3,8 +3,8 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 20322,
-   "sha256": "b27efa02d078671d61a4d27491efc8dc9cd503c97e49eeed4b1a8551e652ed6c"
+   "bytes": 21492,
+   "sha256": "4ad523870b946f9adea877e70eca1132c8ba169595f95e5ce0272cdf9d069680"
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -13,8 +13,73 @@
   },
   {
    "path": "lockstep/ifverse-cinematic-stickman.steps.json",
-   "bytes": 6679,
-   "sha256": "fd020e0f3605476a6c0be3dcd51d3b8eac4260ee65a341d1b055a2d20ee5a18b"
+   "bytes": 6879,
+   "sha256": "f4db54269e490784153f07c39dc836046bba44f90ad17a197fd3164bb66434b7"
+  },
+  {
+   "path": "references/art-kit/PROMPTS.md",
+   "bytes": 5012,
+   "sha256": "bbd07d2fcf751e663d5f417fcb47c68f342bec122a0b21cec8e7ea855e479ba9"
+  },
+  {
+   "path": "references/art-kit/approved-look.jpg",
+   "bytes": 182954,
+   "sha256": "0c8c67e25ae723b1ca338646b1c4a13f9caf518b6969769ec7864ef8b0698585"
+  },
+  {
+   "path": "references/art-kit/art.html",
+   "bytes": 31294,
+   "sha256": "9c310fa4a7dfce04524c06b99cd0a9fbea87f66d352d41a8477e4c2934b6c5bf"
+  },
+  {
+   "path": "references/art-kit/layers/anchor.webp",
+   "bytes": 30418,
+   "sha256": "30bb3b9dd21e032aff5e0e4cc1b81eb73fe6869454dfcefa9ef117ef6c03c697"
+  },
+  {
+   "path": "references/art-kit/layers/deck_bg.webp",
+   "bytes": 67060,
+   "sha256": "52788b0122aeb5b25c23701a042f01881c057dbc2845181dce4e0349b0fea06a"
+  },
+  {
+   "path": "references/art-kit/layers/deck_fg.webp",
+   "bytes": 179156,
+   "sha256": "75b8c73fa0bc4ca14bcc02aa216d32f710394e70f373d81ce4bb8f43c9f287a8"
+  },
+  {
+   "path": "references/art-kit/layers/deck_mid.webp",
+   "bytes": 68984,
+   "sha256": "9d681867c072a45b2182f29eed148853bfb316693c7db4c6070e4960c5d6573f"
+  },
+  {
+   "path": "references/art-kit/layers/sea_bg.webp",
+   "bytes": 24324,
+   "sha256": "6b1fbe99ac6c77fa28acaec3571f060069c10a131090759e6065b99acdbeaa28"
+  },
+  {
+   "path": "references/art-kit/layers/sea_fg_key.jpg",
+   "bytes": 181152,
+   "sha256": "91e9fb98aa70ebf159de38bccb3f4eec8b8c1df66dda982f4992448060cf5ad6"
+  },
+  {
+   "path": "references/art-kit/layers/sea_mid_key.jpg",
+   "bytes": 143594,
+   "sha256": "17199aa56aff090221cfca119f61ed19bee5e0cb71ba8d5b77c6992e6aa3fdf5"
+  },
+  {
+   "path": "references/art-kit/nunito.woff2",
+   "bytes": 17636,
+   "sha256": "6ffe79f74681a2fb2eea201e3fbebfac701c3e0f6293a67a1cfcd971711543b8"
+  },
+  {
+   "path": "references/art-kit/prep.py",
+   "bytes": 3453,
+   "sha256": "c590f7bff0a1655c79561c4d21833b512af82fe0371858e35bdd1777c9551b03"
+  },
+  {
+   "path": "references/art-kit/render.py",
+   "bytes": 1961,
+   "sha256": "8d441b5c370311778943abd454f4ea06152f68733e527f9b1fd43969cc4c1c0c"
   },
   {
    "path": "references/example-test3/film.html",
@@ -38,8 +103,8 @@
   },
   {
    "path": "references/look-spec.md",
-   "bytes": 2898,
-   "sha256": "7913d7ece357634b78f636f249780b77ee316413faa6a426b1abe7a4d8e07c8a"
+   "bytes": 3094,
+   "sha256": "6dd60d1e7afe6666ace1f32d6528ca1ee88c1ea4b95f1dc72f0b4dca21c2a1ab"
   },
   {
    "path": "references/measured.md",
@@ -113,8 +178,8 @@
   },
   {
    "path": "tools/setup_env.sh",
-   "bytes": 2628,
-   "sha256": "0fe124165bb64922601be9b87e00d604ddcdbfe4d91e702f24867ef1f41efd27"
+   "bytes": 2892,
+   "sha256": "a0203e3f55ece229b320b758b1330060ee452072eefe16a5e94549e6d2e8f7f7"
   },
   {
    "path": "tools/style.json",

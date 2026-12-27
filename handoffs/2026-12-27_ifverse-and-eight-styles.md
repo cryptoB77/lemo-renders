@@ -48,3 +48,7 @@
 - Restore check passed; the installed Ifverse skill matches the repo.
 - Kie not topped up. The owner asked to use Higgsfield or Magnific instead: art test DONE for about $0.21. Files and lessons: `playbooks/ifverse-test/art-test/`.
 - Next: his choice on the new art. If yes: put the art route in the Ifverse skill (card for him + this repo), speed up the renderer, then Monk Mode (pace test first).
+
+## Update 27 Dec, 23:00 Cairo
+- Owner APPROVED the Ifverse art. Skill updated here (art route, prompts, rules, faster renderer, gates W7 and C4) and sent to him as a .skill file to save.
+- Now: Monk Mode, pace test first, measured on their real channel the way Ifverse was.

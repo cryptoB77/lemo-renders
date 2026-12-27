@@ -28,11 +28,15 @@ called the measured-style one (with a few big moves) definitely better.
 7. **Characters:** dressed, hands with fingers, one colour per person. The pictures match the words and props stay joined to hands.
 8. **Sound:** music and effects together 6-12 dB under the voice; master -14 LUFS.
 9. **Check:** write the views to `views.json` and run `python3 -I tools/camera_check.py views.json` (no FAIL) before the half-size film.
-10. **Worked example:** `references/example-test3/` (26 s, placeholder voices). Its art is still simpler than theirs.
+10. **Worked example (pacing and story only):** `references/example-test3/` (26 s, placeholder voices). Its art is replaced by the art route below.
 
-**Art route, PENDING TEST (approved 2026-12-27, not run yet):** places painted by an image model as separate flat layers
-(Nano Banana Pro on kie, about $0.09 a picture), characters redrawn once in code with more hands, folds, faces and poses, one light and
-colour pass over both. Test: pool deck and seabed beside our current ones, cap $1, waits for his top-up. Do not treat it as the standard until he picks it.
+## ART ROUTE (approved by the owner 2026-12-27: "Yes, much better. Approved.")
+Places are painted by an image model as separate flat layers; characters and everything a hand touches are drawn in code; one light and colour pass
+goes over both. The target picture is `references/art-kit/approved-look.jpg`. Read `references/art-kit/PROMPTS.md` before W4 and C4: it holds the
+order, the four prompts, the rules the test taught, and the measured cost and speed. Start from `references/art-kit/art.html`, never from the test 3 art.
+- **Faces stay minimal** (cream marks on a black ball head, without ears, lips, teeth or tongue). A dark head with human features can read as a racial
+  caricature: the C4 and C7R reviewers check it and a doubt is a FAIL.
+- Painted places cost money: price them at W7 (3-4 pictures a place, places reused) and wait for his yes.
 
 ## WHEN TO USE EACH MOVE (studied 27 Dec 2026 and checked by a blind second reviewer)
 Few rules are firm. Treat "weak" and "one video" as options, not laws. Numbers are cases that fit / cases seen.
@@ -80,14 +84,15 @@ One stage per reply. After each stage show the lockstep table. Never skip ahead:
 6. **Sound:** about -14 LUFS, true peak -1 dBTP. Beat sync on the music's real hits (music-beat-sync, listen). Music as several short cues (music-cue-design), never one long bed. Descriptions say the music is original, made with Suno, when used. Never write "AI voice" in a description.
 7. **Vertical Shorts:** 1080x1920 only; text and key subjects inside 8-80 % of the height; backgrounds may bleed. **Longs:** final master 3840x2160 (tests half size); thumbnail text 3 words or fewer; packaging before narration.
 8. **Series from the start** (no one-off videos). Shorts of a long are trailers, with the question title (broad-specific-titles).
-9. **Price every spend in dollars first** and wait for the yes. The default route here is free code; any paid image or clip needs a dollar price and the owner's yes. Never put a key in a prompt, repo or chat.
+9. **Price every spend in dollars first** and wait for the yes. In this skill the places are painted (paid, small) and the rest is free code: every picture batch needs a dollar price, a cap and the owner's yes. Never put a key in a prompt, repo or chat.
 10. **Never publish or upload** without the owner's go. Upload only through YouTube Studio in Claude in Chrome (a new tab, video muted), after the package is complete.
 11. **Whole video watched** before anything is sent; no file goes to the owner before the independent reviewer has finished (unless he asks).
 12. **Handover discipline:** long chats get a handoff; files used more than once are pushed to the repo the same turn (never to a public repo, except cryptoB77/lemo-renders for code renders, which holds no keys; the owner accepts this video's script, voice and images being public there, 2026-12-26).
 13. Timestamps above 60 s are written as minutes:seconds.
 
-## Build route (free by default)
-HTML layered scene (Canvas/SVG layers with blur, bloom and grade, or three.js planes for real depth), vector rig for the figures, filmed headless to MP4 with puppeteer (in the build folder `npm i puppeteer gsap`; say the download size first; record versions in ASSETS.md). Free, but the hardest of the three and slow to render on long films: render in pieces.
+## Build route
+One canvas page with `window.seek(scene, t)` (`references/art-kit/art.html`): painted layers at different depths, code-drawn cast with one edge light, soft shadows,
+dust, grade, labels and bars. Filmed headless by `render.py` (Python playwright) to MP4. About 0.27 s a frame at half size on one core: render one scene per process, in pieces.
 
 ## The gates (lockstep/ifverse-cinematic-stickman.steps.json)
 | Gate | Where | What |
@@ -99,12 +104,12 @@ HTML layered scene (Canvas/SVG layers with blur, bloom and grade, or three.js pl
 | W4 | web | Only after W3R: lemo-opuscar style pick per section (real clips, owner votes; a supporting style may not replace the look in look-spec.md). Then the production sheet: shots with time, action, camera, on-screen words, audio; model sheet and palette. |
 | W5 | web | Claims and sources list (fact-checked, weak sources fixed BEFORE the package); copyright and monetization-safety check (music licence, no third-party characters/songs, repetitive-content rule). |
 | W6 | web | Voice (ElevenLabs eleven_v4) and music/SFX cue plan (several short cues, hits on the number reveals); written, nothing generated yet. |
-| W7 | web | ASSET LIST with source and licence (own drawn art, fonts, Suno music, SFX; any paid item priced in dollars) and APPROVED BUDGET with caps; the owner's yes in his own words. (owner’s own words) |
+| W7 | web | ASSET LIST with source and licence (painted places: number of pictures, model and dollar price read that day; own drawn art, fonts, Suno music, SFX) and APPROVED BUDGET with caps; the owner's yes in his own words. (owner’s own words) |
 | W8 | web | Hand-off prompt built with everything inline and linted (tools/handoff.py lint = PASS); owner says go. (owner’s own words) |
 | C1 | code | Environment check passed (tools/setup_env.sh prints ENV OK), disk checked before any large render (df). |
 | C2 | code | Hand-off read in full; script measured (rulecheck script); lockstep run initialised. |
 | C3 | code | Audio made first (voice if any, music cues), downloaded and sent to the owner at once; real duration measured; beat or shot sheet re-timed to it. |
-| C4 | code | Character and prop kit drawn as our own vectors per the channel profile (hero, accent colour, fonts); licences in ASSETS.md; nothing traced or cut from the reference; the kit sheet is checked by a separate agent, then shown to the owner and approved in his own words. (owner’s own words) |
+| C4 | code | Art kit per references/art-kit/PROMPTS.md: places painted as separate layers inside the approved cap, characters and hand props drawn in code per the channel profile (hero, accent colour, fonts); licences in ASSETS.md; nothing traced or cut from the reference; the kit sheet (every place, face and enlarged hand) is checked by a separate agent, caricature check included, then shown to the owner and approved in his own words. (owner’s own words) |
 | C5 | code | First-frame test rendered at half size and looked at. |
 | C6 | code | Hardest-action test (the most difficult shot in the production sheet) rendered at half size and looked at. |
 | C7 | code | Last-frame test rendered at half size and looked at; end card checked if the format needs one. |
@@ -134,7 +139,7 @@ Skill files: use the installed skill; if it is not installed, read `.claude/skil
 Slug: <slug>   Working title: "<title>"   Channel: <channel>   Series: <name, part N, next part>
 Format: 16:9, 3840x2160, 360-900 s
 Voice: <ElevenLabs eleven_v4 voice, id, pace>
-APPROVED BUDGET: <dollar caps per paid step, or "$0 free code route">
+APPROVED BUDGET: <dollar cap for the painted places, plus any other paid step>
 STYLE PICK: <lemo-opuscar pick per section, with the library style names>
 INPUTS: runs/<slug>/inputs/   (pushed with SHA256SUMS; write none if there are no files)
 ASSET LIST: <each asset: source, licence, who downloads it>
@@ -149,16 +154,16 @@ LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/loc
 ```
 
 ## Honest limits
-- No film has been made with this skill yet: nothing here is proven. The C5-C7R tests decide whether the look holds.
+- No full film has been made with this skill yet. Proven so far: pacing and story in a 26 s test, and the art in two 4 s scenes (independent reviewer PASS, owner approved). A whole film, a 4K render and travelling moves through painted layers are not proven.
 - The first study used muted stills; the 27 Dec study measured 4 videos (4 minutes each). Writing quality and retention were not measured, and 249 of 401 shots could not be measured for camera.
 - The reference channel is young; its view counts can fall, and other channels may copy the same look. Check the demand again at W1.
 - The alike-frame and frozen-stretch checks in rulecheck.py can WARN on calm or dark scenes; look before changing anything.
 - Copyright: original characters, art, music and stories only.
 
 ## Files
-`references/look-spec.md`; `refs/` (8 study stills, third-party, analysis only, never in a video or a public repo); `channels/_TEMPLATE.md`; `lockstep/`; `tools/`; `MANIFEST.json`.
+`references/look-spec.md`; `references/art-kit/` (approved picture, prompts, engine, layers); `references/measured.md`; `refs/` (8 study stills, third-party, analysis only, never in a video or a public repo); `channels/_TEMPLATE.md`; `lockstep/`; `tools/`; `MANIFEST.json`.
 
 ## Lessons log
-(empty)
+- 2026-12-27 (art test): painted places plus code-drawn characters approved. First version failed review (stopwatch hand, friend standing inside a lounger, brownish figures, sliding contact): the causes are now rules in `references/art-kit/PROMPTS.md`.
 - 2026-12-27: the look notes' "slow push-ins and drifts" and 2.35:1 bars were guesses; measured: locked camera, hard cuts, 2.0:1. A first camera measurement was also wrong (character movement counted as camera): mask figures and calibrate before quoting a number.
 - 2026-12-26 (second review): an empty script, sheet or claims block and a missing owner go could pass the lint; any file could carry or pass a gate; reviewer reports now need VERDICT: PASS; a wrong-size final only warned; ffmpeg was off PATH; the carry command in the prompt did not run as printed.

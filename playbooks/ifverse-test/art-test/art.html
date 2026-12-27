@@ -5,6 +5,8 @@ const W = 1920, H = 1080, cv = document.getElementById('c'), G = cv.getContext('
 const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 const PC = mk(), PX = PC.getContext('2d'), RC = mk(), RX = RC.getContext('2d'), CH = mk(), CX = CH.getContext('2d');
 let X = G, IMG = {}, T = 0;
+let BB = [1e9, 1e9, -1e9, -1e9];
+const hit = (x, y, r) => { if (X !== PX) return; const m = X.getTransform(), a = m.a * x + m.c * y + m.e, b = m.b * x + m.d * y + m.f, k = r * Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)) + 2; if (a - k < BB[0]) BB[0] = a - k; if (b - k < BB[1]) BB[1] = b - k; if (a + k > BB[2]) BB[2] = a + k; if (b + k > BB[3]) BB[3] = b + k; };
 const lerp = (a, b, p) => a + (b - a) * p, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const rnd = i => { const x = Math.sin(i * 91.17 + 3.7) * 43758.5453; return x - Math.floor(x); };
 const add = (p, dx, dy) => [p[0] + dx, p[1] + dy];
@@ -15,21 +17,22 @@ function spline(P, n = 14, closed = false) { const o = [], L = P.length, g = i =
     o.push(b.map((_, j) => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); }
   if (!closed) o.push(P[L - 1]); return o; }
 // limb with its own thickness at every joint: points are [x, y, halfWidth]
-function taper(P, fill, n = 14) { const s = spline(P, n), L = [], R = []; let a0, a1;
+function taper(P, fill, n = 14) { const s = spline(P, n), L = [], R = []; let a0, a1; s.forEach(p => hit(p[0], p[1], p[2]));
   s.forEach((p, i) => { const q = s[Math.max(0, i - 1)], r = s[Math.min(s.length - 1, i + 1)], a = Math.atan2(r[1] - q[1], r[0] - q[0]); if (!i) a0 = a; a1 = a; L.push([p[0] + Math.sin(a) * p[2], p[1] - Math.cos(a) * p[2]]); R.push([p[0] - Math.sin(a) * p[2], p[1] + Math.cos(a) * p[2]]); });
   X.fillStyle = fill; X.beginPath(); L.forEach((p, i) => i ? X.lineTo(...p) : X.moveTo(...p)); const e = s[s.length - 1], b = s[0]; X.arc(e[0], e[1], e[2], a1 - Math.PI / 2, a1 + Math.PI / 2); R.reverse().forEach(p => X.lineTo(...p)); X.arc(b[0], b[1], b[2], a0 + Math.PI / 2, a0 + Math.PI * 1.5); X.fill(); }
-function blob(P, fill) { const s = spline(P, 12, true); X.fillStyle = fill; X.beginPath(); s.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.closePath(); X.fill(); }
-function curve(P, w, c, cap = 'round') { const s = spline(P, 12); X.strokeStyle = c; X.lineWidth = w; X.lineCap = cap; X.lineJoin = 'round'; X.beginPath(); s.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.stroke(); }
-function el(x, y, rx, ry, c, r = 0) { X.fillStyle = c; X.beginPath(); X.ellipse(x, y, rx, ry, r, 0, TAU); X.fill(); }
+function blob(P, fill) { const s = spline(P, 12, true); s.forEach(p => hit(p[0], p[1], 0)); X.fillStyle = fill; X.beginPath(); s.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.closePath(); X.fill(); }
+function curve(P, w, c, cap = 'round') { const s = spline(P, 12); s.forEach(p => hit(p[0], p[1], w)); X.strokeStyle = c; X.lineWidth = w; X.lineCap = cap; X.lineJoin = 'round'; X.beginPath(); s.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.stroke(); }
+function el(x, y, rx, ry, c, r = 0) { hit(x, y, Math.max(rx, ry)); X.fillStyle = c; X.beginPath(); X.ellipse(x, y, rx, ry, r, 0, TAU); X.fill(); }
 const lg = (a, b, ...st) => { const g = X.createLinearGradient(...a, ...b); st.forEach((c, i) => g.addColorStop(i / (st.length - 1), c)); return g; };
 const rg = (x, y, r, ...st) => { const g = X.createRadialGradient(x, y, 0, x, y, r); st.forEach((c, i) => g.addColorStop(i / (st.length - 1), c)); return g; };
 
 // ---------- light ----------
 let LT = {}; // rim colour, direction, skin
 // one body part: painted, then a crisp crescent of edge light on the side facing the light
-function part(fn, k = 1, clip) { const keep = X; PX.clearRect(0, 0, W, H); X = PX; fn();
-  if (k > 0) { RX.globalCompositeOperation = 'source-over'; RX.clearRect(0, 0, W, H); RX.drawImage(PC, 0, 0); RX.globalCompositeOperation = 'source-in'; RX.fillStyle = LT.rim; RX.fillRect(0, 0, W, H); RX.globalCompositeOperation = 'destination-out'; RX.drawImage(PC, LT.d[0] * k, LT.d[1] * k); RX.globalCompositeOperation = 'source-over'; X.drawImage(RC, 0, 0); }
-  X = keep; X.drawImage(PC, 0, 0); }
+function part(fn, k = 1) { const keep = X; X = PX; BB = [1e9, 1e9, -1e9, -1e9]; fn(); X = keep;
+  const x = Math.max(0, Math.floor(BB[0]) - 2), y = Math.max(0, Math.floor(BB[1]) - 2), w = Math.min(W, Math.ceil(BB[2]) + 2) - x, h = Math.min(H, Math.ceil(BB[3]) + 2) - y; if (w <= 0 || h <= 0) { PX.clearRect(0, 0, W, H); return; }
+  if (k > 0) { RX.globalCompositeOperation = 'copy'; RX.save(); RX.beginPath(); RX.rect(x, y, w, h); RX.clip(); RX.drawImage(PC, x, y, w, h, x, y, w, h); RX.globalCompositeOperation = 'source-in'; RX.fillStyle = LT.rim; RX.fillRect(x, y, w, h); RX.globalCompositeOperation = 'destination-out'; RX.drawImage(PC, x, y, w, h, x + LT.d[0] * k, y + LT.d[1] * k, w, h); RX.restore(); PX.drawImage(RC, x, y, w, h, x, y, w, h); }
+  X.drawImage(PC, x, y, w, h, x, y, w, h); PX.clearRect(x - 1, y - 1, w + 2, h + 2); }
 let SK = '#1a1629';
 // shading that stays inside the part being drawn
 const inside = fn => { X.save(); X.globalCompositeOperation = 'source-atop'; fn(); X.restore(); };
@@ -53,7 +56,7 @@ function eye(x, y, r, o) { const { lx = 0, ly = 0, lid = .16, low = 0, sq = 1, b
 // head: c centre, R radius, dir = -1 looks left / 1 right, turn 0..1, rot
 function head(c, R, o) { const { dir = 1, turn = .32, rot = 0, cap, capS, face, goggles } = o; X.save(); const f = dir * turn;
   part(() => { X.save(); X.translate(...c); X.rotate(rot);
-    X.fillStyle = rg(-LT.d[0] * R * .07, -R * .3, R * 1.5, LT.skinHi, SK); X.beginPath(); X.ellipse(0, 0, R * .98, R, 0, 0, TAU); X.fill();
+    hit(0, 0, R * 1.3); X.fillStyle = rg(-LT.d[0] * R * .07, -R * .3, R * 1.5, LT.skinHi, SK); X.beginPath(); X.ellipse(0, 0, R * .98, R, 0, 0, TAU); X.fill();
     // swim cap with a rolled edge, a side seam and a soft sheen
     X.save(); X.beginPath(); X.ellipse(0, 0, R * .985, R * 1.005, 0, 0, TAU); X.clip(); const e = [[-R * 1.1, dir > 0 ? R * .16 : -R * .2], [-R * .5, dir > 0 ? -R * .1 : -R * .38], [R * .0, -R * .37], [R * .5, dir > 0 ? -R * .38 : -R * .1], [R * 1.1, dir > 0 ? -R * .2 : R * .16]];
     const s = spline(e, 12); X.fillStyle = lg([LT.d[0] > 0 ? -R : R, -R * .8], [LT.d[0] > 0 ? R : -R, R * .1], cap[0], cap[1], cap[2]); X.beginPath(); X.moveTo(-R * 1.2, -R * 1.2); s.forEach(p => X.lineTo(...p)); X.lineTo(R * 1.2, -R * 1.2); X.fill();
@@ -86,8 +89,11 @@ function fin(a, ang, s, c) { inHand(a, ang, s, 1, q => { part(() => { blob([q(-.
 // ---------- scene pieces ----------
 function layerImg(im, k, ox = 0, oy = 0, sc = 1) { const s = sc * (1 + (Z - 1) * k), w = W * 1.1 * s, h = w * im.height / im.width; X.drawImage(im, (W - w) / 2 + ox, (H - h) / 2 + oy, w, h); }
 let Z = 1;
-function groundShadow(x, y, rx, ry, c, dx = 60) { X.save(); X.filter = 'blur(12px)'; el(x + dx, y, rx, ry, c, .02); X.restore(); X.save(); X.filter = 'blur(5px)'; el(x, y, rx * .45, ry * .5, c); X.restore(); }
-function stopwatch(c, r, rot = 0) { X.save(); X.translate(...c); X.rotate(rot); X.fillStyle = '#8b8494'; X.fillRect(-r * .13, -r * 1.36, r * .26, r * .4); X.fillStyle = '#b8b0bd'; X.fillRect(-r * .2, -r * 1.44, r * .4, r * .17); X.save(); X.rotate(.72); X.fillStyle = '#8b8494'; X.fillRect(-r * .09, -r * 1.24, r * .18, r * .24); X.restore();
+// soft-edged ellipse: a gradient instead of a blur filter (much faster, same look). b = softness in px
+const rgba = c => { if (c[0] === '#') { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255, 1]; } return c.match(/[\d.]+/g).map(Number); };
+function soft(x, y, rx, ry, c, b) { const [r, g, u, a] = rgba(c), R = rx + b * 1.3, S = ry + b * 2, q = X.createRadialGradient(0, 0, 0, 0, 0, 1), peak = Math.min(1, ry / (b * 1.7)); for (let i = 0; i <= 8; i++) { const t = i / 8; q.addColorStop(t, `rgba(${r},${g},${u},${a * peak * Math.max(0, Math.exp(-t * t * 3.4) - .033)})`); } X.save(); X.translate(x, y); X.scale(R, S); X.fillStyle = q; X.fillRect(-1, -1, 2, 2); X.restore(); }
+function groundShadow(x, y, rx, ry, c, dx = 60) { soft(x + dx, y, rx, ry, c, 12); soft(x, y, rx * .45, ry * .5, c, 5); }
+function stopwatch(c, r, rot = 0) { hit(...c, r * 1.6); X.save(); X.translate(...c); X.rotate(rot); X.fillStyle = '#8b8494'; X.fillRect(-r * .13, -r * 1.36, r * .26, r * .4); X.fillStyle = '#b8b0bd'; X.fillRect(-r * .2, -r * 1.44, r * .4, r * .17); X.save(); X.rotate(.72); X.fillStyle = '#8b8494'; X.fillRect(-r * .09, -r * 1.24, r * .18, r * .24); X.restore();
   el(0, 0, r, r, lg([-r, -r], [r, r], '#efe6e2', '#a59cab', '#5e566a')); el(0, 0, r * .84, r * .84, '#1a1626'); el(0, 0, r * .8, r * .8, rg(0, -r * .3, r * 1.2, '#2c2740', '#151221')); X.strokeStyle = '#f2b04c'; X.lineWidth = r * .085; X.lineCap = 'round'; X.beginPath(); X.arc(0, 0, r * .66, -Math.PI / 2, -Math.PI / 2 + TAU * (.12 + T * .02)); X.stroke();
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; curve([[Math.cos(a) * r * .5, Math.sin(a) * r * .5], [Math.cos(a) * r * .56, Math.sin(a) * r * .56]], r * .03, '#8f86a0'); } X.fillStyle = '#ffd78a'; X.font = `900 ${r * .42}px Nu`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(`9:${String(7 + Math.floor(T)).padStart(2, '0')}`, 0, r * .03); X.globalAlpha = .16; blob([[-r * .6, -r * .3], [-r * .25, -r * .7], [r * .2, -r * .74], [-r * .15, -r * .3], [-r * .45, r * .1]], '#fff'); X.globalAlpha = 1; X.restore(); }
 
@@ -144,7 +150,7 @@ function bars() { X.fillStyle = '#000'; X.fillRect(0, 0, W, 60); X.fillRect(0, H
 const SCENES = {
   deck() { SK = '#0b0810'; LT = { rim: '#f8d8b2', d: [7.6, 3.4], skinHi: '#150f1a' }; layerImg(IMG.deck_bg, .35, 0, -50); X.save(); X.globalCompositeOperation = 'screen'; X.fillStyle = rg(470, 400, 760, 'rgba(255,176,104,.42)', 'rgba(255,150,100,.12)', 'rgba(0,0,0,0)'); X.fillRect(0, 0, W, H); X.restore();
     layerImg(IMG.deck_mid, 1, 34, -14);
-    X.save(); X.translate(W / 2, H / 2); X.scale(Z, Z); X.translate(-W / 2, -H / 2); const sh = 'rgba(20,10,28,.62)'; groundShadow(740, 924, 170, 15, 'rgba(24,13,32,.5)', 80); groundShadow(1310, 924, 150, 14, 'rgba(24,13,32,.5)', 80); X.filter = 'blur(4px)'; for (const [x, y] of [[738, 927], [850, 911], [1240, 927], [1386, 913]]) el(x, y, 50, 7, sh); X.restore();
+    X.save(); X.translate(W / 2, H / 2); X.scale(Z, Z); X.translate(-W / 2, -H / 2); const sh = 'rgba(20,10,28,.62)'; groundShadow(740, 924, 170, 15, 'rgba(24,13,32,.5)', 80); groundShadow(1310, 924, 150, 14, 'rgba(24,13,32,.5)', 80); for (const [x, y] of [[738, 927], [850, 911], [1240, 927], [1386, 913]]) soft(x, y, 50, 7, sh, 4); X.restore();
     cast(() => { X.save(); X.translate(130, 0); friend(); X.translate(-66, 0); hero(); X.restore(); }, 'rgba(20,8,10,0)', 'rgba(12,6,20,.34)');
     X.save(); X.globalCompositeOperation = 'screen'; motes(26, '#ffd9a8', 3); X.restore(); layerImg(IMG.deck_fg, 2.1, -70, 60, 1.1); grade(true);
     word(90, 170, 'YOUR FRIEND', 46, '#f4ecf4'); word(90, 282, '50 SEC', 112, '#d9c8ff'); word(1830, 170, 'YOU', 46, '#f4ecf4', 'right'); word(1830, 282, '9 MIN +', 112, '#ffd23f', 'right'); bars(); },
@@ -155,10 +161,10 @@ const SCENES = {
     X.save(); X.globalCompositeOperation = 'screen'; motes(44, '#bfeaf0', 9, -.6); X.restore(); X.save(); const sw = .022 * Math.sin(T * .9); X.transform(1, 0, sw, 1, -sw * H, 0); layerImg(IMG.sea_kelp, 2.1, -120, 40, 1.1); X.restore(); layerImg(IMG.sea_rock, 2.1, 90, 170, 1.05); grade(false);
     word(90, 170, 'ANCHOR', 46, '#eaf4f6'); word(90, 282, '200 kg', 112, '#ffd257'); bars(); },
 };
-function silt(x, y, n, s, seed) { X.save(); X.filter = 'blur(9px)'; for (let i = 0; i < n; i++) { const p = (T * .45 + rnd(seed + i)) % 1; X.globalAlpha = .3 * Math.sin(p * Math.PI); el(x + (rnd(seed + i + 3) - .5) * s * 2.2 + (rnd(seed + i) - .5) * p * 90, y - p * 80, 24 + p * 46, 13 + p * 22, '#6f94a3'); } X.restore(); }
+function silt(x, y, n, s, seed) { X.save(); for (let i = 0; i < n; i++) { const p = (T * .45 + rnd(seed + i)) % 1; X.globalAlpha = .3 * Math.sin(p * Math.PI); soft(x + (rnd(seed + i + 3) - .5) * s * 2.2 + (rnd(seed + i) - .5) * p * 90, y - p * 80, 24 + p * 46, 13 + p * 22, '#6f94a3', 9); } X.restore(); }
 // you, leaning right back on the rope, heels dug in
 function pulling() { const j = Math.sin(T * 21) * 1.8 + Math.sin(T * 13) * 1.4, C = HERO; const ring = [1337, 520], h1 = [806 + j, 622 + j * .4], h2 = [888 + j, 606 + j * .4], ra = Math.atan2(ring[1] - h1[1], ring[0] - h1[0]);
-  groundShadow(720, 904, 190, 15, 'rgba(3,10,24,.55)', -40); X.save(); X.filter = 'blur(4px)'; el(782, 910, 52, 8, 'rgba(2,7,18,.7)'); el(872, 884, 44, 7, 'rgba(2,7,18,.65)'); X.restore(); groundShadow(1390, 884, 200, 20, 'rgba(3,10,24,.65)', -40);
+  groundShadow(720, 904, 190, 15, 'rgba(3,10,24,.55)', -40); soft(782, 910, 52, 8, 'rgba(2,7,18,.7)', 4); soft(872, 884, 44, 7, 'rgba(2,7,18,.65)', 4); groundShadow(1390, 884, 200, 20, 'rgba(3,10,24,.65)', -40);
   X.save(); X.beginPath(); X.rect(0, 0, W, 874); X.clip(); X.translate(1392, 700); X.rotate(-.13 + j * .0006); X.drawImage(IMG.anchor, -262, -262, 524, 524); X.restore();
   X.save(); X.filter = 'blur(3px)'; blob([[1170, 900], [1230, 872], [1290, 862], [1345, 870], [1400, 854], [1470, 864], [1550, 860], [1610, 884], [1640, 904], [1400, 916]], lg([0, 848], [0, 914], '#36566a', '#22394c')); X.restore(); silt(1390, 868, 9, 110, 20);
   const leg = (P, far) => { part(() => taper(P, SK)); part(() => { const h = P[0], k = P[1], e = [lerp(h[0], k[0], .86), lerp(h[1], k[1], .86)]; taper([[h[0], h[1], 31], [lerp(h[0], e[0], .5), lerp(h[1], e[1], .5), 29], [...e, 25]], far ? C.suit[2] : lg([h[0], h[1] - 34], [h[0], h[1] + 40], C.suit[0], C.suit[1], C.suit[2])); const q = Math.atan2(k[1] - h[1], k[0] - h[0]), n = [-Math.sin(q), Math.cos(q)]; inside(() => curve([[e[0] + n[0] * 30, e[1] + n[1] * 30], [e[0] + 7, e[1] + 2], [e[0] - n[0] * 30, e[1] - n[1] * 30]], 7, far ? '#9c7a3c' : C.trim, 'butt')); folds([[[h[0] + 10, h[1] - 24], [h[0] + 22, h[1] - 6], [h[0] + 16, h[1] + 12]]], C.fold); }); };

@@ -10,6 +10,7 @@ echo "== ffmpeg";   if command -v ffmpeg >/dev/null; then ffmpeg -version | head
   echo "ffmpeg missing: will use npm package ffmpeg-static after Node is ready"; NEED_FFMPEG_STATIC=1; fi
 echo "== python packages (rulecheck needs them)"
 python3 -c "import numpy, PIL" 2>/dev/null || STOP "run: python3 -m pip install --user numpy pillow   (add --break-system-packages on a managed Python)"
+python3 -c "import cv2, playwright" 2>/dev/null || STOP "the art kit needs: python3 -m pip install --user opencv-python-headless playwright   (add --break-system-packages on a managed Python), then python3 -m playwright install chromium if no Chromium is present"
 echo "== node"
 if ! command -v node >/dev/null; then
   ARCH=$(uname -m); case "$ARCH" in arm64|aarch64) A=arm64;; x86_64) A=x64;; *) STOP "unknown CPU $ARCH";; esac
