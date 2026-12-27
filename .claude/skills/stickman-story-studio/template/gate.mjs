@@ -1,10 +1,14 @@
-// node gate.mjs [--story ../story.js] [--no-twist] [--no-hold]   The motion and camera gate (master prompt steps 8 and 10).
+// node gate.mjs [--story ../story.js] [--w 1920 --h 1080] [--no-twist] [--no-hold]   The motion and camera gate (master prompt steps 8 and 10).
 // Reads the REAL film (shots, cameras, people, set motion) in the browser, not the text of the plan.
 // PASS writes web/gate.json with the film's fingerprint; render.mjs refuses any clip without it.
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright");
 import http from "http"; import fs from "fs"; import path from "path";
 import { fingerprint } from "./fingerprint.mjs";
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf("--" + k); return i >= 0 ? args[i + 1] : d; };
+// FRAME SHAPE (2026-12-27): a widescreen film is measured in a widescreen frame, never in the vertical one
+const WIDE = +opt("w", 1080) > +opt("h", 1920), VW = WIDE ? 480 : 270, VH = WIDE ? 270 : 480;
+// same short-side angle in both shapes: fov 70 on 9:16 equals about 43 (vertical) on 16:9
+const MIN_FOV = WIDE ? 43 : 70, BASE_FOV = WIDE ? 57 : 87.7;
 const STORY = opt("story", "../story.js"), NOTWIST = args.includes("--no-twist"), NOHOLD = args.includes("--no-hold");
 // the history lives at the repo root (commit it with the film) so every film is compared with the earlier ones
 const repoRoot = () => { let d = process.cwd(); while (d !== path.dirname(d)) { if (fs.existsSync(path.join(d, ".git"))) return d; d = path.dirname(d); } return path.dirname(process.cwd()); };
@@ -12,9 +16,9 @@ const FILM = opt("film", path.basename(process.cwd()) + (STORY === "../story.js"
 const root = path.resolve("web"), types = { ".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg" };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(0);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const page = await browser.newPage({ viewport: { width: 270, height: 480 } });
+const page = await browser.newPage({ viewport: { width: VW, height: VH } });
 page.on("pageerror", (e) => { console.error("ERR", e.message); process.exit(2); });
-await page.goto(`http://localhost:${srv.address().port}/index.html?w=270&h=480&story=${encodeURIComponent(STORY)}`);
+await page.goto(`http://localhost:${srv.address().port}/index.html?w=${VW}&h=${VH}&story=${encodeURIComponent(STORY)}`);
 await page.waitForFunction("window.ready === true", { timeout: 180000 });
 const shots = await page.evaluate(() => window.shots());
 const TYPES = ["hook_mcu", "wide_reveal", "two_shot", "insert_cu", "reaction_cu", "env_move", "birds_eye", "low_angle", "over_shoulder"];
@@ -56,14 +60,14 @@ for (let i = 0; i < shots.length; i++) {
   const F = await page.evaluate(([a, b]) => { const out = []; for (let f = a; f < b; f++) out.push(window.inspect(f, (f - a) % 10 === 0 || f === Math.floor((a + b) / 2))); return out; }, [s.a, s.b]);
   const M = F[Math.floor(F.length / 2)], mv = view(M.cam), onScreen = M.people.filter((p) => p.screen.inFrame), big = Math.max(0, ...M.people.map((p) => p.screen.h));
   const dirY = mv.dir[1], down = (-Math.asin(dirY) * 180) / Math.PI;
-  // Rick's lens and framing (vertical 9:16): wide angle, camera close and at chest height, faces off the caption line
+  // Rick's lens and framing (both shapes): wide angle, camera close and at chest height, faces off the caption line
   const narrow = Math.min(...F.map((x) => x.cam.fov));
-  if (narrow < 70 && (s.lens || "").trim().split(/\s+/).length < 4) bad("lens", n, `field of view ${narrow.toFixed(0)}: Rick never goes under 70 (base 87.7); if this line needs a long lens say why in lens:"..." (4 words or more)`);
+  if (narrow < MIN_FOV && (s.lens || "").trim().split(/\s+/).length < 4) bad("lens", n, `field of view ${narrow.toFixed(0)}: never go under ${MIN_FOV} (base ${BASE_FOV}); if this line needs a long lens say why in lens:"..." (4 words or more)`);
   if (["hook_mcu", "two_shot", "over_shoulder"].includes(s.type)) {
     const lead = M.people.reduce((a, p) => (p.screen.h > (a?.screen.h ?? 0) ? p : a), null);
     if (lead) { const at = (M.cam.pos[1] - lead.y) / (lead.screen.tall || 1.75); if (at < 0.3 || at > 0.9) bad("camera height", n, `camera at ${at.toFixed(2)} of the character's height: chest height is 0.6-0.75 (0.3 for a low angle)`); }
   }
-  for (const p of M.people) if (p.screen.inFrame && p.screen.h >= 0.25 && p.screen.y > 0.67 && p.screen.y < 0.75) { bad("caption line", n, `${p.id}'s face sits on the caption line (67-75% of the height)`); break; }
+  for (const p of M.people) if (!WIDE && p.screen.inFrame && p.screen.h >= 0.25 && p.screen.y > 0.67 && p.screen.y < 0.75) { bad("caption line", n, `${p.id}'s face sits on the caption line (67-75% of the height)`); break; }
   // join: short cross-fade by default, hard cut only as a punch or a reply
   if (!["fade", "cut"].includes(s.join)) bad("join", n, 'join must be "fade" (default) or "cut"');
   else if (s.join === "cut") { if (i) hard.push(n); }
@@ -262,6 +266,6 @@ for (const x of fails) console.log(`FAIL  ${x.rule}${x.shot ? " | shot " + x.sho
 for (const x of notes) console.log("NOTE  " + x);
 console.log(`\nGATE: ${pass ? "PASS" : "FAIL"} (${shots.length} shots, ${fails.length} fail)`);
 const file = path.resolve("web", "gate.json"); let all = {}; try { all = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
-all[STORY] = { pass, fingerprint: fingerprint(STORY), shots: shots.length, noTwist: NOTWIST, noHold: NOHOLD, holds, cuts, moves: usedMoves, fails: fails.length, twist: shots.filter((s) => s.twist).map((s) => [s.a, s.b]), events, perShot, date: new Date().toISOString() };
+all[STORY] = { pass, frame: WIDE ? "wide" : "tall", fingerprint: fingerprint(STORY), shots: shots.length, noTwist: NOTWIST, noHold: NOHOLD, holds, cuts, moves: usedMoves, fails: fails.length, twist: shots.filter((s) => s.twist).map((s) => [s.a, s.b]), events, perShot, date: new Date().toISOString() };
 fs.writeFileSync(file, JSON.stringify(all, null, 1));
 process.exit(pass ? 0 : 1);

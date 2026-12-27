@@ -72,6 +72,14 @@ export class World {
     return V(hx * Math.cos(E), Math.sin(E), hz * Math.cos(E)).normalize();
   }
 
+  /** sun direction of a shot, the same in every render worker: measured from the shot's first camera key */
+  shotSun(cam, shot, az, el) {
+    const k = shot?.cam?.[0];
+    if (!k) return this.sunDir(cam, az, el);
+    const c = cam.clone(); c.position.set(...k.pos); c.up.set(0, 1, 0); c.lookAt(...k.look); c.updateMatrixWorld();
+    return this.sunDir(c, az, el);
+  }
+
   update(f, cam, scene) {
     let S = this.story.frame(f, this);   // per-frame spec
     if (this.probe) S = { ...S, cam: this.probe.cam, people: this.probe.noPeople ? [] : S.people, flash: 0 };
@@ -89,8 +97,10 @@ export class World {
     cam.layers.enable(NOINK);
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     // sun frozen per shot: story passes sunKey (shot id) so it does not swim with camera moves
+    // From the shot's FIRST CAMERA KEY, never from the frame being drawn (2026-12-27): "the first frame this page saw"
+    // differs between render workers and lit every other frame from another angle (shadow flicker, Cadaver Synod).
     const suns = (this._suns ||= new Map());   // one per shot, kept: a cross-fade draws two shots in turn
-    if (!suns.has(S.sunKey)) suns.set(S.sunKey, this.sunDir(cam, S.sunAz ?? L.az, S.sunEl ?? L.el));
+    if (!suns.has(S.sunKey)) suns.set(S.sunKey, this.shotSun(cam, shot, S.sunAz ?? L.az, S.sunEl ?? L.el));
     const sunDir = suns.get(S.sunKey);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
