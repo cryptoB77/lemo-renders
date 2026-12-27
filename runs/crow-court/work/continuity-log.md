@@ -42,7 +42,16 @@ C5 stills (27 Dec 2026):
 C6 rigs (27 Dec 2026):
 - Tamu carries the gold polishing cloth in his right hand (screen left); in 2a it is in the hand that reaches out to the cushion.
 - The tiger's paws hang over the gold rim in 1a and 1b, pull back from frame 60 and are gone before the doors close (84). They come back 1897-1907 for the loop.
-- The crow lets go of the lever at 62 and points at Tamu from 70.
+- (replaced 27 Dec, 12:12 Cairo: see the last section) The crow holds the lever until 85.
 - 1b: Tamu hangs 14 cm further left than in 1a, so the COURT sign stays readable.
 - Crow's eye close-ups (3c, 13a): the camera now aims at the rigged eye. The figure mirrored in the eye is still to be drawn (C7).
 - Shot 9: the crow's legs do not frame the book yet; the camera passes the check but the picture needs work at C7/C8.
+Changes of 27 Dec 2026, 12:12 Cairo:
+- The lever closes the doors. Heaves at 40 and 52, stuck, free at 76, shut at 84; it springs back once the crow lets go and the doors stay latched.
+- The sleeve on the lever is black with a gold hem: Haru's robe must match it later. The hand is dark in shadow, so check it against Haru's skin (#C98552) when he is built.
+- The judge's seat is empty from 0 to 91; Haru is on it from 92.
+- The crow raises its far wing from 85 and holds it. It does not point.
+- The figure in the crow's eye (3c, 13a) wears the same gold-edged robe and carries a sack; 13a adds Haru's bare face.
+- The cushion pillar also stands in the night store room (3b).
+- 19a: the tail sways out through the gate and is gone by 1694. The LOST poster appears at 1712.
+- 15b to 16a: black on 1362 to 1364, then the circle opens onto the netted crow; the net lifts from 1383.

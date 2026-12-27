@@ -15,4 +15,8 @@ PASS  rule 26 | twist: roll 3-5 deg, low hit 1198, drone 1204 | roll 4.4
 PASS  rule 31 | 230 words, first on frame 0, captions at y 1344
 PASS  rule 31 | 44 shots, 1914 frames
 PASS  rule 16 | the pit is under the dock
+PASS  rule 43 | his feet stay above the closing doors, both versions
+PASS  rule 43 | the lever shuts the doors: open until it moves, shut on 84
+PASS  rule 44 | Haru is nowhere to be seen before 92 (only his sleeve)
+PASS  rule 45 | sack: face readable 24+ frames, black 2-3 frames | readable 31, black 3
 RULES: PASS

@@ -2,8 +2,9 @@
 // Everybody else is still a plain box of the true height (camera plan) until their own sheets are built in Part 3.
 import * as THREE from "three";
 import { people } from "./shots";
-import { D_SCALE, LEVER_KNOB, LOOP, H } from "./layout";
-import { FLOOR_DOCK, placeAt } from "./stage";
+import { D_SCALE, LOOP, H, GATE, PIT } from "./layout";
+import { FLOOR_DOCK, placeAt, onLever, bump, SLEEVE_SLIPS } from "./stage";
+import { sleeve, claw, tail, pointing } from "./rig/extras";
 import { buildBoy } from "./rig/boy";
 import { buildPuppet, type P2 } from "./rig/puppet";
 import { CROW, CROW_FEET, CROW_PPM, crowJoints } from "./rig/crow";
@@ -27,9 +28,9 @@ export const figures = (F: number, cam: THREE.PerspectiveCamera, version: Versio
   }
   // ---- crows ----
   for (const c of P.filter((p) => p.id.startsWith("crow"))) {
-    const p = crowPose(F, c.id), yaw = Math.atan2(cam.position.x - c.x, cam.position.z - c.z), n = new V(Math.sin(yaw), 0, Math.cos(yaw)), r = new V(Math.cos(yaw), 0, -Math.sin(yaw)), o = new V(c.x, c.y, c.z).addScaledVector(n, !night && (F < 742 || F >= 1744) ? (F >= 62 && F < 92 ? 0.3 : 0.2) : 0.02), s = c.h / H.crow;
+    const p = crowPose(F, c.id), yaw = Math.atan2(cam.position.x - c.x, cam.position.z - c.z), n = new V(Math.sin(yaw), 0, Math.cos(yaw)), r = new V(Math.cos(yaw), 0, -Math.sin(yaw)), o = new V(c.x, c.y, c.z).addScaledVector(n, !night && (F < 742 || F >= 1744) ? (F < 110 || F >= 1853 ? 0.03 : 0.2) : 0.02), s = c.h / H.crow;
     if (p.reachFor) {   // the wing tip lies on the target as the camera sees it
-      const T = new V(...LEVER_KNOB).add(F >= 1744 ? new V(...LOOP) : new V()), k = T.clone().sub(cam.position), t = o.clone().sub(cam.position).dot(n) / k.dot(n), hit = cam.position.clone().addScaledVector(k, t).sub(o), at: P2 = [CROW_FEET[0] + (hit.dot(r) * CROW_PPM) / s, CROW_FEET[1] - (hit.y * CROW_PPM) / s];
+      const T = F >= 1744 ? new V(...onLever(0, 0.84)).add(new V(...LOOP)) : new V(...onLever(F, 0.84)), k = T.clone().sub(cam.position), t = o.clone().sub(cam.position).dot(n) / k.dot(n), hit = cam.position.clone().addScaledVector(k, t).sub(o), at: P2 = [CROW_FEET[0] + (hit.dot(r) * CROW_PPM) / s, CROW_FEET[1] - (hit.y * CROW_PPM) / s];
       p.reach = p.reachT && p.reachT < 1 ? [520 + (at[0] - 520) * p.reachT, 760 + (at[1] - 760) * p.reachT] : at;
     }
     const q = buildPuppet("crow", CROW, crowJoints(p), CROW_PPM, tint); q.group.position.copy(o); q.group.rotation.y = yaw; q.group.scale.setScalar(s); q.group.name = c.id; group.add(q.group); kill.push(q.dispose); done.add(c.id);
@@ -42,6 +43,11 @@ export const figures = (F: number, cam: THREE.PerspectiveCamera, version: Versio
     if (F < 80 || F >= 1897) for (const s of [-1, 1]) foreleg(g, kill, new V(s * 0.3 + 0.03, 1.6, 0.12), new V(s * (s < 0 ? 0.43 : 0.56), 2.14 + 0.12 * lift - 0.8 * k * k, 0.66 - 0.4 * k), new V(s * (s < 0 ? 0.235 : 0.43), 2.1 + 0.36 * lift - 0.9 * k * k, (s < 0 ? 1.27 : 1.22) - 0.97 * k), toCam, tint, s > 0);
     g.position.set(t.x, t.y, t.z); g.name = "tiger"; group.add(g); kill.push(q.dispose); done.add("tiger");
   }
+  // Haru's sleeve on the lever (only the sleeve), the claw through the shut doors, the pointing benches, the tiger's tail in the gate
+  if (F < 92) sleeve(group, kill, F, onLever(Math.min(F, SLEEVE_SLIPS), 0.6), cam.position);
+  if (bump(F) > 0.05 && F < 113) claw(group, kill, bump(F), cam.position, PIT.half);
+  if (F >= 74 && F < 150 && b) for (const f of P.filter((p) => p.id.startsWith("folk"))) pointing(group, kill, new V(f.x, f.y, f.z), new V(b.x, 1.6, b.z), Math.min(1, (F - 73) / 3));
+  if (F >= 1663 && F < 1712) tail(group, kill, F, GATE.x);
   const m = new THREE.MeshStandardMaterial({ color: "#1f8c85" }); kill.push(() => m.dispose());
   for (const p of P) if (!done.has(p.id)) { const x = new THREE.Mesh(new THREE.BoxGeometry(p.h * 0.3, p.h, 0.12), m); x.position.set(p.x, p.y + p.h / 2, p.z); group.add(x); kill.push(() => x.geometry.dispose()); }
   return { group, dispose: () => kill.forEach((f) => f()) };

@@ -44,7 +44,7 @@ const hx = HARU_AT[0], hz = HARU_AT[2], kb = KING_BALC;
 const PLAN: Record<string, Key[]> = {
   "1a": [[0, HOOK0], [34, HOOK1, lin]],
   "1b": [[35, s([0.0, 0.95, 0], -8, -6, 4.7, 80)], [60, s([0.35, 2.05, -1.2], -3, 1, 14.5, 88), io]],
-  "1c": [[61, s([-0.52, 1.1, -0.1], 18, -14, 3.8)], [91, s([-0.45, 1.1, -0.05], 12, -13, 3.35), lin]],
+  "1c": [[61, s([-0.42, 1.1, -0.1], 18, -14, 3.8)], [91, s([-0.45, 1.1, -0.05], 12, -13, 3.35), lin]],
   "2a": [[92, "prev"], [128, s([1.66, 1.2, 0.54], 58, 8, 1.6), out3], [149, s([1.68, 1.22, 0.54], 66, 11, 1.42), lin]],
   "2b": [[150, s([kb[0], kb[1] + 1.35, kb[2] + 0.1], -68, -8, 5.2)], [166, s([kb[0], kb[1] + 1.42, kb[2] + 0.12], -74, -5, 1.28), out3], [176, s([kb[0], kb[1] + 1.43, kb[2] + 0.12], -75, -4.5, 1.2), lin]],
   "2c": [[177, s([0.75, 1.55, -0.2], -58, -14, 4.0, 84, 0)], [228, s([0.8, 1.6, -0.25], -66, -20, 3.3, 84, 6.5), soft]],
@@ -81,7 +81,7 @@ const PLAN: Record<string, Key[]> = {
   "17": [[1506, s(BOARD.at, -1.2, -0.5, 1.93)], [1549, s(BOARD.at, 0.8, 0, 1.87), lin]],
   "18a": [[1550, "prev"], [1574, s([PRINT_X(), 1.34, 0], -9, -22, 2.45), io], [1624, s([PRINT_X(), 1.36, 0], 5, -25, 2.25), lin]],
   "18b": [[1625, "prev"], [1660, s([PRINT_X(), 1.42, 0], 8, 1, 5.6, 84), io], [1662, s([PRINT_X(), 1.42, 0], 8, 1, 5.7, 84), lin]],
-  "19a": [[1663, s([0.06, 1.18, 1.5], 9, 2, 3.4)], [1711, s([0.04, 1.2, 1.5], -5, 4, 3.0), lin]],
+  "19a": [[1663, s([0.06, 1.18, 1.5], 9, 8, 3.4)], [1711, s([0.04, 1.2, 1.5], -5, 8, 3.0), lin]],
   "19b": [[1712, "prev"], [1726, P([-1.35, 2.3, 0.9], [-2.0, 1.7, -4.0], 86), io], [1744, P([-2.2, 1.7, -8.6], [-2.2, 1.35, -13], 86), lin], [1769, P([-2.5, 1.55, -13.4], [BOX.x + 0.1, 1.15, BOX.z + 1.6], 86), out2]],
   "19c": [[1770, s([BOX.x, 1.75, BOX.z + 0.3], 12, 72, 5.3)], [1809, s([BOX.x, 0.9, BOX.z + 0.2], -4, 42, 4.2), soft]],
   "20a": [[1810, s([LID[0], 1.76, LID[2]], 18, -4, 1.5)], [1846, s([LID[0] + 0.02, 1.77, LID[2]], 8, -5, 1.4), lin]],
@@ -111,5 +111,5 @@ export const people = (F: number, v: 1 | 2 = 1): Person[] => { const c = camera(
 export const words = (WORDS as { w: string; a: number; b: number }[]).map((w, i, A) => { const f0 = Math.round(w.a * 30); let e = i + 1; while (e < A.length && Math.round(A[e].a * 30) <= f0) e++;
   return { t: w.w, f0, f1: Math.max(Math.round(w.b * 30), w.b - w.a < 0.02 && e < A.length ? Math.round(A[e].a * 30) : 0) }; });
 /** sound cues that the picture and the mix share (frame, kind); the full effect list is written at C11 */
-export const cues = [{ f: 0, kind: "gavel" }, { f: 11, kind: "creak" }, { f: 84, kind: "doors_slam" }, { f: 1198, kind: "low_hit" }, { f: 1204, kind: "drone" }];
+export const cues = [{ f: 0, kind: "gavel" }, { f: 11, kind: "creak" }, { f: 40, kind: "lever_heave" }, { f: 52, kind: "lever_heave" }, { f: 76, kind: "sleeve_slip" }, { f: 84, kind: "doors_slam" }, { f: 95, kind: "door_bump" }, { f: 104, kind: "door_bump" }, { f: 1198, kind: "low_hit" }, { f: 1204, kind: "drone" }];
 export const film: Film = { frames: FRAMES, camera, shots: SHOTS, people, words, cues };

@@ -4,7 +4,7 @@
 ## Owner's build rules (prompt of 27 Dec, word for word where short)
 1. [L] Open-air court in a sunny palace courtyard. Own geometry, never a traced backdrop.
 2. [M] The bench is at least three times as tall as a person.
-3. [M] One tiger: under the trapdoor at 0:00, eyes behind the dungeon door in 2c, paw in 11b, poster in 19b, ears in 20b. The dungeon runs under the court.
+3. [M] One tiger: under the trapdoor at 0:00, eyes behind the dungeon door in 2c, paw in 11b, tail leaving through the gate in 19a (no paw at the mat there), poster in 19b, ears in 20b. The dungeon runs under the court.
 4. [L] Dock with trapdoor in the middle, in front of the high bench. Left: the crow's stone post with the lever = the witness stand, the empty chair beside it. Right: cushion pillar, dungeon door behind it, balcony on the right wall. Gate at the back.
 5. [M] The crow stays on Tamu's head from 10a until it launches in 13a. After 13b it lands at the front of the dock for 14.
 6. [M] Tamu stands in the barred dock from 1c until 19a, except in the night flash 3b, on top of the closed trapdoor. No roof. In 14 he only leans out between the bars.
@@ -45,5 +45,15 @@ Every new owner note becomes the next number here.
 38. [L] In frame 0 the boy reads as falling: body tilted, legs, headwrap and cloth trailing upward, in both versions.
 39. [L] The tiger's front legs are visible and joined to its paws.
 40. [L] The portrait behind the judge shows Haru with yesterday's small wig, fully visible beside the throne in 5b.
-41. [L] Shots 17, 18a and 18b are approved as shown.
+41. [L] Shots 17, 18a and 18b are approved as shown (18b changed by rule 49).
 42. [L] All parts of all figures are painted, or all are flat. A part missing from a painted sheet stops the build.
+
+## Owner's answers, 27 Dec 2026, 12:12 and 12:21 Cairo (ANSWERS.md; where the shot table differs, this wins)
+43. [M] The crow saves him: its pull on the lever shuts the doors under the boy, shut on frame 84. His feet stay above the closing doors, in both versions.
+44. [M] Haru's sleeve slips off the same lever as the doors close. Only the sleeve: he is not on screen before frame 92 and his face stays hidden as the culprit until 1198. The judge's seat is empty until then.
+45. [M] Sack change: the hand closes the sack until black, the black circle opens onto the park. Haru's face readable at least 24 frames before that; full black 2 to 3 frames.
+46. [L] At about frame 75 the benches point at the boy. The crow never points: it raises one wing, as if sworn in.
+47. [L] 2a: the shut doors bulge and one claw pokes through. 3b: the empty cushion is in the frame. 3c: the figure in the eye wears a robe, carries a sack, has no headwrap.
+48. [L] 16a: the net is over the crow before it is lifted.
+49. [L] 18b: some printed crows look away. 19a: the tiger's tail leaves through the gate before the LOST poster.
+50. [L] Painted parts are on hold, no date. Buy and make no pictures. Not approved: any spending, Part 2, Part 3.

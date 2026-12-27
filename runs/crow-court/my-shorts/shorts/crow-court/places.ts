@@ -4,7 +4,7 @@ import { Builder } from "../../kit/builder";
 import { Ropes, ropeMat } from "../../kit/rope";
 import { inkOutline } from "../../kit/ink";
 import { STORE, PARK, PRINT, LOOP, BOX, BOARD, TALLY, PIT, WALL } from "./layout";
-import { archWall, voussoirs, tree, cypress, leaf, type M } from "./court";
+import { archWall, voussoirs, tree, cypress, leaf, cushionPillar, type M } from "./court";
 import { paintTex, signTex, rnd } from "./textures";
 import type { Place } from "./stage";
 type T3 = [number, number, number];
@@ -41,6 +41,7 @@ export const buildPlaces = (M: M, url: (p: string) => string) => {
       for (const y of [0.75, 1.45, 2.15]) { b.box(1.6, 0.07, 0.5, M.honey, 2.25, y, -1.95, 0.015); const R = rnd(Math.round(y * 100)); for (let i = 0; i < 4; i++) { const x = 1.65 + i * 0.38; if (R() < 0.5) { b.cyl(0.1, 0.24, M.pot, x, y + 0.16, -1.95, [0, 0, 0], 14, 0.13); b.cyl(0.06, 0.06, M.pot, x, y + 0.31, -1.95, [0, 0, 0], 12); } else b.box(0.24, 0.2 + 0.12 * R(), 0.26, i % 2 ? M.wineH : M.honeyV, x, y + 0.15, -1.95, 0.02); } } for (const x of [1.48, 3.02]) b.box(0.08, 2.4, 0.46, M.honeyV, x, 1.2, -1.95, 0.01);
       const barrel = (x: number, z: number, s: number) => { b.put(new THREE.LatheGeometry([[0, 0], [0.26, 0], [0.33, 0.35], [0.33, 0.45], [0.26, 0.8], [0, 0.8]].map(([r, y]) => new THREE.Vector2(r * s, y * s)), 20), M.honeyV, [x, 0, z]); for (const y of [0.14, 0.66]) b.put(new THREE.TorusGeometry(0.3 * s, 0.022 * s, 6, 24), M.iron, [x, y * s, z], [Math.PI / 2, 0, 0]); }; barrel(-2.45, -1.5, 1.1); barrel(-1.85, -1.75, 0.8); barrel(-2.5, 0.2, 1);
       const sk = (x: number, z: number, s: number) => b.put(new THREE.LatheGeometry([[0, 0], [0.27, 0.01], [0.34, 0.14], [0.3, 0.34], [0.15, 0.5], [0.1, 0.54], [0.16, 0.62]].map(([r, y]) => new THREE.Vector2(r * s, y * s)), 18), M.linen, [x, 0, z], [0, z, 0.06]); sk(1.55, -1.1, 1.1); sk(2.1, -0.8, 1.25); sk(2.75, -0.95, 1);
+      cushionPillar(b, M, [-0.5, -0.5], 1.0);   // the empty cushion stands beside the sack (3b)
       b.cyl(0.012, 1.5, M.iron, 0.62, 2.75, -0.6, [0, 0, 0], 6); b.box(0.24, 0.03, 0.24, M.iron, 0.62, 1.97, -0.6, 0.01); b.cyl(0.13, 0.1, M.iron, 0.62, 2.03, -0.6, [0, 0, 0], 4, 0.03); b.box(0.24, 0.03, 0.24, M.iron, 0.62, 1.63, -0.6, 0.01); for (const k of [-1, 1]) for (const e of [-1, 1]) b.box(0.02, 0.34, 0.02, M.iron, 0.62 + k * 0.1, 1.8, -0.6 + e * 0.1, 0); });
     // the door stands half open: a slice of night court behind it
     const dl = leaf(M, 1.46, 2.46, "full"); dl.position.set(STORE - 0.55 - 0.75, 0, -2.6); dl.rotation.y = 1.15; L.add(dl); L.add(b.done()); ink(L);
@@ -79,14 +80,14 @@ export const buildPlaces = (M: M, url: (p: string) => string) => {
     const sh = plane(BOARD.w * 1.7, 0.7, decalMat(paintTex(256, 128, (c, w, h) => { const q = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); q.addColorStop(0, "rgba(60,30,10,0.5)"); q.addColorStop(1, "rgba(60,30,10,0)"); c.setTransform(1, 0, 0, 0.5, 0, h * 0.25); c.fillStyle = q; c.fillRect(0, -h, w, h * 4); }), false), [x + 0.15, 0.01, z - 0.1], [-Math.PI / 2, 0, 0]); L.add(sh);
     const back = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), flat("#8a6a3e")); back.position.set(x, y, z - 0.03); back.rotation.y = Math.PI; L.add(back); board.position.set(x, y, z); L.add(board); }
 
-  // four more printed crows land around the board while the camera pulls back (18b); some of them look elsewhere
+  // four more printed crows land around the board while the camera pulls back (18b); the big right one and the right one on top look away from the board (owner, 27 Dec, 12:12)
   { const pic = (away: boolean) => paintTex(512, 512, (c) => { const K = "#1D1814", P = "#F3E6C8"; c.lineJoin = "round"; const f = (d: string, col: string) => { c.fillStyle = col; c.fill(new Path2D(d)); };
       f("M150 300 L10 392 L60 398 L30 440 L200 400 Z", K); f("M120 330 C120 210 210 170 300 176 C372 180 400 250 380 330 C360 410 290 440 220 430 C160 420 120 390 120 330 Z", K); f("M232 190 C220 110 280 62 344 70 C408 78 430 130 412 184 C396 232 330 250 280 236 Z", K);
       for (const [x, y] of [[270, 78], [304, 60], [340, 58]]) f(`M${x - 14} ${y + 22} L${x - 4} ${y - 44} L${x + 18} ${y + 16} Z`, K); c.fillStyle = K; for (const x of [230, 300]) { c.fillRect(x, 420, 12, 72); c.fillRect(x - 24, 484, 58, 10); }
       f(away ? "M244 128 L150 150 L246 176 Z" : "M404 124 L506 150 L406 176 Z", "#C4372B"); const ex = away ? 290 : 360; c.fillStyle = P; c.beginPath(); c.arc(ex, 138, 27, 0, 7); c.fill(); c.fillStyle = K; c.beginPath(); c.arc(ex + (away ? -8 : 8), 142, 12, 0, 7); c.fill(); c.fillRect(ex - 34, 104, 68, 13);
       c.strokeStyle = P; c.lineCap = "round"; for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) { c.lineWidth = 6; c.beginPath(); c.moveTo(166 + i * 34 + r * 6, 262 + r * 36); c.lineTo(156 + i * 34 + r * 6, 284 + r * 36); c.stroke(); } });
     const A = pic(false), W = pic(true), [x, y] = BOARD.at, top = y + BOARD.h / 2 + 0.035;
-    for (const [px, py, pz, s, flip, away, f] of [[-0.98, 0, 0.95, 0.98, 1, false, 1629], [1.0, 0, 0.75, 0.9, -1, false, 1634], [0.33, top, 0, 0.42, 1, true, 1640], [-0.34, top, 0, 0.42, 1, false, 1646]] as [number, number, number, number, number, boolean, number][]) {
+    for (const [px, py, pz, s, flip, away, f] of [[-0.98, 0, 0.95, 0.98, 1, false, 1629], [0.9, 0, 0.75, 0.9, -1, true, 1634], [0.33, top, 0, 0.42, 1, false, 1640], [-0.34, top, 0, 0.42, 1, false, 1646]] as [number, number, number, number, number, boolean, number][]) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: away ? W : A, transparent: true, alphaTest: 0.4, toneMapped: false, side: THREE.DoubleSide })); m.scale.x = flip; m.position.set(x + px, 0, pz); m.userData.noInk = true; G.print.add(m); crows.push({ m, f, y: py + s * 0.47 }); } }
 
   let shown = -1; const loader = new THREE.TextureLoader();
@@ -94,7 +95,7 @@ export const buildPlaces = (M: M, url: (p: string) => string) => {
     /** the print is a film of its own: its picture for this frame becomes the board's texture */
     frame: async (F: number) => { if (F < LINO.a - 6 || F > LINO.b + 6) return; const n = Math.max(LINO.a, Math.min(LINO.b, F)); if (n === shown) return; try { const t = await loader.loadAsync(url(`lino/${n}.jpg`)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; bm.map?.dispose(); bm.map = t; bm.needsUpdate = true; shown = n; } catch { bm.color.set("#C4372B"); } },
     show: (p: Place, F: number) => { (Object.keys(G) as Place[]).forEach((k) => { G[k].visible = k === p || (k === "lane" && p === "court"); });
-      poster.visible = F >= 1663 || F < 0; for (const q of crows) { const u = Math.max(0, Math.min(1, (F - q.f + 6) / 6)), a = Math.max(0, 1 - (F - q.f) / 5); q.m.visible = F >= q.f - 6; q.m.position.y = q.y + 1.5 * (1 - u) ** 2; q.m.scale.y = F >= q.f ? 1 - 0.16 * a : 1.06; } branch.visible = F >= 1419; const up = Math.max(0, Math.min(1, (F - 1383) / 12)); net.position.set(PARK + 0.62 + 0.55 * up, 0.02 + 1.05 * up, 0.6 - 0.1 * up); net.rotation.z = -0.9 * up;
+      poster.visible = F >= 1712 || F < 0; for (const q of crows) { const u = Math.max(0, Math.min(1, (F - q.f + 6) / 6)), a = Math.max(0, 1 - (F - q.f) / 5); q.m.visible = F >= q.f - 6; q.m.position.y = q.y + 1.5 * (1 - u) ** 2; q.m.scale.y = F >= q.f ? 1 - 0.16 * a : 1.06; } branch.visible = F >= 1419; const up = Math.max(0, Math.min(1, (F - 1383) / 12)); net.position.set(PARK + 0.62 + 0.55 * up, 0.02 + 1.05 * up, 0.6 - 0.1 * up); net.rotation.z = -0.9 * up; net.scale.set(1.05, 2.05 - 0.75 * up, 1.05);   // tall enough to be over the crow until it is lifted
       const n = F < 1484 ? Math.round(21 * Math.max(0, Math.min(1, (F - 1452) / 22))) : 21; marks.forEach((m, i) => { m.visible = i < 21 ? i < n : F >= 1480; });
       lid.rotation.x = F < 1788 ? -1.9 : F < 1797 ? -1.9 * (1 - ((F - 1788) / 9) ** 2) : F >= 1853 && F < 1914 ? -0.0 : 0; } };
 };

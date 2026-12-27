@@ -14,7 +14,7 @@
   ],
   "hold": null,
   "view": "V1 trapdoor dock",
-  "picture": "FRAME 0: the crow's wing on the lever, the floor doors standing open, Tamu already dropping with his headwrap trailing, the tiger's open mouth below. DOUBLE TAKE: frames 0 to 10 bored face, arms and legs hanging loose; 11 to 15 his eyes open and drop to the tiger; from 16 the scream face, arms and legs flung out. Cartoon hang: a small drop, almost still during the glance, a fast drop from 16, always above the jaws. COURT is carved on the bench beside his head",
+  "picture": "FRAME 0 as approved (bored first; version 2: glance first), plus: a black sleeve with a gold hem already holds the lever from behind the bench. From 14 the crow has both wings on the lever and starts to haul",
   "b": 35,
   "twist": false
  },
@@ -31,7 +31,7 @@
   "push": [],
   "hold": null,
   "view": "V2 whole court",
-  "picture": "the sunny courtyard opens up with the boy falling in the middle; the high bench, benches and balcony all lean in; just above the jaws the two upright floor doors start to fall shut under him",
+  "picture": "the courtyard opens up, the boy falling in the middle; the judge's seat is empty. The crow heaves the lever twice (40, 52) and with each heave the two doors swing further in",
   "b": 61,
   "twist": false
  },
@@ -40,7 +40,7 @@
   "a": 61,
   "join": "fade",
   "type": "low_angle",
-  "why": "the crow points down at the accused boy",
+  "why": "the crow's pull shuts the doors under him",
   "beat": "normal",
   "light": "day",
   "light_why": "",
@@ -50,7 +50,7 @@
   ],
   "hold": null,
   "view": "V1 trapdoor dock",
-  "picture": "the doors slam shut between Tamu's feet and the jaws (2.8 s), he bounces once on them, and the dock's bars spring up round him; the crow lets go of the lever and points one wing straight at him",
+  "picture": "tug of war on the lever: crow against sleeve. On 76 the sleeve slips off, the lever gives, the doors slam shut under the boy on 84 (2.8 s); he lands on them on 86, bounces, the bars spring up. From 74 the benches point at him. The crow points at nobody: from 86 it raises one wing, as if sworn in",
   "b": 92,
   "twist": false
  },
@@ -67,7 +67,7 @@
   "push": [],
   "hold": null,
   "view": "V3 cushion",
-  "picture": "fly past the bars to the bare cushion beside the dock; Tamu's arm comes out between the bars and his cloth polishes the empty air above it",
+  "picture": "fly past the bars to the bare cushion beside the dock; Tamu's arm comes out between the bars and his cloth polishes the empty air above it. As the camera leaves, the shut doors bulge twice (95, 104) and one claw pokes through",
   "b": 150,
   "twist": false
  },
@@ -141,7 +141,7 @@
   ],
   "hold": null,
   "view": "V5 store room door",
-  "picture": "night flash: Tamu unties the sack, the crow bursts out into his face; feathers in his mouth",
+  "picture": "night flash: Tamu unties the sack, the crow bursts out into his face; feathers in his mouth. The empty cushion stands beside them",
   "b": 318,
   "twist": false
  },
@@ -158,7 +158,7 @@
   "push": [],
   "hold": null,
   "view": "V5 store room door",
-  "picture": "the crow's eye, a dark figure mirrored in it",
+  "picture": "the crow's eye; mirrored in it a dark figure in a robe with a gold edge, a sack on its shoulder, no headwrap",
   "b": 353,
   "twist": false
  },
@@ -611,7 +611,7 @@
   ],
   "hold": null,
   "view": "V11 crow memory",
-  "picture": "point of view from the sack: a hand closes the opening; the thief is a shadow with one bright face, Haru's",
+  "picture": "point of view from the sack: a shadow with one bright face, Haru's, readable 1321 to 1346 (0.87 s) and still visible after; from 1347 a hand with the gold-hemmed sleeve draws the sack shut; black on 1362 to 1364",
   "b": 1363,
   "twist": false
  },
@@ -628,7 +628,7 @@
   "push": [],
   "hold": null,
   "view": "V12 park",
-  "picture": "daylight park: a researcher in a plain invented mask lifts a net, the crow hops free",
+  "picture": "the black circle opens onto the daylight park (1365 to 1377): the net is over the crow; the researcher in a plain invented mask lifts it (1383), the crow hops free",
   "b": 1419,
   "twist": false
  },
@@ -722,7 +722,7 @@
   "push": [],
   "hold": null,
   "view": "V14 print board",
-  "picture": "STYLE INSERT: crows gather round it, one, three, five; some of them look elsewhere",
+  "picture": "crows gather round it, one, three, five; the big right one and one on top look away",
   "b": 1663,
   "twist": false
  },
@@ -741,7 +741,7 @@
   ],
   "hold": null,
   "view": "V2 whole court",
-  "picture": "in front: the dock is open and Tamu, stepping out, puts the crown on the king. Small behind them: the cook hugs his saucepan, Bek still wears the wig, a paw rolls up the mat",
+  "picture": "in front: the dock is open and Tamu, stepping out, puts the crown on the king. Small behind them: the cook hugs his saucepan, Bek still wears the wig, and the tiger's striped tail leaves through the gate (gone by 1694). No paw at the mat any more: one tiger",
   "b": 1712,
   "twist": false
  },

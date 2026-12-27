@@ -35,7 +35,7 @@ export const tigerJoints = (p: TigerPose): Joint => { const shut = 1 - (p.jaw ??
 
 let fur: THREE.CanvasTexture | null = null;
 export const furCanvas = () => { const [k, c] = cv(256, 512); c.fillStyle = O; c.fillRect(0, 0, 256, 512); for (const [y, s] of [[50, 1], [130, -1], [210, 1], [290, -1], [370, 1], [450, -1]]) shape(c, s > 0 ? `M0 ${y} C80 ${y + 4} 120 ${y + 18} 156 ${y + 40} C110 ${y + 42} 70 ${y + 40} 0 ${y + 38} Z` : `M256 ${y} C190 ${y + 4} 150 ${y + 18} 116 ${y + 38} C160 ${y + 40} 200 ${y + 38} 256 ${y + 36} Z`, INK, { ink: 0 }); return k; };
-const furTex = () => { if (!fur) { fur = new THREE.CanvasTexture(furCanvas()); fur.colorSpace = THREE.SRGBColorSpace; fur.anisotropy = 8; } return fur; };
+export const furTex = () => { if (!fur) { fur = new THREE.CanvasTexture(furCanvas()); fur.colorSpace = THREE.SRGBColorSpace; fur.anisotropy = 8; } return fur; };
 let pawT: THREE.CanvasTexture | null = null;
 /** one front leg: shoulder, elbow, wrist in metres (tiger group space); the paw card hangs on the wrist and faces the camera */
 export const foreleg = (g: THREE.Group, kill: (() => void)[], a: THREE.Vector3, b: THREE.Vector3, w: THREE.Vector3, toCam: THREE.Vector3, tint: string, flip: boolean, size = 0.29) => {

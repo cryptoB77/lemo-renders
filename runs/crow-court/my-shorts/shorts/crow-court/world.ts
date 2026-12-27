@@ -4,13 +4,11 @@ import { mountLight, palette, setSky } from "../../kit/light";
 import { INK } from "../../kit/ink";
 import { mats, buildCourt, wave } from "./court";
 import { buildPlaces } from "./places";
-import { placeAt, type Place } from "./stage";
+import { placeAt, doorDeg, leverPull, LEVER_SWING, type Place } from "./stage";
 import { BENCH, BOOK, DUNGEON, DOCK, DOOR_N } from "./layout";
 import { cv } from "./textures";
 
 const k01 = (F: number, a: number, b: number) => Math.max(0, Math.min(1, (F - a) / (b - a))), sm = (t: number) => t * t * (3 - 2 * t);
-/** opening of the trapdoor in degrees: upright from frame 0, they start to fall in 1b and slam on 84 (2.8 s); the front one is open again in 19a only if the shot needs it */
-export const doorDeg = (F: number) => (F < 40 ? 106 - 4 * k01(F, 0, 40) : F < 84 ? 102 * (1 - k01(F, 40, 84) ** 2.1) : 0);
 export const barsUp = (F: number) => (F < 84 ? 0 : F < 93 ? Math.min(1, 1.12 * Math.sin((k01(F, 84, 91) * Math.PI) / 2)) - 0.12 * k01(F, 91, 93) * 0 : 1);
 /** dungeon door in degrees: shut, open in 2c, almost shut again, wider in 11b */
 export const dungeonDeg = (F: number) => (F < 177 ? 0 : F < 992 ? 78 * sm(k01(F, 178, 200)) : 78 + 34 * sm(k01(F, 1024, 1046)));
@@ -65,7 +63,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, url: (p:
       lantern.intensity = p === "store" ? 1.7 * (1 + 0.03 * Math.sin(F * 1.3)) : 0; lantern.position.set(...Q.lanternAt);
       L.fit(cam, p === "court" || p === "lane" ? 24 : 12, 11);
       wave(C.flags, t); shafts.visible = p === "court";
-      const a = (doorDeg(F) * Math.PI) / 180; C.doors[0].rotation.z = a; C.doors[1].rotation.z = -a;
+      const a = (doorDeg(F) * Math.PI) / 180; C.doors[0].rotation.z = a; C.doors[1].rotation.z = -a; C.lever.rotation.z = leverPull(F) * LEVER_SWING;
       C.bars.position.y = -(DOCK.barH + 0.005) * (1 - barsUp(F));   // when down, only their gold knobs stick out of the rim
       C.hinge.rotation.y = (dungeonDeg(F) * Math.PI) / 180;
       C.book.position.set(BOOK[0] - 0.95, BENCH.h + 0.17, BOOK[2]); C.book.rotation.set(-Math.PI / 2 + 0.1, 0, 0.18);   // at rest it lies on the sloped desk

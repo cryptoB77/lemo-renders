@@ -9,6 +9,7 @@ import { WIDTH, HEIGHT } from "./layout";
 import { SetViews, SET_VIEWS } from "./SetViews";
 import { Scene } from "./Scene";
 import { Captions, Ask } from "./Captions";
+import { SackMouth } from "./Sack";
 import { RigSheet } from "./rig/RigSheet";
 import type { Version } from "./acting";
 
@@ -20,6 +21,7 @@ export const CrowCourt: React.FC<FilmProps> = ({ captions = true, cast = "flat",
         <Scene cast={cast} version={version} />
       </ThreeCanvas>
     </Joined>
+    <SackMouth />
     {captions && <><Captions /><Ask /></>}
   </AbsoluteFill>
 );
