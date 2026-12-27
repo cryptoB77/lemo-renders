@@ -100,7 +100,7 @@
   {
    "id": "C9",
    "place": "code",
-   "what": "tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame)."
+   "what": "tools/camera_check.py views.json and tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame)."
   },
   {
    "id": "C10",

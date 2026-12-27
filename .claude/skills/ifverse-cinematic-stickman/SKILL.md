@@ -1,18 +1,38 @@
 ---
-name: ifverse-cinematic-stickman
+name: "ifverse-cinematic-stickman"
 description: "Use when the owner asks for a video in the Ifverse (Cinematic Stickman) look or names the ifverse-cinematic-stickman skill, or pastes a ifverse-cinematic-stickman handoff or handback prompt (the look of Ifverse) (for ordinary work in a similar look prefer stickman-story-studio). Web chat does the gates before and after; Claude Code makes only the video."
 ---
 
 # Ifverse (Cinematic Stickman)
 
-**Look:** black stick figures with a warm rim light in layered flat-vector scenes with soft gradients, depth blur and letterbox bars: a "what if you ..." story with real measurements on screen (the Ifverse look).
+**Look:** black stick figures with a warm rim light in layered flat-vector scenes with soft gradients, depth blur and thin letterbox bars (2.0:1): a "what if you ..." story with real measurements on screen (the Ifverse look).
 **Format:** 16:9 with letterbox bars, about 6-15 min. Slow to render at 4K because of the blur layers. Final master 3840x2160; every test render half size. Trailer Shorts are NOT built by this skill yet: make them as a separate run with shorts-retention (1080x1920, 8-80 % safe area).
-**Script:** 900-2,400 spoken words at 2.0-3.0 words/s (provisional, not measured on their audio; the generated voice is the real clock).
+**Script:** about 700-2,200 spoken words. Measured on their audio (27 Dec 2026): 3.0-3.6 words/s while talking, 1.4-2.1 words/s over the whole clip because of pauses. The generated voice is the real clock.
 **Reference channel:** Ifverse (youtube.com/@IfverseTales). 65.4K subscribers, 49 videos, 5:48-17:53. Biggest videos 4.7M (about two months old), 1.4M, 710K; recent uploads 2K-58K; the hits continue as parts 2 and 3. (Checked 26 Dec 2026.) Study by measuring, never copy.
 **Source:** the owner's tutorial video (https://youtu.be/9AEl1WTpdJ8) named the channel; the look was studied from real frames.
 **Overlap with skills we already own:** Closest: stickman-story-studio (3D toon stickman). This one is layered 2.5D with film lighting.
 
 Full look description and the do-not-copy list: `references/look-spec.md`. Read it before W2.
+
+## MEASURED STYLE (owner approved 2026-12-27; wins over older pacing and camera lines)
+Measured on the first 4 minutes of their four most viewed videos (numbers only in `references/measured.md`). He compared clips of ours and
+called the measured-style one (with a few big moves) definitely better.
+1. **Joins:** hard cuts, at least 8 in 10. No long soft fades. Cuts are not timed to words; one view per thought, 1.7-3 s.
+2. **Camera:** most views locked; about 1 in 4 a slow push-in at 1-3 % a second (at most 4); pull-outs rare. Constant speed.
+3. **Travelling moves (snap zoom, fly-through, fast pull-back), measured on their channel:** about 2 a minute on average, at most 4 (their busiest video; another had none). They sometimes come 3-4 close together. Use them for reveals.
+4. **Frame:** bars 2.0:1 (30 px at 960x540, 120 px at 3840x2160). Labels and numbers stay fixed on screen and never cover a face.
+5. **Story:** voice from 0.0 s on a concrete moment with the power already working; a "normal person vs you" number early; a goal or an
+   opponent; characters speak lines to each other (second voice); the title card between about 0:10 and 0:35, over a MOVING picture
+   (a still card was the weakest spot of our test); end on an open question into the next part.
+6. **Places:** change often; 3-4 depth layers with a blurred foreground; top-down, over-the-shoulder and full-screen diagram views.
+7. **Characters:** dressed, hands with fingers, one colour per person. The pictures match the words and props stay joined to hands.
+8. **Sound:** music and effects together 6-12 dB under the voice; master -14 LUFS.
+9. **Check:** write the views to `views.json` and run `python3 -I tools/camera_check.py views.json` (no FAIL) before the half-size film.
+10. **Worked example:** `references/example-test3/` (26 s, placeholder voices). Its art is still simpler than theirs.
+
+**Art route, PENDING TEST (approved 2026-12-27, not run yet):** places painted by an image model as separate flat layers
+(Nano Banana Pro on kie, about $0.09 a picture), characters redrawn once in code with more hands, folds, faces and poses, one light and
+colour pass over both. Test: pool deck and seabed beside our current ones, cap $1, waits for his top-up. Do not treat it as the standard until he picks it.
 
 ## How this skill works
 1. **Web chat, before (W1-W8):** idea, script or beat sheet, independent reviewer, production sheet, claims, audio plan, budget, then ONE paste prompt for Claude Code, built and linted.
@@ -101,7 +121,7 @@ LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/loc
 
 ## Honest limits
 - No film has been made with this skill yet: nothing here is proven. The C5-C7R tests decide whether the look holds.
-- The study covered frames from 2 videos, muted. Voice, music, writing quality and retention were not checked.
+- The first study used muted stills; the 27 Dec study measured 4 videos (4 minutes each). Writing quality and retention were not measured, and 249 of 401 shots could not be measured for camera.
 - The reference channel is young; its view counts can fall, and other channels may copy the same look. Check the demand again at W1.
 - The alike-frame and frozen-stretch checks in rulecheck.py can WARN on calm or dark scenes; look before changing anything.
 - Copyright: original characters, art, music and stories only.
@@ -111,4 +131,5 @@ LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/loc
 
 ## Lessons log
 (empty)
+- 2026-12-27: the look notes' "slow push-ins and drifts" and 2.35:1 bars were guesses; measured: locked camera, hard cuts, 2.0:1. A first camera measurement was also wrong (character movement counted as camera): mask figures and calibrate before quoting a number.
 - 2026-12-26 (second review): an empty script, sheet or claims block and a missing owner go could pass the lint; any file could carry or pass a gate; reviewer reports now need VERDICT: PASS; a wrong-size final only warned; ffmpeg was off PATH; the carry command in the prompt did not run as printed.

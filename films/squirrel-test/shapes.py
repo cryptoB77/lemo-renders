@@ -2,7 +2,7 @@
 import bpy, bmesh, math, numpy as np
 from world import *
 from bl import mesh, gridF, tube, merge
-import mats
+import mats, den
 FOREST = {}                                   # filled here, read by plants.py: twig lines for the leaves
 
 def ground_mesh():
@@ -11,19 +11,18 @@ def ground_mesh():
     return mesh("ground", V, gridF(len(r), 300, True), mats.soil())
 
 def home_oak():
-    th = np.unique(np.concatenate([np.linspace(-np.pi, np.pi, 190, endpoint=False), np.linspace(-.46, .46, 250)]))
-    z = np.unique(np.concatenate([np.linspace(-.45, 1.2, 100), np.linspace(1.2, 1.9, 250), np.linspace(1.9, 13, 230)])); T, Zg = np.meshgrid(th, z, indexing="ij")
+    L_ = np.linspace; th = np.concatenate([L_(-np.pi, -.46, 82, endpoint=False), L_(-.46, -.30, 44, endpoint=False), L_(-.30, .30, 420, endpoint=False), L_(.30, .46, 44, endpoint=False), L_(.46, np.pi, 82, endpoint=False)])        # under a millimetre round the mouth, where the lens comes within 5 cm
+    z = np.concatenate([L_(-.45, 1.2, 100, endpoint=False), L_(1.2, 1.37, 60, endpoint=False), L_(1.37, 1.67, 360, endpoint=False), L_(1.67, 1.9, 80, endpoint=False), L_(1.9, 13, 230)]); T, Zg = np.meshgrid(th, z, indexing="ij")
     R0 = trunk_R(Zg); c, s = np.cos(T), np.sin(T); lobes = .5 * np.cos(5 * T + 1.1) + .3 * np.cos(3 * T + 2.9) + .25 * np.cos(8 * T + .4)
     R = R0 * (1 + .30 * np.exp(-np.clip(Zg, 0, None) / .42) * lobes * ss(-.2, .2, np.abs(T) - .5)) + .035 * (fbm(p3(c * 1.6, s * 1.6, Zg * .7), 21, 3) - .5)
-    R = R + .020 * (ridged(p3(c * R0 * 26, s * R0 * 26, Zg * 3.6), 5, 4) - .45)                                   # bark plates as real relief
-    e = np.hypot(T * R0 / HOLE["a"], (Zg - HOLE["z"]) / HOLE["b"]); e = e * (1 + .10 * np.sin(3 * np.arctan2(Zg - HOLE["z"], T * R0) + .7) + .14 * (fbm(p3(T * 9, Zg * 9), 31, 3) - .5))
-    hol = 1 - ss(.80, 1.04, e); R = R + .028 * np.exp(-((e - 1.22) / .22) ** 2) - HOLE["depth"] * hol * (1 - .16 * fbm(p3(T * 14, Zg * 14), 33, 3))   # callus lip, then the pocket
-    V = p3(R * c, R * s, Zg).reshape(-1, 3); uv = np.stack([T * .42, Zg], -1).reshape(-1, 2)
-    return mesh("home_oak", V, gridF(len(th), len(z)), mats.bark("bark_home", moss=.35, hollow=True), uv, dict(hol=ss(.0, .5, hol).ravel()))
+    e, _ = den.mouth(T, Zg)
+    lip = 1 - ss(1.12, 1.75, e + .55 * (fbm(p3(T * 30, Zg * 12), 36, 4) - .5)); R = R + .020 * (1 - .75 * lip) * (ridged(p3(c * R0 * 26, s * R0 * 26, Zg * 3.6), 5, 4) - .45) + .026 * np.exp(-((e - 1.22) / .24) ** 2)      # bark plates as real relief, right up to the healed ring round the mouth
+    V = p3(R * c, R * s, Zg).reshape(-1, 3); uv = np.stack([T * .42, Zg], -1).reshape(-1, 2); F = gridF(len(th), len(z)); F = F[e.ravel()[F].min(1) > 1.40]; den.shell()                              # the ring, the edge and the room inside are a surface of their own
+    return mesh("home_oak", V, F, mats.bark("bark_home", moss=.35), uv)
 
 def limb():
     s = np.linspace(.22, 3.86, 760); n = 80; P = limb_axis(s); R = limb_r(s); V, F, uv, D = tube(P, R, n); S = np.repeat(s, n); ph = np.tile(np.linspace(0, 2 * np.pi, n, endpoint=False), len(s)); r = np.repeat(R, n)
-    a_ = limb_axis(s); T_ = unit(limb_axis(s + .01) - a_); A_ = unit(np.cross(T_, Z)); U_ = np.cross(A_, T_); d = limb_disp(S, np.arctan2((D * np.repeat(A_, n, 0)).sum(1), (D * np.repeat(U_, n, 0)).sum(1)))
+    a_ = limb_axis(s); T_ = unit(limb_axis(s + .01) - a_); A_ = unit(np.cross(T_, Z)); U_ = np.cross(A_, T_); an = np.arctan2((D * np.repeat(A_, n, 0)).sum(1), (D * np.repeat(U_, n, 0)).sum(1)); d = limb_disp(S, an) - .0034 * ss(1.60, 1.10, np.abs(an)) * ss(.46, .56, S) * (1 - ss(3.3, 3.7, S))          # under the moss the bark lies a little lower than the surface the moss and the paws use, so no ridge ever breaks through
     return mesh("limb", V + D * d[:, None], F, mats.bark("bark_limb", moss=1.15, damp=.88), uv)
 
 def bough(g, p, d, L, r0, r1, seg, wander, lift):
@@ -52,6 +51,12 @@ def forest(seed=4, n=300, far=520):
         da = (math.atan2(y - LAND[1], x - LAND[0]) - sun + math.pi) % (2 * math.pi) - math.pi
         if abs(da) < .17 and math.hypot(x - LAND[0], y - LAND[1]) < 45: continue                                   # a lane for the low sun
         spots.append((x, y, g.uniform(.16, .46)))
+    for i, (x, y, r) in enumerate(spots):                                                                          # the low sun must reach the hollow and the whole branch: a trunk in its way stands a step further left
+        d, w = x * math.cos(sun) + y * math.sin(sun), y * math.cos(sun) - x * math.sin(sun)
+        if 3 < d < 12 and -1.6 - r < w < r - .1: w = r + .05 + .4 * (i % 3)
+        elif 12 <= d < 30 and -3.4 < w < 1.6: w += 1.7 if w > -.9 else -1.7                                        # farther off it is the crown that shades: boughs reach 6 m, so some leaves still dapple the moss
+        else: continue
+        spots[i] = (d * math.cos(sun) - w * math.sin(sun), d * math.sin(sun) + w * math.cos(sun), r)
     for x, y, r in spots:
         p, t = tree(g, x, y, 11 + r * 26 + g.uniform(-2, 2), r); parts += p; twigs += t
     for i in range(far):                                                                                           # the far wood: trunks only, their crowns come with the plants

@@ -1,0 +1,45 @@
+# HANDOFF: Ifverse upgrade and the eight character styles (Sun 27 Dec 2026, Cairo)
+
+## Start here (restore check, before anything else)
+1. `git pull` this repo; say the newest commit.
+2. Check these exist: `.claude/skills/ifverse-cinematic-stickman/tools/camera_check.py`, `references/measured.md`,
+   `playbooks/ifverse-study.md`, `playbooks/ifverse-test/v3/film.html`, `playbooks/ifverse-study-tools/cam.py`.
+3. Check whether the installed Ifverse skill has `tools/camera_check.py`. If not, he has not saved the new package yet: tell him.
+
+## Where we are
+- Task: upgrade the eight character styles like Double Take, one at a time, Ifverse first.
+  Order after Ifverse: Monk Mode, Bradikinin, Lockopia, Miko, DoomPerk, Zack D, Zelva.
+- Ifverse: skill updated and pushed with the measured style (hard cuts, mostly locked camera, 2.0:1 bars, camera check).
+- Owner on test 3 ("Ifverse test 3 - hard cuts and story"): definitely better, but wants the art closer to theirs.
+- APPROVED, NOT RUN: art test, cap $1 (about $0.50 expected), waits for his kie top-up (he said maybe Mon 28 Dec).
+  Pool deck and seabed: image model paints the places as flat vector-style separate layers (Nano Banana Pro on kie,
+  about $0.09 a picture; re-check the price), characters redrawn in code (hand shapes, folds, faces, poses), same
+  light and colour pass. Show both beside the current ones. A full 8-minute video would be maybe $7 in pictures (rough guess).
+- Recommended model for this chat: Opus 5.6 (for the character redraw and scenes; not compared by test).
+
+## His calls on the other seven (approved)
+- Each gets the full Rick's Clips feel plus all the upgrades, like Double Take.
+- Miko, DoomPerk, Lockopia keep hard cuts. Bradikinin: header and timecode stay fixed, no face close-ups.
+  Ifverse keeps depth blur. Zelva: checks on the plan only. Zack D: test snap zooms. Monk Mode: pace test first.
+- Measure each real reference channel the way Ifverse was measured when its turn comes (I recommend it; calibrate first).
+- GeoGlobeTales (agreed split): use render lock, breakage tests, reviewer, music rules, anti-template, word-timed changes,
+  fly-through as map sweep, snap-in and pull-back as map zooms. Leave out character shot types, faces, acting, holds,
+  camera height, default cross-fades, Rick lens numbers, story-mood light.
+- Later candidates: In the Eyes Of, 3D Kaz, advanced explainer, Hush Hollow.
+
+## Done this stretch
+- Nvidia: calm camera standard added to the skill (commit 342afb4). The package was sent; not known whether he saved it.
+- Ifverse: study, three test films, skill update.
+
+## Open notes
+- Test 3 reviewer fixes (face on inverted head, rope joined, "Air is not your problem", friend label) were not re-reviewed.
+- Travelling moves now use their measured rate (about 2 a minute, at most 4). Test 3 had about 7 a minute, so it fails that one check: use fewer next time.
+- `shorts-retention` step list is stale in automated-channels: run `step_guard.py build shorts-retention` before a ticket.
+- Rules that apply: price in dollars and wait for yes; half size before final; never push refs/ or keys to this public repo;
+  no video to him before an independent reviewer has finished (or label it "before review").
+
+## Backups
+- Zip of the test films, code and sheets: sent in chat and copied to Downloads/ricks-study/handoff-2026-12-27/.
+- Reference videos stay on his Mac in Downloads/ricks-study/ifverse/ (never in the repo).
+- Kokoro voice model files are not backed up (free re-download).
+- Scheduled tasks: none belong to the old chat; nothing to move.

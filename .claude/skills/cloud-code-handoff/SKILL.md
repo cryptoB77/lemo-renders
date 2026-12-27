@@ -12,7 +12,7 @@ The owner's Mac (Intel, macOS 12.7.6) offers only Opus 5 in its Code tab. Claude
 - **Default: a Claude Code cloud session** on the repo `cryptoB77/lemo-renders` (PUBLIC by his choice: scripts, voice and videos in it are public; never keys, never a private repo made public).
 - **Model:** the newest Opus in the cloud model list by default (Opus 5.6 as of Dec 2026; check the list; this also replaces older Opus 5.5 mentions below). Fable 5.2 only for the gates that decide quality: the set/still, animation, and the independent reviews. Say the model in every handoff, and say when to switch (`/model`). Never ask him to switch for routine steps.
 - **The Mac is the fallback** (Node, local render), used when the cloud preflight fails or he says so.
-- Heavy renders that the cloud VM cannot finish go to GitHub Actions on the same repo (free runners), as tested on 2026-12-20.
+- NO video renders on GitHub-hosted runners (owner 2026-12-26: GitHub terms). A render the cloud VM cannot finish in one go runs there in resumable pieces, or on a rented GPU priced in dollars and started only after his yes.
 
 **Inputs travel through the repo, never as attachments (owner 2026-12-26).** Before giving the hand-off prompt, the web chat pushes every file the video needs (script, voice audio, images, music) to `runs/<slug>/inputs/` on `main` of the public repo `cryptoB77/lemo-renders`, with `SHA256SUMS` (`rm -f SHA256SUMS; find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS`, run inside that folder), and names the folder on the prompt's INPUTS line. Claude Code runs `git pull`, then `sha256sum -c SHA256SUMS` inside it, and stops if anything is missing. Never ask the owner to attach or drag a file into the Claude Code chat. API keys never go there. A file whose licence forbids redistribution (for example Mixamo) is dragged into the WEB chat, which pushes it to the PRIVATE repo `cryptoB77/automated-channels` under `runs/<slug>/inputs/`; Claude Code adds that repo and fetches only that folder (sparse, blobless clone). Not yet tried by us.
 
@@ -20,7 +20,7 @@ The owner's Mac (Intel, macOS 12.7.6) offers only Opus 5 in its Code tab. Claude
 Before any build, in the cloud session:
 1. Required hosts are reachable (npm registry, the kit's asset host, GitHub). If one is refused, name the exact host and stop; the web chat asks him to allow it in the cloud environment. Never a workaround host.
 2. Headless Chrome and Node work (the skill's selftest says VERDICT: OK).
-3. Time 10 frames and print seconds per frame and the estimated full render. If the estimate is over about 2 hours, plan the render on GitHub Actions, or fall back to the Mac. Say it before building.
+3. Time 10 frames and print seconds per frame and the estimated full render. If the estimate is over about 2 hours, plan resumable pieces or a rented GPU priced in dollars (never GitHub-hosted runners). Say it before building.
 4. Connectors do NOT travel to the cloud session unless proven: make voice, images and music in the web chat (where the connectors are), commit them with their sha256, and let the cloud session only verify and use them.
 If any check fails: stop, report it in two lines, give the Mac fallback handoff.
 
