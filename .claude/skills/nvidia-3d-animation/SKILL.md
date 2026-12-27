@@ -19,7 +19,7 @@ Everything is drawn in code. No stock footage, no AI video.
 ## HALF SIZE BEFORE FINAL (owner 2026-12-26)
 Every clip or film rendered before the final render is HALF the final width and HALF the final height: test clips,
 motion tests, previews, animatics, fix-round re-renders, and one WHOLE half-size film. 1080x1920 -> 540x960;
-1920x1080 -> 960x540; 3840x2160 -> 1920x1080. This holds on every route (workspace, Claude Code, GitHub, rented GPU).
+1920x1080 -> 960x540; 3840x2160 -> 1920x1080. This holds on every route (workspace, Claude Code, Modal, RunPod pod; never GitHub-hosted runners, owner 2026-12-26).
 Order: half-size clips -> half-size WHOLE film -> check and fix -> the owner says yes in his words -> full size.
 Where an older line below shows a full-size test clip or goes straight to the full render, this section wins.
 Not clips, so unchanged: single approval stills, thumbnails and covers, and the one timed full-size frame used to
@@ -70,7 +70,7 @@ Worked example (the accepted first minute of video 1): `example-ai-bubble/calm-m
 7. **Public figures:** neutral caricature from 2+ reference photos. **Flag every skipped portrait** (no usable free photo → drawn from a description, said in the report).
 8. **Series rules:** a series has a fixed name, title pattern and a recurring opener and closer. Each episode is still a new story with new shots and timings (YouTube repetitive-content rule).
 9. **Length option:** offered at Stage 4 (2-20 min with render-time estimates). Default 8:00-8:30, so mid-rolls are possible later.
-10. **Long renders:** render in Claude Code with `render_long.sh` (8 min took about 20 min). If a video is over about 15 min, or the session cannot finish it, use GitHub Actions on the public repo `cryptoB77/lemo-renders` (lemo-opuscar path B). It needs his OK, because that repo is public.
+10. **Long renders:** render in Claude Code with `render_long.sh` (8 min took about 20 min). If a video is over about 15 min, or the session cannot finish it: NO renders on GitHub-hosted runners (owner 2026-12-26, GitHub terms). After his yes on the half-size film, the full-size final goes to Modal first (say the estimated cost and the credit left before it starts), then to a RunPod pod only after his yes on a price in dollars, closed as soon as the file is downloaded and checked. Set-up: `cloud-gpu-blender-render`.
 11. **Money:** price every spend in dollars before doing it.
     - Measured prices: Kie Nano Banana Pro 2K is 18 credits ($0.09) per image; Kie Suno V5 is 12 credits ($0.06) per call (2 versions); ElevenLabs is about 3,700 credits per 8 min on his plan ($0 extra).
     - A budget he approved in the web chat travels in the handoff prompt and counts as his yes in Claude Code, up to that cap.
