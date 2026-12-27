@@ -9,7 +9,7 @@ T3 = ((np.arange(track.NF)[:, None] + np.array([-.25, 0, .25])) / track.FPS).rav
 # quick looks: (time, turn left +, look up +) in degrees; a squirrel's head jumps between fixed looks, it does not pan
 LOOKS = [(0, 0, 0), (.34, 0, 0), (.42, 24, 5), (.80, 24, 5), (.87, -15, -38), (1.18, -15, -38), (1.26, 3, -16), (1.52, 3, -16), (1.62, 0, 0),
          (3.05, 0, 0), (3.12, -13, 2), (3.36, -13, 2), (3.44, 0, 0), (4.64, 0, 0), (4.71, 8, -9), (4.84, 8, -9), (4.90, -6, -11), (5.00, -6, -11), (5.06, 0, 0), (5.80, 0, 0), (5.87, 26, 9), (6.02, 26, 9), (6.09, -15, 5), (6.20, -15, 5), (6.28, -10, 0), (6.39, -10, 0), (6.47, -1.5, 0), (6.95, -1.5, 0), (7.15, 0, 0), (8.1, 0, 0)]                                          # no more quick looks once it holds the nut
-WIDE = 0.                                    # degrees the head looks lower during the run: a 16:9 picture is less tall, and its hands would fall out at the bottom (set in build.py; 0 for 9:16)
+WIDE = 0.                                    # degrees the head looks lower during the run, so that the hands do not sit at the very bottom (set in build.py: 5 for 9:16, 10 for 16:9, which is less tall)
 FULL = False                                 # True from Prompt 5 on: breathing, landing shake, late turn, tremble
 def mj(x): x = np.clip(x, 0, 1); return x ** 3 * (10 - 15 * x + 6 * x * x)        # smooth eye-jump curve, as in film.py of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md)
 def _keys(t, k): tt = np.array([a[0] for a in LOOKS]); i = np.clip(np.searchsorted(tt, t, "right") - 1, 0, len(tt) - 2); u = mj((t - tt[i]) / (tt[i + 1] - tt[i])); v = np.array([a[k] for a in LOOKS], float); return v[i] * (1 - u) + v[i + 1] * u

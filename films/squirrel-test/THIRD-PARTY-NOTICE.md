@@ -8,7 +8,7 @@ were adapted from the public project "squirrel-view-opus-5-6" (github.com/Zambri
 |---|---|---|
 | `pawmesh.py` | `geo_paw.py` | one skin blended round the bones, bone weights, claws, fur in locks; our sizes, hair lengths, longer hand |
 | `pawpose.py` | `pawpose.py` | two-bone arm, shoulder blade, finger poses, coat that follows the skin; our finger angles |
-| `paws.py` | `rig.py`, `film.py`, `mats.py` | coat cut into pieces that are blurred as a whole, materials for skin, claw and fur; our colours, steps, contact solver |
+| `paws.py` | `rig.py`, `film.py`, `mats.py` | coat cut into pieces that are blurred as a whole, materials for skin, claw and fur, the grip on the nut (palms on its sides, fingers up over it, thumb side to the eye); our colours, steps, contact solver, and our own angles for each hand |
 | `leafart.py` | `tex_leaf.py`, `leafshape.py`, `noise.py`, `meshlib.py` | painted leaf sheet, leaf outline, curled leaf; our colours, beech leaves, eaten holes |
 | `plants.py` (acorn, press, ferns) | `geo_floor.py`, `mats.py`, `soil.py` | acorn shape with spiral scales, its materials, leaves pressed under a resting paw, fern fronds; our proportions, colours and places |
 | `barkart.py` | `tex_bark.py`, `noise.py` | painted oak bark: ridges, plates, cracks, lichen; ours has coarser ridges, knots, rain runs and warmer colours |

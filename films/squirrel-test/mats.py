@@ -9,7 +9,7 @@ def bark(name="bark", moss=.0, damp=0.):
     hgt = m.n("ShaderNodeSeparateColor", {0: m.n("ShaderNodeTexImage", {0: st}, image=hi, interpolation="Cubic")}); crack = m.step(hgt, .16, .42); col = m.n("ShaderNodeTexImage", {0: st}, image=ci)
     col = m.mix(m.math("MULTIPLY", m.step(big, .40, .66), .8), col, m.n("ShaderNodeHueSaturation", {"Color": col, "Value": 1.42, "Saturation": .85}))                      # no two sides of a trunk are the same: broad paler zones break up the repeat
     wp = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeNewGeometry", None, "Position")}, 2); run = m.noise(m.mapping(uv, (1, .045, 1)), 34., 4, .6); col = m.mix(m.math("MULTIPLY", m.step(run, .52, .70), .55), col, (.026, .020, .015, 1))             # dirt: dark wet streaks down the bark
-    foot = m.math("MULTIPLY", m.step(wp, 2.2, .1), m.step(m.noise(ob, 3.1, 4, .6), .40, .62)); col = m.mix(m.math("MULTIPLY", foot, .6), col, m.mix(fine, (.035, .050, .020, 1), (.085, .105, .040, 1)))                                         # green film near the ground
+    foot = m.math("MULTIPLY", m.step(wp, 2.2, .1), m.step(m.noise(ob, 3.1, 4, .6), .40, .62)); foot = m.math("MAXIMUM", foot, m.math("MULTIPLY", m.math("MULTIPLY", m.step(wp, 9., 1.), .9), m.step(m.math("ADD", m.noise(m.mapping(ob, (1, 1, .35)), 1.7, 3, .6), m.math("MULTIPLY", m.noise(ob, 9., 3, .6), .25)), .60, .74))); col = m.mix(m.math("MULTIPLY", foot, .75), col, m.mix(fine, (.030, .046, .014, 1), (.095, .120, .036, 1)))                                         # green film near the ground
     if damp: col = m.mix(damp, col, m.mix(fine, (.022, .017, .011, 1), (.062, .052, .028, 1)))                      # damp, dark wood under the moss: no pale patch
     dot = m.voro(ob, 16., "F1", Randomness=1.); col = m.mix(m.math("MULTIPLY", m.math("MULTIPLY", m.math("LESS_THAN", dot, .11), m.step(big, .35, .55)), 1. - damp), col, m.mix(m.noise(ob, 60., 2, .5), (.21, .23, .17, 1), (.34, .30, .12, 1)))                              # lichen dots, grey and yellow
     col = m.mix(m.math("MULTIPLY", m.step(m.noise(ob, 140., 3, .7), .58, .76), .5), col, (.020, .015, .012, 1))                                                                                                           # fine dirt
@@ -20,7 +20,7 @@ def bark(name="bark", moss=.0, damp=0.):
         under = damp > 0; col = m.mix(k, col, m.mix(m.noise(ob, 90., 3, .6), (.010, .017, .004, 1) if under else (*MOSS_A, 1), (.034, .052, .010, 1) if under else (*MOSS_B, 1)));      # where real moss stands on it the wood is deep green: a gap between two cushions reads as shade, not as a pale patch
         rough = m.math("ADD", m.math("MULTIPLY", k, .25), .62)
     else: rough = .72
-    p = m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": rough, "Normal": nor, "Specular IOR Level": .25}); return m.out(p)
+    p = m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": rough, "Normal": nor, "Specular IOR Level": .06}); return m.out(p)                      # hardly any clear shine: under a sun this low it paints a white stripe down every trunk
 
 def soil():
     m = Mat("soil"); ob = m.coord(); a = m.noise(ob, 3., 6, .6); b = m.noise(ob, 60., 5, .7); c = m.voro(ob, 180., "F1")
