@@ -15,7 +15,7 @@
   Pool deck and seabed: image model paints the places as flat vector-style separate layers (Nano Banana Pro on kie,
   about $0.09 a picture; re-check the price), characters redrawn in code (hand shapes, folds, faces, poses), same
   light and colour pass. Show both beside the current ones. A full 8-minute video would be maybe $7 in pictures (rough guess).
-- Recommended model for this chat: Opus 5.6 (for the character redraw and scenes; not compared by test).
+- Recommended model for this chat: Opus 5.6 at HIGH effort (for the character redraw and scenes; not compared by test).
 
 ## His calls on the other seven (approved)
 - Each gets the full Rick's Clips feel plus all the upgrades, like Double Take.
