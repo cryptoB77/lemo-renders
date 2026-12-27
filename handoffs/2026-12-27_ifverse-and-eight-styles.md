@@ -43,3 +43,8 @@
 - Reference videos stay on his Mac in Downloads/ricks-study/ifverse/ (never in the repo).
 - Kokoro voice model files are not backed up (free re-download).
 - Scheduled tasks: none belong to the old chat; nothing to move.
+
+## Update 27 Dec, 12:55 Cairo (new chat)
+- Restore check passed; the installed Ifverse skill matches the repo.
+- Kie not topped up. The owner asked to use Higgsfield or Magnific instead: art test DONE for about $0.21. Files and lessons: `playbooks/ifverse-test/art-test/`.
+- Next: his choice on the new art. If yes: put the art route in the Ifverse skill (card for him + this repo), speed up the renderer, then Monk Mode (pace test first).
