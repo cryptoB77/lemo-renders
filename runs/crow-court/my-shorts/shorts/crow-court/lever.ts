@@ -10,4 +10,4 @@ export const LEVER_SWING = 0.42;   // rad, towards the crow
 export const onLever = (F: number, k: number): V3 => { const a = leverPull(F) * LEVER_SWING, x = LEVER_KNOB[0] - LEVER_AXLE[0], y = LEVER_KNOB[1] - LEVER_AXLE[1], c = Math.cos(a), s = Math.sin(a); return [LEVER_AXLE[0] + k * (x * c - y * s), LEVER_AXLE[1] + k * (x * s + y * c), LEVER_AXLE[2] + k * (LEVER_KNOB[2] - LEVER_AXLE[2])]; };
 /** opening of the trapdoor in degrees: it follows the lever and nothing else; shut on 84 (2.8 s). In 2a the tiger bumps it from below */
 export const bump = (F: number) => (F < 95 || F >= 113 ? 0 : Math.abs(Math.sin((Math.PI * (F - 95)) / 9)) * (F < 104 ? 1 : 0.55));
-export const doorDeg = (F: number) => (F < 84 ? 106 * (1 - leverPull(F)) : 5 * bump(F));
+export const doorDeg = (F: number) => (F < 84 ? 106 * (1 - leverPull(F)) : 8 * bump(F));

@@ -2,7 +2,7 @@
 // Everybody else is still a plain box of the true height (camera plan) until their own sheets are built in Part 3.
 import * as THREE from "three";
 import { people } from "./shots";
-import { D_SCALE, LOOP, H, GATE, PIT } from "./layout";
+import { D_SCALE, LOOP, H, GATE, PIT, TIGER_FEET } from "./layout";
 import { FLOOR_DOCK, placeAt, onLever, bump, SLEEVE_SLIPS } from "./stage";
 import { sleeve, claw, tail, pointing } from "./rig/extras";
 import { buildBoy } from "./rig/boy";
@@ -38,9 +38,9 @@ export const figures = (F: number, cam: THREE.PerspectiveCamera, version: Versio
   // ---- the tiger: one drawing plane for body and head, front legs in the real space of the pit ----
   const t = P.find((p) => p.id === "tiger");
   if (t) {
-    const p = tigerPose(F), g = new THREE.Group(), q = buildPuppet("tiger", TIGER, tigerJoints(p), TIGER_PPM, tint), k = p.paws, lift = Math.sin(Math.PI * k);   /* up over the rim, then down into the pit */ q.group.position.set(-0.23, 1.995, -0.12); g.add(q.group);
+    const p = tigerPose(F), g = new THREE.Group(), q = buildPuppet("tiger", TIGER, tigerJoints(p), TIGER_PPM, tint), k = p.paws, lift = Math.sin(Math.PI * k), rise = F < 100 ? Math.max(0, t.y - TIGER_FEET[1]) : 0 /* the paws stay on the rim when it lunges up */;   /* up over the rim, then down into the pit */ q.group.position.set(-0.23, 1.995, -0.12); g.add(q.group);
     const toCam = cam.position.clone().sub(new V(t.x, t.y + 2, t.z)).normalize();
-    if (F < 80 || F >= 1897) for (const s of [-1, 1]) foreleg(g, kill, new V(s * 0.3 + 0.03, 1.6, 0.12), new V(s * (s < 0 ? 0.43 : 0.56), 2.14 + 0.12 * lift - 0.8 * k * k, 0.66 - 0.4 * k), new V(s * (s < 0 ? 0.235 : 0.43), 2.1 + 0.36 * lift - 0.9 * k * k, (s < 0 ? 1.27 : 1.22) - 0.97 * k), toCam, tint, s > 0);
+    if (F < 80 || F >= 1897) for (const s of [-1, 1]) foreleg(g, kill, new V(s * 0.3 + 0.03, 1.6, 0.12), new V(s * (s < 0 ? 0.43 : 0.56), 2.14 - 0.5 * rise + 0.12 * lift - 0.8 * k * k, 0.66 - 0.4 * k), new V(s * (s < 0 ? 0.235 : 0.43), 2.1 - rise + 0.36 * lift - 0.9 * k * k, (s < 0 ? 1.27 : 1.22) - 0.97 * k), toCam, tint, s > 0);
     g.position.set(t.x, t.y, t.z); g.name = "tiger"; group.add(g); kill.push(q.dispose); done.add("tiger");
   }
   // Haru's sleeve on the lever (only the sleeve), the claw through the shut doors, the pointing benches, the tiger's tail in the gate

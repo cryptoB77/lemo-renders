@@ -48,10 +48,11 @@ C6 rigs (27 Dec 2026):
 - Shot 9: the crow's legs do not frame the book yet; the camera passes the check but the picture needs work at C7/C8.
 Changes of 27 Dec 2026, 12:12 Cairo:
 - The lever closes the doors. Heaves at 40 and 52, stuck, free at 76, shut at 84; it springs back once the crow lets go and the doors stay latched.
-- The sleeve on the lever is black with a gold hem: Haru's robe must match it later. The hand is dark in shadow, so check it against Haru's skin (#C98552) when he is built.
+- The sleeve (lever, 15b sack) is dark plum-grey with a gold hem and a white shirt cuff: Haru's robe must match it later. The hand is dark in shadow, so check it against Haru's skin (#C98552) when he is built.
 - The judge's seat is empty from 0 to 91; Haru is on it from 92.
-- The crow raises its far wing from 85 and holds it. It does not point.
+- The crow raises its far wing from 84 to 88 and holds it; the dock bars rise after that (87 to 93). It does not point.
 - The figure in the crow's eye (3c, 13a) wears the same gold-edged robe and carries a sack; 13a adds Haru's bare face.
 - The cushion pillar also stands in the night store room (3b).
 - 19a: the tail sways out through the gate and is gone by 1694. The LOST poster appears at 1712.
 - 15b to 16a: black on 1362 to 1364, then the circle opens onto the netted crow; the net lifts from 1383.
+- The tiger lunges up 30 cm at 36 to 43, so its jaws clear the caption; its paws stay on the rim. It ducks from 62 and is gone by 83.

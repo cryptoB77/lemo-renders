@@ -9,7 +9,7 @@ import { BENCH, BOOK, DUNGEON, DOCK, DOOR_N } from "./layout";
 import { cv } from "./textures";
 
 const k01 = (F: number, a: number, b: number) => Math.max(0, Math.min(1, (F - a) / (b - a))), sm = (t: number) => t * t * (3 - 2 * t);
-export const barsUp = (F: number) => (F < 84 ? 0 : F < 93 ? Math.min(1, 1.12 * Math.sin((k01(F, 84, 91) * Math.PI) / 2)) - 0.12 * k01(F, 91, 93) * 0 : 1);
+export const barsUp = (F: number) => (F < 87 ? 0 : F < 93 ? Math.min(1, 1.12 * Math.sin((k01(F, 87, 93) * Math.PI) / 2)) - 0.12 * k01(F, 91, 93) * 0 : 1);
 /** dungeon door in degrees: shut, open in 2c, almost shut again, wider in 11b */
 export const dungeonDeg = (F: number) => (F < 177 ? 0 : F < 992 ? 78 * sm(k01(F, 178, 200)) : 78 + 34 * sm(k01(F, 1024, 1046)));
 /** torch-gold light from the dungeon (0-1): 2c, 11a, 11b */

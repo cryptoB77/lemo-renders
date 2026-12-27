@@ -19,7 +19,7 @@ export const FLOOR_DOCK = 0.05;   // the closed doors stand 5 cm proud of the pa
 export const tamuFall = (frame: number, v: Version = 1) => { const F = actFrame(frame, v); return F <= 10 ? 0.62 - 0.1 * sm(k01(F, 0, 10)) : F < 16 ? 0.52 - 0.02 * k01(F, 10, 15) : F < 35 ? 0.5 - 0.36 * k01(F, 15, 34) ** 1.6
   : F < 61 ? 1.35 - 0.6 * k01(F, 35, 60) ** 1.5 : F < 86 ? 0.75 - 0.22 * k01(F, 61, 78) - 0.48 * k01(F, 78, 86) ** 1.8 : F < 92 ? FLOOR_DOCK + 0.18 * Math.sin(Math.PI * k01(F, 86, 91)) : FLOOR_DOCK + PLANK * bump(F); };
 /** how high the boards lift under his feet on a bump */
-export const PLANK = 0.05;
+export const PLANK = 0.08;
 /** where the crow stands (feet) */
 export const CROW_POST: V3 = [POST.at[0], POST.h, POST.at[1]];
 export const crowAt = (F: number): V3 => {
@@ -43,9 +43,9 @@ export const people = (F: number, v: Version = 1): Person[] => {
     : [at("crow", [PARK - 0.55, 0.9, 2.2], H.crow), at("crow2", [PARK + 0.12, 0.9, 2.32], H.crow), at("researcher", [PARK - 0.1, 0, -0.4], H.researcher)];
   if (place === "tally" || place === "print") return [];
   if (place === "lane") return [...(F < 1797 || F >= 1853 ? [at("haru", haruRun(F), H.haru)] : [])/* shut in the box 1797-1853, then he peeps out */, ...(F >= 1806 ? [at("crow", crowAt(F), H.crow)] : []), ...(F >= 1890 ? [tiger(-1.0 * (1 - sm(k01(F, 1890, 1907))), LOOP)] : [])];
-  const P: Person[] = [at("tamu", [(F >= 35 && F < 61 ? -0.21 : F >= 61 && F < 92 ? 0.06 : -0.07) + (F >= 61 && F < 92 ? 0 : 0.13 * sm(k01(F, 61, 90))), F < 114 ? tamuFall(F, v) : FLOOR_DOCK, 0], H.tamu), at("crow", crowAt(F), H.crow)];
+  const P: Person[] = [at("tamu", [(F >= 35 && F < 61 ? -0.21 : F >= 61 && F < 92 ? 0.02 : -0.07) + (F >= 61 && F < 92 ? 0 : 0.13 * sm(k01(F, 61, 90))), F < 114 ? tamuFall(F, v) : FLOOR_DOCK, 0], H.tamu), at("crow", crowAt(F), H.crow)];
   if (F >= 1663) return [at("tamu", [-0.42, 0, 1.6], H.tamu), at("king", [0.55, 0, 1.55], H.king), at("cook", [1.75, 0, 0.2], H.cook), at("bek", [-1.9, 0, 0.9], H.bek), ...FOLK.map((p, i) => at("folk" + i, p, H.folk)), ...(F >= 1712 ? [at("haru", haruRun(F), H.haru)] : [])];
-  if (F < 84) P.push(tiger(-0.85 * k01(F, 62, 82)));   // it ducks as the doors come down
+  if (F < 84) P.push(tiger(0.3 * sm(k01(F, 36, 43)) * (1 - k01(F, 62, 72)) - 0.85 * k01(F, 70, 83)));   // it ducks as the doors come down
   const down = F >= 742, front = F >= 1231;
   P.push(at("king", front ? [0.62, 0, 1.5] : down ? [4.15, 0, 2.3] : KING_BALC, H.king), at("cook", front ? [-0.8, 0, 1.45] : down ? [1.95, 0, 2.3] : COOK_BALC, H.cook));
   P.push(at("bek", front ? [1.12, 0, 1.25] : down ? [3.05, 0, 2.3] : F >= 353 && F < 394 ? [-1.85, 0, -0.12] : [-3.4, 0, 0.9], H.bek));
