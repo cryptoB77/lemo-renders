@@ -17,7 +17,7 @@ const COMBINE = `${COMMON}
 uniform sampler2D tC, tD, tG, tL[${LAYERS}]; uniform vec2 px; uniform mat4 iP, W, PV; uniform vec3 cam, fwd, sunD, shD; uniform float T, inkW, lz[${LAYERS}], aoR; uniform vec3 anc[${LAYERS}];
 vec3 wpos(vec2 u, float d){ vec4 p = iP * vec4(u*2.0-1.0, d*2.0-1.0, 1.0); return (W * vec4(p.xyz/p.w, 1.0)).xyz; }
 vec3 tone(vec3 c){ c *= 1.02; float s = 0.76, d = 0.15, x = min(c.r, min(c.g, c.b)), o = x < 0.08 ? x - 6.25*x*x : 0.04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p >= s) { float dd = 1.0 - s, np = 1.0 - dd*dd/(p + dd - s); c *= np/p; float g = 1.0 - 1.0/(d*(p-np)+1.0); c = mix(c, vec3(np), g); } return pow(max(c, 0.0), vec3(1.0/2.2)); }
-vec3 sky(vec3 d){ float h = max(d.y, 0.0); vec3 c = mix(vec3(0.97,0.94,0.84), vec3(0.55,0.82,0.98), smoothstep(0.0,0.16,h)); c = mix(c, vec3(0.36,0.71,0.96), smoothstep(0.12,0.5,h)); c = mix(c, vec3(0.30,0.62,0.90), smoothstep(0.65,1.0,h));
+vec3 sky(vec3 d){ float h = max(d.y, 0.0); vec3 c = mix(vec3(0.97,0.94,0.84), vec3(0.52,0.81,0.98), smoothstep(0.0,0.13,h)); c = mix(c, vec3(0.36,0.71,0.96), smoothstep(0.12,0.5,h)); c = mix(c, vec3(0.30,0.62,0.90), smoothstep(0.65,1.0,h));
   vec2 uv = d.xz/(h + 0.4)*1.9 + vec2(T*0.012 + 3.3, 1.7); float w = fbm(uv*vec2(1.0,1.7) + 2.7), e = fbm(uv*4.0 + 9.0), m = smoothstep(0.48,0.66,w + 0.16*(e-0.5)); float up = fbm(uv*vec2(1.0,1.7) + 2.7 + vec2(0.16,0.2)); vec3 cl = mix(vec3(0.78,0.84,0.95), vec3(1.0,0.975,0.91), smoothstep(-0.03,0.1,w-up+0.03)); c = mix(c, cl, m*0.7);
   float b = fbm(uv*vec2(9.0,2.2) + 4.0); c *= 0.97 + 0.07*b; float s = max(dot(d, sunD), 0.0); c = mix(c, vec3(1.0,0.95,0.78), 0.26*pow(s, 7.0) + 0.3*pow(s, 40.0)); return c; }
 void main(){ vec4 q = texture2D(tC, v); float d = texture2D(tD, v).r, a = clamp(q.a, 0.0, 1.0), z = vz(d); vec3 P = wpos(v, d), ray = normalize(wpos(v, 0.9) - cam); vec3 c = sky(ray);
@@ -29,8 +29,8 @@ void main(){ vec4 q = texture2D(tC, v); float d = texture2D(tD, v).r, a = clamp(
     // contact shade: how much of the near space is filled
     float o = 0.0, R = aoR; float an0 = h21(gl_FragCoord.xy)*6.283; for (int i = 0; i < 14; i++) { float fi = float(i), r = (fi + 0.6)/14.0, t = an0 + fi*2.4; vec2 u = v + vec2(cos(t), sin(t)) * r * R / z * vec2(px.x/px.y, 1.0); float zz = vz(texture2D(tD, u).r), dz = z - zz; o += smoothstep(0.012, 0.07, dz) * smoothstep(0.75, 0.2, dz); } o /= 14.0; s = mix(s, s*vec3(0.42,0.27,0.40), clamp(o*1.5, 0.0, 0.88));
     // the figures' shadows: walk from the surface towards the light until the ray meets the figure's plane
-    float sh = 0.0; for (int i = 1; i < ${LAYERS}; i++) { float den = dot(-shD, fwd); float t = dot(anc[i] - P, fwd) / den; if (t > 0.02 && t < 5.0) { vec3 Q = P - shD*t; vec4 k = PV * vec4(Q, 1.0); vec2 u = k.xy/k.w*0.5 + 0.5; float lod = clamp(1.6 + t*1.9, 0.0, 6.0), al = 0.0; if (u.x > -0.1 && u.x < 1.1 && u.y > -0.1 && u.y < 1.1) { 
-        ${Array.from({ length: LAYERS }, (_, i) => `if (i == ${i}) al = textureLod(tL[${i}], u, lod).a;`).join(" ")} } sh = max(sh, smoothstep(0.12, 0.85, al) * (0.74 - 0.12*min(t, 2.0))); } }
+    float sh = 0.0; for (int i = 1; i < ${LAYERS}; i++) { float den = dot(-shD, fwd); float t = dot(anc[i] - P, fwd) / den; if (t > 0.02 && t < 5.0) { vec3 Q = P - shD*t; vec4 k = PV * vec4(Q, 1.0); vec2 u = k.xy/k.w*0.5 + 0.5; float lod = clamp(1.4 + t*0.85, 0.0, 6.0), al = 0.0; if (u.x > -0.1 && u.x < 1.1 && u.y > -0.1 && u.y < 1.1) { 
+        ${Array.from({ length: LAYERS }, (_, i) => `if (i == ${i}) al = textureLod(tL[${i}], u, lod).a;`).join(" ")} } sh = max(sh, smoothstep(0.12, 0.85, al) * (0.86 - 0.08*min(t, 2.5))); } }
     s = mix(s, s*vec3(0.44,0.33,0.52) + vec3(0.02,0.0,0.03), sh);
     // ink: raw depth is linear across any flat face, so its second difference is zero there and jumps where the surface breaks
     float nz = vn3(P*vec3(5.0,5.0,5.0)), nz2 = vn3(P*17.0), r = inkW * (0.35 + 1.25*nz + 0.35*nz2) * clamp(2.6/z + 0.42, 0.5, 1.7); vec2 e = px*r; float k = 0.0, kc = 0.0; for (int i = 0; i < 4; i++) { float t = float(i)*0.7854 + 0.2; vec2 w = vec2(cos(t), sin(t))*e; float l = (texture2D(tD, v+w).r + texture2D(tD, v-w).r - 2.0*d) / (1.0 - d + 1e-7); k = max(k, l); kc = max(kc, -l); }
@@ -39,7 +39,7 @@ void main(){ vec4 q = texture2D(tC, v); float d = texture2D(tD, v).r, a = clamp(
     s = mix(s, min(s*1.35 + vec3(0.16,0.11,0.04), 1.0), hl*(1.0-ln)*0.55*(1.0-sh));
     float fz = smoothstep(26.0, 7.0, z); s = mix(s, s*0.16 + vec3(0.075,0.025,0.03)*0.8, ln*(0.35 + 0.6*fz));
     // air: far things go lighter and warmer
-    s = mix(s, vec3(0.965,0.915,0.80), clamp((z-4.5)/26.0, 0.0, 0.46)); c = mix(c, s, a); }
+    s = mix(s, vec3(0.965,0.915,0.80), clamp((z-5.5)/28.0, 0.0, 0.40)); c = mix(c, s, a); }
   gl_FragColor = vec4(c, 1.0); }`;
 const PAINT = `${COMMON}
 uniform sampler2D tC, tD; uniform vec2 px; uniform float focA, focB, nearB;
@@ -55,6 +55,9 @@ uniform sampler2D tC, tD, tL[${LAYERS}]; uniform float lz[${LAYERS}], T, beam; u
 void lay(inout vec3 c, sampler2D t, float z, float sz, float wrap){ vec4 q = texture2D(t, v); if (q.a < 0.004) return; float vis = smoothstep(z - 0.02, z + 0.02, sz); vec3 f = q.rgb/max(q.a, 0.004);
   // sunlight from behind bleeds round the edges, plus a clean lit edge on the sun side
   float b1 = textureLod(t, v, 3.2).a, b2 = textureLod(t, v + sunS*7.0*px, 1.6).a; vec3 bg = textureLod(tC, v, 4.5).rgb; f = 1.0 - (1.0 - f)*(1.0 - bg*vec3(1.0,0.9,0.72)*(1.0 - smoothstep(0.45, 1.0, b1))*0.5*wrap); f += vec3(0.42,0.30,0.12)*(1.0 - smoothstep(0.15, 0.8, b2))*wrap;
+  // the figure as one solid body: a broad shadow side away from the sun, a warm plane towards it, at two sizes
+  vec2 dr = normalize(sunS)*vec2(px.x/px.y, 1.0); float lk = log2(1.0/(px.y*960.0)); float s1 = textureLod(t, v - dr*0.017, 3.6 + lk).a, s2 = textureLod(t, v - dr*0.040, 5.0 + lk).a, l1 = textureLod(t, v + dr*0.012, 3.0 + lk).a; float shd = clamp((1.0 - smoothstep(0.25, 0.95, s1))*0.62 + (1.0 - smoothstep(0.15, 0.9, s2))*0.5, 0.0, 1.0)*wrap, lit = (1.0 - smoothstep(0.3, 0.95, l1))*wrap;
+  f = mix(f, f*vec3(0.46,0.33,0.52), shd*0.62); f = 1.0 - (1.0 - f)*(1.0 - vec3(0.34,0.23,0.08)*lit*(1.0 - 0.6*shd));
   c = mix(c, f, q.a*vis); }
 void main(){ vec4 e = texture2D(tC, v); vec3 c = e.rgb; float sz = vz(texture2D(tD, v).r); 
   // dark soft halo so a figure lifts off the wall

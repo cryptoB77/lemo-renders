@@ -27,7 +27,7 @@ export const Scene: React.FC<{ cast: "flat" | "set"; at?: number; view?: CamFram
   const paint = () => { if (!ready || done.F === F) return; done.F = F; set(cam, view ?? camAt(F)); cam.aspect = 9 / 16; cam.updateProjectionMatrix(); W.update(F, cam); L.f.draw(F, (f) => camOf(f));
     if (cast === "set") L.f.layers.forEach((l) => l.canvas.getContext("2d")!.clearRect(0, 0, l.canvas.width, l.canvas.height));
     const wide = F >= 35 && F < 61, hit = F >= 84 ? Math.exp(-(F - 84) * 0.42) : 0, clack = F < 8 ? Math.exp(-F * 0.7) * 0.35 : 0, sh = hit + clack;
-    L.p.render(scene, cam, L.f.layers, { t: F / 30, sun: new THREE.Vector3(-0.62, 0.62, -0.6), shadowDir: new THREE.Vector3(0.42, -0.42, -0.8), focus: wide ? [12, 34] : [4.6, 13], near: wide ? 0.6 : 1.25, beam: wide ? 0.8 : 1, beamAt: new THREE.Vector3(POST.at[0] - 0.2, 3.6, -1.4), beamA: 0.62, shake: [0.0045 * sh * Math.sin(F * 2.6), 0.0075 * sh * Math.cos(F * 3.1)] }); };
+    L.p.render(scene, cam, L.f.layers, { t: F / 30, sun: new THREE.Vector3(-0.62, 0.62, -0.6), shadowDir: new THREE.Vector3(0.26, -0.2, -0.9), focus: wide ? [12, 34] : [4.6, 13], near: wide ? 0.6 : 1.25, beam: wide ? 0.8 : 1, beamAt: new THREE.Vector3(POST.at[0] - 0.2, 3.6, -1.4), beamA: 0.62, shake: [0.0045 * sh * Math.sin(F * 2.6), 0.0075 * sh * Math.cos(F * 3.1)] }); };
   useFrame(() => paint(), 1);
   useEffect(() => { if (!ready) return; let on = true; (async () => { await W.frame(F); if (!on) return; requestAnimationFrame(() => { advance(performance.now()); continueRender(handle); }); })(); return () => { on = false; }; }, [ready, F, W, handle, advance]);
   return null;

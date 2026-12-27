@@ -16,7 +16,7 @@ export const ID = (id: string) => rows.findIndex((r) => r.id === id);
 /** the point of the key object of every insert */
 const EYE: V3 = [0.14, 2.3, 0.1], CROWN: V3 = [1.4, 6.26, -3.1];
 const FOCUS: Record<string, V3> = { "2a": CUSHION, "3a": [SACK[0], 0.4, SACK[2]], "4b": [CHAIR[0], 0.6, CHAIR[2]], "5b": PORTRAIT, "7b": BOOK, "11b": MAT, "13a": EYE, "13c": CROWN, "17": BOARD.at };
-export const SHOTS: Shot[] = rows.map((r) => ({ a: r.a, b: r.b, type: r.type, why: r.why, beat: r.beat, light: r.light, join: r.join as Shot["join"], push: r.push,
+export const SHOTS: Shot[] = rows.map((r) => ({ a: r.a, b: r.b, type: r.type, why: r.why, beat: r.beat, light: r.light, join: (r.a === 35 || r.a === 61 ? "move" : r.join) as Shot["join"]   /* code look: one unbroken camera move through the opening, no dissolves */, push: r.push,
   ...(r.light_why ? { light_why: r.light_why } : {}), ...(r.move ? { move: r.move } : {}), ...(r.hold ? { hold: r.hold } : {}), ...(r.twist ? { twist: true } : {}), ...(FOCUS[r.id] ? { focus: FOCUS[r.id] } : {}) }));
 export const shotAt = (F: number) => { const i = rows.findIndex((r) => F < r.b); return i < 0 ? rows.length - 1 : i; };
 
@@ -37,14 +37,14 @@ type Key = [number, S | "prev", Ease?, Ease?];   // 4th: its own ease for the si
 const P = (pos: V3, target: V3, fov = 84, roll = 0): S => toS({ pos, target, fov, roll });
 
 /** 1a, the frame the film loops into: also the last framing of 20b, moved to the lane */
-const HOOK0 = s([0.06, 1.17, 0], 22, -10.5, 3.55, 72, 1.5), HOOK1 = s([0.04, 1.05, 0], 20, -10.5, 3.15, 72, 1.5);
+const HOOK0 = s([0.06, 1.17, 0], 22, -8, 3.6, 72, 1.5), HOOK1 = s([0.04, 1.05, 0], 20, -8, 3.2, 72, 1.5);
 const loop = (q: S): S => ({ ...q, tg: [q.tg[0] + LOOP[0], q.tg[1] + LOOP[1], q.tg[2] + LOOP[2]] });
 const hx = HARU_AT[0], hz = HARU_AT[2], kb = KING_BALC;
 
 const PLAN: Record<string, Key[]> = {
   "1a": [[0, HOOK0], [34, HOOK1, lin]],
-  "1b": [[35, s([0.0, 1.5, 0], 8, 3, 5.4, 80)], [60, s([0.35, 2.05, -1.2], -3, 1, 14.5, 88), io]],
-  "1c": [[61, s([-0.2, 1.34, 0], 24, -13, 4.7, 76, -1.5)], [91, s([-0.2, 1.14, 0], 15, -12, 3.4, 76, -1.5), lin]],
+  "1b": [[35, "prev"], [52, s([0.3, 2.35, -0.8], 2, -2, 9.6, 84), io], [60, s([0.32, 2.6, -1.0], 5, -3, 11, 86), lin]],
+  "1c": [[61, "prev"], [76, s([-0.26, 1.42, 0], 14, -13, 3.9, 76, -1), io], [91, s([-0.24, 1.2, 0], 12, -12, 3.6, 76, -1), lin]],
   "2a": [[92, "prev"], [128, s([1.66, 1.2, 0.54], 58, 8, 1.6), out3], [149, s([1.68, 1.22, 0.54], 92, 11, 1.7), lin]],
   "2b": [[150, s([kb[0], kb[1] + 1.35, kb[2] + 0.1], -68, -8, 5.2)], [166, s([kb[0], kb[1] + 1.42, kb[2] + 0.12], -74, -5, 1.28), out3], [176, s([kb[0], kb[1] + 1.43, kb[2] + 0.12], -75, -4.5, 1.2), lin]],
   "2c": [[177, s([0.75, 1.55, -0.2], -58, -14, 4.0, 84, 0)], [228, s([0.8, 1.6, -0.25], -66, -20, 3.3, 84, 6.5), soft]],
