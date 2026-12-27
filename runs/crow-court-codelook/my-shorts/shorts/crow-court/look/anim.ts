@@ -23,7 +23,7 @@ export const BOY_Z = 0.3;
 const TOP = 57, HI = 2.12, LOW = 0.58, SEAT = 0.16;
 export const boyHip = (t: number): P2 => {
   if (t < 30) { const drop = t < 13 ? 0.17 * Math.pow(1 - clamp(t / 13), 1.5) : 0, d = clamp((t - 18.5) / 10.5), hop = 0.09 * Math.sin(Math.PI * clamp((t - 15.4) / 7.2)), dip = 0.04 * clamp((t - 12) / 3) * clamp((17 - t) / 1.4), give = 0.05 * Math.sin(Math.PI * clamp((t - 28.8) / 1.4)); return [0.47 - 0.09 * clamp((t - 16) / 13), 0.77 + drop + hop - dip - (0.77 - LOW) * Math.pow(d, 2) - give]; }
-  if (t < 84) { const u = (t - TOP) / 27, h = HI - (HI - (u < 0 ? LOW : SEAT)) * Math.pow(Math.abs(u), 2.15); return [lerp(0.38, 0.14, clamp((t - 30) / 54)), h]; }
+  if (t < 84) { const u = (t - TOP) / 27, h = HI - (HI - (u < 0 ? LOW : SEAT)) * Math.pow(Math.abs(u), 2.15); return [lerp(0.38, 0.14, clamp((t - 30) / 54)) + 0.2 * Math.sin(Math.PI * clamp((t - 30) / 15)), h]; }
   const u = t - 84; return [0.14 + 0.012 * Math.min(u, 7), 0.16 + (u < 1.4 ? -0.02 * Math.sin((u / 1.4) * Math.PI) : 0.30 * Math.sin(Math.PI * clamp((u - 1.4) / 7.2)))]; };
 /** the kick sends him head over heels once: quick at first, upright again before the last shot */
 const flip = (t: number) => -2 * Math.PI * (1 - Math.pow(1 - clamp((t - 30.2) / 30), 1.5));

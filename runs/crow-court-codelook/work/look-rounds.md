@@ -15,3 +15,9 @@ were made before the reviewers saw it.
 
 Still weak at the end, by my own eye: gold headwrap against a yellow sunlit panel; motion blur shows separate
 ghosts; lever knob hidden by the wing; tiger's chest ends in a hard paper-like V; right door looks washed out.
+
+## Fix pass after review 1 (the one allowed)
+Gravity for the boy's fall, a tiger bite that kicks him into one flip, faces changed on whole frames, smoother blur,
+cloth that cannot fold inside out, crow lets go earlier and points bigger, shadow side on every figure, darker pit,
+rosier wood behind the boy, one camera move instead of dissolves, tighter wide shot. Rendered twice: on the first
+render the flip went out of the picture, so its direction was turned round before any reviewer saw it.
