@@ -1,0 +1,1 @@
+Animate the task counter gradually and synchronize each completed task with a corresponding visual checkmark.

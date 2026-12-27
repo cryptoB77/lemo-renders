@@ -1,0 +1,1 @@
+Using the provided motion design skill, storyboard, brand assets and UI components, build a complete 30-second product launch animation. Implement each scene separately in code, maintain visual consistency, follow the approved storyboard and render a preview at 1920×1080, 60 fps.

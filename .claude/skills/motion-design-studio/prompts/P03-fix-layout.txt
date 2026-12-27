@@ -1,0 +1,1 @@
+Fix the overlapping text and keep all UI elements within the composition boundaries.

@@ -1,0 +1,158 @@
+{
+ "skill": "motion-design-studio",
+ "note": "One job runs ONE preset, in this order. Steps of the other two presets do not apply. The working gate is scripts/motion_gate.py in the skill.",
+ "steps": [
+  {
+   "id": "launch-M0",
+   "text": "Job card: client goal, preset, length, size, fps, deadline, what is handed over, money cap, where it renders"
+  },
+  {
+   "id": "launch-M1",
+   "text": "Assets: brief, brand book, UI as SVG, logo SVG, fonts, music, each received or replaced by a named stand-in; licences noted"
+  },
+  {
+   "id": "launch-M2",
+   "text": "References: every site visited, four things noted, mood board made (refs gate passed) [owner words]"
+  },
+  {
+   "id": "launch-M3",
+   "text": "Key message and six-scene storyboard with exact frames that add up; no code yet [prompts: P01] [owner words]"
+  },
+  {
+   "id": "launch-M4",
+   "text": "One still per scene, final layout and colours [owner words]"
+  },
+  {
+   "id": "launch-M5",
+   "text": "First render: one component per scene, 1920x1080, 60 fps [prompts: P02]"
+  },
+  {
+   "id": "launch-M6",
+   "text": "Fix round, one problem per message, each looked at before and after: layout, cards, camera, counter [prompts: P03, P04, P05, P06]"
+  },
+  {
+   "id": "launch-M8",
+   "text": "Music laid in first; sound effects on key moments [prompts: P09b]"
+  },
+  {
+   "id": "launch-M9",
+   "text": "Render checks from motion-rules.md (and the preset's own checks) done on frames of the finished file"
+  },
+  {
+   "id": "launch-M10",
+   "text": "Independent reviewer watched the finished file against brief, storyboard and rules; every MUST-FIX fixed"
+  },
+  {
+   "id": "launch-M11",
+   "text": "Owner approved the final; delivered to the client in every size promised [owner words]"
+  },
+  {
+   "id": "launch-M12",
+   "text": "Closed: revisions run with P13, portfolio permission asked in writing, references and lessons saved"
+  },
+  {
+   "id": "trailer-M0",
+   "text": "Job card: client goal, preset, length, size, fps, deadline, what is handed over, money cap, where it renders"
+  },
+  {
+   "id": "trailer-M1",
+   "text": "Assets: brief, brand book, UI as SVG, logo SVG, fonts, music, each received or replaced by a named stand-in; licences noted"
+  },
+  {
+   "id": "trailer-M2",
+   "text": "References: every site visited, four things noted, mood board made (refs gate passed) [owner words]"
+  },
+  {
+   "id": "trailer-M3",
+   "text": "Storyboard with exact frames, cut to the music's marked hits [prompts: P01] [owner words]"
+  },
+  {
+   "id": "trailer-M4",
+   "text": "Trailer rules adapted to this game and saved as this job's own preset [prompts: P07]"
+  },
+  {
+   "id": "trailer-M5",
+   "text": "Three cinematic shots: price in dollars approved, made from the client's character sheet and screenshots, checked for the same face and outfit [prompts: P08] [owner words]"
+  },
+  {
+   "id": "trailer-M6",
+   "text": "Edit to the beat: gameplay plus cinematic shots, every cut within 1 frame of a beat [prompts: P09]"
+  },
+  {
+   "id": "trailer-M7",
+   "text": "Look at the render and fix layout, type, camera one problem at a time (P03 to P06 where they apply)"
+  },
+  {
+   "id": "trailer-M8",
+   "text": "Sound effects placed and synced [prompts: P09b]"
+  },
+  {
+   "id": "trailer-M9",
+   "text": "Render checks from motion-rules.md (and the preset's own checks) done on frames of the finished file"
+  },
+  {
+   "id": "trailer-M10",
+   "text": "Independent reviewer watched the finished file against brief, storyboard and rules; every MUST-FIX fixed"
+  },
+  {
+   "id": "trailer-M11",
+   "text": "Owner approved the final; delivered to the client in every size promised [owner words]"
+  },
+  {
+   "id": "trailer-M12",
+   "text": "Closed: revisions run with P13, portfolio permission asked in writing, references and lessons saved"
+  },
+  {
+   "id": "3d-M0",
+   "text": "Job card: client goal, preset, length, size, fps, deadline, what is handed over, money cap, where it renders"
+  },
+  {
+   "id": "3d-M1",
+   "text": "Assets: brief, brand book, UI as SVG, logo SVG, fonts, music, each received or replaced by a named stand-in; licences noted"
+  },
+  {
+   "id": "3d-M2",
+   "text": "References: every site visited, four things noted, mood board made (refs gate passed) [owner words]"
+  },
+  {
+   "id": "3d-M3",
+   "text": "Storyboard with exact frames; the change from night to morning carries the story [prompts: P01] [owner words]"
+  },
+  {
+   "id": "3d-M4",
+   "text": "Two rooms: night, then morning from the night image; price in dollars approved; they line up when flipped [prompts: P10, P10b] [owner words]"
+  },
+  {
+   "id": "3d-M5",
+   "text": "Transition with the two rooms as first and last frame; price in dollars approved [prompts: P11] [owner words]"
+  },
+  {
+   "id": "3d-M6",
+   "text": "Interface as 3D parts, split in Figma first; build [prompts: P12, P02]"
+  },
+  {
+   "id": "3d-M7",
+   "text": "Fix round, one problem per message: layout, cards, camera, counter [prompts: P03, P04, P05, P06]"
+  },
+  {
+   "id": "3d-M8",
+   "text": "Music and sound effects placed and synced [prompts: P09b]"
+  },
+  {
+   "id": "3d-M9",
+   "text": "Render checks from motion-rules.md (and the preset's own checks) done on frames of the finished file"
+  },
+  {
+   "id": "3d-M10",
+   "text": "Independent reviewer watched the finished file against brief, storyboard and rules; every MUST-FIX fixed"
+  },
+  {
+   "id": "3d-M11",
+   "text": "Owner approved the final; delivered to the client in every size promised [owner words]"
+  },
+  {
+   "id": "3d-M12",
+   "text": "Closed: revisions run with P13, portfolio permission asked in writing, references and lessons saved"
+  }
+ ]
+}

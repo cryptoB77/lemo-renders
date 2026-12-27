@@ -1,0 +1,1 @@
+Analyze the client brief, brand guidelines and visual references. Create a detailed storyboard for a 30-second SaaS product launch video. For each scene, describe the composition, on-screen text, camera movement, animation sequence, transitions and exact duration. Follow the storytelling and motion principles defined in SKILL.md. Do not start coding yet.

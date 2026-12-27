@@ -1,0 +1,1 @@
+Slow down the camera movement and apply smooth ease-in-out transitions between scenes.

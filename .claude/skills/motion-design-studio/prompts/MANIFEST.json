@@ -1,0 +1,66 @@
+{
+ "P00": {
+  "file": "P00-everything.txt",
+  "sha256": "4dd05c72f4a3f9eba242850e538568ad8d01066e05741c42332bf6d16d447ec1"
+ },
+ "P01": {
+  "file": "P01-storyboard.txt",
+  "sha256": "3078c72bc1251cc1a6b4bebcf3d6a1e935fb7f21ea691e34550e525e1a70334e"
+ },
+ "P02": {
+  "file": "P02-build.txt",
+  "sha256": "1dcc601dca449817576d0e591d9939e7ae25923506be95a9fc57c69a3b7c62dd"
+ },
+ "P03": {
+  "file": "P03-fix-layout.txt",
+  "sha256": "2eae860ab35b0d93808398a3b9921a287c30d27d649dfc5893b01e72f3c96a86"
+ },
+ "P04": {
+  "file": "P04-fix-cards.txt",
+  "sha256": "a6091232ab2ab85d0a20029ca26f334e6241c9ef8f30e29da4e38bf998717e7b"
+ },
+ "P05": {
+  "file": "P05-fix-camera.txt",
+  "sha256": "43cf5678e876cd35ed4eb777e8180c78843fed68f0fc68450eeb2bbc7fe34cb5"
+ },
+ "P06": {
+  "file": "P06-fix-counter.txt",
+  "sha256": "1e06b71fe947d508fbfe74d09cfdbe210a0cffc89a95737dea57b6e186e5e786"
+ },
+ "P07": {
+  "file": "P07-trailer-rules.txt",
+  "sha256": "431ea51097a370a18282e5c9144fdc9cfafb626b4e07d47853ead23af1a3105e"
+ },
+ "P08": {
+  "file": "P08-cinematic-shots.txt",
+  "sha256": "050847805129a32cd8df0a96877d25bd32291ef1473542dd05bf70d047e1c6bb"
+ },
+ "P09": {
+  "file": "P09-game-trailer.txt",
+  "sha256": "1f5b639bcb4f6723a6be3880ca7b9618e3a08b7443d07da37d986c985e2ab193"
+ },
+ "P09b": {
+  "file": "P09b-sound.txt",
+  "sha256": "0dbcfaa261a45bfb91cdc6bf6bc0327c0cfd6ae4ef8ad8a37d5a0fa59c36711e"
+ },
+ "P10": {
+  "file": "P10-night-room.txt",
+  "sha256": "4101c10a31d573ea4b54c1a907fa765cd957be2aaa60e09053df77e3b4176d29"
+ },
+ "P10b": {
+  "file": "P10b-morning-room.txt",
+  "sha256": "2aef03bdc7c6c291b02057c4184f4663d7c46516ae43007016a02ccf5a1c8e84"
+ },
+ "P11": {
+  "file": "P11-transition.txt",
+  "sha256": "453e8fa2be0feed180128bb641ca1e64ad0a07f7027a31afc500f4791d7d588f"
+ },
+ "P12": {
+  "file": "P12-3d-interface.txt",
+  "sha256": "379677f33ad5e36d747f6fd65b9f7713fa6f80606017c0d786ff9438291d9195"
+ },
+ "P13": {
+  "file": "P13-revision.txt",
+  "sha256": "be5b4797d674e5949f9c16a72fc9a935af32ff9ee31ee496fed9ca5cafbe67e4"
+ }
+}

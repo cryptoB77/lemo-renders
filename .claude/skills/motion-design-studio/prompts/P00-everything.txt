@@ -1,0 +1,15 @@
+Make me a 30-second product launch video with the motion-design skill, the way this guide does it.
+
+1. Ask me for the brief, the brand book, the UI exported as SVG, the logo, the fonts and a music track. If something is missing, tell me what you will use instead.
+
+2. Write the key message in one sentence, then a storyboard with six scenes: hook, tension, turn, proof, payoff, invitation. For each scene give the composition, on-screen text, camera move, animation order, transition and exact frames. Stop and wait for my OK.
+
+3. Build one still per scene with the final layout and colours and show me the stills.
+
+4. Build every scene as its own component in code, put them on one timeline and render a preview at 1920x1080, 60 fps.
+
+5. Check your own preview before I do: overlapping text, UI outside the frame, cards that appear all at once, camera moves that are too fast, counters that jump. Fix everything you find.
+
+6. If a scene needs footage I don't have, generate it with Higgsfield from my references and show it to me before you use it.
+
+7. Render the final MP4 and list the settings I can change for a revision: copy, numbers, colours.
