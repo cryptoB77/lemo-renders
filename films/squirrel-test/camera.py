@@ -16,6 +16,8 @@ def _keys(t, k): tt = np.array([a[0] for a in LOOKS]); i = np.clip(np.searchsort
 def _n(t, seed, f): return vnoise(p3(t * f, seed * 7.31 + 0 * t, 0 * t), seed) * 2 - 1
 def tremble(t, seed): return _n(t, seed, 2.3) + .5 * _n(t, seed + 1, 6.1) + .25 * _n(t, seed + 2, 13.)
 def running(t): return ss(track.T_RUN - .1, track.T_RUN + .25, t) * (1 - ss(track.T_TIP - .12, track.T_TIP + .05, t))
+WIDE2 = 0.                                   # the same from the landing to the hop, for 16:9 only (8, set in build.py): there the hands would sit on the bottom edge
+def landed(t): return ss(track.T_LAND, track.T_LAND + .15, t) * (1 - ss(6.36, 6.50, t))
 def pose(t):
     """Eye position, frame (n,3,3) with columns right, up, back, and focus distance."""
     t = np.atleast_1d(np.asarray(t, float)); K = 1. if FULL else 0.; e = track.eye(t); late = .085 * K * ss(0, .25, t); g = track.gaze(t - late) + (e - track.eye(t - late)); run = running(t); hop = ss(6.0, 6.2, t) * (1 - ss(6.8, 6.95, t))
@@ -28,7 +30,7 @@ def pose(t):
     r0 = unit(np.cross(d, Z)); u0 = np.cross(r0, d); d = unit(d * (np.cos(yaw) * np.cos(pit))[:, None] - r0 * (np.sin(yaw) * np.cos(pit))[:, None] + u0 * np.sin(pit)[:, None])
     r = unit(np.cross(d, Z)); u = np.cross(r, d); r2 = r * np.cos(roll)[:, None] + u * np.sin(roll)[:, None]; u2 = np.cross(r2, d); return e, np.stack([r2, u2, -d], 2), np.interp(t, T3, NEAR) if FULL else track.focus(t)        # Prompt 5: the paws and what they touch stay sharp, the wood goes soft
 def bake(cam, full=False):
-    global FULL, NEAR; FULL = full; NEAR = paws.near() if full else None; e, M, _ = pose(T3); a = (np.radians(WIDE) * running(T3))[:, None]; u, b = M[:, :, 1], M[:, :, 2]; drive(cam, F3, e, np.stack([M[:, :, 0], u * np.cos(a) - b * np.sin(a), b * np.cos(a) + u * np.sin(a)], 2))
+    global FULL, NEAR; FULL = full; NEAR = paws.near() if full else None; e, M, _ = pose(T3); a = (np.radians(WIDE) * running(T3) + np.radians(WIDE2) * landed(T3))[:, None]; u, b = M[:, :, 1], M[:, :, 2]; drive(cam, F3, e, np.stack([M[:, :, 0], u * np.cos(a) - b * np.sin(a), b * np.cos(a) + u * np.sin(a)], 2))
 def shutter(t):
     """Open part of the frame time. In the run the moss passes 6 cm under the eye at 4 cm a frame: a daylight-short shutter keeps the paws readable. In a quick look the head turns up to 20 degrees a frame: open only while it sweeps 3.5. The landing is as short as the run: the hands reach down, touch and fold within five frames, and they must be seen doing it."""
     s = .34 - .25 * float(ss(track.T_RUN - .1, track.T_RUN + .2, t) * (1 - ss(track.T_TIP - .15, track.T_TIP + .05, t))) - .24 * float(ss(track.T_LAND - .085, track.T_LAND - .06, t) * (1 - ss(track.T_LAND + .09, track.T_LAND + .14, t))); e, M, _ = pose(np.array([t - .17 / track.FPS, t + .17 / track.FPS])); a = math.degrees(math.acos(min(1., float((M[0, :, 2] * M[1, :, 2]).sum()))))
