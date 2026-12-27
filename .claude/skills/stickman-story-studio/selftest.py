@@ -53,8 +53,8 @@ def stage_files():
     ok = not miss
     res("files", ok if not changed else (None if ok else False), f"{len(man) - len(miss)}/{len(man)} skill files present" + (f"; MISSING {miss[:6]}" if miss else "") + (f"; edited since packaging: {changed[:6]}" if changed else ""))
     if ok:
-        if not os.path.isdir(W):
-            shutil.copytree(f"{SK}/template", W); shutil.copy(f"{SK}/example/story.js", f"{W}/web/story.js")
+        # refresh the scripts every time: a stale work copy would test the previous version of the skill
+        shutil.copytree(f"{SK}/template", W, dirs_exist_ok=True); shutil.copy(f"{SK}/example/story.js", f"{W}/web/story.js")
         S["marker"] = {"t": time.time(), "path": f"{W}/PERSIST_MARKER"}; open(S["marker"]["path"], "w").write(str(time.time())); save()
 
 def frame_ok(path, ref):
@@ -132,9 +132,12 @@ def stage_post():
     wv = wave.open(f"{W}/voice.wav", "wb"); wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes((sig * 32767).astype(np.int16).tobytes()); wv.close()
     json.dump(words, open(f"{W}/work/words.json", "w")); json.dump(phrases, open(f"{W}/work/phrases.json", "w"))
     a = open(f"{W}/audio.py").read()
-    a = re.sub(r"^TOTAL = \d+", f"TOTAL = {TOTAL}", a, flags=re.M); a = re.sub(r"^MUSIC_END = \d+", "MUSIC_END = 240", a, flags=re.M); a = re.sub(r"^MUSIC_LIFT = \d+", "MUSIC_LIFT = 150", a, flags=re.M)
+    a = re.sub(r"^TOTAL = \d+", f"TOTAL = {TOTAL}", a, flags=re.M); a = re.sub(r"^MUSIC_END = \d+", "MUSIC_END = 240", a, flags=re.M)
+    json.dump({"../story.js": {"events": [], "perShot": [{"a": 0, "b": TOTAL, "light": "golden", "exprs": ["shock"]}]}}, open(f"{W}/web/gate.json", "w"))
+    json.dump({"slug": "selftest", "cues": [{"from": 0, "mood": "test", "era": "none", "root": 57, "scale": "minor", "bpm": 100, "prog": [0, 3, 4, 0], "lead": "pizz", "rhythm": "tick"}]}, open(f"{W}/work/cues.json", "w"))
+    if os.path.exists(f"{W}/work/test-ledger.json"): os.remove(f"{W}/work/test-ledger.json")
     open(f"{W}/audio_test.py", "w").write(a)
-    rc, o = sh(f"{sys.executable} audio_test.py", cwd=W, t=600)
+    rc, o = sh(f"{sys.executable} audio_test.py --ledger work/test-ledger.json", cwd=W, t=600)
     if rc: return res("post", False, f"audio.py failed: {o.strip()[-300:]}")
     rc, o = sh("ffmpeg -v error -y -f lavfi -i testsrc2=size=1920x1080:rate=24 -t 1 out/test_insert.mp4 && " + f"{sys.executable} insert.py out/test_insert.mp4 120", cwd=W, t=300)
     if rc: return res("post", False, f"insert.py failed: {o.strip()[-300:]}")

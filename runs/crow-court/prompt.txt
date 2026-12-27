@@ -1,0 +1,192 @@
+Use the ricks-clips skill, CLAUDE CODE part (gates C1-C13 only). Nothing is attached: all inputs are below and in the INPUTS folder. I am writing "start" now.
+Channel: double-take (no profile file in the skill: this prompt replaces it). Slug: crow-court. Working title: "The Crow That Knew Who Did It". Series: Silly Until Science, Part 1 (Part 2 is the tiger). Length: 63.8 s = 1,914 frames at 30 fps, 1080x1920.
+Repo: cryptoB77/lemo-renders (public). Use the ricks-clips skill on main, commit 0ef371c or newer. Work and push on your own claude/ branch.
+Voice: ElevenLabs eleven_v4, Nolan, voice id R9EZoy8pXSL8Yh4yxiew, speed 1.14, already made and approved. Music: 5 approved original Suno cues, already made. Never make either again.
+OWNER GO: "free steps now; paid picture parts only after a dollar price and my yes, starting with the 3-part moving test"
+INPUTS: runs/crow-court/inputs/ (on main, with SHA256SUMS)
+APPROVED BUDGET (counts as my yes up to these caps): $0.00 in this session. Make no paid call. Pictures are bought in the web chat only, after a price and my yes.
+STYLE PICK (lemo, per section): science cutaway, shots 17 to 18b (frames 1506 to 1663) -> Linocut Relief Print (fp2d-linocut), cream, black, red and ochre. Why: clothes lift off in layers while the face stays, and it is what a wanted poster looks like. Score 9/10. Biggest risk: black and white after a sunny court; fix: big red field, big face. I approved this clip: rebuild it, do not redesign it. Code: inputs/style/ (render.py lino). It draws 6.2 s and the slot is 157 frames, so retime every change to words_en.json. Switch its own captions off. Its fonts are free: npm packages @fontsource/archivo-black, @fontsource/lilita-one and @fontsource/im-fell-english-sc; change the font and Chrome paths in render.py, which also needs Python Playwright. Also make the shadow version (render.py shadow), same length, as a separate clip for my film review; it never goes into the film.
+
+=== THE ORDER: THREE PARTS ===
+PART 1, FREE, start now: START, C1, C2, C3, the camera plan, C4, then C5 (stop, I judge the still). After my yes: rig three characters (boy, crow, tiger) in the flat look. When render.py check prints SHOTS: PASS for all 44 shots, write "PART 1 DONE, waiting for the painted parts" and stop; the lock refuses even the short test before that. Render no moving clip in Part 1.
+PART 2, THE MOVING TEST: starts only when inputs/parts/ holds the painted sheets of the boy, the crow and the tiger AND ANSWERS.md carries my yes. Frames 0 to 91 only, half size, with captions, voice and the gavel. Stop for my judgment.
+PART 3, THE FILM: starts only when I approved the test in ANSWERS.md, all 8 part sheets are in inputs/parts/ (or I chose the flat look), and the pre-render gate prints PASS.
+If I say the test looks stiff, the whole film uses the flat approved cast. Never mix painted and flat figures in one film.
+
+=== START ===
+1. export NODE_USE_ENV_PROXY=1. git pull. Run sha256sum -c SHA256SUMS inside the INPUTS folder. A missing folder or a mismatch: stop and tell me.
+2. Save this prompt as prompt.txt. Run install.sh until INSTALL OK and selftest.py quick until VERDICT: OK, then tools/cloud_preflight.sh. Known fault: the preflight's "selftest full" makes a small test render that the new render lock refuses, so that one line fails and its verdict reads LIMITED. That is expected; any other failure stops you. Time 10 stills instead. From one fixed folder, the one that holds this prompt, run ricks-tools/lockstep.py init crow-court, carry crow-court W8 prompt.txt, preflight. Then the C gates in order, one at a time, table after each, real evidence. After every gate push the state and print the HANDOFF block (skill cloud-code-handoff).
+3. Before any whole-film render, Part 3 only: python3 -I runs/crow-court/inputs/gate/tools/lockstep.py gate pre-render runs/crow-court/inputs/gate/job/lockstep-log.json must print PASS. On FAIL stop. The moving test of Part 2 comes before that gate because I ordered it first (OWNER GO).
+4. Model: the newest Opus in the list. Ask me to switch to Fable 5.2 only for C4, C7, C10 and C12, and to switch back after.
+Questions: no question cards. Decide small framing details yourself and list them. For a change to approved work, for money, or to drop a rule: write runs/crow-court/QUESTIONS.md with options, your pick and the stills, push, and say "question waiting". I answer in runs/crow-court/ANSWERS.md on main and type "go". At every "go": git fetch origin main, git merge origin/main, then sha256sum -c SHA256SUMS again, because new parts and answers arrive on main.
+
+=== FILES AND CODE SHAPE (C2) ===
+- Copy examples/pirate_ship to shorts/crow-court, then add shots.ts and index.tsx in the shape of examples/shot_demo. render.py looks for exactly shorts/crow-court/index.tsx, so remove the copied index.ts.
+- shots.ts exports film: frames, camera(F), shots, people(F), words, cues. Read the 44 shots from inputs/shot-list.json (same data as the table below). move "" means no named move: leave it undefined. Add focus (the point of the key object) on every insert_cu. words come from inputs/words_en.json. Read inputs/continuity-log.md now and update your copy at every still; where it differs from the shot table, the table wins.
+- index.tsx uses the SAME camera and people functions, and wraps only the 3D canvas in Joined shots={SHOTS}. Captions stay outside it. Two compositions: CrowCourt (captions) and CrowCourtNoCaptions.
+- people(F) gives true feet positions and true heights, the crow and the tiger included. Never change a height, a type or a reason only to make the check pass.
+- Copy the five cue files from inputs/music/ to shorts/crow-court/music/ before the first check, or the music record stays empty.
+- Keep only code, music and plan files in shorts/crow-court. Reports, mixes, captions, logs and RULES.md go to runs/crow-court/work/. The approval is tied to every file in shorts/crow-court and kit/: freeze both from the C10H render until record.
+- Get the approved cast: git fetch origin claude/relaxed-darwin-1ll3g3, commit 47dfb29, folder brand/double-take/engine.
+
+=== SHOT CHECK AND RENDER LOCK ===
+Run inside my-shorts:
+- python3 -I ../ricks-tools/render.py check crow-court : must print SHOTS: PASS before any clip. Do the first pass in Part 1, with simple boxes for people: it costs nothing.
+- python3 -I ../ricks-tools/render.py render crow-court CrowCourt out/half/NAME.mp4 --scale 0.5 -- FLAGS : every clip before the final. The moving test adds --frames=0-91 after the --.
+- python3 -I ../ricks-tools/render.py approve crow-court out/half/film.mp4 --review REPORT.md --quote "my words" : only with an independent report that says VERDICT: PASS and my real yes. Any later change cancels it.
+- Full size only after approve. After the final: python3 -I ../ricks-tools/render.py record crow-court, and commit both record files.
+Never edit the lock, the gate or the records. Never call npx remotion render directly; npx remotion still is allowed.
+The shot list already passed every rule that needs no camera (27 Dec: 44 shots, longest 75 frames, 2 hard cuts, 9 types, all starts on spoken words). The camera rules are still unproven: framing, moves, 35 pushes, still camera, lens, caption line. All 35 listed pushes must be real in the camera path; drop one only if at least 27 remain. If a shot cannot pass, move the camera first; then the start by up to 4 frames; then ask.
+Four hard spots:
+- THE DOUBLE TAKE, shot 1a, approved by me 27 Dec: frames 0 to 10 the sheet's "First look: bored" face with arms and legs hanging loose, as if this happens every Tuesday; at 11 the eyes open to the white resting eyes with the pupils down at the tiger, mouth still flat, head tipping down, on the push at 11, held to 15; at 16 the face snaps in one frame to the sheet's "Double take!" scream and the limbs fling out. A bored face on flailing limbs reads as pasted on. Frame 0 is the bored face. Cartoon hang: a small drop in 0 to 10, almost still in 11 to 15, a fast drop from 16, always above the jaws.
+- TRAPDOOR: the doors hinge at the pit's edges and stand open upward, as in picture D. They fall shut inward between his feet and the jaws. Tamu never drops below floor level.
+- Shot 1a: the check wants one figure at 55 percent of the height at its middle frame. In picture D the boy is about 37 percent. Bring the camera closer, with the jaws and the crow's head still in frame. The boy or the tiger may be the 55 percent figure. The tiger's eyes stay above 67 percent; its lower jaw may pass behind the caption, and the boy's feet may overlap its muzzle. At that same frame (17) the camera height must be 0.3 to 0.9 of the tallest figure on screen, which may be the tiger, and no face may sit between 67 and 75 percent.
+- Shot 13b follows 13a without a cut, so 13a must already be wide when it ends. 13b then starts wide and ends tighter.
+- Shots 17 to 18b: put the linocut clip on a real board, about 1.1 by 1.96 m, that hangs in a paper-coloured print world, and load its frames as the board's texture by frame number. 17 = the board fills the frame. 18a = the camera drops and looks up at it. 18b = it pulls back and more printed crows land around the board. Untested: show me a half-size still of each at C5.
+
+=== STILLNESS, AS RICK DOES IT ===
+- Camera holds: only 10b (frames 970 to 986) and 12b (1136 to 1155). Everywhere else the camera keeps moving.
+- Characters: strike a pose, then stay still until the next action. A blink about once in 15 s of face time. No filler breathing, no idle wobble.
+- Resting eyes are white with a dark pupil and a small highlight up and to the left. Black half-closed eyes only for the bored look.
+
+=== STYLE GUIDE, approved 27 Dec (full text: inputs/style-guide.md) ===
+- Colours stay bright and saturated. Sky near #94D5FB, stone near #E5C58A, bench and doors deep wine-brown with gold edges. Night is blue with one warm lantern.
+- Skin comes from the cast code and never changes: Tamu #E0A06B, Haru #C98552. The painted parts match it: tanned, not brown. Do not copy the darker skin in picture D.
+- Warm sun from behind and above. The brightest patch of every picture sits behind the boy's head (lit wood, sky or stone, never dark wood), and each figure has a thin light edge. In 1a a patch of sun lights the bench panel behind his head to warm honey-gold; the rest stays wine-brown. COURT sits beside his head.
+- Aim for viewers of 13 and up: dry faces, danger played straight, no toy sounds, no bouncing letters.
+- Pictures: inputs/look/picture-D-frame0-target.png = the staging, the finish and the scream. inputs/look/tan-and-backlight-target.png = skin and light. inputs/look/bored-face-target.png = the bored face only: rough edit, its limbs are wrong, never trace it. The style guide names them by older paths: these names win.
+
+=== THE PAINTED LOOK (Parts 2 and 3) ===
+- Never swap whole pictures. Each figure is painted once as loose parts, hung on the engine's own moving skeleton. Eyes, brows and mouths stay code-drawn, so every expression works. The boy's arms and legs stay code-drawn curves with painted shading.
+- Boy: head, headwrap, headwrap tail, tunic body, sash, pouch. Crow: body, head, upper beak, lower beak, two-part wings, tail, legs. Tiger: head, jaw, two paws, ears. Later: Haru (his bald head and the giant wig as separate parts), Bek, king, cook, and one sheet for the crowd with the masked researcher.
+- Same drawing as the approved cast: ball head, stick limbs, plain hooked feet with no toes. Every figure in a picture gets the same finish and the same light, never a sticker on a painting. Part 1 builds the rig so painted parts can replace flat ones without new animation.
+- In the moving test only, the bench, benches and balcony of shot 1b stand empty: boy, crow, tiger and set, nobody else. Label the clip "test, court empty".
+- Moving test, what must be right: people catch bored, glance, scream; a hang and then a fast fall with the headwrap trailing last, doors that slam under him, COURT readable on the bench, the gavel on frame 0, the caption from the first word, the tiger's eyes above the caption line.
+- Before I see the test: your own full check, one independent reviewer, then three fresh subagents who get only the clip's frames and its words. Each says what is going on, what the boy's face did, why keep watching, a score out of 10 and a guess of the viewer's age. Bar: average 8, all three saw the face change, and ages of 13 or more. Report the real numbers, also when they are lower. The best still so far scored 7 and read as about age 10 on a first look, so expect this to be hard. Under 13 is my decision, not a reason to change the design yourself. After at most one fix round show me the test, whatever the scores.
+
+=== VOICE AND WORDS (C3) ===
+- inputs/voice_en.wav is the clock: 63.81 s, 230 words. Never run voice_prep.py: it loses the first 47 words of this script. Use inputs/words_en.json and check it holds 230 words, the first at 0.00 s.
+- Three words have zero length (guard, The at 33.08 s, Well): hold each caption until the next word starts. The gasp at 32.6 s belongs to the performance.
+
+=== MUSIC AND SOUND (C11) ===
+- inputs/music_bed.wav holds the 5 cues already in place: court 0.00 to 24.48 s, inspection 24.38 to 37.80 s (thinned at 27.74 to 29.80 s, then a hard stop), silence, reveal 39.93 to 41.90 s, science 42.95 to 55.62 s, escape from 55.60 s with a dead stop on the last frame.
+- Music sits 14 to 17 dB under the voice. Run sound.py with --music-lu 14: that gave 15.8 dB in our test. The default 12 gave 13.8 dB and FAILS. More sound effects do not change this number.
+- sound.py fades the music for 0.4 s at both ends, which would bury the hit on frame 0 and soften the dead stop. Use a copy, my-shorts/audio/sound_crow.py, beside its helper files, with that one fade set to 0.005 s, and say so in the log.
+- TWIST, shot 13b, frame 1198: the music has stopped at 37.80 s, so there is silence before it. On frame 1198 a low hit (cue kind "low_hit") lands together with the reveal cue's first hit. From frame 1204 a low drone (kind "drone") runs under it to frame 1286 and is gone before the science cue. Make both, and every other effect, as our own synth sounds: no sound library is supplied and none is downloaded. Push in, with 3 to 5 degrees of roll.
+- One effect for each movement, on its frame. One gavel only, on frame 0. Nothing that sounds like a human voice: laughs are benches, props and bassoon-like notes. Crow caws are allowed.
+- Final mix -14 LUFS, true peak -1 dBTP or lower. Beat sync measured on the final file. A sound change is a new mux, never a new render.
+
+=== STOPS FOR ME ===
+C5: set still, plus a half-size still of frame 0 with simple flat stand-ins and of shots 17, 18a, 18b. Then the moving test. C6B: stills of all characters beside the approved cast sheet. Then a 10-second half-size pilot, 0:00 to 0:10. C10H: the whole film at half size with sound. Then full size.
+No clip is pushed for me before its independent reviewer has finished and every must-fix is fixed. The reviewer names the files it opened and the ones it skipped. At C5, C10H and C12 a fresh reviewer also sees only frame 0 and says what is happening.
+
+=== FULL-SIZE RENDER ===
+Never on GitHub-hosted runners: do not dispatch ricks-shards.yml. First time 10 frames and give me the total time and price. Then, in this order: Modal or a rented RunPod machine, each only after a dollar price and my yes in ANSWERS.md; or this session in resumable pieces, slower, $0. Pieces that are joined are first re-encoded with ffmpeg -bf 0, and the joined file is decoded to the end and counted: 1,914 frames.
+
+=== BUILD RULES (copy into RULES.md) ===
+- Open-air court in a sunny palace courtyard. Look targets: inputs/look/. Own geometry, never a traced backdrop. The bench is at least three times as tall as a person.
+- One tiger: under the trapdoor at 0:00, eyes behind the dungeon door in 2c, paw in 11b, poster in 19b, ears in 20b. The dungeon runs under the court.
+- Where things stand: the dock with the trapdoor in the middle, in front of the high bench. On its left the crow's stone post with the lever: that post is the witness stand, the empty chair is beside it. The cushion pillar is right of the dock, the dungeon door behind it, the balcony on the right wall, the gate at the back.
+- The crow stays on Tamu's head from 10a until it launches in 13a. After 13b it lands at the front of the dock for 14.
+- Tamu stands in the barred dock from 1c until 19a, except in the night flash 3b, on top of the closed trapdoor. The dock has no roof. In 14 he only leans out between the bars.
+- King and cook are on the balcony in 2b and 6b; they walk down to the rail during 7a to 8a and stay down.
+- The crown: hidden under the wig, seen in 13b and 13c, in the king's hand in 14, on his head in 19a. Haru is bald and without crown from 13c on. Bek wears the wig from 13b to 19a.
+- Haru leaves the court in shot 14 and never comes back into it.
+- The crow hits the wig, never a face or eyes. Nobody is hurt and the tiger never bites.
+- The wig never appears in 15a to 18b. The researcher's mask is plain and invented.
+- No red and cream sunburst rays. No top hat with a big moustache, no stripes with a wide hat.
+- 80% RULE: faces, signs and key objects between 8 and 80 percent of the height, right edge inside x 940 below the middle, no empty band under 62 percent. No face on the caption line (67 to 75 percent).
+- World signs only: COURT, DUNGEON, LAW, EXHIBIT A, WELCOME, LOST: ONE TIGER, WANTED FOR CROWNAPPING.
+- THE ONE ASK (my rule for every video, it beats the kit's no-text rule): "Like and subscribe" once, as small on-screen text, frames 1685 to 1745, in the upper part of the picture, clear of faces and captions. Never spoken.
+- All 44 shots are MUST rows for C10. Run tools/benchmark.py on the half-size film first, then at C11B.
+
+Your job is ONLY the video: no title, description, tags, thumbnail text or schedule. Never publish or upload anything.
+Final files: the-crow-that-knew-who-did-it.mp4, its .srt and 3 cover candidates. End with the web-chat paste prompt from HANDBACK.md (handback).
+LOCKSTEP block: the web gates W1 to W8 are carried by START 2. Mark each C gate with real evidence only. Final table at the end.
+
+=== SCRIPT (script.txt, read exactly, 230 words) ===
+He called a crow to court and asked it to point out the thief.
+You see, he polishes the king's crown, it's gone, and he faces the dungeon for life.
+But beside the empty cushion he freed a crow from a sack, and it saw the thief.
+The guard asks if the witness brought a lawyer, and the whole court howls.
+The judge howls loudest, under a wig that was half this size yesterday.
+He orders the bird out, but the king wants every face checked.
+So the judge suddenly finds his book fascinating.
+The crow goes down the line: cook, guard, even the king.
+It checks every face but one.
+Then it hops, gently, onto the polisher's head.
+The court gasps, the dungeon door creaks.
+The judge laughs so hard his book slips off his face.
+The crow screams, the wig flies off, and there sits the crown.
+But how?
+Well, crows can remember the face of whoever trapped them.
+In one study, trappers wore a mask, and their crows scolded it twenty-one times out of twenty-three.
+Their clothes made no difference.
+To a crow, that face is like a wanted poster, and some other crows learned it too.
+The polisher walks free, and the judge, like any honest man, hides in an empty box.
+Then the crow lands on the lid and calls its next witness, a tiger.
+
+=== PRODUCTION SHEET (44 framings, 20 sentences) ===
+Times are frames of the approved voice, 30 per second. The voice line of each row number is the sentence with that number in the script. Letters are framings inside one sentence. "drift" = the camera keeps creeping. Pushes are the frames where a quick push-in starts.
+CAST: Tamu = hero, approved look, gold polishing cloth. Boss Haru = judge and thief, approved look plus a white curled wig the size of a sheep (the one big exaggeration) and a black cape; the crown is under the wig. Bek = guard, approved look plus a small dented helmet; his mallet is the gavel. The crow = blue-black, long grey beak, long neck, scruffy throat, thin brows, one bent tail feather, permanent frown, no talking mouth. King = wears a saucepan because his crown is gone. Cook = keeps staring at that saucepan. Tiger = big, orange, striped. 8 spectators.
+| Shot | Frames | Join, type | Why | Beat, light | Camera (pushes) | View | Picture |
+|---|---|---|---|---|---|---|---|
+| 1a | 0-35 | fade, hook_mcu | he looks bored until he sees the tiger | normal, day | drift (11) | V1 trapdoor dock | FRAME 0: the crow's wing on the lever, the floor doors standing open, Tamu already dropping with his headwrap trailing, the tiger's open mouth below. DOUBLE TAKE: frames 0 to 10 bored face, arms and legs hanging loose; 11 to 15 his eyes open and drop to the tiger; from 16 the scream face, arms and legs flung out. Cartoon hang: a small drop, almost still during the glance, a fast drop from 16, always above the jaws. COURT is carved on the bench beside his head |
+| 1b | 35-61 | fade, wide_reveal | the word court needs the whole court seen | normal, day | pull_reveal | V2 whole court | the sunny courtyard opens up with the boy falling in the middle; the high bench, benches and balcony all lean in; just above the jaws the two upright floor doors start to fall shut under him |
+| 1c | 61-92 | fade, low_angle | the crow points down at the accused boy | normal, day | drift (76) | V1 trapdoor dock | the doors slam shut between Tamu's feet and the jaws (2.8 s), he bounces once on them, and the dock's bars spring up round him; the crow lets go of the lever and points one wing straight at him |
+| 2a | 92-150 | move, insert_cu | the empty cushion is the whole crime | normal, day | travel | V3 cushion | fly past the bars to the bare cushion beside the dock; Tamu's arm comes out between the bars and his cloth polishes the empty air above it |
+| 2b | 150-177 | fade, reaction_cu | gone means a king wearing kitchen metal | normal, day | snap_in | V8 balcony | the king glares from under a saucepan; behind him the cook spots his own saucepan |
+| 2c | 177-229 | fade, low_angle | the open door towers over a small boy | emotion, golden | roll_low (200) | V4 dungeon door | the DUNGEON door swings open behind Tamu, warm torch-gold light and cold air blow his headwrap; two yellow tiger eyes open in the dark |
+| 3a | 229-269 | fade, insert_cu | the torn sack proves he helped the bird | normal, day | drift (254) | V3 cushion | the torn sack beside the cushion, tag EXHIBIT A |
+| 3b | 269-318 | fade, two_shot | his kindness and the bird meet here once | mystery, night | drift (285) | V5 store room door | night flash: Tamu unties the sack, the crow bursts out into his face; feathers in his mouth |
+| 3c | 318-353 | fade, reaction_cu | the eye holds the clue he needs later | mystery, night | snap_in | V5 store room door | the crow's eye, a dark figure mirrored in it |
+| 4a | 353-394 | fade, two_shot | the guard asks a bird a serious question | normal, day | drift (380) | V1 witness box | Bek leans down to the crow, hand cupped to his helmet |
+| 4b | 394-417 | fade, insert_cu | an empty chair is the bird's whole answer | normal, day | drift (398) | V1 witness box | the crow's beak turns slowly to the empty chair beside it |
+| 4c | 417-463 | move, wide_reveal | the joke spreads until everyone is laughing | normal, day | pull_reveal | V6 benches | pull back from the chair: the benches roar in a chain, one spectator falls off |
+| 5a | 463-509 | move, low_angle | the judge towers over us while he mocks | normal, day | arc (488) | V7 bench | swing round Haru laughing on his high bench, the sheep-sized wig wobbling half a beat behind his head |
+| 5b | 509-574 | fade, insert_cu | yesterday's small wig hangs beside the huge one | normal, day | drift (520, 546) | V7 bench | a tiny portrait of Haru with a small wig, the giant wig bulging into the picture; a bird's nest drops out of it past the frame |
+| 6a | 574-607 | fade, hook_mcu | his order needs his whole angry face | normal, day | drift (591) | V7 bench | Haru points at the exit |
+| 6b | 607-660 | move, over_shoulder | the king pushes back past the judge | normal, day | whip (642) | V8 balcony | whip past Haru's shoulder to the king standing up, one finger raised; the saucepan slips over his eyes |
+| 7a | 660-701 | fade, low_angle | he hides upward behind his own law book | scheming, day: noon sun, the court is open air | zoom_hit | V7 bench | the LAW book shoots up over Haru's face, upside down, on the word suddenly |
+| 7b | 701-742 | move, insert_cu | only fingertips and a book give him away | scheming, day: noon sun, the court is open air | drift (713) | V7 bench | ten trembling fingertips on the book, wig above it, sweat dripping off the cover |
+| 8a | 742-786 | move, env_move | we travel the line with the crow | normal, day | follow (758) | V9 line-up rail | the crow marches along the rail toward the first face |
+| 8b | 786-832 | move, two_shot | each named face meets the beak in turn | normal, day | travel | V9 line-up rail | beak to nose with the cook on cook, Bek's hair pecked on guard, the king lifts his saucepan rim on king |
+| 9 | 832-900 | move, low_angle | through the crow's legs the book trembles | normal, day | drift (848, 873) | V7 from the rail | seen between the crow's legs: it stops and stares at the one covered face; the book creeps higher |
+| 10a | 900-947 | fade, birds_eye | from above his head is a landing pad | normal, day | drift (914) | V10 above Tamu | straight down: the crow hops, softly, onto Tamu's headwrap and sits like a hen |
+| 10b | 947-992 | fade, reaction_cu | his eyes understand it before he does | normal, day | drift (953), HOLD 970-986 deadpan | V10 above Tamu | Tamu's smile dies, his eyes roll up to the crow; both stay perfectly still |
+| 11a | 992-1022 | cut, wide_reveal | the whole court turns on him at once | emotion, golden | drift (1000) | V2 whole court | torch-gold light from the opening dungeon door sweeps the court; every head turns together |
+| 11b | 1022-1065 | fade, insert_cu | a welcome mat makes the threat polite | emotion, golden | drift (1042) | V4 dungeon door | the dungeon door creaks wider and a striped paw puts out a WELCOME mat |
+| 12a | 1065-1107 | fade, hook_mcu | he laughs too hard to hold his cover | normal, day | drift (1080, 1092) | V7 bench | Haru rocks with laughter behind the shaking book |
+| 12b | 1107-1155 | fade, reaction_cu | his bare face is the thing to read | normal, day | snap_in, HOLD 1136-1155 surprise | V7 bench | the book slides down off his face: laugh, gasp, then a still, bare face |
+| 13a | 1155-1198 | fade, insert_cu | the scream starts in the eye that saw | normal, day | drift (1163) | eye macro | the crow's eye: the same figure as in the sack flash, now with Haru's bare face. From 1178 the camera pulls back as the beak opens and the crow launches, so the shot ends wide |
+| 13b | 1198-1231 | move, wide_reveal | the wig flies and the crown is underneath | twist, day: noon sun, the court is open air | follow, push in + roll | V2 from above | TWIST: the claws hook the wig, never the face; it sails across the court and lands on Bek; push in with a small roll toward the shining head |
+| 13c | 1231-1260 | move, insert_cu | gold on a bald head ends the case | normal, day | snap_in | V7 bench | the crown on Haru's bald head, sparkle, steam; the king's hand reaches in and lifts it off |
+| 14 | 1260-1290 | cut, two_shot | four faces ask what the viewer asks | normal, day | drift (1270) | V9 front | at the front of the dock: king, cook and Bek in the wig crowd in, Tamu leans out between his bars, all look at the crow, large in the foreground; behind them bald Haru tiptoes out through the gate |
+| 15a | 1290-1321 | move, env_move | we go inside what the crow remembers | mystery, night | travel | V11 crow memory | fly on into the black of the crow's eye, where day turns to night, and out into the night store room, seen from inside the sack |
+| 15b | 1321-1363 | fade, reaction_cu | the face is what the bird kept | mystery, night | drift (1340) | V11 crow memory | point of view from the sack: a hand closes the opening; the thief is a shadow with one bright face, Haru's |
+| 16a | 1363-1419 | fade, wide_reveal | a real study needs a real open park | explanation, day: the real study ran outdoors in daylight | pull_reveal | V12 park | daylight park: a researcher in a plain invented mask lifts a net, the crow hops free |
+| 16b | 1419-1450 | fade, over_shoulder | the crows judge the mask from their side | explanation, day: the real study ran outdoors in daylight | drift (1433) | V12 park | from behind two crows: the mask comes back and they scold it |
+| 16c | 1450-1506 | fade, birds_eye | tally marks must be counted from above | explanation, day: the real study ran outdoors in daylight | drift (1461, 1484) | V13 tally board | chalk marks in groups of five run up to twenty-one; two places stay empty on twenty-three |
+| 17 | 1506-1550 | fade, insert_cu | clothes peel off the print, the face stays | explanation, print: flat printed paper has no daylight | drift (1532) | V14 print board | STYLE INSERT: Haru as a print; hat and coat, then hat and dress, peel away; the face stays |
+| 18a | 1550-1625 | move, low_angle | a wanted poster is looked up at | explanation, print: flat printed paper has no daylight | drift (1598) | V14 print board | STYLE INSERT: the face becomes a poster, WANTED FOR CROWNAPPING |
+| 18b | 1625-1663 | move, wide_reveal | one crow becomes five around the poster | explanation, print: flat printed paper has no daylight | pull_reveal | V14 print board | STYLE INSERT: crows gather round it, one, three, five; some of them look elsewhere |
+| 19a | 1663-1712 | fade, two_shot | the boy and the king trade places again | normal, day | drift (1685) | V2 whole court | in front: the dock is open and Tamu, stepping out, puts the crown on the king. Small behind them: the cook hugs his saucepan, Bek still wears the wig, a paw rolls up the mat |
+| 19b | 1712-1770 | move, env_move | we follow the judge to his hiding box | normal, day | travel | V15 lane | through the gate after Haru, who runs past a poster: LOST: ONE TIGER |
+| 19c | 1770-1810 | fade, birds_eye | from above the box looks like a trap | normal, day | descend (1783) | V15 lane | Haru dives into an empty box, the lid drops, his moustache sticks out |
+| 20a | 1810-1847 | fade, hook_mcu | the bird returns as big as frame one | normal, day | drift (1825) | V15 lane | the crow lands on the lid, close, and looks down at it |
+| 20b | 1847-1914 | move, two_shot | witness and tiger stand where frame one begins | normal, day | drift (1853, 1895) | V15 lane | the crow stretches out its wing; on tiger two striped ears rise in front of the box, then the head, jaws opening. By 1908 crow, wing and tiger stand in the same places and sizes as in frame 0: hard cut into it |
+SOUND BY ROW: 1 gavel on frame 0, one short wood creak on frame 11 (the glance), one caw, doors swing, doors slam at 2.8 s. 2 cloth squeak, pan clang, door groan. 3 rip, flap, caw. 4 benches rattle, thud. 5 bench shakes, wool creak, nest drop. 6 pan clonk. 7 book thump, sweat drips. 8 tiptoe steps. 9 almost nothing. 10 soft pat. 11 one cloth swish, creak, mat flop. 12 bench rattle cut dead, silence. 13 scream, low hit, whoosh, crown ting. 14 four pops. 15 whoosh, heartbeat. 16 caws and chalk on the marks. 17 two paper peels. 18 press stamp, wings. 19 hats thrown, running feet, box thump. 20 landing, box shake, no gavel.
+HONESTY AND SAFETY: shots 16a to 16c are a drawn reconstruction of a study design, not footage. The swoop hits the wig only.
+
+=== CLAIMS AND SOURCES (every spoken claim) ===
+| Line | Source | Support |
+|---|---|---|
+| crows can remember the face of whoever trapped them | Cornell, Marzluff, Pecoraro, Proc. R. Soc. B, https://pmc.ncbi.nlm.nih.gov/articles/PMC3234554 | trapped crows scolded the trapper's mask far more than neutral masks |
+| 21 times out of 23 | same study | 21 of 23 encounters |
+| their clothes made no difference | National Wildlife Federation, Crows Can Distinguish Faces in a Crowd | same result whatever clothing was worn |
+| some other crows learned it too | same study; NPR Short Wave 2019 | crows that were never caught scolded it too |
+| like a wanted poster | our comparison, not a claim | - |
+Everything else is an invented fable.
+
+=== CAST AND SAFETY NOTES ===
+Invented characters only. A drawn cartoon fable; only the science block is fact. Never shown: injury, blood, pecking at eyes, a real court or judge, any other channel's character, frame, voice or sound.

@@ -18,8 +18,10 @@ Purpose: the numbers for the voice, the word clock, the mix, the word-by-word su
 
 ## 3. Sound
 - Final mix: −14 LUFS integrated, true peak ≤ −1 dBTP, loudness range ≤ 3 LU, almost mono.
-- Music VERY low: 18-22 LU under the voice, ducked −8 dB while someone speaks; it changes per scene, hits on the impacts and goes quiet in the pauses. No loud percussion.
+- Music 14-17 dB under the voice (owner 2026-12-27; `sound.py` fails outside it), audible nearly all the way; every film gets its own cues, never reused (`ricks-music-ledger.json`); it changes per scene, hits on the impacts and goes quiet in the pauses. No loud percussion.
 - **One effect per movement** (≥ 1.1 per second; no gap longer than 4 s), on its frame (attack −1..0 f from the contact). A sound hit on f0.
+- **The twist:** the music cue stops, a low hit lands on the frame (cue `"kind": "low_hit"`), a low drone follows (cue `"kind": "drone"`), then the next cue.
+- A sound for every camera move, impact and reveal; a quiet ambience per place.
 - **No effect that sounds like a voice:** no gasps, no "whoa", no crowd murmur, no canned laughs.
 - Footsteps and backgrounds low (about −16 LU relative to the voice); 0 sounds without an action on screen, above all in the first 9 s.
 - Real CC0 recordings beat synthesis. The kit ships no sounds: use your own CC0 sounds (freesound.org filtered by CC0, Kenney/OpenGameArt CC0 packs), one subfolder per category, indexed once:

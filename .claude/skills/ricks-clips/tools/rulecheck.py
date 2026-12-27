@@ -249,9 +249,9 @@ def check_video(path, allow_half=False):
     r = ff(["-i", path, "-vf", "blackdetect=d=0.4:pix_th=0.10", "-an", "-f", "null", "-"]).stderr
     bl = re.findall(r"black_start:(\d+\.?\d*) black_end:(\d+\.?\d*)", r)
     add("FAIL" if bl else "PASS", "black stretches of 0.4 s or more: %s" % (", ".join("%s-%s" % b for b in bl[:4]) if bl else "none"))
-    r = ff(["-i", path, "-vf", "freezedetect=n=-60dB:d=0.8", "-an", "-f", "null", "-"]).stderr
+    r = ff(["-i", path, "-vf", "freezedetect=n=-60dB:d=1.2", "-an", "-f", "null", "-"]).stderr
     fz = re.findall(r"freeze_start: (\d+\.?\d*)", r)
-    add("FAIL" if fz else "PASS", "frozen picture for 0.8 s or more: %s" % (", ".join(fz[:4]) if fz else "none"))
+    add("FAIL" if fz else "PASS", "frozen picture for 1.2 s or more (Rick holds of up to 31 frames are allowed): %s" % (", ".join(fz[:4]) if fz else "none"))
     try:
         import numpy as np
     except ImportError:

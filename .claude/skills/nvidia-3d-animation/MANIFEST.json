@@ -1,10 +1,10 @@
 {
  "skill": "nvidia-3d-animation",
- "made": "2026-12-11",
+ "made": "2026-12-27",
  "files": {
   "SKILL.md": {
-   "sha256": "0ef974a1234b8685fe18f87aca03bad5dcee5c2ec94f850a7c324cc0c35e2a71",
-   "bytes": 29222
+   "sha256": "00b4ca19427e6d3931b023c5ea469967282938a8a86fff0444c094ce5868c1dd",
+   "bytes": 31740
   },
   "channels/_TEMPLATE.md": {
    "sha256": "13b1627dcba8e1fc182b484631a25952c8f4f907d5b3dc1fadb04a93b11aa1af",
@@ -15,8 +15,24 @@
    "bytes": 4605
   },
   "engine.tar.gz": {
-   "sha256": "9284eba334b44e70077b691a2d29cea72d250f32af58d9abce5f68cbb93b1843",
-   "bytes": 7461677
+   "sha256": "c0759af511658e1dbb9dbe541cf30ce1b35821036448d526257327e5477af62c",
+   "bytes": 7464142
+  },
+  "example-ai-bubble/calm-minute-one/Act1.tsx": {
+   "sha256": "c68958d59075f6483dc874874a0b755471d1ceb08639fdfd7649f372e891265c",
+   "bytes": 35483
+  },
+  "example-ai-bubble/calm-minute-one/Calm.tsx": {
+   "sha256": "b518ed2c507d74100a54e0ff287f9e74a43f89fcd0ed5add349191a7cc471a20",
+   "bytes": 1625
+  },
+  "example-ai-bubble/calm-minute-one/Charts.tsx": {
+   "sha256": "a72118f306d82022706eedd6f3802108841e52e2bf9f7b50c5b8a2b39aca6694",
+   "bytes": 11541
+  },
+  "example-ai-bubble/calm-minute-one/Video.tsx": {
+   "sha256": "47c5df46d77ec5d121a212ca1282b3cc76e1fc6755fc62f19d1ea1d098426a47",
+   "bytes": 4213
   },
   "example-ai-bubble/music-plan.md": {
    "sha256": "958c0a90a82fe771c97b37e3a35067a08269c8f1bdbe37b2201008f4ec55cd66",
@@ -159,36 +175,28 @@
    "bytes": 16219
   },
   "references/story-pipeline.md": {
-   "sha256": "66cf6ef231210491ff6a7e66682a8eacc6090ad2eda24d923f9f43678e60f168",
-   "bytes": 4690
+   "sha256": "5e404e26fe8424227c79d300edd8adbd7795fc6c0ca8375369b8ab83c23109f0",
+   "bytes": 4758
   },
   "references/story-script.md": {
    "sha256": "9177146aaddafb1f8378791e8ed63af36f52916e5b50f453995f449d40bb5787",
    "bytes": 1633
   },
   "references/story-style.md": {
-   "sha256": "d1fb1a6766ac94a9cb3ec73456f83dcc7a821b786897dfe190214e6863e522ee",
-   "bytes": 2164
+   "sha256": "f1328ecaa98a69e4498a166c365af0b4ec0c6e39b6c5634bedeefdafc6ca8883",
+   "bytes": 2227
   },
   "references/story-thumbnails.md": {
    "sha256": "106c8fce448be6e8dbf4be13a1ccab0e77a6e27e76f24d919a5870f200b06d00",
    "bytes": 3084
   },
   "references/story-toolkit.md": {
-   "sha256": "19de9a316bd4d18fde35b44300ae4a16d642bd80c9a20c5b3e0eab4fac867f2f",
-   "bytes": 2817
+   "sha256": "f921616e3d3c024d5cdebbc6560bb9ac3057317594a167a6da896f008a962b73",
+   "bytes": 2876
   },
   "references/story-voice.md": {
    "sha256": "131485642e0f74afbf3e14ac0188cba08673c8548d2aa91b45ace79f1e2994d5",
    "bytes": 1006
-  },
-  "tools/__pycache__/handback.cpython-313.pyc": {
-   "sha256": "6071924a46e5ce1ce4296ed807d3a81cf1f27932e21db6311e56694c1e398eb4",
-   "bytes": 16072
-  },
-  "tools/__pycache__/rulecheck.cpython-313.pyc": {
-   "sha256": "2fbfea15d27c661cf7fe2c7717625bcfd496f7c91c87990686023e34b84ba518",
-   "bytes": 11473
   },
   "tools/fetch_refs.py": {
    "sha256": "a1bbaa5034837698aa4fd9ec15f73fbd8229edf436c38a9736bef0226652f14b",
@@ -215,8 +223,8 @@
    "bytes": 2744
   },
   "tools/rulecheck.py": {
-   "sha256": "bb3acace8f90678da791e5d53f9cf04ea8d0ff0cd7703889cca4614874529c7f",
-   "bytes": 6331
+   "sha256": "8cc89179ddb0f18c368c46e0934443d2cf121b325e6a584baa52de97f0f4c8e7",
+   "bytes": 7941
   }
  },
  "updated": "2026-12-14 (trailer Shorts fix round 1)"

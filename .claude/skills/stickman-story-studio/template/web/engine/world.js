@@ -9,6 +9,7 @@ import { LIGHTS, LOOK } from "./lights.js";
 import { TONE, CHAR, untone } from "./shade.js";
 import { NOINK } from "./ink.js";
 import { Pool, Actor, Fx } from "./cast.js";
+import { alive } from "./life.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const q = (v, n = 120) => Math.round(v * n) / n;
@@ -72,16 +73,25 @@ export class World {
   }
 
   update(f, cam, scene) {
-    const S = this.story.frame(f, this);   // per-frame spec
+    let S = this.story.frame(f, this);   // per-frame spec
+    if (this.probe) S = { ...S, cam: this.probe.cam, people: this.probe.noPeople ? [] : S.people, flash: 0 };
     const L = LIGHTS[S.light], K = LOOK[S.light];
-    const c = S.cam;
+    let c = this.camOverride || S.cam;
+    // Rick's Clips push: push:[frame, ...] on a shot, on the spoken word: 17% closer over 4 frames, back out over 6
+    const shot = !this.probe && !this.camOverride && (this.story.SHOTS || []).find((s) => f >= s.a && f < s.b);
+    for (const p of shot?.push || []) {
+      const t = f - p, e = t <= 0 || t >= 10 ? 0 : t < 4 ? t / 4 : (10 - t) / 6, k = 1 + 0.17 * e * e * (3 - 2 * e);
+      if (e) c = { ...c, pos: c.pos.map((v, i) => c.look[i] + (v - c.look[i]) / k) };
+    }
+    if (c !== S.cam) S = { ...S, cam: c };
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll || 0);
     cam.fov = c.fov; cam.near = 0.1; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     cam.layers.enable(NOINK);
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     // sun frozen per shot: story passes sunKey (shot id) so it does not swim with camera moves
-    if (!this._sun || this._sunKey !== S.sunKey) { this._sun = this.sunDir(cam, S.sunAz ?? L.az, S.sunEl ?? L.el); this._sunKey = S.sunKey; }
-    const sunDir = this._sun;
+    const suns = (this._suns ||= new Map());   // one per shot, kept: a cross-fade draws two shots in turn
+    if (!suns.has(S.sunKey)) suns.set(S.sunKey, this.sunDir(cam, S.sunAz ?? L.az, S.sunEl ?? L.el));
+    const sunDir = suns.get(S.sunKey);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
     const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 70);
@@ -104,7 +114,7 @@ export class World {
     if (this.sunDisc.visible) { this.sunDisc.position.copy(cam.position).addScaledVector(sunDir, 900); this.sunDisc.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(1.7))); }
     for (let i = 0; i < this.clouds.length; i++) {
       const m = this.clouds[i];
-      m.visible = S.sky !== false;
+      m.visible = S.sky !== false && !this.probe;
       // clouds drift slowly so something always moves
       const a = (i / 12) * Math.PI * 2 + 0.3 + f * 0.00035, d = 560 + (i % 3) * 70;
       m.position.set(Math.cos(a) * d, m.position.y, Math.sin(a) * d);
@@ -114,7 +124,8 @@ export class World {
     // ---- cast ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const places = [], fxs = [...(S.fx || [])];
-    for (const P of S.people || []) {
+    for (const P0 of S.people || []) {
+      const P = alive(P0, f);
       const sc2 = P.scale ?? 1;
       const d = cam.position.distanceTo(this.v.set(P.x, P.y + 1.2 * sc2, P.z)) / sc2;
       const [w, h, k] = tier(d);

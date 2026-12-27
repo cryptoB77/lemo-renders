@@ -2,6 +2,8 @@
 """rulecheck.py: the master prompt's mechanical rules as a free PASS/WARN/FAIL check.
   python3 -I rulecheck.py script <script_spoken.txt> <target_minutes>      word count +-5 %, hook, digits spoken, sentence length
   python3 -I rulecheck.py video  <final.mp4> <vo.wav>                       1920x1080, 30 fps, h264+aac, length = voice + 1.0 s, loudness, black frames
+  python3 -I rulecheck.py calm   <src/videos/<slug>/>                        calm camera: CalmFilm used, no shake, scene zoom <= 1.35,
+                                                                            no bright flash, labels >= 50 px, footnotes >= 28 px
   python3 -I rulecheck.py thumbs <thumb1.jpg> <thumb2.jpg> <thumb3.jpg>     1280x720 JPG, 3 different files
   python3 -I rulecheck.py short  <final.mp4> <vo.wav> [<short.srt>]         1080x1920 (never 4K), 30 fps, h264+aac, 25-47 s,
                                                                             length = voice + 0.4-1.2 s, loudness, black frames,
@@ -56,6 +58,20 @@ elif mode == "short":
         t = open(sys.argv[4]).read(); bad = re.findall(r"\b(Nvidia|nVidia|Haung|Hwang|NASDAQ|Nasdq|Kres)\b", t)
         r("PASS" if not bad else "FAIL", f"SRT spelling (NVIDIA, Huang, Nasdaq, Kress): {bad[:5]}")
         r("PASS" if not re.search(r"link in (the )?bio", t, re.I) else "FAIL", "no 'link in bio' (means nothing on YouTube Shorts)")
+elif mode == "calm":
+    import glob, os
+    files = {os.path.basename(f): open(f).read() for f in glob.glob(os.path.join(sys.argv[2], "*.tsx"))}
+    scenes = {n: t for n, t in files.items() if not n.startswith(("Thumb", "Plate", "Kit", "Locs", "Charts"))}
+    r("PASS" if any("<CalmFilm" in t for t in scenes.values()) else "FAIL", "the film is built with <CalmFilm> (styles/stickstory/calm.tsx)")
+    def hits(rx, ok=lambda m: False):
+        return [f"{n}:{t[:m.start()].count(chr(10)) + 1}" for n, t in scenes.items() for m in re.finditer(rx, t) if not ok(m)]
+    def rule(name, h): r("PASS" if not h else "FAIL", f"{name}: {len(h)} {h[:6]}")
+    rule("camera shake", hits(r"shake=\{\[\s*\{"))
+    rule("scene camera zoom over 1.35", hits(r"\bz:\s*([0-9.]+)", lambda m: float(m.group(1)) <= 1.35))
+    rule("flash brighter than 0.15", hits(r"<Flash\b[^>]*?max=\{([0-9.]+)\}", lambda m: float(m.group(1)) <= 0.15) + hits(r"<Flash\b(?![^>]*max=)[^>]*>"))
+    rule("name tag under 50 px", hits(r"<Tag\b[^\n]*?/>", lambda m: int((re.search(r"size=\{(\d+)\}", m.group(0)) or [0, 34])[1]) >= 50))
+    feet = [int(m) for n, t in files.items() if n.startswith("Kit") for m in re.findall(r"const Foot\b[\s\S]{0,300}?fontSize: (\d+)", t)]
+    r("PASS" if all(x >= 28 for x in feet) else "FAIL", f"footnote size in Kit: {feet or 'no Foot'} (>= 28 px)")
 elif mode == "thumbs":
     hs = set()
     for f in sys.argv[2:]:

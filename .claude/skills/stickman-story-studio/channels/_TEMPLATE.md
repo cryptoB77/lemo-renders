@@ -13,8 +13,7 @@ Once it's chosen, add or update the channel's row in the lemo-opuscar channel-lo
 - **Board font:** open licence only.
 - **Light moods:** which of day / lamp / golden / night the channel uses, and what each one means.
 - **Music:**
-  - numpy (audio.py: change key, tempo, instrument), or
-  - Suno via kie.ai (measure it with the `listen` skill), saved as work/music.wav.
+  - numpy (audio.py: a new cue per story beat by mood and era). No Suno for stickman.
 - **Recurring character:** optional, with a fixed outfit in the `O` table.
 
 Show the owner a 6-frame contact sheet of the re-skin and get his OK before the first full render.

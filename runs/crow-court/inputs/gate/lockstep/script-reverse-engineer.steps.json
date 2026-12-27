@@ -1,0 +1,182 @@
+{
+ "skill": "script-reverse-engineer",
+ "DRAFT": false,
+ "reviewed": "2026-12-05: curated from the skill's R1-R6 (the extracted draft had a broken skill name and split retention rules into 32 loose steps; kept as lockstep/drafts/ history)",
+ "steps": [
+  {
+   "id": "R0",
+   "text": "Inputs filled: topic, title (G3), take (G4), audience, length, format, Channel Profile rules"
+  },
+  {
+   "id": "R0b",
+   "text": "Owner's approved ideas and templates (ideas-queue file, CLAUDE.md template rules) read; each matching item applied, or declined by him with a quote"
+  },
+  {
+   "id": "R1",
+   "text": "1-3 references on same subject/format + one cross-niche format; full transcripts saved (free route first)"
+  },
+  {
+   "id": "R2",
+   "text": "Teardown per reference (hook, first 60 s, structure, pacing, loops, beats, voice, midpoint, climax, ending) + 3-5 takeaways shown to owner"
+  },
+  {
+   "id": "R2b",
+   "text": "CHANNEL SCRIPT-RULES FILE (2026-12-26): new channel, repurposed slot or new format: channel-profiles/<slug>-script-rules.md from 3 long source videos, own words; read before writing. Evidence = the file, else 'not applicable: <reason>'"
+  },
+  {
+   "id": "R2w",
+   "text": "WORDLESS ROUTE (2026-12-26): 3 source videos watched on a normal Flash model, scenes.md with seconds, one action and on-screen text per scene. Evidence = scenes.md, else 'not applicable: narrated video'"
+  },
+  {
+   "id": "R3",
+   "text": "Retention blueprint in real proportions and words for our length"
+  },
+  {
+   "id": "R3b",
+   "text": "Documentary longs: all four template elements (peak cold open + reset, plant/payoff, CTA near 37%, comment-sourced topic + who's-next question): tools/template_gate.py PASS, evidence = the card file. Other long types: mark 'not applicable: <type>'"
+  },
+  {
+   "id": "R4",
+   "text": "Whole script written (no outline), retention rules 1-15 applied, facts only from own sources"
+  },
+  {
+   "id": "R5.1",
+   "text": "Content-vs-structure check while writing"
+  },
+  {
+   "id": "R5.2",
+   "text": "Overlap check vs EVERY reference = 0 shared 6-word runs (except names/places/dates/attributed quotes)"
+  },
+  {
+   "id": "R5.3",
+   "text": "Scene test: no scene/example/reveal maps one-to-one onto a reference"
+  },
+  {
+   "id": "R5.4",
+   "text": "originality-opinion-procedure points 1, 2, 3, 11-13"
+  },
+  {
+   "id": "R5.5",
+   "text": "Read-aloud pass"
+  },
+  {
+   "id": "R5.6",
+   "text": "Every factual sentence mapped to a source line (source map file)"
+  },
+  {
+   "id": "R5.7",
+   "text": "Independent reviewer (one, has not seen the work) report + fixes applied"
+  },
+  {
+   "id": "R6",
+   "text": "Delivery block: title + fallbacks, word count, runtime ESTIMATE labelled, retention check, overlap result, sources file, 1-10 rating + biggest drop risk with fix"
+  }
+ ],
+ "rules": [
+  {
+   "line": 3,
+   "text": "description: \"Use for stage 2 of channel-system: write any long, Short or trailer narration by reverse-engineering a winning reference script's structure and retention mechanics, never its content.\""
+  },
+  {
+   "line": 12,
+   "text": "Never, for any reason:"
+  },
+  {
+   "line": 18,
+   "text": "Before this stage, channel-system gates G0-G4 must have passed: Channel Profile read, safety screen, topic test, packaging agreed for longs, and the owner's take picked."
+  },
+  {
+   "line": 31,
+   "text": "Transcripts: use `youtube-transcriber` first (free, needs the owner's Chrome open). If that fails, second choice: `tools/yt_transcript.py URL` in the repo, run by the owner on his Mac (free, no Chrome). WHENEVER a transcript is needed and this route is used, put these instructions in the reply BEFORE waiting, with the real video link filled in, never a placeholder: (1) Terminal, once ever: `pip3 install --user yt-dlp`; (2)"
+  },
+  {
+   "line": 34,
+   "text": "AUTOMATIC PIGGYBACK SCAN (owner 2026-12-12): the moment work starts on ANY video (long, trailer Short or automated Short idea) for an eligible channel, run the piggyback scan without being asked, as part of this step. Eligible channels (fit 7+): Deep & Beyond, the tech-news documentary channel, The Open Case, Before the Billions, On Purpose, Nostalgia POV, True Faces of History, Time Traveler POV, What If Daily, One "
+  },
+  {
+   "line": 57,
+   "text": "PIGGYBACK = a hook that leans on something the viewer already knows or is watching right now (the ANCHOR), then pivots to our topic as its neglected, bigger or stranger counterpart. A technique to use sometimes: at most 1 video in 3 per channel and never two in a row, so our openings do not turn into a template."
+  },
+  {
+   "line": 75,
+   "text": "The link must be real: our topic is genuinely the counterpart. If it needs a stretch, do not piggyback (a forced link reads as bait, hurts retention and feeds the inauthentic-content risk)."
+  },
+  {
+   "line": 78,
+   "text": "Safety: never anchor on a tragedy, live disaster, death, war or a private person. Third-party characters, songs, clips and logos from a trend are named factually only, never used. Never copy the trend video's title, thumbnail or wording (R5 overlap check covers it). A trend anchor must still be current on the publish date (trend-finder T8 make-by). Never call something a trend unless it is verified as one."
+  },
+  {
+   "line": 83,
+   "text": "Before G5, run its A3 gate on the script: the title's promise inside 10 seconds, a second unadvertised promise by 30 seconds and the strongest material by minute 3 (longs), no ending-sounding phrases. `breakout_gate.py open` must PASS."
+  },
+  {
+   "line": 90,
+   "text": "TEMPLATE LOCK (owner 2026-12-24, steps R0b and R3b): every documentary long uses all four elements: (a) peak cold open plus reset line, (b) plant and payoff, (c) call to action on a cliffhanger near 37%, (d) comment-sourced topic plus 'who's next' end question. Fill `template-card.md` with exact script quotes and the topic source; `python3 -I tools/template_gate.py template-card.md script.txt` must PASS. Drama keeps "
+  },
+  {
+   "line": 92,
+   "text": "Turn the teardown into the reference's ACTUAL proportions, in % of runtime and in words for our target length. Example only; never copy it blindly:"
+  },
+  {
+   "line": 138,
+   "text": "Adapt the craft to the niche. Documentary or mystery: evidence, context, revelations. Story: conflict and character. Finance and business: mechanisms, numbers, decisions, consequences. Health: evidence quality and honest uncertainty. Tech and AI: demonstrations, limits, concrete outputs. Entertainment: novelty and momentum. Never force a storytelling device that doesn't fit."
+  },
+  {
+   "line": 140,
+   "text": "Facts: never invent studies, statistics, quotes, product capabilities, history or technical claims. For official tables (pay, rates, caps) read the PRIMARY document itself (the government table or order, not only a web page that may be a stale copy) and match every cell used; copies are for cross-checks. If the primary document contradicts itself (a footnote against its own table), say so in the sources file, pick th"
+  },
+  {
+   "line": 179,
+   "text": "Write the whole script. Never send an outline in place of the script, and never stop after the first section."
+  }
+ ],
+ "prompts": 2,
+ "skill_sha256": "35d035efc77c7a26e0f7e95716c21219b6a300093d29b2330bfcf0d14abf126b",
+ "uncovered": [
+  "1-3 references on the same topic or the closest format, from the outliers found in G2 or `niche-flip`: recent, and beating their channel's average by a wide margin. Apply the proven-idea filter: small",
+  "1. Hook: how it opens, how fast the promise lands, what the viewer knows by 15 s, what is held back, and what makes the next sentence necessary. Note whether it piggybacks on a known anchor (see Piggy",
+  "2. First 60 s: information density, curiosity, speed, stakes, surprise, tension, promise of payoff.",
+  "3. Macro structure: the real acts, worked out from the reference, not a forced template.",
+  "4. Pacing: section lengths, when new information arrives, where it speeds up and slows down, how often something changes.",
+  "5. Open loops: which questions open, when they close, and whether new ones replace them.",
+  "6. Retention beats: how often it uses new information, surprise, conflict, examples, visual changes, numbers, comparisons, questions, stakes, mini-reveals and pattern interrupts. Count per minute.",
+  "7. Delivery mix: story, examples, demonstration, list, case study, statistics, steps, comparison, experiment.",
+  "8. Voice: sentence length, formality, energy, humour, authority, emotion, rhythm.",
+  "9. Transitions: how it moves on without feeling like a restart.",
+  "10. Midpoint: what stops it from becoming predictable.",
+  "11. Climax: when it lands, how long it is delayed, what is saved for it, and why it feels rewarding.",
+  "12. Ending: resolution, callback, lesson, how fast it ends after the payoff, CTA placement.",
+  "1. 0-16 s: the anchor is named in the first sentence as common knowledge (\"Everyone knows X\"), with 3-4 short lines on why it is famous.",
+  "2. ~16 s: the pivot. \"But...\" plus the contrast: nobody talks about our topic.",
+  "3. ~23-32 s: our topic is named with 2-3 sensory or concrete facts.",
+  "4. ~32 s: the stakes claim: by all logic this should matter more.",
+  "5. ~40 s: ONE question the video answers.",
+  "6. ~48 s: bridge: the first hard number comparing the topic with the anchor, then straight into the body.",
+  "7. The anchor stays alive as a comparison engine: it (or a second anchor) returns at the midpoint refresh.",
+  "3-second test: our target audience recognizes the anchor with no explanation.",
+  "1. No slow intro: no \"Hi guys\", \"Welcome back\" or \"In today's video\". the owner's cold open: start inside the evidence, with a number and a broken expectation (\"Kulick thought he would find a crater. The",
+  "2. Within the first 30 s the viewer knows why it matters, what is unusual, what they will discover and why to stay, without getting the full payoff. The first lines deliver exactly what the thumbnail ",
+  "3. Real curiosity gaps. CLIFFHANGERS (owner rule 2026-12-18, all channels, longs and Shorts): whenever possible and appropriate, end every section and chapter on an unanswered question or a promised-b",
+  "4. Answer and replace: when a question is answered, open the next reason to stay.",
+  "5. Constant progression; no section repeats the last one.",
+  "6. A pattern interrupt every 60-90 s in longs (story, explanation, example, number, demonstration, surprising detail, question, visual moment, comparison), and each chapter ends on a question.",
+  "7. Specific over vague: say exactly what changed and why.",
+  "8. No filler. Every sentence teaches, entertains, raises tension, adds evidence, builds curiosity, clarifies or moves the story on.",
+  "10. Write for the ear: short spoken sentences mixed with medium and occasional longer ones. No headings inside the narration. No AI filler (\"delve into\", \"in conclusion\", \"ever-evolving\", \"a testament",
+  "11. Micro-payoffs along the way; the main payoff kept for the end.",
+  "12. A midpoint refresh that changes the viewer's understanding.",
+  "13. Never reveal the strongest result early.",
+  "14. End fast once the promise is delivered.",
+  "15. CTAs: few, and copied in placement from the reference. Never in the hook. A short final CTA. Point to the next video by naming it (never the word \"tease\").",
+  "15b. SERIES FROM THE START (owner 2026-12-14, no one-off videos): every long is written as a numbered part of a named series. The script says the series name and part number out loud, names the real n",
+  "16. SOURCE QUALITY (owner 2026-12-14, from the TTpov Test 1 review): a number or claim may not rest on a blog, a travel site or a slideshow alone; use a primary text, an academic paper or an encyclope",
+  "17. CONTRADICTION SWEEP (same review): before the reviewer step, search the script for any sentence that a later or earlier sentence contradicts (for example 'steady' pay in a video that also describe",
+  "15b. SERIES FRAMING (owner 2026-12-14): every script that belongs to a series (ladder, \"every level\", numbered parts) says so. Put one line at the mid-script CTA (about 35-40%, never in the hook): \"Th",
+  "16. SPOKEN NUMBERS (owner review 14 Dec 2026): numbers are spoken rounded to whole dollars or one clean unit ($19,000, not $18,999.90); exact cents stay in the source map and on screen. Say the same f",
+  "17. FIRST/ONLY/TOP CLAIMS: every \"the first number\", \"the most\", \"never\", \"always\" and \"nearly double\" is recomputed from its source cell before the script ships; a figure promised early (an anchor li",
+  "18. PAYOFF COUNT: planted loops and numbered payoffs (\"the second payoff\") are counted from the finished text, in order, so labels never skip or repeat.",
+  "19. EXCLUSIONS AT THE SETUP: whatever the title could be read to include but the script leaves out (housing, take-home, a branch, a grade) is stated in the first minute, never later.",
+  "R5. Originality gates (all must pass; this is G5)",
+  "2. Overlap check (free) against EVERY reference transcript. Save both as .txt and run:"
+ ]
+}

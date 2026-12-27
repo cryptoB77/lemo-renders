@@ -1,0 +1,288 @@
+{
+ "skill": "shorts-retention",
+ "DRAFT": false,
+ "curated": "2026-12-14 (owner: Shorts rules were missing from the draft; trailer, end-card, packaging and pre-send rules added; 80% rule replaces 8-62%); 2026-12-14 fix round 2: T11 order words, T12 no still picture / words-only labels, T13 length by silence only",
+ "steps": [
+  {
+   "id": "O1",
+   "text": "Second 0 holds the conflict, the question or a glimpse of the payoff; no establishing shot, no logo intro"
+  },
+  {
+   "id": "O2",
+   "text": "Visible motion by 0.5 s; no still picture over 1 s at the start"
+  },
+  {
+   "id": "O3",
+   "text": "Voice or sound at frame 0; the first spoken words ARE the hook, never context"
+  },
+  {
+   "id": "O4",
+   "text": "Frame 0 is the payoff picture with a steady push-in (about +4% a second); flashes only when built well"
+  },
+  {
+   "id": "O5",
+   "text": "One text layer in the first 1.5 s, 6 words or fewer, dark bar behind it (owner may waive; say so)"
+  },
+  {
+   "id": "O6",
+   "text": "80% RULE: all text and key subjects inside 8-80% of the height, right edge inside x 940 below mid-screen, no empty band below 62% on a content scene"
+  },
+  {
+   "id": "O7",
+   "text": "A small plain line names the subject in the first 2 s (company, person or object)"
+  },
+  {
+   "id": "O8",
+   "text": "Not a pure vibe or ambient Short: it has a question, conflict or payoff"
+  },
+  {
+   "id": "O9",
+   "text": "Escalation every 2-3 s; the promised payoff is on screen before the end"
+  },
+  {
+   "id": "O10",
+   "text": "Last frame loops into frame 0"
+  },
+  {
+   "id": "O11",
+   "text": "FIRST-SECOND GATE (owner 2026-12-24), BEFORE any voice, clip or render money, then again on the finished file: (a) one line names the craziest visible moment; that moment is frame 0 and the explanation comes after; (b) PICTURE-ONLY: frame 0 without text, at phone size, shows something happening (not a portrait, place or title card); (c) BLIND READ: a fresh reviewer gets only frame 0 with its text (no script, title or topic) and says what is going on and why they would keep watching; PASS only if the first answer matches the intended moment and the second names something strange or unfinished; a guess or 'not sure' is a FAIL: change the picture, do not add words; (d) both answers written beside frame 0 on the pre-send sheet"
+  },
+  {
+   "id": "T1",
+   "text": "LONG-BASED: the Short names its long (published, scheduled or in production); max 3 Shorts per long; at least 1 day apart; none on the long's day or the channel's other Short days"
+  },
+  {
+   "id": "T2",
+   "text": "QUESTION MAP written before cutting: one family per Short (WHO/WHAT/WHY/COULD/HOW), no repeats"
+  },
+  {
+   "id": "T3",
+   "text": "TOP 5 candidate spans with timecodes and first line shown to the owner, who picks (fewer than 5 only if the long has fewer self-contained spans, said in writing)"
+  },
+  {
+   "id": "T4",
+   "text": "Each span passes the self-contained test: opens on a complete thought, has a turn, ends on a line, 25-45 s"
+  },
+  {
+   "id": "T5",
+   "text": "A NEW first line for each Short with one hard fact in the first 3 s (the long's own opening is never reused)"
+  },
+  {
+   "id": "T6",
+   "text": "The Short answers its own question completely"
+  },
+  {
+   "id": "T7",
+   "text": "The last 3-5 s open ONE bigger question that only the long answers; every claim in it is fact-checked against the long's own text and the sources (no 'it started with X' unless the long says so)"
+  },
+  {
+   "id": "T8",
+   "text": "END CARD: the long's title card for 2 s at the end (then the loop to frame 0); a short SPOKEN POINTER to the long after the closing question is allowed (owner 2026-12-14; wording varies per Short); the older 'full video / link in bio / watch now' ban is lifted; the card is not shaped like a button"
+  },
+  {
+   "id": "T9",
+   "text": "POINTERS: spoken pointer by channel status (phone VERIFIED = 'the related video linked to this Short' and the Related video link set in Studio; NOT verified = the long's actual title, never 'the new video on this channel') + 2 s end card + pinned comment linking the long + description first line; checked against channel-profiles/phone-verified.json"
+  },
+  {
+   "id": "T10",
+   "text": "Every on-screen question, teaser or chip that restates a spoken claim is fact-checked together with the spoken line"
+  },
+  {
+   "id": "T11",
+   "text": "ORDER WORDS: a sentence about an earlier event spoken after a later one says so ('Before that, ...'); every sentence's date checked against the sentence before it (Drawn to Tech Short A v2, 2026-12-14)"
+  },
+  {
+   "id": "T12",
+   "text": "NO STILL PICTURE over about 4 s: every scene has a new visual change on a key word; labels say what the narration says in words, no new digits or figures, drawn quantities tagged 'Illustrative' (Short C v2, 2026-12-14)"
+  },
+  {
+   "id": "T13",
+   "text": "LENGTH by silence only: an over-length Short is tightened by shortening pauses between sentences (floor 0.22 s, never a word, never the pause before the hook cut), picture events re-mapped, voice_cut_check on the seams (tighten_silence.py, Short B v3 46.8 -> 45.0 s)"
+  },
+  {
+   "id": "P1",
+   "text": "Title: question or conflict, under about 60 characters, 3-5 hashtags, a title shape different from the previous Short"
+  },
+  {
+   "id": "P2",
+   "text": "Upload list checked: no idea in the last 90 days and no near-identical title; same-subject Shorts at least 2 days apart"
+  },
+  {
+   "id": "P3",
+   "text": "Series Shorts: season/episode named in the package"
+  },
+  {
+   "id": "P4",
+   "text": "Cover: frame 0 (custom Shorts thumbnails need phone verification; say if blocked)"
+  },
+  {
+   "id": "S1",
+   "text": "Frame sheet of seconds 0, 0.5, 1, 1.5, 2 at full size looked at"
+  },
+  {
+   "id": "S2",
+   "text": "Stranger pass by an independent reviewer: boredom log naming at least one weakest moment; reviewer lists files opened and skipped"
+  },
+  {
+   "id": "S3",
+   "text": "Voice cut check and final-audio transcript against the script"
+  },
+  {
+   "id": "S4",
+   "text": "Rules O1-O10 listed pass/fail in the check sheet; every fail fixed or accepted by the owner in chat (quote him)"
+  },
+  {
+   "id": "R1",
+   "text": "Review loop scheduled: at 48 h and 7 days log views, stayed %, % viewed, subs, opening type, format"
+  },
+  {
+   "id": "T14",
+   "text": "QUESTION FAMILY SPOKEN (owner 2026-12-14): the first spoken sentence IS the family question (Who/What/Why/Could/How), the Short answers it, and one of the last 3 sentences is the bigger question only the long answers; run `python3 -I tools/question_family_lint.py FAMILY script.txt` on the exact script BEFORE any voice is generated (a voice costs money); never write a statement hook and label it with a family only in the table"
+  },
+  {
+   "id": "T15",
+   "text": "CLAIM TABLE BEFORE ANY VOICE (owner 2026-12-14, after Shorts 02-03 voices were recorded with the source of 'one industry analysis' still unchecked): for EVERY factual claim in the exact spoken script, write claim, source name and link, supporting sentence (under 15 words) and the on-screen source line, and fix or cut any claim with no support, BEFORE a voice is generated (a voice costs money and a changed claim means a re-voice); a source named in the script must be opened and read, not taken from the long's source map alone"
+  },
+  {
+   "id": "T16",
+   "text": "LOOK FROM THE PUBLISHED MASTER (owner 2026-12-14, after Shorts 02-03 stills were built on Short 01's early draft engine and a stickman toon, while the published Short 01 is the Spotlight Stage with a suit-man: 'not the same style, r u hallucinating'): when a new Short belongs to an existing series, channel or sibling Short, extract frames from the PUBLISHED video file (ffmpeg, 4 moments) and build the new look from the engine that rendered THAT file (its S8 render folder or workflow), never from a draft or working folder; the first sheet the owner sees carries those published frames beside the new stills for a side-by-side; never claim 'same look as Short N' without that comparison"
+  },
+  {
+   "id": "O0",
+   "text": "Channel format in one line a stranger gets in one second, and the stale-story check, before an idea passes (listed 2026-12-25, found by the step keeper)"
+  },
+  {
+   "id": "O12",
+   "text": "Finished-picture test of the first second (owner 2026-12-25): only a FINISHED picture counts for the score, never a sketch; every figure in it has the same finish as the world around it; one scene, not two halves; three strangers also say which age it looks made for, and an answer under 13 is a flag to fix or to put to the owner"
+  }
+ ],
+ "rules": [
+  {
+   "line": 10,
+   "text": "This skill always applies to any Short, together with the channel's own skill (map-explainer-shorts, physics-ranked-producer, virtualvault-post-production, n8n-workflow-release, music-beat-sync and the rest). Where this skill and a channel skill disagree about the opening, this skill wins."
+  },
+  {
+   "line": 29,
+   "text": "The format repeats with a new idea every time. The shell (look, hook shape, structure) stays; only the topic and twist change. Never a new style every week."
+  },
+  {
+   "line": 30,
+   "text": "Recipe, not copy: take a winning format's structure, never its words, then add the channel's own characters, ideas and voice (the monetization risk is templated, interchangeable content)."
+  },
+  {
+   "line": 46,
+   "text": "b. PICTURE-ONLY TEST: frame 0 with no text layer, viewed at phone size. A stranger must see something happening, not a portrait, a place or a title card."
+  },
+  {
+   "line": 49,
+   "text": "e. FINISHED-PICTURE TEST (2026-12-25, lockstep step O12). Only a finished picture counts for the score: on the Double Take crow Short rough sketches scored 7.5 to 8 and the finished version of the same idea scored 5 to 6. Every figure has the same finish as the world around it (a flat figure in a painted world reads as a pasted sticker). It is one scene from one camera, never two halves. Three strangers score it 1 to"
+  },
+  {
+   "line": 51,
+   "text": "NAME THE SUBJECT IN THE FIRST 2 SECONDS (owner-approved upgrade 2026-12-13, from On Purpose Short 01): a small plain line on screen says who or what the Short is about (the company, person or object), next to the hook word or number. A lone giant word with no subject cost the first review a SHOULD-FIX; the strongest fact must be visible, not only spoken."
+  },
+  {
+   "line": 54,
+   "text": "Use sometimes, not by default: at most 1 Short in 3 per channel, never two in a row."
+  },
+  {
+   "line": 59,
+   "text": "Never anchor on a tragedy, live disaster, death or private person; never use third-party characters, songs or clips; the trend must still be live on the publish date."
+  },
+  {
+   "line": 63,
+   "text": "Spine: hook (0-2 s), then escalation every 2-3 s (a new picture, number or twist), then the promised payoff shown on screen before the end, then a last line or frame that loops into frame 0. CLIFFHANGER (owner rule 2026-12-18): whenever possible and appropriate, the last line also opens one real unanswered question or promised reveal; in series Shorts it points to the named next part, and the next part pays it off in"
+  },
+  {
+   "line": 64,
+   "text": "Length: as long as the story needs and not one second longer. Our own data favours 20-45 s story Shorts (about 50% stayed) over 8-10 s single clips (about 35%), but that is mixed up with format and opening quality; an outside study of 3,098 Shorts found length (including 35-60 s) made almost no difference, so never pad to reach a length. A Short of 10 s or less is allowed only if frame 0 is already the payoff and it "
+  },
+  {
+   "line": 71,
+   "text": "Shorts are made at 1080x1920 only (never 4K); the 4K rule is for longs."
+  },
+  {
+   "line": 76,
+   "text": "Each is a complete 25-45 s mini-story with its own payoff, never a teaser with no payoff of its own that only says 'full video'."
+  },
+  {
+   "line": 79,
+   "text": "NATIVE 9:16, NEVER A CROP (owner rule 2026-12-18, after the Amelia trailers were built as moving crops of the 16:9 long, failed review on cut labels and near-empty frames, and had to be rebuilt, wasting time and usage): build every trailer Short as vertical scenes in the long's OWN engine and look (same desk or board, fonts, colours, prints, photos, maps and inserts), laid out for a phone, with every label whole insi"
+  },
+  {
+   "line": 81,
+   "text": "One question per Short (2026-12-11): each trailer Short asks a different question family (WHO / WHAT / WHY / COULD / HOW); two Shorts of the same long never share a family, and no more than 3 Shorts per long. Write the question map before the Shorts are cut. Each Short still opens with one hard fact in its first 3 seconds."
+  },
+  {
+   "line": 82,
+   "text": "CLAIM TABLE BEFORE ANY VOICE (owner 2026-12-14, after the same two Shorts were voiced with the source of 'one industry analysis' still unchecked): a voice costs money and a changed claim means a re-voice, so the order is script, question-family lint, CLAIM TABLE, then voice. The table covers EVERY factual claim in the exact spoken script: the claim, the source name and link, the supporting sentence (under 15 words) a"
+  },
+  {
+   "line": 87,
+   "text": "The owner compares A and B on a contact sheet of full-size frames (every 1 s) plus the two videos, and picks. Only the pick is published. NEVER publish both of the same content: that is a repetitive-content risk and splits the views."
+  },
+  {
+   "line": 89,
+   "text": "Cost control: build B only for Shorts whose opening already passes rules 1-7 in A; B reuses A's assets and plan, and its first preview is 3 scenes before any full render."
+  },
+  {
+   "line": 92,
+   "text": "FIRST ACTION: run `python3 -I tools/lockstep.py preflight trailer-short LOG` (step list lockstep/shorts-retention.steps.json is curated: O1-O10 opening, T1-T10 trailer, P1-P4 packaging, S1-S4 pre-send, R1 review loop) and show the open steps. Never rely on a DRAFT list."
+  },
+  {
+   "line": 98,
+   "text": "Every Claude Code handoff for Shorts is linted before it is given: `python3 -I tools/handoff_lint.py trailer-short FILE` must PASS (template: handoffs/TEMPLATE-trailer-shorts-handoff.md)."
+  },
+  {
+   "line": 101,
+   "text": "T16, LOOK FROM THE PUBLISHED MASTER: when a new Short belongs to an existing series, channel or sibling Short, extract 4 frames from the PUBLISHED video file and build the new look from the engine that rendered THAT file (its render folder or workflow), never from a draft or working folder. The first sheet the owner sees carries those published frames beside the new stills. Never write 'same look as Short N' without "
+  },
+  {
+   "line": 102,
+   "text": "T14, QUESTION FAMILY IS SPOKEN: a Short labelled WHO / WHAT / WHY / COULD / HOW must open its spoken script with that question, not a statement; run `python3 -I tools/question_family_lint.py` on every script before any voice is generated."
+  },
+  {
+   "line": 103,
+   "text": "T15, CLAIM TABLE BEFORE ANY VOICE: for every factual claim in the exact spoken script write claim, source and link, supporting sentence (under 15 words) and the on-screen source line, and fix or cut any claim with no support BEFORE a voice is generated; a source named in the script must be opened and read."
+  },
+  {
+   "line": 106,
+   "text": "Read channel-profiles/phone-verified.json in the private repo before writing any trailer Short's pointer. On a phone-VERIFIED channel the Related video link exists: set it in Studio to the Short's long and make the spoken pointer 'the related video linked to this Short'. Never say a title there: people can click the link, and a spoken title only confuses them."
+  },
+  {
+   "line": 107,
+   "text": "On a channel that is NOT verified the link does not exist: the spoken pointer names the long's actual title (never 'the new video on this channel'), and the pinned comment, the description's first line and the end card carry the link."
+  },
+  {
+   "line": 111,
+   "text": "Pointer wording must vary (owner rule 2026-12-14: it must not look templated)"
+  },
+  {
+   "line": 112,
+   "text": "Pick every spoken pointer with `python3 -I tools/pointer_pick.py CHANNEL verified|title N [--long T] [--short S]` (phrase bank channel-profiles/pointer-phrases.json, log channel-profiles/pointer-log.json). Never the same phrase within a channel's last 8 Shorts, never the same first three words as the last 3 Shorts, never the same phrase for two Shorts of one long, and never words like 'above' or 'below' (the link's p"
+  },
+  {
+   "line": 117,
+   "text": "The title field holds a title, never the description pasted in (3 Open Case Shorts went out with a paragraph as the title: 1 view each)."
+  },
+  {
+   "line": 127,
+   "text": "Stranger pass (video-qc-before-send, owner rule 2026-12-01): an independent reviewer that has not seen the script watches the whole Short and logs every second it would swipe, with the reason; it must name at least one weakest moment or explain in writing why none. Fix MUST-FIX moments before sending."
+  },
+  {
+   "line": 128,
+   "text": "Voice cut check (owner 2026-12-07): every voice piece starts and ends in near-silence, never inside a word. Cut points come from the voice energy, not from transcript word times (those end early and clipped \"superior\", \"boss\", \"sick\", \"family\"). Run `tools/voice_cut_check.py` on the voice-only track and transcribe the final audio; see video-qc-before-send step 3b."
+  },
+  {
+   "line": 137,
+   "text": "1,000-VIEW WALL VERDICT: every Short that stops at about 1k views gets one written cause at 7 days: FIRST SECOND (stayed under 60%: fix the opening of the next ones) or IDEA (stayed 60% or more and still stuck: change the idea or format). Never answer it with posting time, length or hashtags. (The 60% split is our working line, not from the study.)"
+  }
+ ],
+ "prompts": 0,
+ "skill_sha256": "fb86406a854f2f0361b0bcbea80219aceb6335cb38124942795e5d8c850259b0",
+ "uncovered": [
+  "5. Payoff flash for build-up clips: when a clip's payoff lands at the end (Veo 8 s clips, POV scenes), the render puts the last 0.6-1 s of the payoff at the start with a question line, then plays the ",
+  "8. SOUND-OFF FRAME-0 TEST (2026-12-15): look at frame 0 with the sound muted. A stranger must be able to say what is happening and why it is strange or interesting before a single word is heard. If no",
+  "9. FIRST-SECOND GATE (2026-12-24). PROOF (lockstep step O11 refuses written notes): save a blind-read file in the format of handoffs/TEMPLATE-blind-read.txt, beside the frame 0 image, with the reviewe"
+ ]
+}

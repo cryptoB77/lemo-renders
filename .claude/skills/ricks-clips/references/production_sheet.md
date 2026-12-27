@@ -11,7 +11,9 @@ Purpose: the ONLY planning document of a video, one row per script sentence; it 
 | Images (1-3) and scale | three scales per beat (medium/full, object macro, huge view); another scale before f40; never 6 s the same |
 | Camera | `fov` (74-113, base 87.7), height, move (smooth, whip, push, cut), pushes in the stretch |
 | Place and hero object | 4-6 places per video; one with the object that tells the joke (2-4 × the character) |
-| Transition and reason | hard cut (the main one, also inside a place), 6 f cross-fade (jump in time or light) or shape cross-fade; lands on the word that opens the clause (−2 to +8 f) |
+| Join | `fade` (default, 5 f), `move` (fly-through or glide) or `cut` (punch or reply only); starts on a spoken word (within 4 f) |
+| Shot type and why | one of hook_mcu, wide_reveal, two_shot, insert_cu, reaction_cu, env_move, birds_eye, low_angle, over_shoulder, chosen by the line, with its own reason in words |
+| Beat and light | normal = day; drama, emotion, decline = golden; mystery, explanation, twist = night; scheming = lamp (another light needs a written reason) |
 | Pose and face | per word, from those the character kit already has (`kit/character/`); anything missing → "New" column |
 | Reaction and world | who reacts (+2..+6 f) and what moves in the world (−4..+8 f from the verb); ≥ 2 living things per shot |
 | Sound | one effect per movement, with its frame (becomes a cue of `audio/sound.py`) |
@@ -39,7 +41,8 @@ Purpose: the ONLY planning document of a video, one row per script sentence; it 
 - [ ] Every sentence has a row and every named action is seen on its word.
 - [ ] A close-up face in the first second; f0 already moving; a sound hit on f0.
 - [ ] Another scale before f40; three scales per beat; no 6 s stretch the same.
-- [ ] 10-18 transitions per minute; camera still ≤ 8 % of the time; 25-45 pushes per minute.
+- [ ] A new view at least every 2.5 s, none over 3 s; at most 2 hard cuts a minute; camera never still outside a declared hold; 25-45 pushes per minute.
+- [ ] All 9 shot types; no repeated pattern; not the order of the last film. Exactly one twist: push-in, roll, low hit, then a drone.
 - [ ] 1 top-down or cross-section on the mechanism; ≥ 2 object macros; 1 shot through something.
 - [ ] 4-7 emotion hits with a chain reaction; 9 or more emotion changes with something in the world.
 - [ ] One big exaggeration, with the ground and the sky reacting.

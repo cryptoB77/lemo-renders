@@ -1,0 +1,265 @@
+{
+ "skill": "lemo-opuscar",
+ "steps": [
+  {
+   "id": "A1",
+   "text": "Channel look read from the register"
+  },
+  {
+   "id": "A2",
+   "text": "Shortlist from the index with Needs/format filters; STYLE.md opened and demo gallery link prepared for each top style"
+  },
+  {
+   "id": "A3",
+   "text": "Each candidate scored 1-10 (retention, fit, safety) with biggest risk + fix"
+  },
+  {
+   "id": "A4",
+   "text": "Owner involved: options with gallery links; his vote recorded"
+  },
+  {
+   "id": "A5",
+   "text": "Style pick block logged (Role, Style, Why, Score, Risk, Needs, Cost, Made by)"
+  },
+  {
+   "id": "A6",
+   "text": "Register row updated and skill delivered the same turn"
+  },
+  {
+   "id": "A5b",
+   "text": "Variety audit against the channel ledger before a code-drawn film is built (listed 2026-12-25, found by the step keeper)"
+  }
+ ],
+ "rules": [
+  {
+   "line": 8,
+   "text": "> LOCKSTEP (owner rule 2026-12-05): run the style pick under the `lockstep` skill: steps A1-A6 in `lockstep/lemo-opuscar.steps.json`, gate `python3 -I tools/lockstep.py check LOG lemo-opuscar`. Styles are templates chosen for visual appeal and engagement, never stripped to a bare grammar; the owner votes on the pick (gallery links); a film that is mostly numbers or cards fails."
+  },
+  {
+   "line": 15,
+   "text": "Source: Lemo-Opuscar by Lemomo (LemoLab), https://github.com/lemomo-ai/lemo-opuscar. Code MIT; docs CC BY-NC 4.0, which explicitly allows using them to make our own films, commercial films included. Films we make are ours, no credit needed. Never share, publish or sell the library's docs, this skill or the index."
+  },
+  {
+   "line": 17,
+   "text": "Standalone styles live in their own skill but are picked here, on equal terms with the 99: today `vintage-dossier-studio` (PRO since 2026-12-14: dark-desk map and route documentaries with a 3D-feeling camera, engraved globe, flip-calendar openers, living 2D illustrations, 8 themes and alternative map styles; hand-written scenes per video, 16:9 only) and `pixelfx` (pixel-art effects, transitions, payoff pops, pixel b-"
+  },
+  {
+   "line": 20,
+   "text": "New standalone spines from the Video Style Library (2026-12-19; the seven pack-only looks (blocky-avatar-stories, pixel-machine, clockwork, fern-mannequin-documentary, born-in-lore, trial-arc, mascot-explainer) were dropped on 2026-12-19 at the owner's request; the four channel-reference looks were tested the same day with 4 s clips: Miko approved, DoomPerk 5/10, Lockopia 4/10, GeoGlobeTales 4/10; sample clips are in"
+  },
+  {
+   "line": 22,
+   "text": "Code-kit styles `amber-pulse` (Arabic RTL) and `signal-cards` (English LTR) (owner, 2026-12-07; v3 finished 2026-12-11): warm UI-card explainer kit in `references/amber-pulse/` (v3, rebuilt from the owner's downloaded reference file: phones to scale, flat dot-grid, HALFTONE DOT-MATRIX WIPES between cream and dark scenes, 17 scenes; read STYLE.md first; render with render.py; edit film-<lang>.js per video; our own syn"
+  },
+  {
+   "line": 24,
+   "text": "Futurepedia prompt styles (owner, 2026-12-05): 40 more styles, slugs `fp-<name>` (37 three.js looks and 3 Blender brand films), listed in the last section of the index and shortlisted by `pick.py` like any other. Each is a long prompt in `references/futurepedia/<name>/` (`PROMPT-voiceover.md` when a voiceover audio file is supplied, `PROMPT-no-voiceover.md` otherwise, `PROMPT.md` for the Blender films), plus `poster."
+  },
+  {
+   "line": 26,
+   "text": "Futurepedia 2D prompt styles (owner, 2026-12-05): 86 more styles, slugs `fp2d-<name>` from the Futurepedia AI Style Atlas (2D explainer atlas, 14 families: Popular Explainer Looks, Hand-Drawn, Painterly, Print, Paper & Craft, Illustration, Art & Design Movements, Retro Digital, Retro UI & Neon, Dimensional, Light & Imaging, Data & Information, Generative & Type, Cosmic & Psychedelic). Same handling as the 3D `fp-*` s"
+  },
+  {
+   "line": 29,
+   "text": "`references/STYLE-INDEX.md`: all 99 library styles, the standalone skills, the 40 Futurepedia 3D and the 86 Futurepedia 2D prompt styles (look, use, format fit, needs, cost, copyright flags, channel fit) plus \"Pick by job\" and \"Never pick\". Read it for every pick."
+  },
+  {
+   "line": 35,
+   "text": "> ORDER RULE (owner 2026-12-15): the style pick starts only after the script gate has passed: script-reverse-engineer steps R1-R6 are done, the independent reviewer's report is read, its fixes are applied and channel-system G5 is passed. Never show a shortlist, sample clips or style options before that, even when the owner asks early: say the script gate comes first and finish it. Always wait for each independent rev"
+  },
+  {
+   "line": 42,
+   "text": "Otherwise (close call, it would change the channel's look, it needs sourced material, an image generator, or the owner's taste decides): ask with `AskUserQuestion`, 2-4 options, the recommended one first and marked \"(Recommended)\", each option's description = what it adds + score/10 + cost + biggest risk. Put the gallery link `https://lemomo-ai.github.io/lemo-opuscar/styles/<slug>/` in each option's preview so the ow"
+  },
+  {
+   "line": 45,
+   "text": "Never log \"None\" (owner rule 2026-12-05). When the channel has its own style skill that owns the main picture, the library still supplies at least one supporting style (b-roll insert, intro, chapter cards, transition, overlay or payoff moment), re-skinned to the channel palette. A video or animation is not finished, packaged or sent until its Style pick block names at least one library style. The owner may still choo"
+  },
+  {
+   "line": 48,
+   "text": "Retention beats beauty: pick the style that makes the hard part of the story obvious at phone size (Shorts) or holds attention on a TV (longs). One style per role per video; never mix three looks."
+  },
+  {
+   "line": 50,
+   "text": "Shorts: compose for 1080x1920 from the start (never crop a 16:9 composition); hook picture in the first 2 s (shorts-retention)."
+  },
+  {
+   "line": 52,
+   "text": "Originality: every video gets its own treatment, shots and timings from its own story; never reuse a timeline with swapped words (YouTube repetitive/inauthentic content). Run originality-opinion-procedure for new series."
+  },
+  {
+   "line": 55,
+   "text": "Every skill the owner installs from now on that makes a whole film or look (history studios, documentary kits, explainer or animation tools) is a spine skill: it owns the main picture and type of its film or channel, and it gets the same treatment as `complete-history-studio` and `entire-history-studio`: (1) a standalone entry plus pointer in this index, (2) a row in the Channel looks register once a channel is chose"
+  },
+  {
+   "line": 58,
+   "text": "These are recommendations kept as extra options for each channel's spine pick, in addition to the spines already listed in the register. A row moves into the Channel looks register only when the owner picks it for that channel. Scores are judgment before any film exists."
+  },
+  {
+   "line": 65,
+   "text": "Time Traveler POV / True Faces of History / Oddly True Stories (longs about a real event or person) | `docucast` spine 7/10 (TTpov), 6/10 (True Faces, OTS): painted plates plus cut-out people under a moving camera; as an INSERT 8-20 s for flashbacks in any spine film. Risk: painted people of the long dead need the altered-content disclosure, and every film must have its own plate set (repetitive-content rule). Not ye"
+  },
+  {
+   "line": 78,
+   "text": "Every channel's signature look lives here. The moment a channel without a look gets one (a style picked and approved, a first video made in it, or a look changed), update this register in the same turn: channel, Lemo style(s) and role, palette (hex), fonts, motion and sound notes, what never changes, the date. Then deliver the updated skill to the owner (propose the SKILL.md edit, or send the package when other files"
+  },
+  {
+   "line": 82,
+   "text": "The Open Case | three spines (owner 2026-12-04): `open-case-evidence-board` (own skill, the evidence-board style, unchanged), `vintage-dossier-studio` (standalone, third spine, upgraded to the PRO pack 2026-12-14: map, route, war-origin and Raj/colonial cases; richer maps, living illustrations and a per-video anti-repeat ledger, but hand-written scenes per video, slow renders and 16:9 only; its seven working guides a"
+  },
+  {
+   "line": 83,
+   "text": "Before the Billions | own skills: before-the-billions-long-post-production, before-the-billions-shorts-style; spine for code-rendered finance films: `finance-documentary-studio` (standalone skill; owner 2026-12-04: rise-and-fall, how-X-makes-money, scams and bubbles as Short + long; re-skin its colours to the channel palette first; per-section picks from the whole index, never the spine alone; not yet tested); the ca"
+  },
+  {
+   "line": 84,
+   "text": "Hush Hollow | story picture = original VirtualVault watercolor art animated in layers (skill hush-hollow-story-studio, owner-approved 2026-12-04); never the flat vector puppet look | CLOSING MINUTE before the 40 s black: `firefly-pointillism`, fireflies ONLY, no character (a dotted Pip was rejected by the owner as scary); the story's last frame melts into points over 14 s, then fireflies, then 'Goodnight, little one."
+  },
+  {
+   "line": 85,
+   "text": "First Paycheck Club | own skills: first-paycheck-club-post-production, stickman-money-explainer-style | inserts only; plus `pixelfx` (standalone) on DARK stat-card inserts only (ui/level-up, coin-collect), never on the cream Penny scenes | also `shotcraft for dark stat cards: gauge REJECTED 2026-12-04, stacked-bar split under test), re-skinned to the channel palette; per its skills; place the effect below the key num"
+  },
+  {
+   "line": 86,
+   "text": "Deep & Beyond | own skill: map-explainer-shorts (map style currently switched OFF on the channel since 2026-11-29); spine for space survival-explainer longs that suit it (owner 2026-12-04): `orbit-space-videos` (standalone): 'what would happen to YOU' on one planet, moon, star, black hole or asteroid with a measurable danger; not for fact lists, Top 5 Shorts, map or deep-sea creature topics; deep-sea descents are sup"
+  },
+  {
+   "line": 87,
+   "text": "What If Daily | own skills: stick-figure-hud-whatif-style, map-explainer-shorts; plus the code-drawn 'time ladder' long (Elapsed-style, original; owner approved the look 2026-12-04 after test v4): parametric diorama world driven by one time dial, counters on the time jumps | inserts only; `flat-space-explainer` for the full-film ending only (pull-back from the survivor to Earth); `shotcraft` count-ups only for source"
+  },
+  {
+   "line": 88,
+   "text": "One AI Prompt a Day | own skill: oaipd-screen-share-long-style | inserts only; plus `pixelfx` (standalone) for ONE pixel-art popup per test-pass moment in longs (ui/achievement, enlarged to about 40% of the picture width, in the channel's indigo/amber/green) | per its skill; replace the green TEST PASSED chip with the popup, never show both; max 3 per video; tested 2026-12-04 on a mock screen-share frame (8/10), appr"
+  },
+  {
+   "line": 89,
+   "text": "Kelmeteen | current looks (realistic, objects, silhouette; cartoon dropped 2026-12-04) | Shorts style `amber-pulse` (Arabic RTL, Tajawal) when a topic suits it (number or comparison ideas: small_daily_spend, emergency_fund, delivery_spend, screen_month, commute_time, comparison_trap, no_budget, installments_trap, saving_habit, decision_fatigue); alternate with the current looks; first film 'Phone time in a month' bui"
+  },
+  {
+   "line": 90,
+   "text": "Physics Ranked | own skill: physics-ranked-producer | inserts only; `pixelfx` NOT approved (tested 2026-12-04 on a mock: sticker look on photoreal clips, colour banding with the pixel-footage switch, a baked-in CRIT tag; 3/10). Only retry on the flat rank-column UI, never on the clips, and only with a real Kling clip | per its skill | before 2026-12-04"
+  },
+  {
+   "line": 94,
+   "text": "True Faces of History: Amenhotep I long (look set 2026-12-07) | two code-drawn spines, each with the True Faces gold re-skin, owner approved: `archive-lighttable` for evidence chapters (real scans, CT/X-ray figures, mask photo, quotes) and `radar-sweep` (dark documentary) for the cold open and scan moments | Light Table: shader and film.js colours edited (the shader reads only the red channel, so tinting textures doe"
+  },
+  {
+   "line": 95,
+   "text": "True Faces of History: Entire History longs | `complete-history-studio` (standalone skill) owns the spine: real art full screen, parchment atlas with moving borders, ink-and-wash drawings, documentary type; plus a per-section pick from the whole index (owner 2026-12-04: not skill-only, so films never look templated) | per section, from the index: e.g. `satellite-briefing` or `transit-map` for empire routes and timeli"
+  },
+  {
+   "line": 96,
+   "text": "On Purpose (@OnPurposeExplained; repurposed from Body Notes) | own skill: `on-purpose-style` (Style Bible, Style block, brand files; read it first). Brand look approved by the owner 2026-12-04 (logo: cream price tag with an orange check mark on flat navy; banner: direction B, bold type on navy, 'ON' cream + 'PURPOSE' orange, tagline 'Why companies do things that look dumb.', built in code); render path decided 2026-1"
+  },
+  {
+   "line": 97,
+   "text": "Time Traveler POV: Ancient Daily Life longs (Ep1 Egypt, 8 Monday longs) | main body = VirtualVault photo-style b-roll (no transitions) + real museum records (Met Open Access); style pick voted by the owner 2026-12-06: `fp-museum-gallery` (Futurepedia 3D #24) for record-reveal segments only (about 3 per episode, 10-15 s, GitHub Actions render, storyboard first), with a code-drawn scribe-red underline on the line being"
+  },
+  {
+   "line": 98,
+   "text": "Gesmak (rename + rebrand pending; broad 'true stories too strange to make up', not only medical; owner 2026-12-11) | spine: `stickman-story-studio` (standalone skill, channel profile channels/gesmak.md): 3D toon stickmen acting one true story, twist ending; 9:16 Shorts (tested) and 16:9 chaptered longs (first one judged by the owner). Gesmak's look is its signature: any other channel using the skill as its main look "
+  },
+  {
+   "line": 99,
+   "text": "Drawn to Tech (@DrawnToTech-77) → English tech-news channel (named and branded 2026-12-12) | spine: `nvidia-3d-animation` (standalone skill 'Nvidia 3D Animation', channel profile channels/drawn-to-tech.md): StickStory cartoon documentaries with 3D depth (neutral CEO caricatures, Max the viewer stand-in, tilted 3D charts and counters, night maps, painted boardroom/stage/data-hall plates, freeze-frame rings, whip-pans)"
+  },
+  {
+   "line": 100,
+   "text": "Oddly True Stories (@OddlyTrue-77; former Gesmak slot; added 2026-12-20, Gesmak row above stays until the owner approves the rename) | spine: `stickman-story-studio` (profile channels/oddly-true.md): 3D toon stickmen acting one true story, 16:9 Saturday longs (19:00 Cairo) and 9:16 trailer Shorts (Tue/Thu 21:00 Cairo). Film look is chosen per video for the best picture, never bound by the channel colours (owner rule "
+  },
+  {
+   "line": 101,
+   "text": "Double Take (@DoubleTake-77, was Small Truths), series Silly Until Science | spine: `ricks-clips` (flat card characters Tamu, Boss Haru and Bek in a painted 3D world); other series on this channel pick their own look | Part 1, The Crow That Knew Who Did It (voted 2026-12-25): `fp2d-linocut` for the 6 s science cutaway, re-skinned and drawn natively in 9:16; `fp2d-shadow-puppet` kept as a free swap to compare inside t"
+  },
+  {
+   "line": 109,
+   "text": "Fonts: the `github.com/google/fonts/raw/...` redirect and `fonts.gstatic.com` are blocked here, but `raw.githubusercontent.com` works. A demo that fetches a `fonts.gstatic.com/s/<family>/...woff2` file: take the same family from `https://raw.githubusercontent.com/google/fonts/main/ofl/<family>/` (e.g. `JosefinSans%5Bwght%5D.ttf`) and save it under the file name the page expects (tested on Low-poly Isometric Island). "
+  },
+  {
+   "line": 111,
+   "text": "WebGL runs on software rendering here (no graphics card, 2 CPUs). Measured 2026-12-04 on Low-poly Isometric Island: about 9 s per frame, so a 10 s insert at 24 fps takes about 35 min and a 60 s film about 3.5 h. This never changes the style pick. Plan the time instead: say the estimate before rendering, render in resumable pieces in the foreground (never detached), check `df` first, and render look frames before the "
+  },
+  {
+   "line": 115,
+   "text": "Any render that won't finish inside this session (3D segments of a long, anything over about 10 min of render time) goes to the public repo cryptoB77/lemo-renders, never the private `automated-channels` repo. Attach it with add_repo (push access) and clone it."
+  },
+  {
+   "line": 116,
+   "text": "Facts checked on docs.github.com, 2026-12-04: standard runners are free and unlimited in public repos; larger runners, GPU ones included, are always paid; GitHub Free runs up to 20 jobs at once, 6 hours max per job, 256 jobs max per matrix run."
+  },
+  {
+   "line": 123,
+   "text": "Public means anyone can read it, and a temporary release is public for the few minutes until cleanup. Push only what the picture needs: scene code, music/event timings and on-screen text. Never push API keys, credentials, narration audio, unreleased scripts beyond on-screen text, the owner's private material, or the library's docs (the workflow clones the library at run time). A film's fonts/assets are fetched at run"
+  },
+  {
+   "line": 125,
+   "text": "If a render ever truly needs a GPU (e.g. full 3D videos in the future), bring up GitHub's paid GPU runners to the owner (Linux 4-core GPU about $0.052-0.07/min, needs the monthly GitHub Team plan), priced in dollars, and wait for his OK. Not Higgsfield GPUs. Monthly subscriptions are acceptable if necessary, annual ones never."
+  },
+  {
+   "line": 128,
+   "text": "Applies to films drawn in code with 4 or more scenes, in any style. It changes the ORDER of work only. It never changes a look on its own."
+  },
+  {
+   "line": 132,
+   "text": "Never decide between them yourself and never re-skin on your own branding judgement (On Purpose 2026-12: the owner kept the template's original look over a re-skin). If the template look and the channel look are already the same, build one kit and say so."
+  },
+  {
+   "line": 133,
+   "text": "Show the same 2-3 sample scenes (real video clips, not only frames) under each kit and wait for the owner's pick. When he cannot answer (unattended run), build Kit A only, never B."
+  },
+  {
+   "line": 154,
+   "text": "Library files in pages: absolute URLs (`/core/lib.js`, `/node_modules/three/…`; the project is served at `/@film/`). In scripts and `build.sh`: `$LIB/…` with `LIB=<path>` at the top, never `../..`."
+  },
+  {
+   "line": 155,
+   "text": "Demo source is not downloaded: `sh \"<skill dir>/scripts/setup.sh\" demo <slug>`, only after `TREATMENT.md` is written, to learn techniques, never its story, shots or timeline. Edit & Documentary styles may fetch their material tools first (AGENTS.md \"Treatment first\")."
+  },
+  {
+   "line": 158,
+   "text": "Voice: the channel's own voice (ElevenLabs on eleven_v4 per voice-rules, or the channel's set voice). The library's Kokoro voice only for tests or wordless pieces. Never reuse any demo narration (six demo voice tracks are excluded from the licence)."
+  },
+  {
+   "line": 161,
+   "text": "Facts: real numbers and real material only, `FACTS.md` per film; sources go in the video description's \"Sources\" section. Third-party material (footage, photos, data, fonts, samples) listed in `CREDITS`, licence-clean (PD, CC0, CC BY with credit); never NC-licensed material in a monetised video."
+  },
+  {
+   "line": 168,
+   "text": "LONGS: code-drawn films, inserts and everything we render ourselves go at 4K (3840x2160); much of the watch time is on TVs. Estimate first: 4K costs about 4x the frames' time of 1080p, so 3D renders go to GitHub Actions in slices; flat 2D styles are light. Always make a 1080p preview too."
+  },
+  {
+   "line": 169,
+   "text": "SHORTS and reels: 1080x1920, never 4K."
+  },
+  {
+   "line": 171,
+   "text": "A long-based channel's Shorts belong to a long (trailer or bridge Shorts, never standalone), except a series already running on a kept channel."
+  },
+  {
+   "line": 174,
+   "text": "In the post-production report: the Style pick block (above), what was made with the library, which mux path was used (library mux.sh with ffmpeg 7, or our own loudness pass), and anything the owner must run or approve."
+  }
+ ],
+ "prompts": 0,
+ "skill_sha256": "6e5a10a0e9733803bf690f451509ee57eb5e18e5b2e9ef46d7f6aa4620f365e7",
+ "uncovered": [
+  "2. Shortlist from the index (it includes standalone styles; `pick.py` marks them STANDALONE). Filter by: format (S/L/B/A), what the moment needs to show, needs (prefer `none`; `MAT` only when there is",
+  "4. Decide or ask.",
+  "5. Log the pick in the post-production report / check sheet as a \"Style pick\" block:",
+  "1. TWO KITS, THE OWNER CHOOSES. A kit = one shared style sheet (palette, fonts, motion rules, layout) + drawing helpers + ONE script that renders any single scene to video.",
+  "2. If the style or library already ships its own kit or build script, use it as Kit A and write nothing new.",
+  "3. The chosen kit is then FROZEN. Every scene uses only its tokens: no scene sets its own colour, font size, easing or margin. A scene that needs something new gets it added to the kit and checked aga",
+  "4. The kit is finished and the owner's pick made BEFORE any scene is built.",
+  "5. Scenes may be built by parallel agents (one per scene) only after step 4. Each agent builds its scene, runs the layout lint (video-qc-before-send, Picture 6), renders it once, and answers with the ",
+  "6. COST: parallel agents spend MORE usage than one agent doing the scenes in turn; they only save time. Say the scene count and that extra cost before starting. Default is one agent, same kit, scenes ",
+  "7. A failed scene agent does not fail the film: render that scene yourself.",
+  "8. Prove the look did not drift: sample one frame per scene against the chosen kit's sample scenes (palette, font names) and report \"kit used by N of N scenes\".",
+  "9. Sound under the film: music cut to the exact picture length, mixed under the voice, then muxed with the picture stream copied (`-c:v copy`, picture already encoded with -bf 0) and audio as AAC; nev",
+  "10. The joined film goes through video-qc-before-send before anything is sent.",
+  "1. `sh \"<skill dir>/scripts/setup.sh\"` → clones or updates the library and prints `LIB=<path>` (default `~/lemo-opuscar`). Check `df` first; the core install is about 300 MB, voice tier about 550 MB, ",
+  "2. `sh \"<skill dir>/scripts/setup.sh\" deps` (core). Add `deps voice` / `deps music` only if the film needs them. Run it in the foreground with a long timeout, never as a detached background job.",
+  "3. Read `$LIB/AGENTS.md` and follow its workflow (brief → `TREATMENT.md` → look frames → produce → self-check → deliver, `$LIB/DIRECTOR.md` §11), with these changes:",
+  "4. Owner rules on top of the library (they win where they differ):",
+  "5. Hand-off: inserts go back to the channel's post-production skill to be cut in; every finished file goes through video-qc-before-send (full end-to-end check) before it is sent. Deliver in the projec"
+ ]
+}

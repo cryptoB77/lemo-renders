@@ -1,0 +1,380 @@
+{
+ "entries": {
+  "ricks-clips": {
+   "W1": {
+    "status": "done",
+    "evidence": "Skills loaded 25 Dec; profile channel-profiles/double-take.md created; vertical Short 55-70 s; model flag given: Opus 5.5 for ideas/script, Fable 5.2 at C4 C7 C10 C12",
+    "date": "2026-12-24T23:51:47.173301Z"
+   },
+   "W2": {
+    "status": "done",
+    "evidence": "topics.md",
+    "date": "2026-12-25T00:18:36.273562Z"
+   },
+   "W3": {
+    "status": "done",
+    "evidence": "research.md",
+    "date": "2026-12-25T00:18:36.302786Z"
+   },
+   "W4": {
+    "status": "done",
+    "evidence": "rulecheck-script.txt",
+    "date": "2026-12-25T00:33:37.894159Z"
+   },
+   "W5": {
+    "status": "done",
+    "evidence": "review-script.md",
+    "date": "2026-12-25T00:33:37.922332Z"
+   },
+   "W6": {
+    "status": "done",
+    "evidence": "Owner 25 Dec 02:39: 'Approved.' to the script the-crow-that-knew-who-did-it-script-CHECKED.txt",
+    "date": "2026-12-25T00:40:08.567268Z"
+   },
+   "W7": {
+    "status": "done",
+    "evidence": "owner-approvals-2026-12-27.md",
+    "date": "2026-12-27T00:14:10.957416Z"
+   },
+   "W7B": {
+    "status": "done",
+    "evidence": "w7b-plan.md",
+    "date": "2026-12-25T01:14:31.341726Z"
+   },
+   "W8": {
+    "status": "waiting",
+    "evidence": "Handover written, reviewed, lint PASS; waiting for owner: first picture + public repo OK",
+    "date": "2026-12-25T01:49:44.727460Z"
+   }
+  },
+  "virality": {
+   "V0": {
+    "status": "done",
+    "evidence": "diagnosis.md",
+    "date": "2026-12-24T23:55:32.003414Z"
+   },
+   "V2": {
+    "status": "done",
+    "evidence": "ideas.txt",
+    "date": "2026-12-24T23:55:32.028439Z"
+   },
+   "V1": {
+    "status": "done",
+    "evidence": "idea-card.md",
+    "date": "2026-12-25T00:26:17.106623Z"
+   },
+   "V1b": {
+    "status": "done",
+    "evidence": "topics.md",
+    "date": "2026-12-25T00:12:34.764081Z"
+   },
+   "V3": {
+    "status": "done",
+    "evidence": "Owner picked the crow 25 Dec 02:17 Cairo from the shown finalists; G2 passed in research.md",
+    "date": "2026-12-25T00:18:36.377375Z"
+   },
+   "V4": {
+    "status": "done",
+    "evidence": "review-package-hooks.md",
+    "date": "2026-12-25T00:26:17.140442Z"
+   },
+   "V5": {
+    "status": "done",
+    "evidence": "opening-check.txt",
+    "date": "2026-12-25T00:33:37.805823Z"
+   }
+  },
+  "channel-system": {
+   "G0": {
+    "status": "done",
+    "evidence": "channel-profiles/double-take.md created and read this session",
+    "date": "2026-12-25T00:18:36.327263Z"
+   },
+   "G2": {
+    "status": "done",
+    "evidence": "research.md",
+    "date": "2026-12-25T00:18:36.351488Z"
+   },
+   "G1": {
+    "status": "done",
+    "evidence": "safety-g1.md",
+    "date": "2026-12-25T00:33:37.380402Z"
+   },
+   "G3": {
+    "status": "done",
+    "evidence": "idea-card.md",
+    "date": "2026-12-25T00:33:37.409281Z"
+   },
+   "G4": {
+    "status": "done",
+    "evidence": "take.md",
+    "date": "2026-12-25T00:33:37.435461Z"
+   },
+   "G5": {
+    "status": "done",
+    "evidence": "fixes-applied.md",
+    "date": "2026-12-25T00:33:37.859072Z"
+   }
+  },
+  "originality-opinion-procedure": {
+   "A1": {
+    "status": "done",
+    "evidence": "Surprising-fact take route: three takes written and shown to the owner 25 Dec",
+    "date": "2026-12-25T00:18:36.407849Z"
+   },
+   "A2": {
+    "status": "done",
+    "evidence": "take.md",
+    "date": "2026-12-25T00:21:30.304723Z"
+   },
+   "A3": {
+    "status": "done",
+    "evidence": "script.txt",
+    "date": "2026-12-25T00:33:37.832747Z"
+   },
+   "C1": {
+    "status": "done",
+    "evidence": "double-take/part1-redo/style-guide/style-guide.md",
+    "date": "2026-12-27T00:38:40.733305Z"
+   }
+  },
+  "hook-selector": {
+   "H0": {
+    "status": "done",
+    "evidence": "idea-card.md",
+    "date": "2026-12-25T00:26:17.165538Z"
+   },
+   "H1": {
+    "status": "done",
+    "evidence": "hooks.txt",
+    "date": "2026-12-25T00:26:17.193940Z"
+   },
+   "H2": {
+    "status": "done",
+    "evidence": "hooks-scored.txt",
+    "date": "2026-12-25T00:26:17.220243Z"
+   },
+   "H3": {
+    "status": "done",
+    "evidence": "review-package-hooks.md",
+    "date": "2026-12-25T00:26:17.244650Z"
+   },
+   "H4": {
+    "status": "done",
+    "evidence": "hooks-scored.txt",
+    "date": "2026-12-25T00:33:37.462588Z"
+   },
+   "H5": {
+    "status": "done",
+    "evidence": "Owner 25 Dec 02:29: 'Yes.' to opening 1 (COLD): He called a crow to court and asked it to point out the thief.",
+    "date": "2026-12-25T00:33:37.488690Z"
+   },
+   "H6": {
+    "status": "done",
+    "evidence": "script.txt",
+    "date": "2026-12-25T00:33:37.515986Z"
+   }
+  },
+  "storytelling": {
+   "S0": {
+    "status": "done",
+    "evidence": "story-card.md",
+    "date": "2026-12-25T00:33:37.542245Z"
+   },
+   "S1": {
+    "status": "done",
+    "evidence": "story-card.md",
+    "date": "2026-12-25T00:33:37.566867Z"
+   },
+   "S2": {
+    "status": "done",
+    "evidence": "story-card.md",
+    "date": "2026-12-25T00:33:37.593979Z"
+   },
+   "S3": {
+    "status": "done",
+    "evidence": "story-card.md",
+    "date": "2026-12-25T00:33:37.623375Z"
+   },
+   "S4": {
+    "status": "done",
+    "evidence": "story-card.md",
+    "date": "2026-12-25T00:33:37.649407Z"
+   },
+   "S5": {
+    "status": "done",
+    "evidence": "story-card.md",
+    "date": "2026-12-25T00:33:37.674962Z"
+   },
+   "S6": {
+    "status": "done",
+    "evidence": "story-card.md",
+    "date": "2026-12-25T00:33:37.700098Z"
+   },
+   "S7": {
+    "status": "done",
+    "evidence": "story-card.md",
+    "date": "2026-12-25T00:33:37.726361Z"
+   },
+   "S8": {
+    "status": "done",
+    "evidence": "script.txt",
+    "date": "2026-12-25T00:33:37.752652Z"
+   },
+   "S9": {
+    "status": "done",
+    "evidence": "review-script.md",
+    "date": "2026-12-25T00:33:37.779700Z"
+   }
+  },
+  "lemo-opuscar": {
+   "A1": {
+    "status": "done",
+    "evidence": "Register read 25 Dec: no Double Take row yet; series look = ricks-clips",
+    "date": "2026-12-25T00:41:39.887118Z"
+   },
+   "A2": {
+    "status": "done",
+    "evidence": "style-pick.md",
+    "date": "2026-12-25T00:41:39.912509Z"
+   },
+   "A3": {
+    "status": "done",
+    "evidence": "style-pick.md",
+    "date": "2026-12-25T00:41:39.940051Z"
+   },
+   "A4": {
+    "status": "done",
+    "evidence": "Owner 25 Dec 03:04: picks A (linocut); B kept as a swap to compare inside the finished film",
+    "date": "2026-12-25T01:04:46.850550Z"
+   },
+   "A5": {
+    "status": "done",
+    "evidence": "style-pick.md",
+    "date": "2026-12-25T01:04:46.876345Z"
+   }
+  },
+  "shorts-retention": {
+   "O11": {
+    "status": "done",
+    "evidence": "frame0/blind-read.txt",
+    "date": "2026-12-25T01:45:21.257769Z"
+   }
+  },
+  "visual-production-system": {
+   "V6": {
+    "status": "done",
+    "evidence": "frame0/finish/prompts.json",
+    "date": "2026-12-25T09:51:59.522569Z"
+   },
+   "V7": {
+    "status": "done",
+    "evidence": "frame0/finish/lint-C.txt",
+    "date": "2026-12-25T09:51:59.550040Z"
+   },
+   "V5": {
+    "status": "done",
+    "evidence": "handoff/v2/shot-list.json",
+    "date": "2026-12-27T00:14:10.995567Z"
+   },
+   "V5b": {
+    "status": "done",
+    "evidence": "handoff/v2/shot-list.json",
+    "date": "2026-12-27T00:14:11.033624Z"
+   },
+   "V1b": {
+    "status": "done",
+    "evidence": "not applicable: existing look, chosen by the owner before this step existed (Rick's Clips look; painted finish 25 Dec 12:11 'looks much cooler')",
+    "date": "2026-12-27T00:14:11.064744Z"
+   },
+   "V1": {
+    "status": "done",
+    "evidence": "visual-dna.md",
+    "date": "2026-12-27T00:17:47.311291Z"
+   },
+   "V2a": {
+    "status": "done",
+    "evidence": "double-take/part1-redo/style-guide/style-guide.md",
+    "date": "2026-12-27T00:38:40.596612Z"
+   },
+   "V2b": {
+    "status": "done",
+    "evidence": "double-take/part1-redo/style-guide/style-guide.md",
+    "date": "2026-12-27T00:38:40.630502Z"
+   },
+   "V2c": {
+    "status": "done",
+    "evidence": "double-take/part1-redo/style-guide/style-guide.md",
+    "date": "2026-12-27T00:38:40.661488Z"
+   },
+   "V2d": {
+    "status": "done",
+    "evidence": "double-take/part1-redo/style-guide/style-guide.md",
+    "date": "2026-12-27T00:38:40.699391Z"
+   },
+   "V7b": {
+    "status": "done",
+    "evidence": "double-take/part1-redo/scene-plan-scores.md",
+    "date": "2026-12-27T00:50:21.137975Z"
+   },
+   "V9": {
+    "status": "done",
+    "evidence": "double-take/part1-redo/continuity-log.md",
+    "date": "2026-12-27T00:50:21.163748Z"
+   }
+  },
+  "prompt-craft-library-rules": {
+   "K1": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:04.885359Z"
+   },
+   "K2": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:04.907398Z"
+   },
+   "K2b": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:04.929024Z"
+   },
+   "K3": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:04.951154Z"
+   },
+   "K4": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:04.973139Z"
+   },
+   "K5": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:04.997649Z"
+   },
+   "K6": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:05.033598Z"
+   },
+   "K7": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:05.069219Z"
+   },
+   "K8": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:05.099342Z"
+   },
+   "K9": {
+    "status": "done",
+    "evidence": "frame0/finish/prompt-check.md",
+    "date": "2026-12-25T09:45:05.123680Z"
+   }
+  }
+ },
+ "job": "ricks-short"
+}

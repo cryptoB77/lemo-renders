@@ -1,0 +1,103 @@
+{
+ "_doc": "Job types -> the skills whose step lists must ALL be checked before the next stage. Used by: lockstep.py preflight JOB LOG. Owner rule 2026-12-14 after the Drawn to Tech trailer Shorts were built without the Shorts and QC step lists being run.",
+ "trailer-short": [
+  "channel-system",
+  "shorts-retention",
+  "storytelling",
+  "hook-selector",
+  "originality-opinion-procedure",
+  "visual-production-system",
+  "lemo-opuscar",
+  "music-beat-sync",
+  "video-qc-before-send"
+ ],
+ "short": [
+  "channel-system",
+  "shorts-retention",
+  "virality",
+  "storytelling",
+  "hook-selector",
+  "originality-opinion-procedure",
+  "visual-production-system",
+  "lemo-opuscar",
+  "music-beat-sync",
+  "video-qc-before-send"
+ ],
+ "long": [
+  "channel-system",
+  "script-reverse-engineer",
+  "virality",
+  "storytelling",
+  "hook-selector",
+  "originality-opinion-procedure",
+  "visual-production-system",
+  "lemo-opuscar",
+  "music-beat-sync",
+  "video-qc-before-send"
+ ],
+ "new-channel": [
+  "channel-system",
+  "niche-flip",
+  "channel-monetization-strategy",
+  "virality"
+ ],
+ "workflow": [
+  "n8n-workflow-release"
+ ],
+ "review": [
+  "post-publish-review"
+ ],
+ "series-short": [
+  "channel-system",
+  "shorts-retention",
+  "virality",
+  "storytelling",
+  "hook-selector",
+  "originality-opinion-procedure",
+  "visual-production-system",
+  "lemo-opuscar",
+  "music-beat-sync",
+  "video-qc-before-send",
+  "series-master-prompt",
+  "series-master-package"
+ ],
+ "series-trailer": [
+  "channel-system",
+  "shorts-retention",
+  "storytelling",
+  "hook-selector",
+  "originality-opinion-procedure",
+  "visual-production-system",
+  "lemo-opuscar",
+  "music-beat-sync",
+  "video-qc-before-send",
+  "series-master-prompt",
+  "series-master-package"
+ ],
+ "series-long": [
+  "channel-system",
+  "script-reverse-engineer",
+  "virality",
+  "storytelling",
+  "hook-selector",
+  "originality-opinion-procedure",
+  "visual-production-system",
+  "lemo-opuscar",
+  "music-beat-sync",
+  "video-qc-before-send",
+  "series-master-prompt"
+ ],
+ "ricks-short": [
+  "ricks-clips",
+  "channel-system",
+  "shorts-retention",
+  "virality",
+  "storytelling",
+  "hook-selector",
+  "originality-opinion-procedure",
+  "visual-production-system",
+  "lemo-opuscar",
+  "music-beat-sync",
+  "video-qc-before-send"
+ ]
+}
