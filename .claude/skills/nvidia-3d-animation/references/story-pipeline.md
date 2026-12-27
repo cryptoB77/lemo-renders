@@ -16,7 +16,7 @@ description: Stage 8 build of a Stick Story tech-news video after the viewer say
 - Split into **scenes of 4-12 s**, grouped into **locations** (a room, a boardroom, a map, a chart stage, a street…). Reuse a
   location's plates across its scenes; change camera angle/position instead of rebuilding.
 - Per beat: `word → acting (pose/expression/prop) → camera → graphic → SFX`. Signature moves to sprinkle: freeze+ring+label on a
-  detail, whip-pan to a map, black caption card, 3D chart slam, character reaction punch-in.
+  detail, cross-fade to a map, black caption card, 3D chart slam, character reaction punch-in.
 - Ledger check (`_ledger.md`): never reuse a location layout, camera path or chart type from the last 2 videos; vary character
   outfits/colours, map regions, chart forms (bars, line, stacked chips, money pile, timeline).
 ## 4 Characters
@@ -36,11 +36,11 @@ description: Stage 8 build of a Stick Story tech-news video after the viewer say
 → a map plate component like `_example-ram/MapPlate.tsx` (night style) rendered once to JPEG at 1.6x → scene uses CSS-3D tilt
 (`perspective`, `rotateX`), `Standee` beams/icons, routes in an SVG on the plane, clouds at translateZ.
 ## 7 Assemble
-`$SRC/Video.tsx` with `<Shot a b inTr outTr>` per scene, `Cam` keyframes, plus `<Audio src={staticFile("<slug>/mix.wav")} />`.
+`$SRC/Video.tsx` with `<CalmFilm scenes end>` (styles/stickstory/calm.tsx: per scene `a`, `C` picture, `O` fixed labels, optional `keys` and `show`), plus `<Audio src={staticFile("<slug>/mix.wav")} />` as its child.
 Register in `$E/src/Root.tsx`. `npx tsc -p .` must pass.
 ## 8 SFX + mix
 Write `$SRC/cues.json` (`{"duration", "cues":[{t,name,gain,pan?,loop?}], "ticks":[{t,t2,n,gain}]}`): roomtone/ambience bed
--34 dB, whoosh on glides -17..-22, whip on whip-pans -14, pop on UI -22..-25, freeze + marker on freezes -15/-19, sparkle -21,
+-34 dB, whoosh on glides -17..-22, pop on UI -22..-25, freeze + marker on freezes -15/-19, sparkle -21,
 beam -19..-21, boom on big reveals -11, boing/thud on shocks -16, womp on sad beats -20, blip for flying items -24, ticks under
 counters -24. Then `bash 00-setup/tools/finalize_mix.sh $SRC/cues.json $PUB/vo.wav $PUB/mix.wav`.
 ## 9 QA

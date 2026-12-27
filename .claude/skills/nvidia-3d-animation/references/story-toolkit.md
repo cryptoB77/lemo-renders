@@ -4,7 +4,7 @@ description: Catalogue of the Stick Story Remotion components (core, rig2, fx, f
 ---
 # core.tsx
 `useSec()` {f,s,fps,fr} · `prog(s,t,d)` · `Cam keys={K[]} shake={[{t,amp}]}` (world camera + speed blur; K={t,x,y,z,r}) ·
-`Depth d` parallax layer (d>1 far, <1 foreground, `blur`) · `Shot id a b inTr outTr dir` ("whip" | "zoom" | "cut") ·
+`Depth d` parallax layer (d>1 far, <1 foreground, `blur`) · `Shot id a b inTr outTr dir` ("cut" only since 2026-12-27; films are built with `CalmFilm` from `calm.tsx`) ·
 `Flash t` · `FreezeLook t t2` · `Finish` vignette · tokens `S`.
 # rig2.tsx
 `Character id x y R L pose impact expr talk sweat clipY rim prop` · `Look2` {hair spiky|side|swoop|bob|bald, hairColor, hairLight,
@@ -25,7 +25,7 @@ point (add more: angles s/e per arm in degrees, lean, dx, dy, tilt, lookX/lookY,
 # Recipes
 - **Price shock**: product page on a monitor (live HTML) → push to price → freeze + RingBox(measureText bbox) + "LAST YEAR" label →
   glide back → counter rolls to the new price in red, card shakes → character recoil (headGrab, shock, sweat) + punch-in.
-- **Who makes it**: whip to a tilted night map → beams rise at fabs (tags typed in screen space) → glide in → icon flips (RAM→HBM)
+- **Who makes it**: cross-fade to a tilted night map → beams rise at fabs (tags typed in screen space) → glide in → icon flips (RAM→HBM)
   → freeze + ring → routes with moving chips to the destination (GPU billboard grows brighter per arrival) → flash.
 - **CEO story**: boardroom/stage plate, CEO caricature (from photos) presenting; on-screen stock ticker; reaction cut-ins; a
   freeze on the detail (ring box, contract, jacket zipper) with a handwritten label.

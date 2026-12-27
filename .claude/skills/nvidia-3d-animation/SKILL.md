@@ -11,7 +11,7 @@ Faceless news-explainer documentaries:
 - a voiced script, read by an ElevenLabs narrator;
 - caricatures of real tech CEOs (neutral only) and a viewer stand-in called **Max**;
 - tilted 3D charts with counters, night maps with light beams, and painted locations;
-- whip-pans and freeze-frame rings;
+- a calm camera (slow drifts, cross-fades) and freeze-frame rings;
 - synthesized sound effects and an optional Suno music bed.
 
 Everything is drawn in code. No stock footage, no AI video.
@@ -30,6 +30,23 @@ Nvidia 3D: `mkdir -p ../../99-exports/half && bash ../tools/render_long.sh <Comp
 `bash ../tools/render_long.sh approve <Comp> <half.mp4> public/<slug>/mix.wav "his words"`. A later change in `src/` or the
 video's `public/` folder needs a new preview. Full films render ONLY through this script, never with a typed
 `npx remotion render`. Run `install.sh` again so an older install gets the lock. Never edit `approvals/` by hand.
+
+## CALM CAMERA (owner 2026-12-27; wins over every older camera or transition line)
+He watched the same opening four ways (original, Rick's Clips pace, eased, calm) and chose calm. Rick-style snap zooms, fly-throughs and
+moving cards were "disorienting", "unjustified" and "jerking". So this channel does NOT use Rick's Clips camera techniques.
+1. Every film is built with `<CalmFilm>` (`src/styles/stickstory/calm.tsx`): no whip, no zoom-through, no snap-in, no shake, no motion blur.
+2. Camera: mostly still or a slow drift. Zoom at most 1.15, a move takes at least 0.8 s, and only when the words give a reason.
+   Scene-internal `Cam` keys stay at 1.35 or less. The component stops the render with a list when a plan breaks a limit.
+3. Scenes join with an 8-frame cross-fade on the script's cut. A scene that is still empty holds the previous picture (`show`). No black.
+4. Labels, date chips, name tags, stamps and footnotes go in the scene's `O` layer, which the camera never moves. Name tags 50 px or more
+   (`size={58}`), footnotes 28 px or more. A stamp never covers text the viewer is still reading.
+5. Lists and cards: the camera stays still; each item animates on its own spoken word (border in its colour, slight grow, the others dim,
+   its own small action such as a ballot dropping or a door opening).
+6. Something in the PICTURE changes at least every 5 s (an item arriving, a counter, a light). Never fill a quiet stretch with a camera move.
+7. A hero number starts moving in the first second. Only the sourced end figure is claimed; the climb is animation.
+8. Page flips and similar effects never cover a header or make the object jump; only the part that changes moves.
+9. Check before the half-size film: `python3 -I 00-setup/nv3d-tools/rulecheck.py calm src/videos/<slug>/` must show no FAIL.
+Worked example (the accepted first minute of video 1): `example-ai-bubble/calm-minute-one/`.
 
 ## The owner's standing rules for this skill (2026-12-11)
 1. **No attachments, ever.**
@@ -155,13 +172,13 @@ Your job is ONLY the video and the 3 thumbnail renders: no title, description, t
    - If nothing usable comes back: draw from a description and FLAG it in the report.
 3. **Backgrounds (if budgeted):** Kie `nano-banana-pro` at 2K, 16:9, no people, no text, no logos. Check the balance before and after (`GET https://api.kie.ai/api/v1/chat/credit`) and report the actual charge.
 4. **Voice:** ElevenLabs `creative_generate_speech`, model **eleven_v4**, one take. Fix single lines only if needed. Then trim and align with word timing (story-voice): `timing.json`, T.ts `ls/le/wt/cut`, DUR = voice + 1.0 s.
-5. **Scenes:** one scene per line group, with a visual change every 3-8 s, and every action starting on its word frame.
+5. **Scenes:** one scene per line group inside `<CalmFilm>` (see CALM CAMERA), with something in the picture changing at least every 5 s, and every action starting on its word frame.
    - Reuse video 1's Kit, Locs and Charts.
    - The lemo Style pick inserts go in the sections named in the handoff, re-skinned. Build them with their own skill: `shotcraft`, `choreography-gallery`, `animated-svg`, etc.
    - Log the Style pick block: role, style (slug), why, score/10, biggest risk + fix, needs, cost, made by.
 6. **QA stills before any full render:** `node stills.mjs <Comp> <dir> 0.5 <secs...>` every ~4 s and at every scene start. LOOK at the contact sheets.
    - Fix: overlaps, empty or dead frames, rings not enclosing their object, clipped text, unverified claims, skin tones.
-   - `npx tsc --noEmit -p .` must pass.
+   - `npx tsc --noEmit -p .` must pass, and `rulecheck.py calm src/videos/<slug>/` must show no FAIL.
 7. **SFX:** `cues.json`, then `finalize_mix.sh`, giving the voice+SFX mix (built at -16 LUFS: the music mix masters it to -14).
 8. **Music (if budgeted):**
    1. Design 4 cues on the acts (format: `example-ai-bubble/music-plan.md`) and make each with `kie_suno.sh` (12 credits / $0.06).
@@ -188,6 +205,7 @@ Your job is ONLY the video and the 3 thumbnail renders: no title, description, t
 **Final quality checklist** (copy the result into the report; it executes MASTER-PROMPT §6 plus lemo):
 - [ ] length = voice + 1.0 s; 1920x1080, 30 fps, H.264 + AAC (`rulecheck video`)
 - [ ] 10 random words: the action lands on the word
+- [ ] calm camera: `rulecheck.py calm` PASS; no snap zoom or whip; labels stay put and readable; items animate on their words
 - [ ] every ring encloses its object; no overlap (36 px gap); nothing clipped; at most 2 annotations at once
 - [ ] contact sheet every 6 s of the final file LOOKED at; faces read at phone size; varied, normal skin tones in crowds and boards
 - [ ] -14 LUFS (±1), peak ≤ -1.0 dBFS after AAC; no black stretch ≥ 0.4 s
@@ -272,6 +290,7 @@ Where they differ, ours win, and the master prompt's text is never "fixed back".
 - **No Style pick logged on video 1** (it was made before this skill was plugged into lemo). From video 2 the block is mandatory, and video 1's combination counts as "spine only" for the never-repeat rule.
 - **Wikimedia:** it rate-limits bursts (HTTP 429); `fetch_refs.py` waits 1-5 min and retries, writing nothing until a download succeeds. Fetch people first and logos after, and never loop it. Logos come as the original SVG/PNG from upload.wikimedia.org: SVG thumbnails live on thumb.wikimedia.org, which is not allowed, and the engine draws SVG directly. Hits are ranked by title match, but a search can still return a sub-brand ("AMD logo" first gave the Radeon RX 9000 logo), so LOOK before use.
 - **Stage 8 took one long session:** 80 lines, 66 scenes, about 115 QA stills, 9 render chunks (8 min rendered in about 20 min here). Budget the session for it.
+- 2026-12-27: camera test on video 1's first minute. Rick-style snaps and fly-throughs were rejected as disorienting; fixed labels, still cards that react to words and an early-moving counter were accepted (CALM CAMERA). A camera move is not a fix for a quiet picture: the server hall at 0:41-0:47 still needs a second picture.
 - 2026-12-11: packaged as Nvidia 3D Animation. The engine is bundled, there are no attachments, the master prompts are executed, and the skill is plugged into lemo-opuscar. It supersedes the earlier `stickstory-tech-news-studio` package; uninstall that one.
 - 2026-12-14 (trailer Shorts, fix round 1): Shorts modes for `rulecheck.py` and `handback.py`; `push_video_github.sh` now needs
   TRAILER_FILE (attribution lines) and takes DEST (new folder per round, refuses to overwrite); fact-check rule for on-screen
