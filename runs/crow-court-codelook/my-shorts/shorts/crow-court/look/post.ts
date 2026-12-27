@@ -17,15 +17,15 @@ const COMBINE = `${COMMON}
 uniform sampler2D tC, tD, tG, tL[${LAYERS}]; uniform vec2 px; uniform mat4 iP, W, PV; uniform vec3 cam, fwd, sunD, shD; uniform float T, inkW, lz[${LAYERS}], aoR; uniform vec3 anc[${LAYERS}];
 vec3 wpos(vec2 u, float d){ vec4 p = iP * vec4(u*2.0-1.0, d*2.0-1.0, 1.0); return (W * vec4(p.xyz/p.w, 1.0)).xyz; }
 vec3 tone(vec3 c){ c *= 1.02; float s = 0.76, d = 0.15, x = min(c.r, min(c.g, c.b)), o = x < 0.08 ? x - 6.25*x*x : 0.04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p >= s) { float dd = 1.0 - s, np = 1.0 - dd*dd/(p + dd - s); c *= np/p; float g = 1.0 - 1.0/(d*(p-np)+1.0); c = mix(c, vec3(np), g); } return pow(max(c, 0.0), vec3(1.0/2.2)); }
-vec3 sky(vec3 d){ float h = max(d.y, 0.0); vec3 c = mix(vec3(1.0,0.93,0.76), vec3(0.72,0.88,0.96), smoothstep(0.0,0.3,h)); c = mix(c, vec3(0.46,0.76,0.95), smoothstep(0.25,0.7,h)); c = mix(c, vec3(0.30,0.62,0.90), smoothstep(0.65,1.0,h));
-  vec2 uv = d.xz/(h + 0.4)*1.9 + vec2(T*0.012 + 3.3, 1.7); float w = fbm(uv*vec2(1.0,1.7) + 2.7), e = fbm(uv*4.0 + 9.0), m = smoothstep(0.48,0.66,w + 0.16*(e-0.5)); float up = fbm(uv*vec2(1.0,1.7) + 2.7 + vec2(0.16,0.2)); vec3 cl = mix(vec3(0.78,0.84,0.95), vec3(1.0,0.975,0.91), smoothstep(-0.03,0.1,w-up+0.03)); c = mix(c, cl, m*0.8);
-  float b = fbm(uv*vec2(9.0,2.2) + 4.0); c *= 0.97 + 0.07*b; float s = max(dot(d, sunD), 0.0); c = mix(c, vec3(1.0,0.95,0.78), 0.55*pow(s, 7.0) + 0.3*pow(s, 40.0)); return c; }
+vec3 sky(vec3 d){ float h = max(d.y, 0.0); vec3 c = mix(vec3(0.97,0.94,0.84), vec3(0.55,0.82,0.98), smoothstep(0.0,0.16,h)); c = mix(c, vec3(0.36,0.71,0.96), smoothstep(0.12,0.5,h)); c = mix(c, vec3(0.30,0.62,0.90), smoothstep(0.65,1.0,h));
+  vec2 uv = d.xz/(h + 0.4)*1.9 + vec2(T*0.012 + 3.3, 1.7); float w = fbm(uv*vec2(1.0,1.7) + 2.7), e = fbm(uv*4.0 + 9.0), m = smoothstep(0.48,0.66,w + 0.16*(e-0.5)); float up = fbm(uv*vec2(1.0,1.7) + 2.7 + vec2(0.16,0.2)); vec3 cl = mix(vec3(0.78,0.84,0.95), vec3(1.0,0.975,0.91), smoothstep(-0.03,0.1,w-up+0.03)); c = mix(c, cl, m*0.7);
+  float b = fbm(uv*vec2(9.0,2.2) + 4.0); c *= 0.97 + 0.07*b; float s = max(dot(d, sunD), 0.0); c = mix(c, vec3(1.0,0.95,0.78), 0.26*pow(s, 7.0) + 0.3*pow(s, 40.0)); return c; }
 void main(){ vec4 q = texture2D(tC, v); float d = texture2D(tD, v).r, a = clamp(q.a, 0.0, 1.0), z = vz(d); vec3 P = wpos(v, d), ray = normalize(wpos(v, 0.9) - cam); vec3 c = sky(ray);
   if (a > 0.003) { vec3 s = tone(q.rgb / max(a, 0.001) * step(0.001, a)); 
     vec3 dx = dFdx(P), dy = dFdy(P), n = normalize(cross(dx, dy)); if (dot(n, ray) > 0.0) n = -n;
     // brush strokes that belong to the surface, not to the lens
-    vec3 an = abs(n); vec2 g = an.y > max(an.x, an.z) ? P.xz : an.x > an.z ? P.zy : P.xy; float br = texture2D(tG, g*0.9).r - 0.5, br2 = texture2D(tG, g*0.31 + 0.37).r - 0.5; float wear = vn3(P*1.3) - 0.5;
-    s *= 1.0 + (br*0.42 + br2*0.5) * (0.45 + 0.4*dot(s, vec3(0.33))); s = mix(s, s*vec3(1.08,1.0,0.9), clamp(wear*1.4 + 0.3, 0.0, 1.0)); s = mix(s, s*vec3(0.9,0.93,1.12), clamp(-wear*1.6, 0.0, 0.6));
+    vec3 an = abs(n); vec2 g = an.y > max(an.x, an.z) ? P.xz : an.x > an.z ? P.zy : P.xy; float br = texture2D(tG, g*0.9).r - 0.5, br2 = texture2D(tG, g*0.31 + 0.37).r - 0.5; float wear = vn3(P*1.3) - 0.5; if (n.y > 0.7) s = min(s*mix(vec3(1.0), vec3(1.24,1.2,1.06), smoothstep(0.2, 0.5, s.r)), 1.0);
+    s *= 1.0 + (br*0.6 + br2*0.75) * (0.45 + 0.4*dot(s, vec3(0.33))); s = mix(s, s*vec3(1.05,1.0,0.94), clamp(wear*1.4 + 0.3, 0.0, 1.0)); s = mix(s, s*vec3(0.9,0.93,1.12), clamp(-wear*1.6, 0.0, 0.6));
     // contact shade: how much of the near space is filled
     float o = 0.0, R = aoR; float an0 = h21(gl_FragCoord.xy)*6.283; for (int i = 0; i < 14; i++) { float fi = float(i), r = (fi + 0.6)/14.0, t = an0 + fi*2.4; vec2 u = v + vec2(cos(t), sin(t)) * r * R / z * vec2(px.x/px.y, 1.0); float zz = vz(texture2D(tD, u).r), dz = z - zz; o += smoothstep(0.012, 0.07, dz) * smoothstep(0.75, 0.2, dz); } o /= 14.0; s = mix(s, s*vec3(0.42,0.27,0.40), clamp(o*1.5, 0.0, 0.88));
     // the figures' shadows: walk from the surface towards the light until the ray meets the figure's plane
@@ -39,7 +39,7 @@ void main(){ vec4 q = texture2D(tC, v); float d = texture2D(tD, v).r, a = clamp(
     s = mix(s, min(s*1.35 + vec3(0.16,0.11,0.04), 1.0), hl*(1.0-ln)*0.55*(1.0-sh));
     float fz = smoothstep(26.0, 7.0, z); s = mix(s, s*0.16 + vec3(0.075,0.025,0.03)*0.8, ln*(0.35 + 0.6*fz));
     // air: far things go lighter and warmer
-    s = mix(s, vec3(0.985,0.90,0.73), clamp((z-4.5)/26.0, 0.0, 0.5)); c = mix(c, s, a); }
+    s = mix(s, vec3(0.965,0.915,0.80), clamp((z-4.5)/26.0, 0.0, 0.46)); c = mix(c, s, a); }
   gl_FragColor = vec4(c, 1.0); }`;
 const PAINT = `${COMMON}
 uniform sampler2D tC, tD; uniform vec2 px; uniform float focA, focB, nearB;
@@ -58,18 +58,18 @@ void lay(inout vec3 c, sampler2D t, float z, float sz, float wrap){ vec4 q = tex
   c = mix(c, f, q.a*vis); }
 void main(){ vec4 e = texture2D(tC, v); vec3 c = e.rgb; float sz = vz(texture2D(tD, v).r); 
   // dark soft halo so a figure lifts off the wall
-  for (int i = 0; i < 1; i++) { float h = max(textureLod(tL[3], v + vec2(-4.0, 6.0)*px, 4.6).a, textureLod(tL[2], v + vec2(-3.0, 5.0)*px, 4.6).a*0.7); c = mix(c, c*vec3(0.70,0.60,0.72), h*0.42); }
+  for (int i = 0; i < 1; i++) { float h = max(textureLod(tL[3], v + vec2(-4.0, 6.0)*px, 4.6).a, textureLod(tL[2], v + vec2(-3.0, 5.0)*px, 4.6).a*0.7); c = mix(c, c*vec3(0.74,0.66,0.76), h*0.26); }
   lay(c, tL[0], lz[0], sz, 0.6);
-  vec2 q = (v - bO)*vec2(px.y/px.x, 1.0); float s = q.x*cos(bA) + q.y*sin(bA), l = -q.x*sin(bA) + q.y*cos(bA); float n = vn(vec2(s*9.0 + T*0.05, 1.0))*0.6 + vn(vec2(s*23.0 - T*0.07, 4.0))*0.4; float bm = smoothstep(-0.42, -0.12, s)*smoothstep(0.34, 0.02, s)*(0.55 + 0.6*n)*smoothstep(-1.5, 0.3, l); vec3 bc = vec3(1.0,0.86,0.56);
-  c = 1.0 - (1.0 - c)*(1.0 - bc*bm*beam*0.62);
+  vec2 q = (v - bO)*vec2(px.y/px.x, 1.0); float s = q.x*cos(bA) + q.y*sin(bA), l = -q.x*sin(bA) + q.y*cos(bA); float n = vn(vec2(s*9.0 + T*0.05, 1.0))*0.6 + vn(vec2(s*23.0 - T*0.07, 4.0))*0.4; float bm = smoothstep(-0.42, -0.12, s)*smoothstep(0.30, 0.02, s)*(0.5 + 0.6*n)*smoothstep(-1.5, 0.3, l); vec3 bc = vec3(1.0,0.90,0.68);
+  c = 1.0 - (1.0 - c)*(1.0 - bc*bm*beam*0.5);
   lay(c, tL[1], lz[1], sz, 1.0); lay(c, tL[2], lz[2], sz, 1.0); lay(c, tL[3], lz[3], sz, 1.0);
   c = 1.0 - (1.0 - c)*(1.0 - bc*bm*beam*0.16);
   lay(c, tL[4], lz[4], sz, 0.6); gl_FragColor = vec4(c, 1.0); }`;
 const FINAL = `${COMMON}
 uniform sampler2D tC, tG; uniform vec2 px, shake; uniform float T, flash;
 void main(){ vec2 u = (v - 0.5)*(1.0 - 2.0*max(abs(shake.x), abs(shake.y))) + 0.5 + shake; vec3 c = texture2D(tC, u).rgb; vec3 b = vec3(0.0); for (int i = 0; i < 3; i++) { vec3 k = textureLod(tC, u, 3.0 + float(i)*1.2).rgb; float l = max(k.r, max(k.g, k.b)); b += k*smoothstep(0.72, 1.0, l); } c = 1.0 - (1.0 - c)*(1.0 - b/3.0*vec3(0.34,0.28,0.18));
-  float l = dot(c, vec3(0.3,0.59,0.11)); c = mix(vec3(l), c, 1.13); c = mix(c*vec3(0.93,0.95,1.12), c*vec3(1.05,1.005,0.93), smoothstep(0.12, 0.62, l)); c = mix(c, c*c*(3.0-2.0*c), 0.34);
-  vec2 q = v - vec2(0.5, 0.53); float vg = smoothstep(0.95, 0.34, length(q*vec2(0.92,0.86))*1.5); c *= mix(vec3(0.60,0.50,0.62), vec3(1.0), vg); float g = texture2D(tG, v*vec2(2.1,3.7)).r - 0.5; c *= 1.0 + g*0.10; c += (h21(gl_FragCoord.xy + floor(T*30.0)*7.0) - 0.5)*0.012; c += flash; gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`;
+  float l = dot(c, vec3(0.3,0.59,0.11)); c = mix(vec3(l), c, 1.13); c = mix(c*vec3(0.95,0.95,1.10), c*vec3(1.025,1.0,0.965), smoothstep(0.12, 0.62, l)); c = mix(c, c*c*(3.0-2.0*c), 0.34);
+  vec2 q = v - vec2(0.5, 0.53); float vg = smoothstep(0.95, 0.34, length(q*vec2(0.92,0.86))*1.5); c *= mix(vec3(0.80,0.75,0.80), vec3(1.0), vg); float g = texture2D(tG, v*vec2(2.1,3.7)).r - 0.5; c *= 1.0 + g*0.10; c += (h21(gl_FragCoord.xy + floor(T*30.0)*7.0) - 0.5)*0.012; c += flash; gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`;
 
 export type LayerInfo = { canvas: HTMLCanvasElement; z: number; anchor: THREE.Vector3 };
 export const mountPost = (gl: THREE.WebGLRenderer, k = 0.75) => {

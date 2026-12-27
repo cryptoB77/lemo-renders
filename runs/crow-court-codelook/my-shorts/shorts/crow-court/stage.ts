@@ -1,6 +1,6 @@
 // Crow court · WHO STANDS WHERE on every frame: true feet, true heights. The scene hangs its figures on these same points.
 // A figure with folded legs (Haru kneeling in the box) gets the feet it would stand on, so that 0.88 h is where its real head is.
-import { boyHip } from "./look/anim";
+import { boyHip, BOY_Z } from "./look/anim";
 import type { Person } from "../../checkers/shot_check";
 import type { V3 } from "../../checkers/camera_check";
 import { H, TIGER_FEET, POST, HARU_AT, KING_BALC, COOK_BALC, FOLK, RAIL, STORE, PARK, LOOP, BOX, LID } from "./layout";
@@ -39,7 +39,7 @@ export const people = (F: number): Person[] => {
     : [at("crow", [PARK - 0.55, 0.9, 2.2], H.crow), at("crow2", [PARK + 0.12, 0.9, 2.32], H.crow), at("researcher", [PARK - 0.1, 0, -0.4], H.researcher)];
   if (place === "tally" || place === "print") return [];
   if (place === "lane") return [...(F < 1797 || F >= 1853 ? [at("haru", haruRun(F), H.haru)] : [])/* shut in the box 1797-1853, then he peeps out */, ...(F >= 1806 ? [at("crow", crowAt(F), H.crow)] : []), ...(F >= 1890 ? [tiger(-1.0 * (1 - sm(k01(F, 1890, 1907))), LOOP)] : [])];
-  const P: Person[] = [at("tamu", [F < 92 ? boyHip(F)[0] : 0.06, F < 92 ? tamuFall(F) : FLOOR_DOCK, 0], H.tamu), at("crow", crowAt(F), H.crow)];
+  const P: Person[] = [at("tamu", [F < 92 ? boyHip(F)[0] : 0.06, F < 92 ? tamuFall(F) : FLOOR_DOCK, F < 92 ? BOY_Z : 0], H.tamu), at("crow", crowAt(F), H.crow)];
   if (F >= 1663) return [at("tamu", [-0.42, 0, 1.6], H.tamu), at("king", [0.55, 0, 1.55], H.king), at("cook", [1.75, 0, 0.2], H.cook), at("bek", [-1.9, 0, 0.9], H.bek), ...FOLK.map((p, i) => at("folk" + i, p, H.folk)), ...(F >= 1712 ? [at("haru", haruRun(F), H.haru)] : [])];
   if (F < 84) P.push(tiger(-0.85 * k01(F, 62, 82)));   // it ducks as the doors come down
   const down = F >= 742, front = F >= 1231;

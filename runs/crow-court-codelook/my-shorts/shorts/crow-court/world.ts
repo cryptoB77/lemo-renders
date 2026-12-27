@@ -12,14 +12,14 @@ import { painted } from "./look/set";
 const k01 = (F: number, a: number, b: number) => Math.max(0, Math.min(1, (F - a) / (b - a))), sm = (t: number) => t * t * (3 - 2 * t);
 /** opening of the trapdoor in degrees: upright from frame 0, they start to fall in 1b and slam on 84 (2.8 s); the front one is open again in 19a only if the shot needs it */
 export const doorDeg = (F: number) => (F < 40 ? 118 - 5 * k01(F, 0, 40) : F < 84 ? 113 * (1 - k01(F, 44, 84) ** 2.3) : F < 90 ? 2.2 * Math.exp(-(F - 84) * 0.5) * Math.abs(Math.sin((F - 84) * 1.3)) : 0);
-export const barsUp = (F: number) => (F < 84 ? 0 : F < 93 ? Math.min(1, 1.12 * Math.sin((k01(F, 84, 91) * Math.PI) / 2)) - 0.12 * k01(F, 91, 93) * 0 : 1);
+export const barsUp = (F: number) => (F < 84 ? 0 : F < 104 ? 1 - (1 - k01(F, 85, 104)) ** 1.9 : 1);
 /** dungeon door in degrees: shut, open in 2c, almost shut again, wider in 11b */
 export const dungeonDeg = (F: number) => (F < 177 ? 0 : F < 992 ? 78 * sm(k01(F, 178, 200)) : 78 + 34 * sm(k01(F, 1024, 1046)));
 /** torch-gold light from the dungeon (0-1): 2c, 11a, 11b */
 export const gold = (F: number) => (F >= 177 && F < 229 ? sm(k01(F, 178, 198)) : F >= 992 && F < 1065 ? 0.35 + 0.65 * sm(k01(F, 992, 1004)) : 0);
 
 type Pre = { sun: [number, number, number]; col: string; k: number; sky: string; ground: string; fill: number; bounce: number; env: number; ink: string };
-const DAY: Pre = { sun: [-0.52, 0.8, -0.5], col: "#fff0cf", k: 4.1, sky: "#a99cff", ground: "#dfa6a8", fill: 1.45, bounce: 0.62, env: 0.16, ink: "#3b1a14" };
+const DAY: Pre = { sun: [-0.74, 0.66, 0.16], col: "#fff3dc", k: 4.5, sky: "#cfcfe2", ground: "#ecc48c", fill: 1.25, bounce: 0.62, env: 0.16, ink: "#3b1a14" };
 const PRE: Record<Place, Pre> = { court: DAY, lane: DAY, park: { ...DAY, sun: [-0.72, 0.62, -0.05], k: 4.6, bounce: 0.3 }, tally: { ...DAY, sun: [-0.4, 0.85, 0.35], bounce: 0.6 }, print: DAY,
   store: { sun: [-0.5, 0.75, 0.4], col: "#9db8ee", k: 1.0, sky: "#5f83cc", ground: "#6d86bd", fill: 1.2, bounce: 0.04, env: 0.05, ink: "#0b0d26" } };
 export type FigureLight = { dir: [number, number, number]; color: string; ambient: string; shadow: string; strength: number };
@@ -67,7 +67,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, url: (p:
       L.fit(cam, p === "court" || p === "lane" ? 24 : 12, 11);
       wave(C.flags, t); shafts.visible = false;
       const a = (doorDeg(F) * Math.PI) / 180; C.doors[0].rotation.x = a; C.doors[1].rotation.x = -a;
-      C.bars.position.y = -(DOCK.barH + 0.005) * (1 - barsUp(F));   // when down, only their gold knobs stick out of the rim
+      C.bars.position.y = -(DOCK.barH + 0.14) * (1 - barsUp(F));   // when down, only their gold knobs stick out of the rim
       C.hinge.rotation.y = (dungeonDeg(F) * Math.PI) / 180;
       C.book.position.set(BOOK[0] - 0.95, BENCH.h + 0.17, BOOK[2]); C.book.rotation.set(-Math.PI / 2 + 0.1, 0, 0.18);   // at rest it lies on the sloped desk
     },
