@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """camera_check.py views.json : the measured Ifverse camera style as PASS/FAIL (python3 -I).
-views.json = {"duration": 27.0, "views": [{"t": 0, "join": "cut|fade|snap|fly|whip", "push": 1.7, "type": "wide"}, ...]}
+views.json = {"duration": 27.0, "views": [{"t": 0, "join": "cut|fade|wipe|snap|fly|whip", "push": 1.7, "type": "wide"}, ...]}
 push = zoom change in % a second (0 = locked, negative = pull-out); a snap, fly or whip view is a travelling move."""
 import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8")); V = d["views"]; dur = d["duration"]; fails = 0

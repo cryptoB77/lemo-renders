@@ -34,21 +34,24 @@ called the measured-style one (with a few big moves) definitely better.
 (Nano Banana Pro on kie, about $0.09 a picture), characters redrawn once in code with more hands, folds, faces and poses, one light and
 colour pass over both. Test: pool deck and seabed beside our current ones, cap $1, waits for his top-up. Do not treat it as the standard until he picks it.
 
-## WHEN TO USE EACH MOVE (studied 27 Dec 2026: picture and spoken words at each move; one viewer's reading)
-| Move | Use it when the story... | Seen |
+## WHEN TO USE EACH MOVE (studied 27 Dec 2026 and checked by a blind second reviewer)
+Few rules are firm. Treat "weak" and "one video" as options, not laws. Numbers are cases that fit / cases seen.
+| Move or change | Use it to... | How solid |
 |---|---|---|
-| Hard cut | carries on: a new view for the next thought. The default. | most joins |
-| Fast push-in | goes to the one detail that matters now, or into the next place ("above 140 is rare", into the "0" of a million, the chest pocket) | 16 |
-| Fast pull-back | shows the scale or where we are: the whole crowd, the whole board, the full diagram, the wider world | 15 |
-| Whip pan | jumps to the next item in a run of examples or tests ("test two", "test three", a ball, then a car) | 10, only in 2 of 4 videos |
-| Repeated punch-in, then pull-back | counts off a spoken list of three, then shows the total ("All 29") | 1 list |
-| Follow or tilt | tracks a thrown or hit object | 4 |
-| Short dissolve | lets time pass or turns the argument ("the catch", "there's a cost"). Weak pattern. | about 1 join in 6 |
-| White flash | marks an impact: a goal, a knock, a sharp reveal | rare |
-| Slow push-in | no clear link to the words was found; keep it to about 1 view in 4 | |
-| Locked frame | everything else | most views |
+| Hard cut | carry on: the default join (about 9 in 10) | no special story job |
+| Fast push-in | land on the thing being named, often as the way into the next shot | medium (13/16) |
+| Fast pull-back | widen from a detail to the whole it belongs to (crowd, board, diagram, world) | medium (13/15), partly true of any pull-back |
+| Torn-edge wipe | switch from the plus section (the gain) to the minus section (the cost) | strong (6/6), one video only |
+| Short dissolve | move to a new section, place or time. Most new sections still cut or whip. Rare: about 1 join in 20 | medium-strong (14/17) |
+| Whip pan | jump to the next item, test or setup | weak (6/9), 2 of 4 videos |
+| White or burst flash | accent a speed or reflex beat | weak (4/5), one video only |
+| Punch-ins, then pull-back | tell three people's or items' fates one by one, then show the total | one list only |
+| Follow | track a ball or object in flight | 3/3, one video only |
+| Tilt or pan | carry the eye to the next picture | weak (3 cases) |
+| Cut in a dialogue | show the person speaking | only 3 cases looked at |
+| Slow push-in, locked frame | no story pattern found. Keep slow push-ins to about 1 view in 4; let something move inside a locked frame | none |
 
-A move with none of these jobs is not used. In the production sheet, every travelling move names its job from this table.
+In the production sheet, every travelling move names its job from this table. A move with no job stays a locked frame.
 
 ## How this skill works
 1. **Web chat, before (W1-W8):** idea, script or beat sheet, independent reviewer, production sheet, claims, audio plan, budget, then ONE paste prompt for Claude Code, built and linted.

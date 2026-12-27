@@ -38,5 +38,6 @@ Fast moves of the whole picture: snap zoom, pull-back, push-through, punch-in, w
 The first count used a zoom detector and missed whip pans; without whips the two counts agree closely (35 and 40). The second is adopted.
 Eye judgement, no numeric threshold for "fast"; zooms under about 10 % may be missed.
 
-## When each move is used
-See the table in SKILL.md. Method: the 49 clear moves of the blind second count, matched to their transcribed words and frames.
+## When each move is used (blind second review; replaces the first reading)
+Table in SKILL.md. Correction: the automatic pass listed 65 dissolves, only about 17 are real crossfades (the rest were changes inside a shot);
+checked on frames. So dissolves are about 1 join in 20, average shot length is a little longer than first measured, and 6 torn-edge wipes were missed.
