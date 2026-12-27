@@ -1,0 +1,57 @@
+{
+ "skill": "hook-selector",
+ "DRAFT": false,
+ "curated": "2026-12-20 (owner: hooks are chosen by comparing our cold open against the 21 shapes, side by side, with Claude's score and judgment; the owner picks)",
+ "steps": [
+  {
+   "id": "H0",
+   "text": "Promise line fixed: title + the one proof the video delivers"
+  },
+  {
+   "id": "H1",
+   "text": "6-8 candidates: at least 2 COLD (our cold-open rules) and 4-6 shapes from shape-fit.md, rewritten to this video's real facts (no invented number or source)"
+  },
+  {
+   "id": "H2",
+   "text": "hook_pick.py run on the candidates (English) or checklist-only for Arabic; output kept as a file"
+  },
+  {
+   "id": "H3",
+   "text": "Checklist pass/fail per finalist: confirms title, subject named in time, one idea, every fact in the research notes, proof within 20 s, fits voice and G5"
+  },
+  {
+   "id": "H4",
+   "text": "Side-by-side table shown to the owner: text, shape id, score, checklist, my judgment line each, my pick, runner-up, 1-10 rating, biggest click-away risk with fix"
+  },
+  {
+   "id": "H5",
+   "text": "Owner's choice recorded (hook text + shape id, or COLD), or WAIVED by the owner with the date and quote"
+  },
+  {
+   "id": "H6",
+   "text": "Chosen hook text sits word for word in the script's first 15 seconds (Shorts: the first spoken words); shorts-retention 2-second rules still pass"
+  }
+ ],
+ "rules": [
+  {
+   "line": 19,
+   "text": "4 to 6 shapes: pick from references/shape-fit.md (fit A first, B reworded, C only if the video has the proof). Rewrite each shape's example to THIS video's real facts. Never invent a number or source; if the fact is not in the research, that shape is out."
+  },
+  {
+   "line": 36,
+   "text": "Our test (20 Dec 2026): our own cold-open example scored 34 (WEAK); \"you\" and statistic hooks score higher by design; a generic off-topic hook ranked first until the off-title flag was added. So: a score is a reason to look again, never proof."
+  },
+  {
+   "line": 39,
+   "text": "The default is the side-by-side choice above. A live test is a separate, later step the owner requests: YouTube has no native hook A/B, so it means two trailer Shorts (one per hook) posted on different days, never on a long's day, at least 3 per arm, judged on stayed-to-watch against the channel median and the 70% target / 60% floor (Shorts) or retention at 30 seconds and CTR (longs). Never judge on one video."
+  }
+ ],
+ "prompts": 0,
+ "skill_sha256": "032daa83687d5cfa90af458466e64b83034a2ef9ce6bfa3f0b1913330d21cb4c",
+ "uncovered": [
+  "2 COLD: written to our cold-open rules, different angles (number, object, contradiction).",
+  "2b. Four-mistake filter (storytelling playbook). Drop or rewrite any candidate with delay (topic late), confusion (more than one reading), irrelevance (not for this viewer) or disinterest (no contrast",
+  "3. Score. Write them to a file as `LABEL | text` (COLD or the shape id) plus `TITLE | the title`, then run:",
+  "4. Checklist (this decides, the score only ranks). Pass/fail each finalist:"
+ ]
+}

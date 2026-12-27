@@ -1,0 +1,161 @@
+{
+ "skill": "niche-flip",
+ "steps": [
+  {
+   "id": "N0",
+   "text": "Intake, slot and source-channel pick (vidIQ)"
+  },
+  {
+   "id": "N0b",
+   "text": "Niche eligibility screen: title-search validation, failure check, 7-criteria table (hard gates: monetizable, long-form)"
+  },
+  {
+   "id": "N0f",
+   "text": "FORMAT CENSUS (2026-12-26): saved census file of up to 20 long videos of the chosen format (3x+ usual, last 6 months), counts as 'n of N' for title shape, topic family, length, thumbnail; pattern = 5+ videos on 3+ channels; under 10 videos = said too small. Evidence = the census file, else 'not applicable: <reason>'"
+  },
+  {
+   "id": "N1",
+   "text": "Viral DNA of the source"
+  },
+  {
+   "id": "N2",
+   "text": "Universal formulas (3+)"
+  },
+  {
+   "id": "N3",
+   "text": "Discovery engine: 7 lenses"
+  },
+  {
+   "id": "N4",
+   "text": "Competition and market gaps: evidence funnel"
+  },
+  {
+   "id": "N5",
+   "text": "30-title stress test"
+  },
+  {
+   "id": "N6",
+   "text": "Opportunity scoring"
+  },
+  {
+   "id": "N7",
+   "text": "Originality and saturation audit"
+  },
+  {
+   "id": "N8",
+   "text": "Channel blueprint"
+  },
+  {
+   "id": "N9",
+   "text": "Final decision"
+  }
+ ],
+ "rules": [
+  {
+   "line": 14,
+   "text": "AUDIT (path B, existing channel): N0 (including the borrow-source search), N1 on the channel's OWN videos plus the source channel picked from that search, then N1b (Borrow list) and N2 plus N3 lens 5 (format transplant) on the source's mechanics, then N6 and N7 on the current niche. Never skip the borrowing on a KEEP or FIX verdict: the point of the system is to adopt what works elsewhere. Run N3 lenses 1-4, 6-7, N4 "
+  },
+  {
+   "line": 17,
+   "text": "Never invent competitor channels, statistics, links or demand evidence. If something was not checked live, label it UNVERIFIED."
+  },
+  {
+   "line": 20,
+   "text": "Never recommend an angle because it sounds creative. Never copy the source's distinctive execution: scripts, thumbnails, branding, characters, footage, title wording."
+  },
+  {
+   "line": 21,
+   "text": "Never guarantee virality, growth or earnings."
+  },
+  {
+   "line": 47,
+   "text": "4, no established channel over 100,000 subscribers making the SAME FORMAT. FAIL only when a channel over 100K already makes the same format (same kind of video, same presentation, same promise to the viewer). WARNING when the big channels cover the same subject in a clearly different format (for example urban-exploration footage versus narrated documentary stories); name the format difference and the sub-angle that k"
+  },
+  {
+   "line": 50,
+   "text": "7, we can make it better: name the 1-3 improvements (storytelling, visuals, depth, packaging), never copy a competitor's execution, and say whether our rules allow it (for example no third-party characters)."
+  },
+  {
+   "line": 51,
+   "text": "7b, category of one (Dekosophy lesson, 2026-12-18; scored PASS / WARNING only, never a FAIL): name the 2-3 ingredients our channel combines (format, expertise or evidence type, viewer experience) that no channel over 100K combines in the same way, and write the one-sentence combination. If we can only name one ingredient, mark WARNING and answer it in N7 with a second ingredient we can really produce under our stack "
+  },
+  {
+   "line": 62,
+   "text": "Output, the Viral DNA Blueprint: core audience desire; main emotional trigger; repeatable storytelling formula; winning title pattern; content format; strongest performance evidence (with links and the research date); what makes it transferable; what must NOT be copied."
+  },
+  {
+   "line": 65,
+   "text": "Runs in FLIP and AUDIT mode right after N1, on the source channel(s) from the N0 borrow-source search (never from an unfiltered pull or an old pick) AND our own winners. List the MECHANICS that earned the source's outliers, taken from its real videos (links, timestamps for the hook and structure): title shape, hook type and first-30-seconds pattern, story structure and open-loop ladder, length, thumbnail curiosity me"
+  },
+  {
+   "line": 68,
+   "text": "Strip out the niche and name the abstract formula. Example: \"the rise and fall of empires\" becomes \"a powerful system grows, dominates, makes a critical mistake and collapses unexpectedly\". Extract at least 3 formulas when the evidence supports it. For each one: what viewers are curious about, the emotional payoff, the story structure that delivers it, subjects that naturally fit it, and what would make a migration f"
+  },
+  {
+   "line": 93,
+   "text": "Evidence standard: real links, the research date, recent performance, and subscriber count never treated as proof of current demand. Anything not checked live is marked UNVERIFIED."
+  },
+  {
+   "line": 96,
+   "text": "Every borrowed idea ends the audit as a labelled TEST with a pass line written before any script. A TEST starts as PROPOSED only. To become approvable it needs, in this order: (1) free checks: the channel's existing-videos library (no repeat subject without a named new angle), the G1 safety screen, the sourcing check (can every number come from a primary source); (2) the paid G2 checks, priced in dollars first and ap"
+  },
+  {
+   "line": 99,
+   "text": "The verdicts on a checked TEST idea are APPROVE (with its fix if it needed one) or DROP. Never HOLD. For every idea with a weak point (CROWDED, a copy wave, weak evidence, a clash with another channel's stop rule), write the fix next to the verdict: a different mechanic or primary-source angle, a title shape unlike the clones, a differentiator, or running it after another TEST reports. Then recommend APPROVE with tha"
+  },
+  {
+   "line": 102,
+   "text": "For each of the top 5, write 30 distinct concepts internally and judge: curiosity, subject variety, story potential, audience fit, research feasibility, thumbnail potential, risk of repetition. Show the 10 strongest titles per niche (50 in total), each with its title shape. If a niche cannot reach 30 genuinely distinct, feasible concepts, lower its repeatability score. Never present a title as validated by audience d"
+  },
+  {
+   "line": 117,
+   "text": "Score each 1-10 and give the weighted result. Separately, give an evidence confidence: High (several verified signals), Medium (some support, real uncertainty) or Low (mostly hypothesis). Never mix up the score and the confidence."
+  },
+  {
+   "line": 142,
+   "text": "G. First 10 videos in strategic order. Each passes the G2 topic test, with one line per topic, and comes with a main title plus 2-3 fallbacks. Every video belongs to a named series (series name, part number, the named next part); a topic that fits no series is reworked into one or dropped, never made as a one-off. An audit ends with a series map per channel. In AUDIT mode each row also carries a library check against"
+  }
+ ],
+ "prompts": 0,
+ "skill_sha256": "042608231251cbe097f661921d7b1e06aaf9ec1519d16336288ec21f9a7926a8",
+ "uncovered": [
+  "0. PROMPT-ME TRIGGER (owner 2026-12-12): before anything else read `ideas-queue-2026-12-12.md` (repo) and prompt the owner with every approved item that matches this run: parallel-lives money long (Fi",
+  "1. `vidiq_balance` (free). Quote the run's planned credits (cap: 250 for FLIP, 120 for AUDIT; ask above it).",
+  "3. Choose 1-2 niche clusters to search, guided by `channel-monetization-strategy` (pay: finance, business and education highest; entertainment lowest; US/UK/CA/AU audiences) and by what we can produce",
+  "4. Run the owner's outlier prompt EXACTLY, once per cluster:",
+  "5a. CROSS-NICHE FORMAT PULL (owner 2026-12-14: the flip exists to borrow what works in ANOTHER niche; a search that carries our own subject words only finds our own niche). Run it in FLIP and AUDIT, a",
+  "5b. Blowing-up-right-now check (owner rule 2026-12-05). For each shortlisted channel (and any channels the owner names), show: median of its last 6 uploads versus its overall median, day-1 views per hour",
+  "5c. FORMAT CENSUS (added 2026-12-26 from the 'Claude + YouTube: every prompt' tutorial; not yet tested by us). One source channel shows one channel's habits; this shows the FORMAT's. For the chosen fo",
+  "6. Safety pre-screen of the source's niche and format (`channel-monetization-strategy` screening: demonetization searches, YouTube's named risky formats). A format that fails is not used, whatever its",
+  "1. Candidates: list each niche or format with 3-8 example channels from the N0 outlier pulls (or the owner's named channels). One line each: videos made, subscribers, total views, channel age.",
+  "2. Title-search validation: copy 2-3 of the strongest video titles per candidate into a YouTube search. Count how many OTHER channels made the same format in the last 90 days and note when each starte",
+  "3. Failure check (survivorship bias, the step most people skip): in the same search, list the small channels (under about 5,000 subscribers, 10+ videos) making the same format whose videos get little ",
+  "4. Eligibility table, one row per niche, each criterion marked PASS / WARNING / FAIL with evidence and link:",
+  "5. Spend order: only niches with both hard gates PASS and no FAIL elsewhere continue to the vidIQ steps. WARNINGs are carried into N4 and N7 and must be resolved there. State the vidIQ credits the sur",
+  "N1b. Borrow list (owner rule 2026-12-14: the flip exists to adopt what works elsewhere)",
+  "1. Subject migration",
+  "2. Angle inversion",
+  "4. Adjacent audience",
+  "6. Perspective shift",
+  "7. Cross-niche combination",
+  "1. Existing demand: comparable videos, search volume (`vidiq_keyword_research`), adjacent audience behaviour.",
+  "2. Direct competitors (real channels, linked).",
+  "3. Indirect competitors (same desire, different format).",
+  "4. Small-channel outliers on this exact concept.",
+  "5. Gaps: untold subjects, neglected perspectives, underused formats, weak presentation, shallow depth, missing audience segments.",
+  "6. Entry difficulty for us specifically.",
+  "7. COPY-WAVE CHECK (owner 2026-12-12, Lukas 16-niches review): a course claim that \"competition does not exist\" is a sales line, not evidence. Search the winning title shape and count clones created i",
+  "8. \"Is it still early?\": how many channels used this exact concept in the last 90 days. STILL EARLY / CROWDED / TOO LATE, with 2-3 real examples.",
+  "N4b. TEST-idea lifecycle (owner 2026-12-14)",
+  "N4c. No HOLD verdict (owner rule 2026-12-14)",
+  "4. 10 opportunities",
+  "5. Verified competition and demand research",
+  "7. Top 5 niches with 50 titles",
+  "9. Three final picks",
+  "11. Three-video pilot plan",
+  "12. Credits used",
+  "2. Source comparison and the Borrow list (N1b)",
+  "3. KEEP / FIX / FLIP per area, with the evidence. MONETIZATION ROUTE RULE (owner 2026-12-14, after the Deep & Beyond verdict was rejected): before any verdict, read the channel's memory note and repo ",
+  "4. Profile updates"
+ ]
+}

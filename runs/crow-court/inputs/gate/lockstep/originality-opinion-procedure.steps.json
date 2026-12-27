@@ -1,0 +1,114 @@
+{
+ "skill": "originality-opinion-procedure",
+ "DRAFT": false,
+ "curated": "2026-12-14 (14-point check + opinion procedure, from the skill text)",
+ "steps": [
+  {
+   "id": "A1",
+   "text": "Opinion angle step: 50 angles prompt run for the topic, or a 'surprising fact we stand behind' take where a debate does not fit"
+  },
+  {
+   "id": "A2",
+   "text": "HUMAN DECISION on record: take:, picked by:, date (never the first angle by default)"
+  },
+  {
+   "id": "A3",
+   "text": "Script written from the take (Short 35-45 s / long structure) and read-aloud fix done"
+  },
+  {
+   "id": "C1",
+   "text": "Swap test: would a viewer notice if another channel's voice and pictures replaced ours (shown before the style is approved)"
+  },
+  {
+   "id": "C2",
+   "text": "Payoff test: promise delivered on screen in this video; title/hook size matches what is delivered"
+  },
+  {
+   "id": "C3",
+   "text": "Fake-expert test: no persona as doctor, lawyer, adviser or official; finance numbers sourced; examples labelled"
+  },
+  {
+   "id": "C4",
+   "text": "Human decision on record (same as A2, in the check sheet)"
+  },
+  {
+   "id": "C5",
+   "text": "Type: opinion, visual-first, series (Part n of N) or bridge"
+  },
+  {
+   "id": "C6",
+   "text": "Structure: first line is the claim, one idea, last line loops or sends to comments / the long"
+  },
+  {
+   "id": "C7",
+   "text": "Label: altered or synthetic label decided (realistic AI = on; drawn/cartoon = not needed)"
+  },
+  {
+   "id": "C8",
+   "text": "Bridge: pinned comment + description point to the matching long, playlist or product"
+  },
+  {
+   "id": "C9",
+   "text": "Audience: top countries noted in the review"
+  },
+  {
+   "id": "C10",
+   "text": "Five-in-a-row: last 5 uploads read side by side, each feels different"
+  },
+  {
+   "id": "C11",
+   "text": "Not a slideshow: the video adds something of ours (take, source line, drawn explanation, real story)"
+  },
+  {
+   "id": "C12",
+   "text": "Fake-reality test: no realistic AI disaster in a real place, no fake deaths; hypotheticals say so on screen"
+  },
+  {
+   "id": "C13",
+   "text": "Shock-formula test: no repeated distress or peril story with new names"
+  },
+  {
+   "id": "C14",
+   "text": "Reviewer's-eye test (channel level, monthly and before any YPP application)"
+  },
+  {
+   "id": "C15",
+   "text": "Title-shape rotation: no two videos in a row share the same title shape; shape tagged"
+  },
+  {
+   "id": "C16",
+   "text": "Subject rotation: no named subject twice in 14 days except parts of one series"
+  },
+  {
+   "id": "C17",
+   "text": "Channel front page true (About, trailer, featured video) checked monthly"
+  },
+  {
+   "id": "C18",
+   "text": "Shuffle test: scenes in random order must break the story (listed 2026-12-25, found by the step keeper)"
+  }
+ ],
+ "rules": [
+  {
+   "line": 26,
+   "text": "the owner picks the take (or approves a shortlist for an idea bank). Record it in the idea row: `take:`, `picked by:`, date. Never default to the first angle. Where a debate does not fit (POV scenes, nostalgia moments), the take is \"the surprising fact we stand behind\" plus series numbering."
+  },
+  {
+   "line": 80,
+   "text": "Other people's material (if ever used): our story and opinion must be the bulk; reading text we did not write (posts, articles) does not count as ours. Same recurring characters are fine when every episode is a new story."
+  },
+  {
+   "line": 86,
+   "text": "1 source and whether it is an ad; 2 every claim checked against the official page (confirmed / partly / not verified / wrong); 3 structure; 4 style on full-size frames; 5 fit and what we must not copy (scenes, wording, titles, footage, templates, other people's film clips); 6 actions with costs."
+  }
+ ],
+ "prompts": 3,
+ "skill_sha256": "cf8ecb563c142f49a17f180bb3cb2f7416e816494bb2d30985a46ef34067afc1",
+ "uncovered": [
+  "18. Shuffle test (2026-12-19, from the YouTube July 2026 'no clear narrative arc' wording): list the video's scenes or clips and put them in random order; if the video still works, it has no arc. Fix:",
+  "1. Swap: would anyone notice if our channel name were swapped with another in the niche? (#1, #14, #15)",
+  "2. Stranger pass done, start to finish, with a boredom log? (video-qc-before-send)",
+  "4. Does it still look good on a TV? (video-qc-before-send TV pass, longs)",
+  "5. If anything looks like a real event or real person and isn't, is the AI label on? (#7, #12; written in the package)"
+ ]
+}

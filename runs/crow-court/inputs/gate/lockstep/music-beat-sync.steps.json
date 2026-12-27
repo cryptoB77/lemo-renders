@@ -1,0 +1,100 @@
+{
+ "skill": "music-beat-sync",
+ "DRAFT": false,
+ "curated": "2026-12-14 (from the skill text)",
+ "steps": [
+  {
+   "id": "M1",
+   "text": "Music measured on the EXACT audio file used (listen skill analyze / hits), not assumed"
+  },
+  {
+   "id": "M2",
+   "text": "Hook cut or first hard cut lands on the first strong hit (audio delay set)"
+  },
+  {
+   "id": "M3",
+   "text": "Counters, rank changes, text pops and planned cuts snapped to the nearest hit within +-0.14 s, frames at the end"
+  },
+  {
+   "id": "M4",
+   "text": "Where the music has no hits, timing left as designed (no invented grid)"
+  },
+  {
+   "id": "M5",
+   "text": "Nothing retimed, dropped or stretched to reach a beat if it breaks continuity or moves an impact off its picture"
+  },
+  {
+   "id": "M6",
+   "text": "Speech videos: the voice is the clock; cuts never mid-word or mid-sentence; music never covers a word"
+  },
+  {
+   "id": "M7",
+   "text": "Built in ONE render from the source footage (script and onset JSON kept)"
+  },
+  {
+   "id": "M8",
+   "text": "Hits detected again on the FINAL file; distances reported honestly (small gains said plainly)"
+  },
+  {
+   "id": "M9",
+   "text": "Biggest moment placed on the strongest drop or section start where possible"
+  },
+  {
+   "id": "M10",
+   "text": "Mix: music cut to picture length, ducked under the voice, 2 s fade-out, no fade over the hook hit, about -14 LUFS / -1 dBTP"
+  },
+  {
+   "id": "M11",
+   "text": "Code-drawn films: SFX from the motion (sound-from-motion) mixed 6-12 dB under the voice"
+  }
+ ],
+ "rules": [
+  {
+   "line": 8,
+   "text": "> LOCKSTEP (owner rule 2026-12-05): run under the `lockstep` skill (`lockstep/music-beat-sync.steps.json`, draft: review on first use). Beat sync is Claude's responsibility; pacing is movie-trailer / motion-graphics-commercial, never documentary."
+  },
+  {
+   "line": 10,
+   "text": "Applies to every video with music: Shorts and longs, timelapse, ranking, drama, VirtualVault, any channel. It sits beside video-making (building) and video-qc-before-send (checking). Speech always wins: sync never moves a cut into the middle of a sentence or a word."
+  },
+  {
+   "line": 14,
+   "text": "Do not assume a tempo grid. Generated tracks (Suno) drift, swing, and often have a soft intro with no hits. In Video 1 the first hit was at 0.05 s, then none until about 3.3 s."
+  },
+  {
+   "line": 28,
+   "text": "Build in the project's builder script as ONE render from the source footage; never patch finished frames. Keep the script, the onset JSON and the source video with the project so a change is a re-run."
+  },
+  {
+   "line": 34,
+   "text": "Never claim a sync improvement that was not measured. Put the numbers in the check sheet and the reviewer's brief."
+  },
+  {
+   "line": 41,
+   "text": "Put the biggest moment (the #1 reveal, the payoff number, the hardest cut) on the track's strongest drop or on a section start (`drops_or_builds`, `sections_s` from `listen analyze`), not mid-part. Shift the music's start to line this up; never move footage or an impact sound to do it."
+  },
+  {
+   "line": 47,
+   "text": "Cut the music to the exact length of the picture, mix it under the voice, then mux with the picture stream copied (`-c:v copy`, the picture already encoded with -bf 0) and the audio as AAC. Never re-encode the picture only to add sound."
+  },
+  {
+   "line": 48,
+   "text": "Fades: 2 s fade-out at the end. A fade-in only when the track's first strong hit is later than about 1 s; never fade over the hook hit, because that buries the cut the whole sync rests on."
+  },
+  {
+   "line": 52,
+   "text": "For code-drawn films, make the SFX with `sound-from-motion` (cue sheet from the storyboard, deterministic stem: size sets pitch, x sets pan, contact frame sets time; sound may lag the picture by up to 30 ms, never lead). Big beats still go on the music's measured hits; small UI events keep their picture time. Mix the stem 6 to 12 dB under the voice, then normalise the whole mix to -14 LUFS / -1 dBTP (the skill's own "
+  }
+ ],
+ "prompts": 0,
+ "skill_sha256": "c26b7065c60dd66d8c13fd2b7f5652c372c25c00ee991aefc62b7a143cec30da",
+ "uncovered": [
+  "1. Measure the music first",
+  "2. Place the picture on the hits",
+  "4. Measure and report honestly",
+  "5. For next time",
+  "6. Use the whole track, not only the hits (added 2026-12-04, listen skill)",
+  "7. Mixing under the picture (added 2026-12-06)",
+  "8. Sound effects built from the motion (added 2026-12-11, sound-from-motion skill)"
+ ]
+}

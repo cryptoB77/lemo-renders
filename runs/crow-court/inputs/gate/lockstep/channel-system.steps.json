@@ -1,0 +1,173 @@
+{
+ "skill": "channel-system",
+ "steps": [
+  {
+   "id": "G0",
+   "text": "Channel Profile exists and was read this session"
+  },
+  {
+   "id": "G1",
+   "text": "Safety screen: demonetization + originality (incl. swap test) passed"
+  },
+  {
+   "id": "G2",
+   "text": "YouTube same-story search BEFORE any rating (owner 2026-12-25); Topic test: recognition, search demand (volume), 3x+ outlier on the EXACT subject, own data; plus \"still early?\" check for a new series/format"
+  },
+  {
+   "id": "G3",
+   "text": "Packaging first: title + thumbnail concept agreed with owner"
+  },
+  {
+   "id": "G4",
+   "text": "Human take picked by the owner (take:, picked by:, date)"
+  },
+  {
+   "id": "G5",
+   "text": "Script: retention check, 0 shared 6-word runs, sources file"
+  },
+  {
+   "id": "G6",
+   "text": "Visual plan: Visual DNA reviewed by owner, Style Bible with ART DIRECTION approved, locks made, lint pass, price + yes"
+  },
+  {
+   "id": "G7",
+   "text": "Post + QC: style pick block, beat sync, full QC, WORTH-WATCHING audit"
+  },
+  {
+   "id": "G8",
+   "text": "Package: upload checklist, .srt, file names, schedule"
+  },
+  {
+   "id": "G0b",
+   "text": "ideas-queue-2026-12-12.md read; owner asked about matching items (listed 2026-12-25, found by the step keeper)"
+  },
+  {
+   "id": "G1b",
+   "text": "channel-safety-audit score S1-S9 on file (listed 2026-12-25, found by the step keeper)"
+  },
+  {
+   "id": "G3b",
+   "text": "Prompt input and handover tables printed; missing inputs reported (listed 2026-12-25, found by the step keeper)"
+  },
+  {
+   "id": "G5b",
+   "text": "Cliffhanger check at G3 and G5: the open question and what the next part answers (listed 2026-12-25, found by the step keeper)"
+  }
+ ],
+ "rules": [
+  {
+   "line": 10,
+   "text": "This is the entry point. It decides which path we are on, runs the stages in order, and refuses to move on until each gate passes. Stage skills do the work:"
+  },
+  {
+   "line": 21,
+   "text": "`virality-playbook` (owner 2026-12-23) feeds G2 and G3: idea funnel, titles-first packaging and a written prediction before upload; it never replaces G1-G4. `crack-the-algorithm` names the ONE bottleneck before any KEEP / FIX / FLIP verdict, checks the opening inside G5, and reads results in reviews."
+  },
+  {
+   "line": 23,
+   "text": "`trend-finder` (owner 2026-12-12) supplies trend CANDIDATES (weekly scan before the weekly review, or on demand before G2); it never replaces G1, G2 or G4. Existing skills keep owning what they own: `shorts-retention` wins on a Short's first 2 seconds; the channel's own style skill owns the main picture; `originality-opinion-procedure` is the safety gate; `channel-monetization-strategy` owns keep/hold/drop. This skil"
+  },
+  {
+   "line": 26,
+   "text": "Every video, channel or audit runs the stages one at a time, each by loading and following the stage skill's own prompt text (never from memory, never a shortcut). After EACH stage, show the owner: (1) the stage output, (2) a checklist table of every numbered step of that skill (done with where the evidence is, or waiting with the dollar price), (3) the gate result. He reviews it before the next stage starts. Visual DNA"
+  },
+  {
+   "line": 28,
+   "text": "PROMPT CHAIN (owner rule 2026-12-05 11:22, never skipped)"
+  },
+  {
+   "line": 29,
+   "text": "The system always runs as if the owner's three prompts are executed in order: Prompt 1 (`niche-flip`) → Prompt 2 (`script-reverse-engineer`) → Prompt 3 (`visual-production-system`). Each prompt's results are carried to the next with everything that prompt needs."
+  },
+  {
+   "line": 34,
+   "text": "Prompt 1 inputs: credit GO; path + slot options; the owner's exact outlier prompt on 2+ HIGH-PAY clusters (never only the current niche); source shortlist of 3 with the pick rule; the source's median AND transcripts of its 2 biggest hits; our stack + budget. Handover: Channel Profile; first 10 videos with G2 lines; reference outlier IDs per pilot video (for Prompt 2); 2-3 candidate reference VIDEOS for the look (for Pro"
+  },
+  {
+   "line": 40,
+   "text": "First reply of a new video: the table from `lockstep.py preflight JOB LOG`, before any script work."
+  },
+  {
+   "line": 41,
+   "text": "A script or voice file goes to the owner ONLY as `<name>-CHECKED.txt`, written by `tools/release_narration.py LOG script.txt`. Never paste it in chat."
+  },
+  {
+   "line": 42,
+   "text": "`lockstep.py gate pre-render LOG` passes before any render; `gate pre-package LOG` before any package."
+  },
+  {
+   "line": 43,
+   "text": "A skip is only `lockstep.py waive ... --quote` with his words, for that video. Never suggest one."
+  },
+  {
+   "line": 53,
+   "text": "PROMPT-ME TRIGGER (owner 2026-12-12): at G0 of every new video, system audit or niche flip, read the repo file `ideas-queue-2026-12-12.md` and ask the owner about each approved item that matches the channel (parallel-lives money long, Born-as POV test, ports/shipping economics; long template for every long; any proposed Short must be a trailer or bridge of a specific long). Prompts never start paid steps."
+  },
+  {
+   "line": 56,
+   "text": "`niche-flip` full run, starting with the vidIQ pick of the source channel. Only when the niche-flip step checklist is ALL ✅ (no partial, nothing waiting) and gate G1 has passed: ask for the channel's new name and handle, then write the description (owner 2026-12-04: On Purpose's name, description and branding were made before Stage 1 closed, which was too early). Then Channel Profile, then branding (logo, banner, wat"
+  },
+  {
+   "line": 81,
+   "text": "CLIFFHANGER CHECK (owner rule 2026-12-18, part of G3 and G5): whenever possible and appropriate, every chapter or section of a long ends on a real unanswered question or promised reveal, and every series part ends on a real cliffhanger that names the next part and is paid off in that part's first minute. G3 records the cliffhanger for the part (what is left open, what the next part answers); G5 checks it in the scrip"
+  },
+  {
+   "line": 83,
+   "text": "Stage completion checklist (owner 2026-12-04, after niche-flip steps and the visual/banner skills were skipped while the work was reported as done): (1) load every stage skill the job touches BEFORE the first tool call of that job (branding = visual-production-system + banner-design; G1 = channel-monetization-strategy + originality-opinion-procedure); (2) before ANY stage is reported as done, its output ends with the"
+  },
+  {
+   "line": 86,
+   "text": "Every topic for a long, a Short or an idea bank passes ALL four, and the result is shown as one line per topic before any script:"
+  },
+  {
+   "line": 94,
+   "text": "Cross-niche TEST exception (owner rule 2026-12-14, the trailblazer rule): a topic whose MECHANIC is borrowed from an unrelated niche (an N1b row tagged CROSS-NICHE) is never failed for lacking search demand or an outlier on the exact subject in OUR niche: nobody has made it there yet, which is the point. Points 2 and 3 are met by the SOURCE: its views, subscriber count and views per subscriber (3x+ outlier in its own"
+  },
+  {
+   "line": 139,
+   "text": "Every video idea and title the system produces goes into the channel's content list (channel-profiles/<slug>-content-list.md) the same turn it is found, not only the one being scripted: all TEST ideas from niche-flip N1b, every main title with its 2-3 fallbacks, thumbnail text, rating, status (not started / researched / packaged / script done / rendered / published), the pass line and the run-folder path. Scripting o"
+  },
+  {
+   "line": 141,
+   "text": "Status labels are honest (owner 2026-12-14, after Tests 2 and 3 were listed as if ready). Every row carries exactly one approval label: APPROVED (the owner said yes AND G2 passed), PROPOSED (an idea only: no outlier pull, no title score, no owner yes), CHECKED, AWAITING APPROVAL (G2 outlier + title score + copy-wave count done, results shown to the owner), HELD, or DROPPED. A PROPOSED or CHECKED row is never scripted"
+  },
+  {
+   "line": 150,
+   "text": "Weekly step 0 (owner 2026-12-14): Claude pulls the Studio exports itself with Claude in Chrome (new tab, never the owner's; weekly 28d + lifetime + 7d; Engaged views, Traffic and Content zips) and asks the owner only if Chrome is unavailable. STAYED TO WATCH is the Studio figure only (share of times shown in the Shorts feed that viewers stayed past the first seconds). The API has no such metric (12 names tested 14 De"
+  },
+  {
+   "line": 152,
+   "text": "REPACKAGE BEFORE REMAKE (owner-approved lesson, Dekosophy 50K special, 2026-12-18): in every weekly review, and in every audit, list each video that sits below its channel's own median at least 48 hours after publishing (longs: CTR and views per hour; Shorts: stayed-to-watch and views). For each one write ONE repackage test before any remake or drop: change the title OR the thumbnail, never both at once (so the cause"
+  },
+  {
+   "line": 153,
+   "text": "LATE-BLOOMER CHECK (same source): monthly, list videos older than 28 days whose views per day rose in the last 28 days. For each, add info cards from the newest related own-channel videos, a pinned-comment or community-post pointer, and a playlist slot next to the video that is working now. A video is never judged dead on its first month."
+  },
+  {
+   "line": 154,
+   "text": "Channel-level judgement uses number of attempts, not one quiet video: before calling a channel cold, count the videos published in the window (subscribers skip about 90% of uploads, so one flop says little). The attempt count never overrides channel safety: more uploads must still pass the swap test and the repetitive/inauthentic content checks."
+  }
+ ],
+ "prompts": 1,
+ "skill_sha256": "d2d936af4c6013ef920993f329acb11706f9d448825b8b4af2eb9ecf082397d8",
+ "uncovered": [
+  "1. BEFORE a prompt starts, print its INPUT table (`python3 -I tools/lockstep.py check LOG promptN-inputs`, lists in `lockstep/prompt1-inputs`, `prompt2-inputs`, `prompt3-inputs`): every requirement ✅ ",
+  "2. If anything is MISSING: STOP. Tell the owner what is missing, why the prompt needs it, and what getting it costs (dollars / credits), and get it (or his explicit skip, logged as 'SKIPPED by the owner, <d",
+  "3. When a prompt finishes, write its HANDOVER (`promptN-handover` list) and check it before the next prompt's inputs.",
+  "1. Channel safety: copyright, Content ID, YouTube's repetitive / inauthentic / reused-content rules.",
+  "4. Cost and effort.",
+  "1. Studio numbers first, free: the owner's exports or screenshots (views, stayed %, AVD, CTR, retention at 30 s, returning viewers, subs per video). Also load the channel's existing videos (titles, descr",
+  "2. `niche-flip` AUDIT MODE: the channel's own Viral DNA from its own outliers versus its own median, plus source channels picked by the borrow-source search (keyword clusters from the viewer desire, j",
+  "3. Verdict per stage: KEEP (works), FIX (the class of problem and the fix, applied to every future video, the skills and the workflows), or FLIP (only when the channel's own data and the outlier evide",
+  "0. Already used? (owner rule 2026-12-25, before ANY rating) One free WebSearch limited to youtube.com on the idea itself (action + object + twist, or subject + angle). Same story in the last 90 days: ",
+  "1. Recognition: most viewers know or use the subject today.",
+  "2. Search demand for that EXACT subject (vidiq_keyword_research on \"<subject> story / history / <angle>\"); report the volume; near zero fails.",
+  "3. Proof on that exact topic: at least one recent outlier (3x+) about the same subject. A similar story about a different subject does not count.",
+  "4. The channel's own data: compare with its best and worst Shorts and longs; never repeat the shape of a known flop. Also check the topic against the channel's existing-video library: a subject alread",
+  "1. Faceless channels created in the last 6 months with under 50 videos breaking out with this concept (vidIQ outliers: keyword = the concept, published within six months, low max subscribers).",
+  "2. How many different channels used this exact title format in the last 90 days, and roughly when each started.",
+  "3. One-line verdict: STILL EARLY (a handful of channels, small ones breaking out), CROWDED (dozens, ~50+ videos) or TOO LATE (~80+ channels / 150+ videos), with 2-3 real examples (views, subscribers, ",
+  "4. CROWDED or TOO LATE: propose a fresher angle (another title shape, a sub-angle, or a winning format from another niche) and check that one too.",
+  "5. Never pick a concept whose only edge is speed or volume (spam / inauthentic-content risk)."
+ ]
+}

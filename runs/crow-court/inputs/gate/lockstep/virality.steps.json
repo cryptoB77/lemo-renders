@@ -1,0 +1,68 @@
+{
+ "skill": "virality",
+ "DRAFT": false,
+ "curated": "2026-12-23 (merged virality skill)",
+ "steps": [
+  {
+   "id": "V0",
+   "text": "Diagnose (new or stuck channel): virality_gate.py diagnose PASS, or 'not needed' with the number"
+  },
+  {
+   "id": "V1",
+   "text": "Median, floor, target; internal, external and new pools (vidIQ priced first)"
+  },
+  {
+   "id": "V1b",
+   "text": "YouTube same-story search done for EVERY idea BEFORE it is rated (free WebSearch on youtube.com: action + object + twist); each idea marked clear / one match / crowded with links (owner 2026-12-25)"
+  },
+  {
+   "id": "V2",
+   "text": "Funnel: virality_gate.py funnel PASS (light 30+ for one video, full 100+ for new channel or monthly)"
+  },
+  {
+   "id": "V3",
+   "text": "Finalist slides shown, owner picked, channel-system G2 passed"
+  },
+  {
+   "id": "V4",
+   "text": "Titles then thumbnails; virality_gate.py package PASS; independent reviewer report applied"
+  },
+  {
+   "id": "V4b",
+   "text": "Longs: three title versions and three thumbnail versions ready for the A/B test (Shorts: mark 'not applicable: Short')"
+  },
+  {
+   "id": "V5",
+   "text": "Story card fed from the idea card (virality_gate.py linked PASS); virality_gate.py open PASS; main payoff held"
+  },
+  {
+   "id": "V6",
+   "text": "Prediction written; virality_gate.py publish PASS; A/B test set at publish on longs"
+  },
+  {
+   "id": "V0r",
+   "text": "Independent reviewer read diagnosis.md (listed 2026-12-25, found by the step keeper)"
+  }
+ ],
+ "rules": [
+  {
+   "line": 13,
+   "text": "channel-system runs first (G0 profile, G1 safety). This skill feeds G2 (V1-V3) and G3 (V4). It never replaces them."
+  },
+  {
+   "line": 14,
+   "text": "storytelling: after V4, build the story card FROM idea-card.md with `virality_gate.py feed idea-card.md story-card.md` (Format, Question, Stakes, Visual). The other story fields are written by storytelling. The hook must keep the Title's promise. A change to a fed field goes into the idea card first."
+  },
+  {
+   "line": 40,
+   "text": "Longs: A/B test (up to 3 titles and/or thumbnails) starts at publish. While it runs, change nothing by hand: a hand change stops the test. When it ends, read it. Only then, and never before 48 hours, is a hand repackage considered, one change at a time."
+  },
+  {
+   "line": 131,
+   "text": "A FAIL blocks the next stage. In the lockstep repo mark `lockstep/virality.steps.json` (V0-V6) with evidence; R1 and R2 go in `lockstep/post-publish-review.steps.json`, so they never block a package. V0 may be marked \"not needed: healthy channel\" with the number that shows it."
+  }
+ ],
+ "prompts": 4,
+ "skill_sha256": "64f16eea01cc81b7ee1eb78311d6073ba09c8e923f6545a1b7a00aa006d2d6bc",
+ "uncovered": []
+}
