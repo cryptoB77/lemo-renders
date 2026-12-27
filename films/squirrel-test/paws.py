@@ -10,10 +10,11 @@ T3 = ((np.arange(track.NF)[:, None] + np.array([-.25, 0, .25])) / track.FPS).rav
 LIMBS = []
 
 # ---------------------------------------------------------------- materials
+PALM_COL = [(.125, .066, .046, 1), (.250, .140, .098, 1)]
 def skin_mat():
-    """Dark, finely wrinkled skin: seen only on the pads and between hairs, so no pink ever shines through the coat."""
-    m = Mat("pawskin"); g = m.n("ShaderNodeAttribute", None, "Vector", attribute_name="rest"); n = m.noise(g, 1400., 4, .6); v = m.voro(g, 1500., "DISTANCE_TO_EDGE"); z = m.n("ShaderNodeSeparateXYZ", {0: g}, 2)
-    col = m.mix(n, (.022, .015, .013, 1), (.056, .037, .031, 1)); col = m.mix(m.step(z, -.0005, -.0026), col, (.082, .053, .045, 1)); col = m.mix(m.step(v, .10, 0.), col, (.013, .009, .008, 1))
+    """Finely wrinkled skin. On the back it is dark, so no pink ever shines through the coat; the bare palm and the undersides of the fingers are a greyish pink, a little lighter on the pads."""
+    m = Mat("pawskin"); g = m.n("ShaderNodeAttribute", None, "Vector", attribute_name="rest"); n = m.noise(g, 1400., 4, .6); v = m.voro(g, 1500., "DISTANCE_TO_EDGE")
+    col = m.mix(n, (.022, .015, .013, 1), (.056, .037, .031, 1)); palm = m.mix(n, PALM_COL[0], PALM_COL[1]); col = m.mix(m.attr("under"), col, palm); col = m.mix(m.math("MULTIPLY", m.step(v, .10, 0.), .75), col, m.mix(m.attr("under"), (.013, .009, .008, 1), (.060, .034, .028, 1)))
     return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .62, "Specular IOR Level": .18, "Subsurface Weight": .05, "Subsurface Scale": .0012, "Normal": m.bump(n, .00010, .6, m.bump(m.step(v, 0, .15), .00012, .7))}))
 def claw_mat():
     """Horn: near black, a little brown and clear at the tip. Hardly any shine: the bright mist would turn it grey."""
@@ -32,7 +33,8 @@ class Limb:
     and every piece is blurred as a whole with its bone: right in the middle of the shutter, swept along at its ends."""
     PARTS = (("hand", 1), ("fore", 0), ("upper", 17), ("chest", 18))
     def __init__(s, sd, shape, q):
-        s.p = p = Paw(shape, -sd); s.q = q; tag = "L" if sd > 0 else "R"; get = lambda k, f: bpy.data.materials.get(k) or f(); s.skin = mesh("skin_" + tag, p.V, p.F, get("pawskin", skin_mat), None, dict(rest=p.V)); s.claw = mesh("claws_" + tag, p.CV, p.CF, get("claw", claw_mat), None, dict(c=p.CC))
+        s.p = p = Paw(shape, -sd); s.q = q; tag = "L" if sd > 0 else "R"; get = lambda k, f: bpy.data.materials.get(k) or f(); nv = np.zeros_like(p.V); fn = np.cross(p.V[p.F[:, 1]] - p.V[p.F[:, 0]], p.V[p.F[:, 2]] - p.V[p.F[:, 0]]); [np.add.at(nv, p.F[:, i], fn) for i in range(3)]
+        s.skin = mesh("skin_" + tag, p.V, p.F, get("pawskin", skin_mat), None, dict(rest=p.V, under=ss(.15, -.40, unit(nv)[:, 2]) * ss(-.004, .001, p.V[:, 0]))); s.claw = mesh("claws_" + tag, p.CV, p.CF, get("claw", claw_mat), None, dict(c=p.CC))
         r = np.where(p.hx > .010, .000032, np.where(p.hx > -.004, .000038, .000044)) * np.where(p.hue > 1.2, 1.35, 1); s.ix = [np.nonzero(m)[0] for m in (p.hx > -.002, (p.hx <= -.002) & (p.hx > -.050), (p.hx <= -.050) & (p.hx > -.090), p.hx <= -.090)]
         s.fur = [hair("fur_%s_%s" % (k, tag), np.zeros((len(i), 4, 3)), r[i, None] * np.array([1., .95, .62, .10])[None], get("fur", fur_mat), dict(hx=p.hx[i], hz=p.hz[i], hue=p.hue[i])) for (k, _), i in zip(s.PARTS, s.ix)]
         L = [[] for _ in s.PARTS]; M = [[] for _ in s.PARTS]                                              # the sweep of each piece, relative to the middle of the shutter
@@ -116,7 +118,7 @@ def events(sd):
     E.append((6.53 + late, 6.84 + 2 * late, *leaf_paw(2, sd))); return E
 def acorn_path(T, e, f, u):
     rest = np.array([ACORN[0], ACORN[1], BED.get("nut", G0 + .024)]); hold = e + f * .066 - u * .0235; k = ss(7.10, track.T_HOLD, T)[:, None]; return rest * (1 - k) + hold * k + Z * (.012 * np.sin(np.pi * k))
-HELD = [-.20, .80, -.56]                                                                                 # where the tip of the raised nut points (ahead, left, up): seen from the side, cap up on the right, so that it reads as an acorn and not as a ball
+HELD = [-.20, .45, -.87]                                                                                 # where the tip of the raised nut points (ahead, left, up): seen from the side, cap up on the right, so that it reads as an acorn and not as a ball
 def acorn_turn(T, e, f, u):
     """How the nut lies (columns of M: tip direction, two sides): on its side in the leaves, then raised between the hands with the cap up and to the right; one quick turn about its own length near the end."""
     l = np.cross(u, f); k, k2 = ss(6.96, track.T_HOLD - .04, T)[:, None], ss(7.66, 7.80, T)[:, None]; a = unit(np.array([[-.40, .90, -.13]]) * (1 - k) + unit(f * HELD[0] + l * HELD[1] + u * HELD[2]) * k); y = unit(np.cross(np.where(np.abs(a[:, 2:]) > .97, [1., 0, 0], [0, 0, 1.]), a)); z = np.cross(a, y); r = np.radians(20 + 70 * k[:, 0] + 75 * k2[:, 0]); c, s = np.cos(r)[:, None], np.sin(r)[:, None]
@@ -133,7 +135,9 @@ def clasp(sd, c, a, W, R, flex, spread, rest=.0001):
     g = np.array(g); out = np.zeros(4)
     for i in range(4): n = np.nonzero((g[:-1, i] > rest) & (g[1:, i] <= rest))[0]; j = n[np.argmin(np.abs(q[n]))] if len(n) else None; out[i] = q[np.argmin(np.abs(g[:, i] - rest))] if j is None else q[j] + (q[j + 1] - q[j]) * (g[j, i] - rest) / (g[j, i] - g[j + 1, i])
     return out
-HOLD = [.80, .50, .04, .95, -.28, .05, .0155]                                                            # how the raised nut is held: finger direction (up, ahead, outwards), back of the hand (outwards, ahead, up), how far the palm sits below the middle of the nut
+# how the raised nut is held, left hand and right hand: finger direction (up, ahead, outwards), back of the hand (outwards, ahead, up), how far the palm sits below the middle of the nut, and how far it is shifted towards the thumb.
+# The palms lie on the nut and their backs are turned a little towards the eye, so that three fingers of each hand are seen lying along its sides, with cap and nut free between them. Palm on the nut: as in film.py of the public squirrel film.
+HOLD = {1: [.809, .563, .168, .854, -.493, .166, .0075, -.003], -1: [.757, .633, .163, .808, -.526, .265, .0055, .001]}
 def perform(sd):
     """Everything one forelimb does, three times per frame: shoulder, elbow, wrist, palm frame, finger bend and spread."""
     T = T3; e, f, u, l = body(T); E = events(sd); t0, t1 = (np.array([q[k] for q in E]) for k in (0, 1)); P, N, Fw = (np.array([q[k] for q in E]) for k in (2, 3, 4))
@@ -142,18 +146,18 @@ def perform(sd):
     nn = unit(N[k] * (1 - a) + N[k2] * a); ff = unit(Fw[k] * (1 - a) + Fw[k2] * a); far = np.linalg.norm(P[k2] - P[k], axis=1); arc = np.minimum(.028, .22 * far + .004) * np.sin(np.pi * sw ** .8) ** 1.2; W = P[k] * (1 - a) + P[k2] * a + nn * (.0042 + arc)[:, None]
     pre = (T < t0[0])[:, None]; hid = e + f * .012 + l * sd * .02 - u * .075; a0 = ss(t0[0] - .32, t0[0], T)[:, None]; W = np.where(pre, hid * (1 - a0) + (P[0] + N[0] * .0042) * a0, W); sw = np.where(pre[:, 0], 1 - a0[:, 0] * .999, sw)
     pit = np.radians(-38) * np.exp(-((sw - .12) / .13) ** 2) + np.radians(20) * np.exp(-((sw - .74) / .17) ** 2); pit = np.where(sw > 0, pit, 0)[:, None]; toe = np.array([dict(leaf=.42, moss=.30, tip=.16, rim=.16)[q[5]] for q in E]); X = unit(ff + np.cross(nn, ff) * sd * (toe[k][:, None] * (1 - a) + toe[k2][:, None] * a)) * np.cos(pit) + nn * np.sin(pit); Zn = nn * np.cos(pit) - ff * np.sin(pit)
-    w = dict(press=(sw <= 0) * 1. + ss(.90, 1, sw), tuck=ss(.02, .15, sw) * (1 - ss(.20, .42, sw)), reach=ss(.22, .46, sw) * (1 - ss(.92, 1, sw)), relax=ss(0, .08, sw) * (1 - ss(.1, .25, sw)) + .02, hook=0 * T, grip=0 * T)
+    w = dict(press=(sw <= 0) * 1. + ss(.90, 1, sw), tuck=ss(.02, .15, sw) * (1 - ss(.20, .42, sw)), reach=ss(.22, .46, sw) * (1 - ss(.92, 1, sw)), relax=ss(0, .08, sw) * (1 - ss(.1, .25, sw)) + .02, hook=0 * T, grip=0 * T); loose = ss(track.T_LAND - .08, track.T_LAND, T); w["splay"] = w["press"] * loose; w["press"] = w["press"] * (1 - loose)              # on loose leaves the toes are thrown wide
     grab = (ss(track.T_TIP, track.T_TIP + .08, T) * (1 - ss(4.96, 5.0, T)) + ss(.8, .95, T) * (1 - ss(1.6, 1.72, T))) * (sw <= 0); dig = grab * np.where(T < 2, .30, .15); w["hook"] = dig; w["press"] = w["press"] * (1 - dig)        # fingers dig in at the hollow's rim and at the tip of the branch
     # in the air: arms forward, hands open
     fly = ss(5.0, 5.14, T) * (1 - ss(track.T_LAND - .07, track.T_LAND - .02, T)); r2 = ss(5.05, 5.4, T)[:, None]; Wf = e + f * (.042 + .040 * r2) + l * sd * (.023 + .011 * r2) - u * (.058 - .018 * r2); Xf = unit(f * .95 + u * .20 + l * sd * .10); Zf = unit(u * .95 - f * .18 + l * sd * .16)
     # at the nut: over it from both sides, closed, turned up as it rises; the left hand holds a little higher; one quick turn of the nut near the end
     ac = acorn_path(T, e, f, u); gr = ss(6.88, 7.10, T); up_ = ss(7.10, track.T_HOLD, T)[:, None]; turn = np.exp(-((T - (7.68 if sd > 0 else 7.78)) / .055) ** 2); opn = np.clip(1 - ss(6.98, 7.11, T) + .5 * turn, 0, 1)
-    Xg = unit(unit(f * .84 - u * .44 - l * sd * .12) * (1 - up_) + unit(u * HOLD[0] + f * HOLD[1] + l * sd * HOLD[2]) * up_); Zg = unit(unit(l * sd * .76 + u * .62 + f * .06) * (1 - up_) + unit(l * sd * HOLD[3] + f * HOLD[4] + u * HOLD[5]) * up_)
-    A = acorn_turn(T, e, f, u)[:, :, 0]; i = np.nonzero(gr > 0)[0]; Rg = frame(Xg, Zg); q = np.linspace(.004, .026, 45); rn = np.full(len(T), .0125); rn[i] = [q[np.argmin(np.abs(nut_gap(ac[j] + np.outer(q, Rg[j, :, 2]), ac[j], A[j])))] for j in i]; rn = np.convolve(np.pad(rn, 4, "edge"), np.ones(9) / 9, "valid")      # how thick the nut is where the palm lies on it
-    Wg = ac + Rg[:, :, 2] * (rn + .0030 + .0085 * opn)[:, None] - Xg * (.0125 + HOLD[6] * up_[:, 0] - .003 * turn)[:, None] + u * (.014 * np.sin(np.pi * ss(6.84, 7.10, T)) + (.0014 if sd > 0 else -.0018) * up_[:, 0])[:, None]
+    H = HOLD[sd]; Xg = unit(unit(f * .84 - u * .44 - l * sd * .12) * (1 - up_) + unit(u * H[0] + f * H[1] + l * sd * H[2]) * up_); Zg = unit(unit(l * sd * .76 + u * .62 + f * .06) * (1 - up_) + unit(l * sd * H[3] + f * H[4] + u * H[5]) * up_)
+    A = acorn_turn(T, e, f, u)[:, :, 0]; i = np.nonzero(gr > 0)[0]; Rg = frame(Xg, Zg); mid = ac - Rg[:, :, 1] * (sd * H[7]) * up_; q = np.linspace(.004, .026, 45); rn = np.full(len(T), .0125); rn[i] = [q[np.argmin(np.abs(nut_gap(mid[j] + np.outer(q, Rg[j, :, 2]), ac[j], A[j])))] for j in i]; rn = np.convolve(np.pad(rn, 4, "edge"), np.ones(9) / 9, "valid")      # how thick the nut is where the palm lies on it
+    Wg = mid + Rg[:, :, 2] * (rn + .0030 + .0085 * opn)[:, None] - Xg * (.0125 + H[6] * up_[:, 0] - .003 * turn)[:, None] + u * (.014 * np.sin(np.pi * ss(6.84, 7.10, T)) + (.0014 if sd > 0 else -.0018) * up_[:, 0])[:, None]
     for wt, Wt, Xt, Zt in ((fly, Wf, Xf, Zf), (gr, Wg, Xg, Zg)): b = wt[:, None]; W = W * (1 - b) + Wt * b; X = unit(X * (1 - b) + Xt * b); Zn = unit(Zn * (1 - b) + Zt * b)
     for key in w: w[key] = w[key] * (1 - fly) * (1 - gr)
-    w["reach"] = w["reach"] + fly + gr * opn * .75; w["relax"] = w["relax"] + gr * opn * .25; w["grip"] = gr * (1.02 - opn); down = (w["press"] + w["hook"]) / (sum(w.values()) + 1e-9); flex, spread = fingers(**w)
+    w["reach"] = w["reach"] + fly + gr * opn * .75; w["relax"] = w["relax"] + gr * opn * .25; w["grip"] = gr * (1.02 - opn); down = (w["press"] + w["splay"] + w["hook"]) / (sum(w.values()) + 1e-9); flex, spread = fingers(**w)
     # shoulder, reach limit (a paw never outruns the arm: it waits at full reach), elbow
     held = ss(6.84, 7.05, T); S = e + f * .002 + l * sd * .019 - u * .044; h = np.clip(.013 - under(T, S[:, None] + f[:, None] * np.array([0, .012])[None, :, None]).min(1), 0, .024); h = np.convolve(np.pad(h, 9, "edge"), KERN, "valid"); S = S + u * h[:, None]; d = W - S; L = np.linalg.norm(d, axis=1); lim = np.where(L > .100, .100 + .008 * (1 - np.exp(-(L - .100) / .008)), L); W = S + d * (lim / L)[:, None]; S = shoulder(S, W, f, u, 1 - held)
     Rw = frame(X, Zn)                                                                                          # planted: every claw is brought down on the moss, the wood or the leaves under it

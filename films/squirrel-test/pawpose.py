@@ -23,10 +23,11 @@ def elbow(S, W, pole):
     d = W - S; L = np.linalg.norm(d, axis=-1, keepdims=True); k = np.maximum(1., L / (.97 * (UPPER + FORE))); U, F = UPPER * k, FORE * k; L2 = np.clip(L, np.abs(U - F) + 1e-4, U + F - 1e-4); d = d / (L + 1e-9)
     a = (U ** 2 - F ** 2 + L2 ** 2) / (2 * L2); return S + d * a + unit(pole - d * (pole * d).sum(-1, keepdims=True)) * np.sqrt(np.clip(U ** 2 - a * a, 0, None))
 # finger poses in degrees: three joints for each of the four fingers (index first), then the spread of the four. They add to the slight curl of the rest pose.
+# splay: press with the toes thrown wide, the way an animal lands on loose leaves.
 # press: the last joint bends up, so the pads lie on the ground and the claws reach forward over it, where the eye above can see them.
-FLEX = dict(press=[(-12, -4, -44), (-12, -4, -46), (-12, -4, -46), (-12, -4, -43)], reach=[(-15, 5, -24), (-17, 4, -26), (-16, 5, -26), (-12, 7, -24)], tuck=[(26, 36, 12)] * 4, relax=[(12, 24, 16)] * 4, hook=[(0, 30, 32), (0, 32, 34), (0, 32, 34), (0, 30, 30)],
+FLEX = dict(splay=[(-12, -4, -44), (-12, -4, -46), (-12, -4, -46), (-12, -4, -43)], press=[(-12, -4, -44), (-12, -4, -46), (-12, -4, -46), (-12, -4, -43)], reach=[(-15, 5, -24), (-17, 4, -26), (-16, 5, -26), (-12, 7, -24)], tuck=[(26, 36, 12)] * 4, relax=[(12, 24, 16)] * 4, hook=[(0, 30, 32), (0, 32, 34), (0, 32, 34), (0, 30, 30)],
             grip=[(10, 24, 20), (12, 26, 20), (12, 26, 20), (10, 24, 18)])
-SPREAD = dict(press=(17, 5, -6, -20), reach=(12, 4, -4, -15), tuck=(-4, -1, 1, 5), relax=(0, 0, 0, 0), hook=(12, 4, -5, -14), grip=(9, 3, -3, -10))
+SPREAD = dict(splay=(26, 8, -10, -29), press=(17, 5, -6, -20), reach=(12, 4, -4, -15), tuck=(-4, -1, 1, 5), relax=(0, 0, 0, 0), hook=(12, 4, -5, -14), grip=(17, 5, -6, -20))
 def fingers(**w):
     """Weighted mixture of named poses -> bend (n,4,3), spread (n,4) in radians."""
     s = sum(w.values()) + 1e-9; return sum(np.radians(np.array(FLEX[k], float))[None] * (v / s)[:, None, None] for k, v in w.items()), sum(np.radians(np.array(SPREAD[k], float))[None] * (v / s)[:, None] for k, v in w.items())

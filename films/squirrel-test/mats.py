@@ -30,7 +30,9 @@ def soil():
     return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .92, "Normal": nor, "Specular IOR Level": .15}))
 
 def rock():
+    """Weathered stone: brown-grey, cracked, with patches of grey-green and ochre lichen, green film where moss grows on it."""
     m = Mat("rock"); ob = m.coord(); a = m.noise(ob, 4., 8, .6); b = m.noise(ob, 45., 6, .65); up = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeNewGeometry", None, "Normal")}, 2)
-    col = m.ramp(a, [(.3, (.050, .047, .044)), (.7, (.230, .215, .195))]); k = m.step(m.math("ADD", up, m.math("MULTIPLY", b, .7)), .95, 1.25)
-    col = m.mix(k, col, m.mix(b, (*MOSS_A, 1), (*MOSS_B, 1))); nor = m.bump(m.math("ADD", a, m.math("MULTIPLY", b, .3)), .01, .8)
+    col = m.ramp(a, [(.28, (.046, .040, .033)), (.52, (.120, .104, .084)), (.74, (.225, .200, .160))]); col = m.mix(m.math("MULTIPLY", b, .45), col, (.060, .052, .040, 1)); crack = m.step(m.voro(m.n("ShaderNodeVectorMath", {0: ob, 1: m.n("ShaderNodeTexNoise", {"Vector": ob, "Scale": 5., "Detail": 4.}, 1)}, operation="ADD"), 5., "DISTANCE_TO_EDGE"), .030, .004); col = m.mix(m.math("MULTIPLY", crack, .8), col, (.018, .015, .012, 1))
+    spot = m.math("ADD", m.voro(ob, 11., "F1"), m.math("MULTIPLY", b, .35)); lich = m.math("MULTIPLY", m.step(spot, .46, .36), m.step(m.noise(ob, 2.6, 3, .5), .42, .56)); col = m.mix(m.math("MULTIPLY", lich, .85), col, m.mix(m.step(m.noise(ob, 3.7, 2, .5), .46, .60), (.150, .175, .105, 1), (.270, .185, .055, 1)))
+    k = m.step(m.math("ADD", up, m.math("MULTIPLY", b, .7)), .62, 1.02); col = m.mix(k, col, m.mix(b, (*MOSS_A, 1), (*MOSS_B, 1))); nor = m.bump(m.math("ADD", m.math("ADD", a, m.math("MULTIPLY", b, .3)), m.math("MULTIPLY", crack, -.35)), .012, .9)
     return m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .8, "Normal": nor}))

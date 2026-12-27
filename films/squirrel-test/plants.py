@@ -104,17 +104,24 @@ def litter(seed=30):
     wm = leafart.mat("litter_wet", .06, .64, False, .6); wet = []                                          # the dark, damp layer below
     for k in range(10): V, F, U = leafart.leaf(g, (5, 4, 7, 2, 5)[k % 5], 24, 6, .05, g.uniform(-.15, .3), g.uniform(-.1, .2), g.uniform(-.2, .2), .02); wet.append(mesh("wet", V - [.5, 0, 0], F, wm, U, dict(hue=np.zeros(len(V)))))
     m = 30000; r = np.sqrt(g.uniform(0, 3.2 ** 2, m)); a = g.uniform(0, 6.28, m); wx, wy = LAND[0] + r * np.cos(a), LAND[1] + r * np.sin(a); WP, WE, WS, WI = p3(wx, wy, ground(wx, wy) + g.uniform(.0, .006, m)), normal_euler(unit(gnormal(wx, wy) + g.normal(0, .10, (m, 3))), g.uniform(0, 6.28, m)), g.uniform(.07, .115, m), g.integers(0, 10, m)
-    m = 26; s = np.linspace(.75, 3.3, m) + g.uniform(-.04, .04, m); ph = np.where(np.arange(m) % 2, 1, -1) * g.uniform(.10, .95, m); ax = limb_axis(s); T_ = unit(limb_axis(s + .01) - ax); A_ = unit(np.cross(T_, Z)); D = np.cross(A_, T_) * np.cos(ph)[:, None] + A_ * np.sin(ph)[:, None]; caught = []      # a few leaves caught on the branch
+    m = 26; s = np.linspace(.75, 3.3, m) + g.uniform(-.04, .04, m); ph = np.where(np.arange(m) % 2, 1, -1) * g.uniform(.10, .95, m); ax = limb_axis(s); T_ = unit(limb_axis(s + .01) - ax); A_ = unit(np.cross(T_, Z)); side = lambda: np.cross(A_, T_) * np.cos(ph)[:, None] + A_ * np.sin(ph)[:, None]; D = side(); caught = []      # a few leaves caught on the branch
+    import paws; feet = np.array([e[2] for sd in (1, -1) for e in paws.events(sd) if e[5] in ("moss", "tip")]); hit = np.sqrt((((ax + D * limb_r(s)[:, None])[:, None] - feet[None]) ** 2).sum(2)).min(1) < .046; ph = np.where(hit, np.sign(ph) * np.maximum(np.abs(ph), .90), ph); D = side()      # where a hand comes down the leaf has slid off to the side
     for age in (1, 10, 0, 11, 4, 9, 5): V, F, U = leafart.leaf(g, age, 40, 8, .15, g.uniform(-.8, -.2), g.uniform(-.5, -.1), g.uniform(-.5, .5), .04); caught.append(mesh("caught", V - [.5, 0, 0], F, lm, U, dict(hue=np.zeros(len(V)))))
     scatter("limb_fallen", caught, ax + D * (limb_r(s) + limb_disp(s, ph) + .0045)[:, None], normal_euler(D + g.normal(0, .12, (m, 3)), g.uniform(0, 6.28, m)), g.uniform(.035, .062, m), g.integers(0, 7, m))
     P = p3(x, y, ground(x, y) + g.uniform(.002, .020, n) * (1 - .5 * by)); eul = normal_euler(N, g.uniform(0, 6.28, n)); ix = np.where(by > .05, g.integers(0, 8, n), g.integers(0, 24, n))
-    for age in (0, 10, 1): V, F, U = leafart.leaf(g, age, 46, 10, .02, .05, .06, g.uniform(-.06, .06), .014); protos.append(mesh("fallen", V - [.5, 0, 0], F, lm, U, dict(hue=np.zeros(len(V)))))      # under every hand that comes down lies a wide, bright leaf: fingers and claws stand out on it
-    k = len(STEPS); yaw = np.array([.5, -.7, 2.3, -2.6, 1.1, -1.5]); P = np.concatenate([P, p3(STEPS[:, 0] + .031, STEPS[:, 1] * 1.04 - .04 * np.repeat([LAND[1], LAND[1], ACORN[1]], 2) + [0, 0, 0, 0, .004, -.012], ground(STEPS[:, 0], STEPS[:, 1]) + .050)]); eul = np.concatenate([eul, normal_euler(np.tile([[.05, 0, 1.]], (k, 1)), yaw)]); sc = np.append(sc, [.108, .104, .100, .108, .118, .118]); ix = np.append(ix, [24, 25, 25, 24, 25, 24])
+    k = len(STEPS); yaw = np.array([.5, -.7, 2.3, -2.6, 1.1, -1.5]); at = p3(STEPS[:, 0] + .031, STEPS[:, 1] * 1.04 - .04 * np.repeat([LAND[1], LAND[1], ACORN[1]], 2) + [0, 0, 0, 0, .004, -.012], ground(STEPS[:, 0], STEPS[:, 1]) + .050); lie = normal_euler(np.tile([[.05, 0, 1.]], (k, 1)), yaw); size = np.array([.108, .104, .100, .108, .118, .118]); wm2 = leafart.mat("litter_wide", .28, 1.55, "all", 0., .0010, .8); gw = np.random.default_rng(36)
+    for j, age in enumerate(WIDE):                                                                          # under every hand that comes down lies a wide leaf of its own: fingers and claws stand out on it. Flat where the palm lands, curled, folded and ribbed everywhere else
+        V, F, U = leafart.leaf(gw, age, 84, 24, gw.uniform(.07, .14), gw.uniform(.18, .34), gw.uniform(.16, .32), gw.uniform(-.35, .35), gw.uniform(.028, .042), rib=.0085); protos.append(mesh("fallen", laid(V - [.5, 0, 0], at[j], lie[j], size[j], *STEPS[j]), F, wm2, U, dict(hue=np.full(len(V), gw.random()))))
+    P = np.concatenate([P, at]); eul = np.concatenate([eul, lie]); sc = np.append(sc, size); ix = np.append(ix, 24 + np.arange(k))
     nw = len(WP); P = press(np.concatenate([WP, P]), np.concatenate([WE, eul]), np.append(WS, sc), np.append(WI + len(protos), ix), protos + wet, k); scatter("litter_wet", wet, P[:nw], WE, WS, WI)              # both layers are pressed down together
     F = cover(P, np.concatenate([WE, eul]), np.append(WS, sc), np.append(WI + len(protos), ix), protos + wet, k); scatter("litter_fill", [bpy.data.objects.new("fill", q.data) for q in protos[:8]], *F)
     return scatter("litter", protos, P[nw:], eul, sc, ix)
+WIDE = (13, 14, 12, 14, 12, 13)                                                                             # which painted leaf lies under which footfall (landing, hop, at the nut; left then right)
+def laid(V, at, eul, size, x, y):
+    """A wide leaf (unit length, V) pressed flat under the hand that lands at x, y and under the acorn; further out it keeps its curl."""
+    W = size * V @ turned(eul).T + at; e = np.hypot((W[:, 0] - x - .0155) / .0245, (W[:, 1] - y) / .0175); z0 = np.median(V[e < 1, 2]); V = V.copy(); V[:, 2] = z0 + (V[:, 2] - z0) * ss(1., 2.3, e) * ss(.012, .032, np.hypot(W[:, 0] - ACORN[0], W[:, 1] - ACORN[1])); return V
 def cover(P, eul, sc, ix, protos, top, seed=33, D=.0015):
-    """Whole leaves pressed down leave holes: some end up under the soil. Every bare spot around the landing gets leaves of its own, lying on the soil, tucked under the bright ones, never over a hand's place or the acorn's."""
+    """Whole leaves pressed down leave holes: some end up under the soil. Every bare spot around the landing gets leaves of its own, lying on the soil, tucked under the bright ones, never over a hand's place or the acorn's. Then a few small ones that fell later are laid across the wide leaves."""
     from scipy.ndimage import distance_transform_edt
     g = np.random.default_rng(seed); lo, hi = STEPS.min(0) - .22, np.maximum(STEPS.max(0), ACORN) + [.30, .26]; nx, ny = np.ceil((hi - lo) / D).astype(int); X, Y = lo[:, None, None] + (np.indices((nx, ny)) + .5) * D; G = ground(X, Y); H = np.full((nx, ny), -9.); mesh_ = {}; out = []; n = len(P)
     t = (np.arange(4) + .5) / 4; a, b = [q.ravel() for q in np.meshgrid(t, t)]; W = np.stack([(1 - a) * (1 - b), a * (1 - b), a * b, (1 - a) * b], 1)
@@ -123,6 +130,8 @@ def cover(P, eul, sc, ix, protos, top, seed=33, D=.0015):
         v = size * mesh_[k] @ turned(e).T + at; i = ((v[:, :2] - lo) / D).astype(int); ok = ((v[:, :2] > lo) & (i < [nx, ny])).all(1); return v[ok], tuple(i[ok].T), ok.all()
     under = np.hypot(X - ACORN[0], Y - ACORN[1]) < .010
     for x, y in STEPS: under |= ((X - x - .0155) / .0245) ** 2 + ((Y - y) / .0175) ** 2 < 1
+    hand = np.hypot(X - ACORN[0], Y - ACORN[1]) < .018
+    for x, y in STEPS: hand |= ((X - x - .0175) / .0300) ** 2 + ((Y - y) / .0225) ** 2 < 1
     for q in np.nonzero(((P[:, :2] > lo - .09) & (P[:, :2] < hi + .09)).all(1))[0]:
         v, i, _ = pts(int(ix[q]), eul[q], sc[q], P[q]); np.maximum.at(H, i, v[:, 2])
         if q >= n - top: under[i] = True
@@ -140,7 +149,17 @@ def cover(P, eul, sc, ix, protos, top, seed=33, D=.0015):
             if best is None or w > best[0]: best = (w, k, e, size, at + [0, 0, z], i, v[:, 2] + z)
         if best is None or best[0] == 0: skip[np.hypot(X - X[c], Y - Y[c]) < .003] = True; continue
         out.append(best[1:5]); np.maximum.at(H, best[5], best[6]); b = BED; j = ((np.stack([X[best[5]], Y[best[5]]], 1) - b["lo"]) / b["D"]).astype(int); ok = ((j >= 0) & (j < b["H"].shape)).all(1); np.maximum.at(b["H"], tuple(j[ok].T), best[6][ok])
-    print("litter: %d leaves laid over bare spots" % len(out), flush=True); k, e, size, at = zip(*out); return np.array(at), np.array(e), np.array(size), np.array(k)
+    filled = len(out)
+    for q in range(n - top, n):
+        vw, iw, _ = pts(int(ix[q]), eul[q], sc[q], P[q]); own = np.zeros((nx, ny), bool); own[iw] = True; done = 0
+        for _ in range(400):
+            if done == 5: break
+            k, size, c = int(g.choice([0, 0, 1, 1, 2, 3, 3, 6, 7])), g.uniform(.022, .046), vw[g.integers(len(vw)), :2]; e = normal_euler(unit(np.array([[g.normal(0, .14), g.normal(0, .14), 1.]])), g.uniform(0, 6.28, 1))[0]; v, i, inside = pts(k, e, size, np.array([*c, 0.]))
+            if not inside or hand[i].any(): continue
+            m = np.zeros((nx, ny), bool); m[i] = True; z = float((H[i] - v[:, 2]).max()) + .0004
+            if (m & own).sum() < .4 * m.sum() or float(np.mean(v[:, 2] + z - H[i])) > .0050: continue                         # mostly on the wide leaf, and lying on it, not standing off
+            out.append((k, e, size, np.array([*c, z]))); np.maximum.at(H, i, v[:, 2] + z); b = BED; j = ((np.stack([X[i], Y[i]], 1) - b["lo"]) / b["D"]).astype(int); ok = ((j >= 0) & (j < b["H"].shape)).all(1); np.maximum.at(b["H"], tuple(j[ok].T), (v[:, 2] + z)[ok]); done += 1
+    print("litter: %d leaves laid over bare spots, %d small ones across the wide leaves" % (filled, len(out) - filled), flush=True); k, e, size, at = zip(*out); return np.array(at), np.array(e), np.array(size), np.array(k)
 def turned(e): (a, b, c) = e; ca, sa, cb, sb, cc, sc_ = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(c), math.sin(c); return np.array([[cc * cb, cc * sb * sa - sc_ * ca, cc * sb * ca + sc_ * sa], [sc_ * cb, sc_ * sb * sa + cc * ca, sc_ * sb * ca - cc * sa], [-sb, cb * sa, cb * ca]])
 def press(P, eul, sc, ix, protos, top=0, D=.0015):
     """Where a paw will stand, the leaves are pressed down flat under it, the last `top` of them (one per footfall) on top; the acorn lies in its own dent; BED then holds the height of the leaf bed there, so palms and claws can rest on it. After soil.py of the public squirrel film."""
@@ -221,17 +240,22 @@ def moss(seed=42):
     for nm in ("den", "home_oak"):
         me = bpy.data.objects[nm].data; V = np.zeros(len(me.vertices) * 3, np.float32); D = V.copy(); me.vertices.foreach_get("co", V); me.vertices.foreach_get("normal", D); V, D = V.reshape(-1, 3), D.reshape(-1, 3); used = np.zeros(len(V), bool); F = np.zeros(len(me.polygons) * 4, np.int32); me.polygons.foreach_get("vertices", F); used[F] = True; i = np.nonzero(used & (V[:, 0] > .375) & (np.abs(V[:, 1]) < .20) & (V[:, 2] > 1.34) & (V[:, 2] < 1.60) & (V[:, 0] < .46))[0]; q = V[i]
         k = fbm(q * [30, 30, 24], 73, 4) + .15 * ss(1.50, 1.42, q[:, 2]) + .10 * D[i, 2] - .22 * ss(1.50, 1.58, q[:, 2]) - .5 * (np.minimum(np.abs(q[:, 1] - RIM[0, 1]), np.abs(q[:, 1] - RIM[1, 1])) < .021) * (q[:, 2] > 1.425) > .60; i = i[k & (g.random(len(i)) < (.10 if nm == "den" else np.where(np.abs(np.arctan2(q[:, 1], q[:, 0])) < .30, .18, .45)))]; P.append(V[i]); N.append(D[i])
-    P, N = np.concatenate(P), np.concatenate(N); n = len(P); return scatter("moss", T, P, normal_euler(N + g.normal(0, .25, (n, 3)), g.uniform(0, 6.28, n)), g.uniform(.0032, .0062, n) * (.40 + 1.05 * fbm(P * 9., 79, 2) ** 1.5), g.integers(0, 14, n))
+    big = [np.ones(sum(map(len, P)))]; gt = np.random.default_rng(48); n = 5200; s = gt.uniform(3.16, 3.85, n); ph = gt.uniform(-np.pi, np.pi, n); Q, D = limb_skin(s, ph); k = (np.abs(ph) > 1.0) & (fbm(Q * 26., 74, 3) + .12 * ss(3.3, 3.6, s) > .44); P.append(Q[k] - D[k] * .0012); N.append(D[k]); big.append(np.full(int(k.sum()), 1.15))      # seen from below in the leap: the tip is green all round, no bare grooved bark
+    for i in range(6):                                                                                       # the stones: thick on top, thinning down their sides, bigger tufts on the far ones
+        me = bpy.data.objects["rock%d" % i].data; V = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3); F = np.zeros(len(me.polygons) * 3, np.int32); me.polygons.foreach_get("vertices", F); F = F.reshape(-1, 3); a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; Nf = np.cross(b - a, c - a); ar = np.linalg.norm(Nf, axis=1); Nf = Nf / ar[:, None]
+        x_, y_ = V[:, 0].mean(), V[:, 1].mean(); w = 1.5 if math.hypot(x_ - LAND[0], y_ - LAND[1]) < 1.6 else 2.4; m = int(ar.sum() / 2 / (6.4e-5 * w * w) * 2.); q = np.searchsorted(np.cumsum(ar), gt.random(m) * ar.sum()); u = gt.random((m, 2)); fl = u.sum(1) > 1; u[fl] = 1 - u[fl]; p = a[q] + (b[q] - a[q]) * u[:, :1] + (c[q] - a[q]) * u[:, 1:]; k = (fbm(p * 4.2, 76 + i, 4) + .42 * Nf[q, 2] > .66) & (p[:, 2] > ground(p[:, 0], p[:, 1])); P.append(p[k]); N.append(Nf[q][k]); big.append(np.full(int(k.sum()), w))
+    big = np.concatenate(big); P, N = np.concatenate(P), np.concatenate(N); n = len(P); return scatter("moss", T, P, normal_euler(N + g.normal(0, .25, (n, 3)), g.uniform(0, 6.28, n)), big * g.uniform(.0032, .0062, n) * (.40 + 1.05 * fbm(P * 9., 79, 2) ** 1.5), g.integers(0, 14, n))
 
 # ---------------------------------------------------------------- undergrowth
 def green(name, a, b, c, trans=.35, old=None):
     m = Mat(name); r = m.n("ShaderNodeObjectInfo", None, "Random"); col = m.ramp(r, [(0, a), (.5, b), (.86, c)] + [(.9, old or c), (1, old or c)]); col = m.mix(m.math("MULTIPLY", m.step(m.noise(m.coord(), 5., 3, .6), .58, .74), .7 if old else 0.), col, (*(old or c), 1)); col = m.mix(m.math("MULTIPLY", m.noise(m.coord(), 30., 4, .6), .5), col, m.n("ShaderNodeHueSaturation", {"Color": col, "Value": .5}))
-    d = m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .68, "Specular IOR Level": .15}); return m.out(m.n("ShaderNodeMixShader", {0: trans, 1: d, 2: m.n("ShaderNodeBsdfTranslucent", {"Color": col})}))
+    d = m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .68, "Specular IOR Level": .04}); return m.out(m.n("ShaderNodeMixShader", {0: trans, 1: d, 2: m.n("ShaderNodeBsdfTranslucent", {"Color": col})}))
 def fern_mat():
     """Green in summer, yellowing from the tips, a few fronds already bronze; the light shines through."""
     m = Mat("fern"); k = m.math("ADD", m.math("MULTIPLY", m.n("ShaderNodeObjectInfo", None, "Random"), .8), m.math("MULTIPLY", m.attr("tint"), .2)); col = m.ramp(k, [(0, (.018, .066, .010)), (.40, (.034, .098, .012)), (.66, (.062, .130, .015)), (.80, (.115, .135, .018)), (.90, (.165, .105, .020)), (1, (.135, .055, .016))])
     col = m.mix(m.math("MULTIPLY", m.step(m.math("ADD", m.attr("tip"), m.math("MULTIPLY", m.noise(m.coord(), 9., 3, .6), .5)), .98, 1.34), .8), col, (.170, .100, .022, 1)); hsv = lambda q, h, s_, v: m.n("ShaderNodeHueSaturation", {"Color": q, "Hue": h, "Saturation": s_, "Value": v}); col = hsv(col, .5, 1., m.math("ADD", .72, m.math("MULTIPLY", m.attr("tint"), .56)))
-    return m.out(m.n("ShaderNodeMixShader", {0: .40, 1: m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .55, "Specular IOR Level": .22}), 2: m.n("ShaderNodeBsdfTranslucent", {"Color": hsv(col, .492, 1.08, 1.45)})}))
+    p = m.n("ShaderNodeMixShader", {0: .10, 1: m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .6, "Specular IOR Level": 0.}), 2: m.n("ShaderNodeBsdfGlossy", {"Color": hsv(col, .5, .92, 2.6), "Roughness": .5})})      # its shine is green too: a clear varnish turns the fronds white under a sun this low
+    return m.out(m.n("ShaderNodeMixShader", {0: .42, 1: p, 2: m.n("ShaderNodeBsdfTranslucent", {"Color": hsv(col, .492, 1.08, 1.60)})}))
 def ferns(seed=50):
     """Ferns: fronds that rise in a vase and arch over, twice divided into leaflets, each leaflet folded along its middle.
     Built like geo_floor.fern of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md); ours is a slimmer kind with more, pointed leaflets, autumn colours, some fronds broken over."""
@@ -287,23 +311,25 @@ CUPLINE = lambda: curve2([(1e-6, -.0101), (.0036, -.0099), (.0074, -.0080), (.00
 def acorn_outline():
     """(radius, height) of the whole acorn from the bottom of the cup to the tip, for the hands that close on it."""
     c, n = CUPLINE(), NUTLINE(); q = np.concatenate([c[:np.argmax(c[:, 1])], n[n[:, 1] > -.0020][::-1]]); return np.stack([np.interp(z := np.linspace(q[0, 1], q[-1, 1], 220), q[:, 1], q[:, 0]), z], 1)
-def acorn_mesh(name, cup=True, nut=True, R=.0080, L=.0214, scales=150):
-    """Acorn about 2 cm long, its axis along +x, tip forward. A round, streaked nut in a cup of overlapping scales that sit in a sunflower spiral, and a short stalk.
+def acorn_mesh(name, cup=True, nut=True, R=.0080, L=.0214, scales=150, fine=1.):
+    """Acorn about 2 cm long, its axis along +x, tip forward. A round, streaked nut in a cup of pointed scales that overlap like roof tiles in a sunflower spiral, no two alike, a few worn off, and a short stalk.
     Shape and materials after geo_floor.acorn and mats.py of the public squirrel film (MIT, see THIRD-PARTY-NOTICE.md); ours is plumper and has a flatter cup; dark enough to stay brown in full sun."""
     nm, cm = bpy.data.materials.get("nut"), bpy.data.materials.get("cup"); k = R / .0080
     if not nm:
         m = Mat("nut"); v = m.n("ShaderNodeSeparateXYZ", {0: m.n("ShaderNodeUVMap")}, 1); ob = m.coord(); st = m.noise(m.mapping(ob, (55, 900, 900)), 1., 4, .6); bl = m.noise(ob, 130., 3)
         col = m.ramp(m.math("ADD", m.math("MULTIPLY", st, .7), m.math("MULTIPLY", bl, .3)), [(.30, (.065, .022, .006)), (.50, (.160, .060, .014)), (.70, (.260, .112, .029))]); col = m.mix(m.step(v, .11, .02), col, (.40, .29, .15, 1)); col = m.mix(m.math("MULTIPLY", m.step(v, .46, .62), .6), col, (.25, .145, .050, 1))
         nm = m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": m.math("ADD", .20, m.math("MULTIPLY", bl, .22)), "Specular IOR Level": .28, "Coat Weight": .22, "Coat Roughness": .10, "Normal": m.bump(st, .00010, .5)}))
-        m = Mat("cup"); c = m.attr("c"); ob = m.coord(); n = m.noise(ob, 1500., 3, .7); col = m.mix(m.step(c, .08, .95), (.055, .034, .018, 1), (.290, .222, .138, 1)); col = m.n("ShaderNodeHueSaturation", {"Color": col, "Value": m.math("ADD", .62, m.math("MULTIPLY", n, .75))}); cm = m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .85, "Specular IOR Level": .2, "Sheen Weight": .3, "Sheen Roughness": .4, "Normal": m.bump(n, .00022, 1.)}))
+        m = Mat("cup"); c = m.attr("c"); ob = m.coord(); n = m.noise(ob, 1500., 3, .7); big = m.noise(ob, 260., 3, .6); col = m.ramp(c, [(.04, (.034, .020, .010)), (.30, (.112, .070, .037)), (.70, (.205, .136, .076)), (1., (.320, .232, .142))]); col = m.n("ShaderNodeHueSaturation", {"Color": col, "Saturation": m.math("ADD", .72, m.math("MULTIPLY", big, .5)), "Value": m.math("ADD", .45, m.math("ADD", m.math("MULTIPLY", n, .55), m.math("MULTIPLY", big, .50)))}); cm = m.out(m.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .88, "Specular IOR Level": .15, "Sheen Weight": .10, "Sheen Roughness": .4, "Normal": m.bump(n, .00022, 1.)}))
     parts, first = [], 0
     if nut:
         pr = NUTLINE(R, L); V, F, U = lathe(pr, 120); a = U[:, 0] * 2 * np.pi; V[:, :2] *= (1 + .006 * (np.sin(2 * a + 1) * .6 + np.sin(3 * a + 4) * .4))[:, None]; parts.append((V, F, U, np.zeros(len(V)))); first = len(F)
     if cup:
-        t, a = np.meshgrid(np.linspace(0, 1, 200), np.linspace(0, 2 * np.pi, 330, endpoint=False), indexing="ij"); pr = CUPLINE() * k; r, z = pr[:, :1] + 0 * a, pr[:, 1:] + 0 * a; tq = np.clip(t / .72, 0, 1); rel = np.zeros_like(t)
-        for i in range(scales):
-            s0, a0 = math.sqrt((i + .5) / scales), i * 2.39996; ds = (tq - s0) * 9.6; da = ((a - a0 + np.pi) % (2 * np.pi) - np.pi) * max(s0, .06) * 8.2; rel = np.maximum(rel, np.clip(1 - .85 * (ds ** 2 + da ** 2 * (1 + .5 * np.clip(-ds, -1, 1))), 0, 1) ** .6 * (.55 + .45 * np.clip(.4 - ds, 0, 1)))
-        w = np.clip((.76 - t) / .05, 0, 1); d = rel * .00085 * k * w; ln = np.hypot(r, z + .001 * k) + 1e-9; r, z = r + d * r / ln, z + d * (z + .001 * k) / ln; parts.append((p3(r * np.cos(a), r * np.sin(a), z).reshape(-1, 3), gridF(200, 330, True), np.stack([a / 6.2832, t], -1).reshape(-1, 2), (rel * w).ravel()))
+        g = np.random.default_rng(61); nt, na = int(200 * fine), int(330 * fine); t, a = np.meshgrid(np.linspace(0, 1, nt), np.linspace(0, 2 * np.pi, na, endpoint=False), indexing="ij"); pr = np.stack([np.interp(np.linspace(0, 199, nt), np.arange(200), q) for q in (CUPLINE() * k).T], 1); r, z = pr[:, :1] + 0 * a, pr[:, 1:] + 0 * a; tq = np.clip(t / .72, 0, 1); rel = np.zeros_like(t)
+        for i in range(scales):                                                                          # each scale: low at its root near the stalk, highest just before its pointed tip, where it ends over the root of the next one
+            s0, a0, sz, hi = math.sqrt((i + .5) / scales) + g.normal(0, .010), i * 2.39996, g.uniform(.90, 1.14), g.uniform(.74, 1.); worn = g.random() < .05; a0 += g.normal(0, .05) / max(s0, .2)
+            ds = (tq - s0) * math.sqrt(scales) * .80 / sz; da = ((a - a0 + np.pi) % (2 * np.pi) - np.pi) * max(s0, .06) * math.sqrt(scales) * .66 / sz; tip = 1.02 if not worn else .30; half = 1.02 * np.clip((tip - ds) / (tip + .75), 0, 1) ** .56; edge = np.clip((half - np.abs(da)) / .22, 0, 1) * np.clip((ds + .75) / .2, 0, 1)
+            rel = np.maximum(rel, hi * edge ** .7 * (.34 + .66 * ss(-.7, .75, ds)) * (1 - .22 * np.clip(np.abs(da) / .8, 0, 1) ** 2))
+        w = np.clip((.76 - t) / .05, 0, 1); d = rel * (.00085 if scales < 200 else .00072) * k * w; ln = np.hypot(r, z + .001 * k) + 1e-9; r, z = r + d * r / ln, z + d * (z + .001 * k) / ln; parts.append((p3(r * np.cos(a), r * np.sin(a), z).reshape(-1, 3), gridF(nt, na, True), np.stack([a / 6.2832, t], -1).reshape(-1, 2), (rel * w).ravel()))
         q = np.linspace(0, 1, 14); C = p3(.0020 * q ** 2, .0009 * q ** 2, -.0096 - .0062 * q) * k; C = np.concatenate([C, C[-1] + unit(C[-1] - C[-2]) * np.array([.0002, .0003, .00032])[:, None]]); V, F, U, _ = tube(C, np.append(.00125 + .0005 * np.exp(-((1 - q) / .12) ** 2), [.0014, .0007, 1e-5]) * k, 16, (1, 0, 0)); parts.append((V, F, U, np.full(len(V), .5)))
     V, F, U = merge([q[:3] for q in parts]); o = mesh(name, V[:, [2, 0, 1]], F, nm if nut else cm, U, dict(c=np.concatenate([q[3] for q in parts])))
     if nut and cup: two_mats(o, cm, first)
@@ -311,7 +337,7 @@ def acorn_mesh(name, cup=True, nut=True, R=.0080, L=.0214, scales=150):
 def acorns(seed=62):
     g = np.random.default_rng(seed); protos = [acorn_mesh("ac_full"), acorn_mesh("ac_cup", nut=False), acorn_mesh("ac_nut", cup=False)]; n = 70; r = np.sqrt(g.uniform(.5 ** 2, 7 ** 2, n)); a = g.uniform(0, 6.28, n); x, y = LAND[0] + r * np.cos(a), LAND[1] + r * np.sin(a)
     scatter("acorns", protos, p3(x, y, ground(x, y) + .016), np.stack([g.uniform(0, 6.28, n), g.normal(0, .5, n), g.uniform(0, 6.28, n)], 1), g.uniform(.85, 1.15, n), g.integers(0, 3, n))
-    o = acorn_mesh("acorn"); o.data.transform(__import__("mathutils").Matrix.Scale(1.3, 4)); o.location = (ACORN[0], ACORN[1], BED.get("nut", G0 + .024)); o.rotation_euler = (.4, -.22, 1.9); return o                                                             # the one it came for
+    o = acorn_mesh("acorn", scales=360, fine=1.8); o.data.transform(__import__("mathutils").Matrix.Scale(1.3, 4)); o.location = (ACORN[0], ACORN[1], BED.get("nut", G0 + .024)); o.rotation_euler = (.4, -.22, 1.9); return o                                                             # the one it came for
 
 def build():
     import den; den.floor(bpy.data.objects["den"]); canopy(); understory(); limb_twigs(); litter(); moss(); ferns(); grass(); seedlings(); sticks(); mushrooms(); acorns()
