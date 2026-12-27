@@ -6,10 +6,10 @@ What was checked: frames from 2 videos, muted, in the owner's Chrome, plus chann
 - **Characters:** near-black bodies, thick limbs, large round heads, readable fingered hands, simple shoes or boots; warm cream-orange rim light; small expressive white eyes (our own shape); one coloured garment or hat to tell people apart.
 - **Art:** flat vector shapes with soft gradients; steam and dust particles.
 - **Scenes:** 3-4 depth layers (blurred foreground object, sharp subject, hazy background), one warm light source with soft bloom; each location has its own 2-3 colour grade.
-- **Frame:** letterbox about 2.35:1 (black bars about 12 % of the height each, 262 px at 3840x2160); all text inside the picture area.
+- **Frame:** letterbox 2.0:1, measured 27 Dec (black bars about 5.6 % of the height each, 120 px at 3840x2160); all text inside the picture area.
 - **Inserts:** extreme close-ups of hands and objects, magnifier circles, expanding rings for senses.
 - **Numbers:** heavy rounded font (Nunito Black, OFL) with a dark outline; small caps label plus large value, baseline in white and the "you" value in our accent; thin leader line; big amber read-outs on devices.
-- **Motion (to confirm at W2 with sound; not judgeable from stills):** slow push-ins and drifts.
+- **Motion (measured 27 Dec, see measured.md):** hard cuts; camera mostly locked, some slow push-ins.
 - **Opening (not a C7R line):** an object in close-up with the change already happening, no title card.
 - **Thumbnails (not a C7R line):** one huge two-word phrase, the hero with a confident face, one prop showing the power.
 
