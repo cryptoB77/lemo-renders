@@ -1,0 +1,8 @@
+PASS voice length 63.8 s (55-70)
+PASS words per second 3.60 (3.4-4.0), 230 words
+PASS voice loudness -70.0 LUFS (voice_prep targets -18)
+RESULT: PASS (0 FAIL, 0 WARN)
+    I:         -19.4 LUFS
+words_en.json: 230 timed words, same order as script.txt (0 differences), first word at 0.00 s, last ends 63.44 s. script.txt = SCRIPT block of prompt.txt.
+Zero-length words (guard, The at 33.08 s, Well) hold until the next word starts: shots.ts `words`, Captions.tsx `wordAt`.
+Voice used exactly as delivered. voice_prep.py NOT run. Note: rulecheck printed -70 LUFS, a reading fault of the tool; ffmpeg ebur128 measures the line above.
