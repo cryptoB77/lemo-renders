@@ -12,7 +12,7 @@ const HALF = 960 * 540, STILLS = 5, APPROVAL = path.resolve("web", "half-approva
 const EXAMPLE_STORY = "341ab9808410e06e03ca2273baac7190e343685c9bae7741198337a58af8e41c"; // the throwaway self-test story
 const storyFile = (s) => path.resolve("web", "engine", s);
 // MOTION AND CAMERA GATE (gate.mjs): no clip of more than STILLS frames without a PASS for exactly this film.
-const gatePass = () => { try { const g = JSON.parse(fs.readFileSync(path.resolve("web", "gate.json"), "utf8"))[STORY]; return !!g && g.pass && g.fingerprint === fingerprint(STORY); } catch { return false; } };
+const gatePass = (frame) => { try { const g = JSON.parse(fs.readFileSync(path.resolve("web", "gate.json"), "utf8"))[STORY]; return !!g && g.pass && (!frame || (g.frame || "tall") === frame) && g.fingerprint === fingerprint(STORY); } catch { return false; } };
 const approvals = () => { try { return JSON.parse(fs.readFileSync(APPROVAL, "utf8")); } catch { return {}; } };
 const refuse = (m) => { console.error("REFUSED: " + m); process.exit(2); };
 if (args[0] === "approve") {
@@ -24,6 +24,7 @@ if (args[0] === "approve") {
   if (!review || !fs.existsSync(review) || !/^VERDICT:\s*PASS\b/m.test(fs.readFileSync(review, "utf8"))) refuse("--review needs the independent reviewer's report on this preview, with a line 'VERDICT: PASS' (references/sheet-reviewer-prompt.md, motion clip section)");
   if (fs.statSync(review).mtimeMs < fs.statSync(video).mtimeMs) refuse("the review is older than the preview");
   const [w, h, n] = execFileSync("ffprobe", ["-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries", "stream=width,height,nb_read_packets", "-of", "csv=p=0", video]).toString().trim().split(",").map(Number);
+  if (!gatePass(w > h ? "wide" : "tall")) refuse(`the gate passed for the other frame shape: node gate.mjs --story ${STORY} --w ${w * 2} --h ${h * 2}`);
   if (w * h > HALF) refuse(`the preview is ${w}x${h}, not half size`);
   const made = fs.statSync(video).mtimeMs, newer = sources(STORY).filter((f) => fs.statSync(f).mtimeMs > made);
   if (newer.length) refuse("changed after this preview was made: " + newer.slice(0, 3).map((f) => path.relative(".", f)).join(", ") + ". Render a new half-size preview.");
@@ -36,9 +37,10 @@ for (const part of spec.split(",")) { const [a, b] = part.split("-").map(Number)
   const st = storyFile(STORY), film = path.basename(st) !== "castsheet.js" && !(fs.existsSync(st) && sha(fs.readFileSync(st)) === EXAMPLE_STORY);
   const uniq = [...new Set(frames)].sort((a, b) => a - b);
   let clip = 0; for (let i = 0, r = 0; i < uniq.length; i++) { r = i && uniq[i] === uniq[i - 1] + 1 ? r + 1 : 1; clip = Math.max(clip, r); }
-  if (film && clip > STILLS && !gatePass()) {
-    const g = spawnSync(process.execPath, ["gate.mjs", "--story", STORY, ...["--no-twist", "--no-hold"].filter((a) => args.includes(a))], { stdio: "inherit" });
-    if (g.status !== 0 || !gatePass()) refuse("the motion and camera gate FAILED. Fix every FAIL line above, then render.");
+  const shape = W > H ? "wide" : "tall";
+  if (film && clip > STILLS && !gatePass(shape)) {
+    const g = spawnSync(process.execPath, ["gate.mjs", "--story", STORY, "--w", String(W), "--h", String(H), ...["--no-twist", "--no-hold"].filter((a) => args.includes(a))], { stdio: "inherit" });
+    if (g.status !== 0 || !gatePass(shape)) refuse("the motion and camera gate FAILED. Fix every FAIL line above, then render.");
   }
   if (W * H > HALF && film) {
     const onDisk = fs.existsSync(out) ? fs.readdirSync(out).map((n) => /^f_(\d{5})\.jpg$/.exec(n)).filter(Boolean).map((m) => +m[1]) : [];
