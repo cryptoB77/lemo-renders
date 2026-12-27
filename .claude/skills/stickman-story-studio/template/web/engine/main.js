@@ -112,8 +112,8 @@ window.background = (f, camF) => {
   world.update(camF, cam, scene);            // freeze the sun on the held camera
   const { S, focus } = world.update(f, cam, scene);
   draw(S, focus); world.probe = null;
-  const c = document.createElement("canvas"); c.width = 135; c.height = 240;
-  const g = c.getContext("2d"); g.drawImage(renderer.domElement, 0, 0, 135, 240);
-  return Array.from(g.getImageData(0, 0, 135, 240).data.filter((_, i) => i % 4 === 1));
+  const c = document.createElement("canvas"); c.width = W > H ? 240 : 135; c.height = W > H ? 135 : 240;
+  const g = c.getContext("2d"); g.drawImage(renderer.domElement, 0, 0, c.width, c.height);
+  return Array.from(g.getImageData(0, 0, c.width, c.height).data.filter((_, i) => i % 4 === 1));
 };
 window.ready = true;
