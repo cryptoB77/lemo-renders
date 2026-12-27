@@ -19,3 +19,30 @@ This answers QUESTIONS.md at commit b37e685. It approves only what is named here
 ## What happens next
 - Do the set fixes and the extra review, then rig the boy, the crow and the tiger in the flat look, as PART 1 of the prompt says. Then push, write "PART 1 DONE, waiting for the painted parts" and stop.
 - Not approved here: any spending, the painted parts, the start of the moving test (Part 2) or the film (Part 3). Part 2 waits for a dollar price, the painted sheets in inputs/parts/ and a new yes in this file.
+
+---
+# Added Sun 27 Dec 2026, 12:12 Cairo time: picture changes after a second story review
+The owner's words: 11:54 "I approve the story table as it stands, and the SAC change at 0:45." 12:12 "Yes, I do." to: "Do you approve the crow-saves-him opening with the small picture fixes".
+Voice, script, music, shot lengths and the look stay as they are. Where the shot table differs from this list, this list wins. Update the shot table, RULES.md and your checks, run the free shot check again, and list what changed.
+
+**Main change, 0:00 to 0:03: the crow saves him.** It used to look as if the crow dropped the boy to the tiger.
+- Frame 0 keeps its staging: boy in the air, tiger's jaws, doors standing open upward, crow on the lever, COURT on the bench.
+- The crow strains to haul the lever, and that pull visibly slams the doors shut under the boy at 2.8 s. The lever closes the doors.
+- Haru's sleeve slips off the same lever as the doors close, so a viewer sees who had opened them. Only his sleeve, not his face: the culprit stays hidden until 0:39.9.
+- At about 0:02.5 the benches point at the boy. The crow no longer points at him: it raises one wing, as if being sworn in.
+- Both test versions (bored first, glance first) carry this. In the moving test the sleeve is allowed; benches, bench and balcony may still stand empty there.
+
+**Small picture fixes**
+- 0:00 the boy's feet stay above the doors' hinge line, so the doors can close under him.
+- 0:03 (2a) as the camera passes, the shut doors bulge and one claw pokes through.
+- 0:09 (3b) the empty cushion is in the frame when he frees the crow.
+- 0:10.6 (3c) the figure in the crow's eye wears a robe and carries a sack. No headwrap, so nobody takes it for the boy.
+- 0:54 (18b) some of the printed crows look away.
+- 0:56 (19a) the tiger's tail leaves through the gate, before the LOST poster at 0:58.
+
+**Sack change at 0:45 (15b to 16a)**
+- The hand closes the sack until the screen is black; that black circle then opens onto the park.
+- Haru's bright face stays readable for at least 0.8 s before it closes. Full black lasts 2 to 3 frames only.
+- In the park the net is over the crow before it is lifted.
+
+Still not approved here: any spending, the painted parts, the start of Part 2 or Part 3.
