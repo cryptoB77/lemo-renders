@@ -3,8 +3,8 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 19297,
-   "sha256": "ee982e639d64080329a541508f91e2076229801552e996d423cbcd4089e34494"
+   "bytes": 20322,
+   "sha256": "b27efa02d078671d61a4d27491efc8dc9cd503c97e49eeed4b1a8551e652ed6c"
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -43,8 +43,13 @@
   },
   {
    "path": "references/measured.md",
-   "bytes": 3287,
-   "sha256": "bdab13718c8d926ff3eb1be447b1eebf1625cb43d5fa5816c60bce0d86cb4270"
+   "bytes": 3736,
+   "sha256": "8e05d570ac356b2fd2c67180ee9762f2034904d61fcabfa98131e328a7355baa"
+  },
+  {
+   "path": "references/moves/torn.js",
+   "bytes": 1690,
+   "sha256": "416ecb0a263743de70864011cd174fb5c325eba271b6f5657e6e5f18e11246df"
   },
   {
    "path": "refs/01.jpg",

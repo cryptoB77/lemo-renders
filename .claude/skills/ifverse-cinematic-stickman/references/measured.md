@@ -41,3 +41,8 @@ Eye judgement, no numeric threshold for "fast"; zooms under about 10 % may be mi
 ## When each move is used (blind second review; replaces the first reading)
 Table in SKILL.md. Correction: the automatic pass listed 65 dissolves, only about 17 are real crossfades (the rest were changes inside a shot);
 checked on frames. So dissolves are about 1 join in 20, average shot length is a little longer than first measured, and 6 torn-edge wipes were missed.
+
+## Torn paper (27 Dec, all from video 2 = 4kHPfx6Gy00 unless said)
+Wipes at 1:10.0, 1:50.2, 2:08.4, 2:50.9, 3:06.7, 3:43.2: each goes plus to minus, edge moving left to right in about 0.25 s.
+Closing splits at 1:30.7, 2:00.4, 2:34.3, 3:00.3, 3:25.1, 3:54.5 (one per minus section). Announcing split at 0:50.7. Two-places split once, v4 1:05.
+The wipes were also found by the blind reviewer; the split-screen pairing was checked by one viewer only.

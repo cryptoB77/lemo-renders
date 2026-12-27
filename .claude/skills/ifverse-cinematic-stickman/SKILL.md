@@ -41,7 +41,8 @@ Few rules are firm. Treat "weak" and "one video" as options, not laws. Numbers a
 | Hard cut | carry on: the default join (about 9 in 10) | no special story job |
 | Fast push-in | land on the thing being named, often as the way into the next shot | medium (13/16) |
 | Fast pull-back | widen from a detail to the whole it belongs to (crowd, board, diagram, world) | medium (13/15), partly true of any pull-back |
-| Torn-edge wipe | switch from the plus section (the gain) to the minus section (the cost) | strong (6/6), one video only |
+| Torn-paper wipe | switch from the plus section (the gain) to the minus section (the cost), on the turn line ("Minus.", "The catch?") | strong (6/6), one video only |
+| Torn split screen | show gain and cost side by side: once to announce the two sides, then to close each minus section before cutting back to plus | strong for the closing use (6 of 6 minus sections), one video only |
 | Short dissolve | move to a new section, place or time. Most new sections still cut or whip. Rare: about 1 join in 20 | medium-strong (14/17) |
 | Whip pan | jump to the next item, test or setup | weak (6/9), 2 of 4 videos |
 | White or burst flash | accent a speed or reflex beat | weak (4/5), one video only |
@@ -50,6 +51,15 @@ Few rules are firm. Treat "weak" and "one video" as options, not laws. Numbers a
 | Tilt or pan | carry the eye to the next picture | weak (3 cases) |
 | Cut in a dialogue | show the person speaking | only 3 cases looked at |
 | Slow push-in, locked frame | no story pattern found. Keep slow push-ins to about 1 view in 4; let something move inside a locked frame | none |
+
+### The two-sided format (gain and cost), with the torn paper
+1. Announce it: a torn line comes down the middle of the hero as the question is asked ("what's life like with ...?").
+2. **Plus** section: warm colours, a plus badge in a corner.
+3. **Torn-paper wipe**, left to right, about 0.25 s, on the turn line.
+4. **Minus** section: cold colours, a minus badge.
+5. **Torn split screen**, about 1.2 s: plus on the left, minus on the right. Then cut back to the next plus section. The last one holds longer (2.6 s).
+Code: `references/moves/torn.js` (`tornWipe`, `tornSplit`; test-rendered on flat colours, not yet used in a film).
+A split screen can also show two places at the same moment (seen once, another video). In `views.json` the wipe's join is `wipe`.
 
 In the production sheet, every travelling move names its job from this table. A move with no job stays a locked frame.
 
