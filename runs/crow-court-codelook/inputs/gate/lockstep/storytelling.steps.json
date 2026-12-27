@@ -1,0 +1,64 @@
+{
+ "skill": "storytelling",
+ "DRAFT": false,
+ "curated": "2026-12-23 (storytelling playbook)",
+ "steps": [
+  {
+   "id": "S0",
+   "text": "Technique choice: Type set, all 17 marked USE or SKIP with a reason, choices shown to the owner; after drafting each USE quotes its script line"
+  },
+  {
+   "id": "S1",
+   "text": "Core: format, one core word, question, ending line, angle written in story-card.md"
+  },
+  {
+   "id": "S2",
+   "text": "Spine: five lines (situation, desire, conflict, change, result)"
+  },
+  {
+   "id": "S3",
+   "text": "People: hero, stakes, villain, point of view"
+  },
+  {
+   "id": "S4",
+   "text": "Loops: each with open and paid time (long 3+, Short 1+), head fake is fair"
+  },
+  {
+   "id": "S5",
+   "text": "Beats joined by BUT / THEREFORE / MEANWHILE, no AND THEN"
+  },
+  {
+   "id": "S6",
+   "text": "Zoom moment chosen; every thought, quote and detail about a real person has a source"
+  },
+  {
+   "id": "S7",
+   "text": "Hook passes delay, confusion, irrelevance, disinterest; then hook-selector; story_gate.py card PASS"
+  },
+  {
+   "id": "S8",
+   "text": "Draft written from the card; story_gate.py script PASS"
+  },
+  {
+   "id": "S9",
+   "text": "Read aloud pass and independent reviewer report received and applied"
+  }
+ ],
+ "rules": [
+  {
+   "line": 13,
+   "text": "virality runs first (idea, title, thumbnail). When its `idea-card.md` exists, fill the card from it before S1: `virality_gate.py feed idea-card.md story-card.md` (Format, Question, Stakes, Visual). Do not rewrite those four; a change goes into the idea card first, and `virality_gate.py linked` must PASS. The S7 hook keeps the chosen title's promise. No idea card: run virality first, unless the owner skips it."
+  },
+  {
+   "line": 35,
+   "text": "Every format fills every field; a Short needs one loop, a long three. The `Length` field is the planned runtime and every payoff must fall inside it. The script file holds spoken words only. The gate sees quotation marks, not unquoted thoughts or details: those are checked only by the S9 reviewer."
+  },
+  {
+   "line": 52,
+   "text": "The storytellers worked at film or book length. For each USE, take only what the playbook table \"Film storytellers on YouTube lengths\" says to borrow for this format, and name that device in the reason. Use as many devices as the story needs, from the same storyteller too: one `Tech:` line per device, each with its own job and its own quoted line, and never several piled into the same few seconds. Where film craft an"
+  }
+ ],
+ "prompts": 1,
+ "skill_sha256": "3533722bd6df2c4f45918a7d6653cb9088f95dc756b79421069cbeefe5c0981c",
+ "uncovered": []
+}

@@ -1,0 +1,57 @@
+{
+ "skill": "prompt-craft-library-rules",
+ "curated": "2026-12-25 from the skill text",
+ "steps": [
+  {
+   "id": "K1",
+   "text": "Locked style tail + one subject/action slot; the tail is identical in every prompt of the series"
+  },
+  {
+   "id": "K2",
+   "text": "One named light sentence by source and effect, the same for every picture of a scene"
+  },
+  {
+   "id": "K2b",
+   "text": "One visible air element that the light can catch, the same in every prompt of the scene (proposal)"
+  },
+  {
+   "id": "K3",
+   "text": "Positive wording only: no \"no X\" phrases"
+  },
+  {
+   "id": "K4",
+   "text": "Media looks named by their physical fault, or not used"
+  },
+  {
+   "id": "K5",
+   "text": "Video: one camera move, one action, one mood line; payoff in the last quarter"
+  },
+  {
+   "id": "K6",
+   "text": "People: full description, culture and period lock, framing in plain words, one concrete imperfection when realistic"
+  },
+  {
+   "id": "K7",
+   "text": "No readable text, logos, numbers asked from the model; added in code"
+  },
+  {
+   "id": "K8",
+   "text": "Final prompt read line by line as the model would, then the free lint"
+  },
+  {
+   "id": "K9",
+   "text": "A new wording replaces an old one only after a test"
+  }
+ ],
+ "prompts": 0,
+ "skill_sha256": "a3d4fbdd0292321eab41cf110fd64fbfed0998106f3f3d12195df5fe26ce7e69",
+ "uncovered": [
+  "6. People: from behind, hands only, POV, reflection or silhouette unless the story needs a face. Every person carries the culture and period lock and a full description (no 'the same man', except the ",
+  "6a. Framing: say the frame in plain words first (from where to where on the body), then the lens or view, then what must stay visible, then the action, then the camera. A lens number alone does not se",
+  "6b. Realism of people: name one concrete imperfection instead of 'perfect' defaults: visible skin pores and a little shine, a specific thing the eyes look at, steps that land with weight, natural asym",
+  "8c. Video-model wording (Seedance, Veo, any text-to-video or image-to-video): for the vocabulary (shot sizes, camera moves and heights, lens and focus, lighting words, subject transitions, multi-shot ",
+  "8b. SPOKEN LINES AND REJECTED INPUTS (video models with their own sound, tested on MiniMax H3, 2026-12-14): a line a person must say goes in the prompt in straight quotes, one short sentence per clip;",
+  "10. Pick the test that decides the most first: the whole new-vs-old prompt on the channel's own current prompt (named light, positive swaps together), then single lines. Never start with a narrow line",
+  "11. Before quoting any A/B: print both prompts and confirm the control really contains the line being changed and the picture matches the idea text. Quote the dollars, wait for the yes, spend only thr"
+ ]
+}

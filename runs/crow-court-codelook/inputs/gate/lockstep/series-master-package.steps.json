@@ -1,0 +1,15 @@
+{
+ "skill": "series-master-package",
+ "DRAFT": false,
+ "curated": "2026-12-24",
+ "steps": [
+  {
+   "id": "P1",
+   "text": "Stage 3: complete video package, all 17 blocks, in package.md"
+  },
+  {
+   "id": "P2",
+   "text": "tools/series_prompt.py check passes (blocks, 100-150 words, 35-55 s, sources, scores)"
+  }
+ ]
+}

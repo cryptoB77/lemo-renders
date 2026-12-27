@@ -1,0 +1,37 @@
+# Continuity log, crow Short (V9). Plan state, 27 Dec 2026. Every picture or clip made later adds or replaces its line here.
+Sources: handoff/v2/shot-list.json, w7b-plan.md, style-guide/style-guide.md, approved cast sheet.
+
+## Who wears what
+| Who | From 0:00 | Changes |
+|---|---|---|
+| Tamu | headwrap with tail, teal tunic with V-neck, strap and pouch, gold sash, gold polishing cloth, skin #E0A06B | none; hat never falls off |
+| Haru | giant white wig, black cape with gold edge, jewelled collar, gem belt, LAW book, skin #C98552 | 13b (39.93 s) wig off, crown on bald head; 13c (41.03 s) the king lifts the crown off; bald and bare from then on |
+| Bek | dented helmet, dotted scarf, open vest, mallet = gavel | wears the wig from 13b to 19a |
+| Crow | blue-black, long grey beak, scruffy throat, one bent tail feather, frown | none |
+| King | saucepan with handle, ermine cape, ring | lifts the crown off in 13c, holds it in 14, wears it from 19a |
+| Cook | tall hat, striped apron, ladle | gets the saucepan back by 19a |
+| Tiger | orange, black stripes, cream chin | head and paws 1a to 1b, eyes 2c, paw 11b and 19a, poster 19b, ears then head 20b |
+| Researcher | plain invented mask | 16a to 16b only |
+
+## Where things are
+| Thing | Place | Changes |
+|---|---|---|
+| Dock with trapdoor | middle, in front of the high bench | doors stand open upward from 0:00, start to fall in 1b, slam at 2.8 s in 1c; bars spring up right after; opened in 19a |
+| Crow's stone post with lever | left of the dock, empty chair beside it | crow leaves it at 8a, sits on Tamu's head from 10a, launches from there in 13a, lands at the front of the dock for 14, is on the box in 20a to 20b |
+| Cushion pillar | right of the dock, sack beside it | cushion stays empty |
+| Dungeon door | behind the pillar | shut in 1, opens 2c, wider in 11b, WELCOME mat out 11b, mat rolled up 19a |
+| Balcony | right wall | king and cook in 2b and 6b, walk down 7a to 8a, stay down |
+| Gate | back | Haru leaves through it in 14, never returns |
+| Crown | under the wig | 13b seen, 13c lifted off, 14 king's hand, 19a king's head |
+
+## Time and light
+Court: one sunny noon, sun behind and above. Torch-gold only in 2c and 11a to 11b. Night only in 3b, 3c, 15a, 15b. Park daylight 16. Print 17 to 18b.
+Loop: at 1908 the crow, its wing and the tiger stand in the same places and sizes as on frame 0.
+
+## Known differences to settle when parts are painted
+1. Picture D shows bare feet with toes and darker skin: the sheet wins (hooked feet, #E0A06B).
+2. Picture D has no COURT sign and no scream-free face: both come from code.
+3. The two bored stills are rough edits: their limbs are wrong.
+
+## Findings per scene
+Empty until the first picture or still exists: filled in Part 2 and Part 3.

@@ -1,0 +1,145 @@
+{
+ "skill": "visual-production-system",
+ "steps": [
+  {
+   "id": "V1",
+   "text": "Visual DNA from a REAL reference video: visuals watched (vidIQ video_watch or owner link), report reviewed by the owner"
+  },
+  {
+   "id": "V1b",
+   "text": "LOOK BAKE-OFF (2026-12-26): new channel or repurposed slot: 3 test clips of our own first 15 s in 3 different styles with SFX, independent reviewer report first, then the owner's pick in his words. Evidence = a file naming the 3 clips, the reviewer report and his pick, else 'not applicable: existing channel look'"
+  },
+  {
+   "id": "V2a",
+   "text": "Style Bible: palette, type, camera grammar, Style block"
+  },
+  {
+   "id": "V2b",
+   "text": "Style Bible ART DIRECTION: characters, objects, places, motion rules (nothing proceeds without it)"
+  },
+  {
+   "id": "V2c",
+   "text": "CHANNEL SWAP TEST run and passed (would a viewer notice if another channel's voice and pictures replaced ours?)"
+  },
+  {
+   "id": "V2d",
+   "text": "STYLE BIBLE, MOVING PARTS (2026-12-26): how text appears, how things move, pacing in seconds per picture (measured on the reference), which actions make a sound and which engine. Evidence = the Style Bible file"
+  },
+  {
+   "id": "V3",
+   "text": "Character locks: block + approved sheet for every recurring character (before animation)"
+  },
+  {
+   "id": "V4",
+   "text": "Location locks: block + establishing picture for every recurring place (before animation)"
+  },
+  {
+   "id": "V5",
+   "text": "Script to beats: exact narration per beat, visual action, framing, camera, duration, generator"
+  },
+  {
+   "id": "V5b",
+   "text": "WORD-TIME ANCHORING (2026-12-26): code-rendered narrated video: word times from the final voice, each picture change, text and sound tied to its word. Evidence = the timing file, else 'not applicable: <reason>'"
+  },
+  {
+   "id": "V6",
+   "text": "Standalone image prompts in the fixed order"
+  },
+  {
+   "id": "V7",
+   "text": "Free lint run on every prompt before any paid call"
+  },
+  {
+   "id": "V7b",
+   "text": "Scene plan scored with openmontage-playbook/scripts/slideshow_risk.py and variation_checker.py: every dimension score read (not only the average), the worst dimension named with its fix or accepted by the owner; video-prompt wording checked against the playbook (positive wording only; kie.ai Veo has no negative field)"
+  },
+  {
+   "id": "V8",
+   "text": "Animation prompts per beat after the image is approved; EDIT HANDLES (2026-12-25): each clip longer than its place in the cut, about 0.5 s calm before and after the action, and a list per picked take (file, in point, out point)"
+  },
+  {
+   "id": "V9",
+   "text": "Continuity log created before the first batch"
+  },
+  {
+   "id": "V10",
+   "text": "Price in dollars + owner yes before generation; storyboard gate; HARDEST FIRST (2026-12-25): the first paid picture of a batch is the hardest one, checked at full size and approved by the owner before the rest is priced"
+  },
+  {
+   "id": "V11",
+   "text": "Final audit incl. main objective: is it worth watching and does it serve the channel goal; FIRST-FRAME MATCH (2026-12-25): first frame of every picked take on one sheet beside the approved look picture, two biggest colour or light differences named and fixed in the edit, a remake only if the edit cannot"
+  }
+ ],
+ "rules": [
+  {
+   "line": 10,
+   "text": "Built from the owner's \"Universal YouTube Visual Production Master Prompt V1.0\", plus the generator test of 2026-12-04 (same 3 prompts on 4 models; report in the repo at `research/image-tool-test-2026-12-04.md`). Goal: a repeatable, original visual identity with consistent characters and places, and FEWER PROMPT EDITS. Never copy a creator's distinctive characters, artwork or branding; borrow techniques only."
+  },
+  {
+   "line": 12,
+   "text": "Never start hundreds of scenes until the Style Bible, character sheets and location pictures are approved."
+  },
+  {
+   "line": 15,
+   "text": "VirtualVault longs: VirtualVault draws from the narration, so the visual work is in the narration's visual details (stage 2) and in post-production. On-screen text and hook words are ALWAYS added in post-production, never inside image prompts (owner 2026-12-04)."
+  },
+  {
+   "line": 27,
+   "text": "Known model habits (write the fix into every prompt, never wait for the failure):"
+  },
+  {
+   "line": 35,
+   "text": "Analyse: art style; character design (proportions, face, outlines, clothing, expressions, poses); palette; backgrounds; lighting; camera composition; how actions and emotions are shown; animation (moves, transitions, pacing); what stays fixed; how hard it is to make with AI. Separate visible evidence from assumptions. Output: a Visual DNA report and a list of what must NOT be copied."
+  },
+  {
+   "line": 36,
+   "text": "Extra input (added 2026-12-26): a screenshot sheet of the source channel's Popular thumbnails (free) shows recurring characters, palette and thumbnail text across many videos. It does not show motion or pacing, so it never replaces watching. Any AI description of a style is checked against real frames before it enters the report."
+  },
+  {
+   "line": 42,
+   "text": "Art direction, outline thickness, proportions, expression system, palette (hex values), background complexity, lighting and shading, camera grammar, animation style, mood; and (added 2026-12-26) how text appears (font, size, place, how it enters and leaves), how things move (timing, easing, holds), pacing (seconds per picture, measured on the reference) and sound effects (which actions make a sound, which engine). Sa"
+  },
+  {
+   "line": 46,
+   "text": "Sheet: front, three-quarter and side, full body with shoes visible, plain background, no text; then an expression sheet and an action-pose sheet. Store as `<name>_sheet`. An approved sheet is never redrawn; every new frame uses it (or its outfit crop) as the reference."
+  },
+  {
+   "line": 47,
+   "text": "Pose pack for cut-outs (idea from Futurepedia's AI Image Lab, 2026-12-05): for covers, community posts and thumbnails ask for a sticker sheet of the approved character in 4-6 named poses, 'the same colors and details in every pose, a white outline around each, on a plain background'. The outline makes the cut-out easy (then the soft crest/character shadow in post). Always generated from the approved sheet as the refe"
+  },
+  {
+   "line": 48,
+   "text": "Never \"same character as before\": the generator cannot see earlier context."
+  },
+  {
+   "line": 52,
+   "text": "One establishing picture with no people. Doors, windows, furniture and landscape never move between scenes."
+  },
+  {
+   "line": 59,
+   "text": "Negative block: no text, letters, numbers, signs, labels, captions, logos or watermarks; no extra people; no extra or missing fingers; no incompatible rendering styles. Describe what you WANT; inside the scene text, never name an unwanted object (naming it makes the model add it)."
+  },
+  {
+   "line": 63,
+   "text": "When the picture is already good and only one thing changes, do NOT rebuild the full V6 prompt (that regenerates everything). Use a short edit prompt: one sentence for the change, one sentence for what must stay."
+  },
+  {
+   "line": 70,
+   "text": "Rules: the picture to change is always attached as the reference; one change per edit; never name an unwanted object (V6 rule); text added in post stays in post (never ask an image model for the hook words, the owner rule above still wins). Edit prompts skip the V7 order lint but are read against these four points before a paid call: (1) one change, (2) a 'keep ... exactly the same' line naming what must stay, (3) th"
+  },
+  {
+   "line": 100,
+   "text": "A FAIL is fixed before money is spent. Every paid runner calls this lint itself and refuses to run on a FAIL (template: `on-purpose/brand/make_brand.py`). Every new failure found in a picture becomes a new lint rule here and in the repo copy (fix the class)."
+  },
+  {
+   "line": 119,
+   "text": "Character looks, clothing, accessories, injuries or changes, key objects, location layouts, weather, time of day, lighting, positions, transitions. Check it before every new batch. Never silently redesign a character or place; an intended change is logged with when and why."
+  }
+ ],
+ "prompts": 2,
+ "skill_sha256": "6509e7055be47e11e782f6ee2eeeadd0af73f066154a32720040c8aebbcdef8b",
+ "uncovered": [
+  "V2. Style Bible (one per channel, linked from the Channel Profile)",
+  "V6b. Edit prompts (changing a picture that already exists; idea from Futurepedia's AI Image Lab, tested wording style 2026-12-05, NOT yet tested by us on our generators)"
+ ]
+}

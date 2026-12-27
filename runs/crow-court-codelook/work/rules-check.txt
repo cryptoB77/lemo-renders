@@ -1,0 +1,18 @@
+PASS  rule 2 | bench at least 3x a person | 5.2 m / Bek 1.72 m = 3.02
+PASS  rule 3 | never two tigers
+PASS  rule 5 | crow on Tamu's head 934-1178
+PASS  rule 5 | crow at the front of the dock in 14
+PASS  rule 6 | Tamu inside the dock on the closed doors 1c-14
+PASS  rule 7 | king and cook up in 2b, 6b and down from 8a
+PASS  rule 9 | Haru never inside the court after 14
+PASS  rule 15 | the one ask 1685-1745, upper part
+PASS  rule 16 | Tamu never below floor level | lowest 0.05 m
+PASS  rule 16 | Tamu's feet above the tiger's lower jaw
+PASS  rule 18 | loop: 1908 matches frame 0 | worst 0.6 % of the frame (tiger)
+PASS  rule 19 | holds only 10b and 12b
+PASS  rule 21 | skin colours
+PASS  rule 26 | twist: roll 3-5 deg, low hit 1198, drone 1204 | roll 4.4
+PASS  rule 31 | 230 words, first on frame 0, captions at y 1344
+PASS  rule 31 | 44 shots, 1914 frames
+PASS  rule 16 | the pit is under the dock
+RULES: PASS

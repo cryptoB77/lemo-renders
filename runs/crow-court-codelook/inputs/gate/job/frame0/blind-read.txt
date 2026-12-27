@@ -1,0 +1,7 @@
+FRAME: frame0.png
+SHA256: c39c4d5cbab3202b3f6e5270df0333a91ccba455511729ca6204005a17ec2ea6
+REVIEWER: fresh reviewer agent, opened only this image (a copy under a neutral name); its session did carry general channel notes, no title, script or story
+INTENDED: An angry crow stands on the witness stand with one wing raised, testifying in court against a terrified man in the dock, in front of a judge in a huge wig.
+GOING ON: A cartoon trial. An angry crow is accusing or testifying against a small, panicking insect-like guy who is locked in a cage, while a judge in a big white wig looks down from a high bench.
+WHY KEEP WATCHING: Mild curiosity: what did the little guy do, and why is a crow the one accusing him? The scared face against the angry crow does the work. The pull is moderate, not strong.
+VERDICT: PASS

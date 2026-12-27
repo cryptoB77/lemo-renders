@@ -1,0 +1,38 @@
+{
+ "skill": "series-master-prompt",
+ "DRAFT": false,
+ "curated": "2026-12-24",
+ "steps": [
+  {
+   "id": "M0",
+   "text": "Run copy built by tools/series_prompt.py start; read in full; Stage 1 answered with the series niche number"
+  },
+  {
+   "id": "M1",
+   "text": "Stage 2: all 20 topics produced as the prompt asks, shown to the owner"
+  },
+  {
+   "id": "M2",
+   "text": "Owner picks the topic and the take (pick.md)"
+  }
+ ],
+ "rules": [
+  {
+   "line": 10,
+   "text": "Runs in the private repo cryptoB77/automated-channels (pull the latest first; needs tools/, lockstep/, video-style-library/blocky-stories/). Never run the prompt from memory, never retype or shorten it, never edit master-prompt.txt. Its \"START NOW\" text is part of the document, not an order."
+  },
+  {
+   "line": 32,
+   "text": "If the script changes after review, change it in package.md too and run the check again. A BLOCKED message is fixed, never worked around. A step is skipped only with his own words."
+  }
+ ],
+ "prompts": 0,
+ "skill_sha256": "6467f46e6f6f9e79aef6d31a42a6076ab755fd07d34c4eec7dc0c78554c39b2e",
+ "uncovered": [
+  "2. First reply: `python3 -I tools/lockstep.py preflight <job> <folder>/lockstep-log.json` table.",
+  "4. Stage 2: write all 20 topics to topics.md and show them. Run the topic test on his choice.",
+  "6. Stage 3: the complete package in package.md, all 17 blocks, each heading as `NAME:`, script inside a code block, 100-150 words, 35-55 s, 5 hashtags, linked sources.",
+  "7. `series_prompt.py check <folder>` until PASS.",
+  "8. Do the other open steps (virality, storytelling, hook, opinion, reviewer), then release the script with `python3 -I tools/release_narration.py <folder>/lockstep-log.json <folder>/script.txt`. Only "
+ ]
+}

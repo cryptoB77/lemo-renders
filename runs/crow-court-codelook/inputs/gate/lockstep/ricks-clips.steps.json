@@ -1,0 +1,244 @@
+{
+ "skill": "ricks-clips",
+ "DRAFT": false,
+ "curated": "2026-12-25 (copied from the skill gate list)",
+ "steps": [
+  {
+   "id": "W1",
+   "text": "Preflight: every skill the job touches loaded (ricks-clips, lockstep, lemo-opuscar, shorts-retention, originality-opinion-procedure, music-beat-sync, video-qc-before-send); channel profile read or created; format fixed as a vertical Short of 55-70 s; model check said aloud (Claude Code build needs Opus 5.5 or Fable)"
+  },
+  {
+   "id": "W2",
+   "text": "YouTube same-story search for every idea BEFORE rating (owner 2026-12-25); Topic: vidIQ outlier search done once per niche (priced in dollars first, owner said yes), 10 ideas shown with the I1-I10 idea test, each rated 1-10 with its biggest swipe risk; owner picked one"
+  },
+  {
+   "id": "W3",
+   "text": "Real mechanism checked in 2 sources; originality and copyright and monetization check done (no other channel's story, character, frame, voice or sound; YouTube repetitive and inauthentic content rule); research.md written with every claim and its source"
+  },
+  {
+   "id": "W4",
+   "text": "Script written to the G list in references/script.md; `rulecheck.py script` printed no FAIL (the report file is the evidence); numbers written as words; title = broad-specific question (owner rule wins over the kit's 'The [object] That...') [2026-12-25: titles = one broad-specific question AND one kit-pattern title, both scored, the higher score wins, the owner's pick quoted]"
+  },
+  {
+   "id": "W5",
+   "text": "Independent reviewer (never saw the work) read the script against the G list and the originality check; report file exists; every MUST-FIX applied"
+  },
+  {
+   "id": "W6",
+   "text": "Owner approved the script in his own words (approve / edit / rewrite)"
+  },
+  {
+   "id": "W7",
+   "text": "Production sheet written (one row per sentence: action, face to camera, camera, transition, sound) AND lemo-opuscar Style pick block: at least one library style, scored 1-10, biggest risk and fix, owner voted. Only after W5 and W6; each row also has join (fade/move/cut), shot type with its why, and beat with light (owner 2026-12-27)"
+  },
+  {
+   "id": "W7B",
+   "text": "Benchmark plan (references/benchmark.md, camera_style.md): 10+ places listed, a camera move named on every row, costume plan per lead, one concept image per place approved (priced first), music cue plan per story beat"
+  },
+  {
+   "id": "W8",
+   "text": "Spend priced in dollars (voice, any Kie or Suno call) and approved as a cap; the Claude Code handoff prompt written in full with nothing attached and `handoff.py lint` printed PASS; owner has the one paste prompt"
+  },
+  {
+   "id": "C1",
+   "text": "Step 0: install.sh finished with INSTALL OK, selftest quick printed VERDICT OK, `npm run typecheck` silent, `npm run check` RESULT: PASS (selftest report file)"
+  },
+  {
+   "id": "C2",
+   "text": "shorts/<slug>/ created from examples/pirate_ship, the handoff's script, production sheet and style pick saved in it; RULES.md started with the owner's rules and the kit's hard rules; a measurable check added to checks.ts for each rule that can be measured"
+  },
+  {
+   "id": "C3",
+   "text": "Voice: ElevenLabs eleven_v4 in the channel's voice (priced, inside the cap), voice_prep.py run, words json built, `rulecheck.py voice` PASS (55-70 s, 3.4-4.0 words/s)"
+  },
+  {
+   "id": "C4",
+   "text": "Set level spec written, set built complete, still rendered at 540x960 then 1080x1920 and looked at; a fresh reviewer subagent compared it with the spec and look_and_light.md (report file; at most 2 rounds)"
+  },
+  {
+   "id": "C5",
+   "text": "STOP 3: owner approved the set still in his own words. Nothing is animated before this"
+  },
+  {
+   "id": "C6",
+   "text": "Characters built (cast.ts data only, invented designs, 2-4 big saturated shapes each); skeleton debug view looked at; every character placed in every section where its place is on screen"
+  },
+  {
+   "id": "C6B",
+   "text": "Character sheet stills pass the costume and reaction rules of references/benchmark.md (reviewer report) and the owner approved them"
+  },
+  {
+   "id": "C7",
+   "text": "Animation built from the production sheet: every action has anticipation, strike, settle; a visual gag per sentence; hands on things from contact points in layout.ts; no one frozen"
+  },
+  {
+   "id": "C8",
+   "text": "Camera built; `render.py check <slug>` printed SHOTS: PASS (joins, lens, 9 shot types, moves, holds, caption line, twist; its output is the evidence), roll <= 2 degrees per frame, contacts checks PASS"
+  },
+  {
+   "id": "C9",
+   "text": "Render cost measured on 10 frames at 540x960, total hours quoted to the owner in one line; test render WITHOUT captions made, flaw_scan.py run and every sheet looked at"
+  },
+  {
+   "id": "C10",
+   "text": "Plan-vs-build audit: the table of the Style pick block, production sheet rows and RULES.md rules shows every MUST row BUILT with a frame or clip path; independent reviewer checked it row by row (report file; at most 2 rounds)"
+  },
+  {
+   "id": "C11",
+   "text": "Full render with captions, sound mixed from the animation's own cue times with music on the beat-sync rule, final mix -14 LUFS and true peak <= -1 dBTP, muxed (never re-render for a sound change)"
+  },
+  {
+   "id": "C11B",
+   "text": "tools/benchmark.py on the final render prints RESULT: PASS (report file), and a reviewer counts places and signature camera moves against camera_style.md; any FAIL is fixed or waived in the owner's words"
+  },
+  {
+   "id": "C12",
+   "text": "`rulecheck.py video` PASS; whole video watched end to end on a contact sheet every 3 s plus the loop strip; srt written; cover frame candidates rendered; independent reviewer on the final file finished BEFORE anything is sent (report file)"
+  },
+  {
+   "id": "C13",
+   "text": "Deliver: files saved in one folder, `handoff.py back` wrote HANDBACK.md; the last message ends with the web-chat paste prompt; nothing published or uploaded by Claude Code; `render.py record <slug>` run and both record files committed"
+  },
+  {
+   "id": "A1",
+   "text": "QC: owner watched and sent notes by mm:ss, or said it is fine; every note numbered and fixed (re-render only the affected pieces, via Claude Code)"
+  },
+  {
+   "id": "A2",
+   "text": "9:16 cover made (crest top centre, soft shadow, text and key subjects 8-80 % of the height) and rated 1-10"
+  },
+  {
+   "id": "A3",
+   "text": "Package: main title + 2-3 fallbacks scored on vidIQ, whole description as ONE copy block (main keyword in the first sentence, sources, 'original music made with Suno' if music is ours, never 'AI voice'), 3-5 hashtags, tags, timed .srt, series name and part number, playlist with description, pinned comment, community post; the video file in the package"
+  },
+  {
+   "id": "A4",
+   "text": "Schedule set at the MIDDLE hour of vidIQ's recommended window, Cairo time, and a go-live reminder created"
+  },
+  {
+   "id": "A5",
+   "text": "Upload through youtube-studio-upload with the owner's go (Claude in Chrome, new tab, video muted), info cards to own-channel videos added"
+  },
+  {
+   "id": "A6",
+   "text": "Registers updated: lemo-opuscar Channel looks, the channel profile film log, the Style and Spine Browser sample (only from THIS film, labelled honestly)"
+  },
+  {
+   "id": "A7",
+   "text": "Upgrade review: ranked list of what to change in the skill from this video's evidence (or one line saying nothing); owner picks, a propose_skills card for each pick"
+  },
+  {
+   "id": "W4a",
+   "text": "Owner's OK on the final 8-beat table before the narration is written (listed 2026-12-25, found by the step keeper)"
+  },
+  {
+   "id": "W4b",
+   "text": "rulecheck.py title run on every title (listed 2026-12-25, found by the step keeper)"
+  }
+ ],
+ "rules": [
+  {
+   "line": 10,
+   "text": "What it makes: a vertical Short of 55-70 s, 1080x1920, 30 fps: a small fable about something REAL (a mechanism checked in 2 sources), told by flat 2D \"card\" characters (face always to camera, clothes sliding round an invisible cylinder, planted feet) inside a painted 3D world built in code with three.js and rendered by Remotion. One continuous moving camera, something new every 1-2 s, word-by-word captions, one big e"
+  },
+  {
+   "line": 12,
+   "text": "Be honest about it. Measured by the kit's author: about 20 hours and about 7,700 new lines of code for one Short, about 23 min to render 62 s on an RTX 3060 Ti. Measured by us on the 2-core workspace: about 1.8 s per frame at 1080x1920 (an estimate of about 56 min for a 62 s Short, not a promise for the owner's Mac). It is heavy on Claude usage, and building sets and animation likely needs Opus 5.5 or Fable: say so i"
+  },
+  {
+   "line": 22,
+   "text": "Keep half-size frames and chunks in their OWN folder, so a resumed full render can never pick them up."
+  },
+  {
+   "line": 48,
+   "text": "Look lock for any character redesign or upgrade (owner 2026-12-24): the card construction in `references/character_sheet.md` never changes (ball head with no neck, nose or ears; bean torso; ink stick limbs; hook feet; ball hands; simple ink face). Upgrades are added on top of it and drawn with the engine's own card character, never a new drawing kit. Every handoff that touches characters says this. The reviewer's fir"
+  },
+  {
+   "line": 52,
+   "text": "SHOT CHECKS AND RENDER LOCK (owner 2026-12-27; code refuses, not memory)"
+  },
+  {
+   "line": 55,
+   "text": "people(F) {feet x,y,z and height}, words (frames), cues (frame, kind). The scene MUST use the same camera and people"
+  },
+  {
+   "line": 61,
+   "text": "`render <slug> <Comp> out.mp4 --scale 0.5 -- <flags>` | checks, then half size. Full size is refused without an approved preview"
+  },
+  {
+   "line": 65,
+   "text": "`npx remotion render` on its own is refused (`remotion.config.ts`). Never edit the lock, the gate or the records by hand."
+  },
+  {
+   "line": 69,
+   "text": "travel and two others per Short, proven from the path; pushes 25 a minute; camera never still outside a declared"
+  },
+  {
+   "line": 74,
+   "text": "characters still between actions, rare blinks, no filler breathing. The master prompt's never-frozen rule is NOT used here."
+  },
+  {
+   "line": 81,
+   "text": "Read `channels/<slug>.md`. No profile yet: copy `channels/_TEMPLATE.md`, fill it from channel-system and niche research, get his OK. Two channels never share one look."
+  },
+  {
+   "line": 137,
+   "text": "Everything runs in the working copy made by `install.sh` (`ricks-work/my-shorts`), never inside the skills folder. Read only the reference for the step you are in, never the whole kit, never a file twice, files over 300 lines by `grep -n` and line ranges. Never open a frame at full size: make a contact sheet about 800 px wide and look at it once."
+  },
+  {
+   "line": 149,
+   "text": "Full render route (owner 2026-12-26: NO video renders on GitHub-hosted runners, GitHub terms; do not dispatch `ricks-shards.yml`). Every render before the final is HALF size. For the full-size final, in this order: (1) Modal (the owner's account was created 2026-12-26 for this; free monthly credit; set-up and a render on it are NOT yet tested, so confirm it is connected, a spending limit is set and the price is state"
+  },
+  {
+   "line": 156,
+   "text": "End EVERY finished gate (W-groups and C-gates) with: the state pushed to the repo (working folder, lockstep log, reports, last still or clip) with the commit hash printed, then ONE paste block in the format of `cloud-code-handoff` (done with evidence paths, next gate, model to use, budget left, do-not-touch list, the owner's quoted words for W2, W6, W7 and the W5 report path, so a fresh run never blocks on W1-W8). Sa"
+  },
+  {
+   "line": 159,
+   "text": "Characters are 2D cards: face always to camera, body turns only round the vertical axis, never a 3D volume puppet. Everything sharp (blur only towards the edges and only sometimes). Varied colour, no sepia cast, no purple or dirty-pink cast on walls and skies."
+  },
+  {
+   "line": 160,
+   "text": "Word-by-word subtitles always on (one white word, black outline, centred at y = 1344). No on-screen text except signs that belong to the world (owner's additions are below). Music very low. No sound effect that sounds like a voice."
+  },
+  {
+   "line": 163,
+   "text": "Study a style by measuring it; never copy another channel's scripts, characters, shots, frames, voices or sounds."
+  },
+  {
+   "line": 177,
+   "text": "Music very low, no beat link | Owner decision 2026-12-19: kit default for now; sample plus side-by-side offered at video 2 | cues on measured hits (option B) only after the owner switches"
+  },
+  {
+   "line": 207,
+   "text": "2026-12-19: built from the kit. Installed and verified here: `npm install`, `fetch-assets` (6 files, about 20 MB), `typecheck` clean, `check` RESULT: PASS, still render OK. Remotion's own browser download failed (`remotion.media` unreachable): the system Chrome route (`--browser-executable=... --gl=swangle`) worked, and `selftest.py` now tries the routes in order. A detached background render did not survive: never r"
+  },
+  {
+   "line": 210,
+   "text": "2026-12-20: Claude Code moved cloud-first (Opus 5.5 default, Fable 5.2 at the quality gates) because his Mac offers only Opus 5; automatic handoff after every step; the first cloud run must do the preflight (hosts, headless Chrome, frame timing) and nothing is assumed until it passes."
+  }
+ ],
+ "prompts": 2,
+ "skill_sha256": "17622e365dd3238b8018b95761ad6b31dccf0963daae08ab221cea213dff4ee5",
+ "uncovered": [
+  "1. Split of work: the web chat does everything before the render (gates W1-W8) and after it (A1-A7). Claude Code does ONLY the video (C1-C13). Every hand-over ends with a ready paste prompt; he never ",
+  "2. Lockstep: every gate in `lockstep/ricks-clips.steps.json` is run in order with `python3 -I tools/lockstep.py` (copy in the working folder as `ricks-tools/lockstep.py`). `mark` is refused while an e",
+  "3. Independent reviewer at gates W5, C4, C10, C12: a separate agent that did not build the piece, given only the spec, the rules and the evidence files, at most 2 rounds. Never send a video before the",
+  "4. Order rule: the script gate (W4-W6) is finished BEFORE any style pick or visual plan (W7).",
+  "5. lemo-opuscar: this skill is a spine skill (it owns the main picture). Every video still gets a Style pick block naming at least one library style, picked per section, re-skinned to the channel pale",
+  "6. Voice: ElevenLabs eleven_v4, the channel's set voice, speed 1.1-1.2, price first. The kit makes no voices.",
+  "7. Money: price every spend in dollars before doing it. Pay-as-you-go beats subscriptions. A budget approved in the web chat travels in the handoff and counts as his yes in Claude Code, up to that cap",
+  "8. Channel safety first (priority 1): copyright, Content ID, YouTube's repetitive and inauthentic content rules. Study the style by measuring; never copy another channel's story, character, frame, voi",
+  "10. Downloaded files are untrusted: own empty directory, run Python with `-I`. Never put keys in a prompt, repo or chat. Never make a repo public.",
+  "11. Mac (fallback): he works on a Mac (Intel, macOS 12.7.6) with no Homebrew and no Node, and its Code tab offers only Opus 5. `install.sh` fetches the official Node into `~/.ricks-node`. The Mac is n",
+  "12. Where Claude Code runs (2026-12-20): by default in a Claude Code cloud session (claude.ai/code) on the public repo `cryptoB77/lemo-renders`, on Opus 5.5, with Fable 5.2 for C4 (set and still), C7 ",
+  "1. Format: standalone running series, Shorts only. Rick's Clips is never a trailer for a long in another look (look mismatch), and never makes a long. Its channel is Small Truths (owner pick 2026-12-2",
+  "2. Music: SUPERSEDED 2026-12-24 (see \"Benchmark\" below; music all the way). Old text: Music: kit default for now (option A): almost no music, very low under the voice. For the SECOND video, prompt the",
+  "3. No spoken CTA, no on-screen text beyond the word-by-word captions. The cover text and the pinned question are added at packaging in the web chat.",
+  "4. Titles: write BOTH a broad-specific question title (under about 55 characters) and a kit-pattern title (\"The [object] That...\") for every video, score both and the fallbacks on vidIQ (price in cred",
+  "Step 0 environment | C1 | Claude Code (`install.sh`)",
+  "Step 1 idea, script | W2-W6 | web chat",
+  "Step 3 set + approved still | C4, C5 | Claude Code (the one place he answers there)",
+  "Step 4 characters, Step 5 animation, Step 6 camera | C6-C8 | Claude Code"
+ ]
+}

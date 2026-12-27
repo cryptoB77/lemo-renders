@@ -1,0 +1,147 @@
+{
+ "_doc": "Hard stops for every video on every channel (owner 2026-12-24). lockstep.py gate STAGE LOG. Only the skills of the log's job (lockstep/jobs.json) apply. '*' = every step. A step passes if done, or waived for THIS video with the owner's words. 2026-12-25: visual, originality and ricks-clips steps added so that no step of a job is outside a gate (post-publish steps excepted). Each stage also needs the step keeper: step_guard.py.",
+ "script-release": {
+  "channel-system": [
+   "G0",
+   "G1",
+   "G2",
+   "G3",
+   "G4",
+   "G5",
+   "G0b",
+   "G1b",
+   "G3b",
+   "G5b"
+  ],
+  "script-reverse-engineer": "*",
+  "virality": [
+   "V0",
+   "V0r",
+   "V1",
+   "V1b",
+   "V2",
+   "V3",
+   "V4",
+   "V5"
+  ],
+  "storytelling": "*",
+  "hook-selector": "*",
+  "originality-opinion-procedure": [
+   "A1",
+   "A2",
+   "A3"
+  ],
+  "series-master-prompt": "*",
+  "series-master-package": "*",
+  "ricks-clips": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W4a",
+   "W4b"
+  ],
+  "shorts-retention": [
+   "O0"
+  ],
+  "niche-flip": "*"
+ },
+ "pre-render": {
+  "_after": "script-release",
+  "shorts-retention": [
+   "O11",
+   "O12"
+  ],
+  "lemo-opuscar": [
+   "A1",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A5b"
+  ],
+  "visual-production-system": [
+   "V1",
+   "V1b",
+   "V2a",
+   "V2b",
+   "V2c",
+   "V2d",
+   "V3",
+   "V4",
+   "V5",
+   "V5b",
+   "V6",
+   "V7",
+   "V7b",
+   "V9",
+   "V10"
+  ],
+  "ricks-clips": [
+   "W6",
+   "W7",
+   "W7B"
+  ],
+  "originality-opinion-procedure": [
+   "C1",
+   "C2",
+   "C3",
+   "C5",
+   "C6",
+   "C11",
+   "C12",
+   "C13",
+   "C18"
+  ],
+  "channel-system": [
+   "G6"
+  ]
+ },
+ "pre-package": {
+  "_after": "pre-render",
+  "virality": [
+   "V4b"
+  ],
+  "shorts-retention": "*",
+  "music-beat-sync": "*",
+  "video-qc-before-send": "*",
+  "visual-production-system": [
+   "V8",
+   "V11"
+  ],
+  "ricks-clips": [
+   "W8",
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C6B",
+   "C7",
+   "C8",
+   "C9",
+   "C10",
+   "C11",
+   "C11B",
+   "C12",
+   "C13",
+   "A1"
+  ],
+  "originality-opinion-procedure": [
+   "C4",
+   "C7",
+   "C8",
+   "C10",
+   "C15",
+   "C16"
+  ],
+  "channel-system": [
+   "G7"
+  ],
+  "lemo-opuscar": [
+   "A6"
+  ]
+ }
+}
