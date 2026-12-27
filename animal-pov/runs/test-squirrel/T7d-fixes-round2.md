@@ -9,7 +9,7 @@ Nothing was made darker or simpler: see "Brightness and amount" below.
 |---|---|---|
 | M1 bare human hands | Fingers and palm were separate pieces with too few, too short hairs over pale skin | One continuous skin with bones, 182,000 hairs a paw in locks, dark roots, rust colour down to the last joint, dark skin, dark hooked claws. In the run the head is carried 2.6 cm higher and looks down a little, so the hands are seen from above and not edge on |
 | M2 mittens at 143, 190, 205 | Fingers lay side by side; hand fur stood up; pale fur on pale leaves | Four spread fingers, short flat fur on them; the last joint bends up, so the pads press in and the claws reach forward where the eye can see them; hands on top of the branch, not on its side; a large bright leaf lies pressed flat under each hand |
-| S1 stepped blur | The shutter stayed open through a 20 degree turn, more copies than 32 samples can fill | In a quick look the shutter opens only while the head sweeps 3.5 degrees; up to 96 samples there. The quick look at frame 229 is gone (see the ending, below). The fastest frames of the film are among the stills: 055 and 170 (quick looks), 220 (the lift of the acorn) |
+| S1 stepped blur | The shutter stayed open through a 20 degree turn, more copies than 32 samples can fill | In a quick look the shutter opens only while the head sweeps 3.5 degrees; up to 96 samples there. The quick look at frame 229 is gone (see the ending, below). Three of the fastest frames are among the stills: 055 (a quick look), 170 (the hit of the landing), 220 (the lift of the acorn) |
 | S2 paw cut in 16:9 at 30 | Look too high, hand too low | Eye further back and higher, look 6 degrees lower, both hands on the lip |
 | S3 painted look | 32 samples, all noise removed | 64 samples on every frame, up to 96 on fast ones; a little of the real noise is kept |
 | S4 long thin arms | Bare tubes, no shoulders | Fuller fur on the forearm, upper arms, shoulders and chest in the picture, nut held nearer |
@@ -31,6 +31,17 @@ c. The lower half of the run shot is brighter: see the table below.
 - The claws were there but hidden: seen from above they pointed straight away from the eye, behind the fingertips. See M2.
 - The forearms sank into the moss in about a quarter of the run. The elbows now swing out and the shoulders lift when there is no
   room: 5 of 1,025 moments are left, the longest (right arm, frame 98) below the edge of the picture.
+- Where the hands are during the run: in every bound of 11 frames they are in view for about 5, at 43 to 80 percent of the height,
+  then the body passes over them and they leave at the bottom (`10-r3-f118-run.png` is such a moment, `f106` is the one before it).
+- The landing was a smear for five frames (167 to 171): no hand could be seen in it. The exposure is as short there as in the run, so
+  the hands smear 9 to 29 pixels instead of 25 to 102, and we see them reach down, touch and fold. The shake itself is unchanged.
+- The right hand was cut by the edge of the picture just before the hop to the acorn (frames 190 to 192). The head now looks right a
+  little longer there, so both hands stay in the picture from frame 182 to the end. In the quick look to the left after the landing
+  (frames 175 to 181) the right hand is outside for 6 frames, as it would be.
+- Raising the head had pushed the right hand out of the 16:9 picture of the run. A 16:9 picture now looks 10 degrees lower during the
+  run (`camera.WIDE`); the 9:16 film is exactly the same as without it.
+- The pale ribbed shape at the top right of `10-r3-f160-leap.png` is the underside of the branch's end going by, 25 cm from the eye:
+  moss grows on top of the branch, bare bark is right underneath.
 - Pale bare patches had come back on the branch at frames 112 to 122 (the owner's second fix). The gaps are closed: 7,264 moss
   cushions instead of 4,450, and the wood under them is painted deep green.
 - The hands were folded for a frame or two when they came into view, which read as a fist. They now open before we see them.
