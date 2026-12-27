@@ -27,8 +27,8 @@ export const FACE = {
 const drag = (a: number, b = a, wave = 0): Drag => ({ root: a, tip: b, wave });
 /** falling seat first: body tilted, legs and arms left behind above him */
 const FALL_LOOSE: BoyPose = { hips: [0.34, 1.02, 0], turn: 0.14, lean: [-0.34, -0.06], bend: [0.05, 0], coat: 0.85, head: { tilt: 0.1, flare: 0.8, hatY: 0.03 },
-  footR: { p: [-0.62, 1.42, 0.45], heading: -1.4, toe: 0.65 }, footL: { p: [1.32, 1.56, 0.3], heading: 1.4, toe: 0.6 }, kneePoleR: [-0.3, -0.5, 1], kneePoleL: [0.5, -0.8, 0.8],
-  handR: [-1.0, 2.28, 0.1], handL: [0.98, 1.62, 0.2], elbowPoleR: [-1, -0.5, 0.2], elbowPoleL: [1, -0.5, 0.2], face: FACE.bored, tail: drag(2.2, 2.75, 0.12), cloth: { hand: "R", ...drag(-2.9, -3.0, 0.15) } };
+  footR: { p: [-0.46, 1.36, 0.45], heading: 1.1, toe: -0.8 }, footL: { p: [1.32, 1.56, 0.3], heading: 1.4, toe: 0.6 }, kneePoleR: [-0.3, -0.5, 1], kneePoleL: [0.5, -0.8, 0.8],
+  handR: [-1.12, 2.5, 0.1], handL: [0.98, 1.62, 0.2], elbowPoleR: [-1, -0.5, 0.2], elbowPoleL: [1, -0.5, 0.2], face: FACE.bored, tail: drag(2.2, 2.75, 0.12), cloth: { hand: "R", ...drag(-2.9, -3.0, 0.15) } };
 const FALL_FLUNG: BoyPose = { ...FALL_LOOSE, hips: [0.3, 1.0, 0], lean: [-0.24, -0.02], bend: [-0.04, 0], coat: 1, head: { tilt: 0.04, flare: 1, dy: 0.06, hatY: 0.05 },
   footR: { p: [-0.62, 0.42, 0.4], heading: -1.2, toe: 0.3 }, footL: { p: [1.4, 0.98, 0.25], heading: 1.3, toe: -1.15 }, kneePoleR: [-0.8, 0.6, 0.5], kneePoleL: [0.4, 0.9, 0.5],
   handR: [-1.0, 2.75, 0.05], handL: [1.12, 2.0, 0.1], face: FACE.scream, tail: drag(2.5, 2.95, 0.16), cloth: { hand: "R", ...drag(-2.6, -3.0, 0.2) } };
@@ -76,6 +76,6 @@ export const crowPose = (F: number, id: string): CrowPose & { reachFor: Reach; m
 };
 
 export const tigerPose = (F: number): TigerPose & { duck: number; paws: number } => {
-  if (F >= 1890) return { jaw: mix(0.4, 1, sm(k01(F, 1897, 1907))), look: [0.7, -0.8], duck: 0, paws: 1 - sm(k01(F, 1897, 1907)) };
+  if (F >= 1890) return { jaw: sm(k01(F, 1897, 1907)), look: [0.7, -0.8], duck: 0, paws: 1 - sm(k01(F, 1897, 1907)) };
   return { jaw: F < 60 ? 1 : mix(1, 0.4, sm(k01(F, 62, 74))), look: [0.7, -0.8], ears: 0.35 * k01(F, 62, 70), duck: 0, paws: sm(k01(F, 60, 72)) };
 };

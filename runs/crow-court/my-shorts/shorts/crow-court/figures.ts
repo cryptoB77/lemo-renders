@@ -37,9 +37,9 @@ export const figures = (F: number, cam: THREE.PerspectiveCamera, version: Versio
   // ---- the tiger: one drawing plane for body and head, front legs in the real space of the pit ----
   const t = P.find((p) => p.id === "tiger");
   if (t) {
-    const p = tigerPose(F), g = new THREE.Group(), q = buildPuppet("tiger", TIGER, tigerJoints(p), TIGER_PPM, tint), k = p.paws; q.group.position.set(-0.23, 1.995, -0.12); g.add(q.group);
+    const p = tigerPose(F), g = new THREE.Group(), q = buildPuppet("tiger", TIGER, tigerJoints(p), TIGER_PPM, tint), k = p.paws, lift = Math.sin(Math.PI * k);   /* up over the rim, then down into the pit */ q.group.position.set(-0.23, 1.995, -0.12); g.add(q.group);
     const toCam = cam.position.clone().sub(new V(t.x, t.y + 2, t.z)).normalize();
-    if (F < 80 || F >= 1897) for (const s of [-1, 1]) foreleg(g, kill, new V(s * 0.3 + 0.03, 1.6, 0.12), new V(s * (s < 0 ? 0.43 : 0.56), 2.14 - 0.25 * k, 0.66 - 0.36 * k), new V(s * (s < 0 ? 0.235 : 0.43), 2.1 - 0.28 * k, (s < 0 ? 1.27 : 1.22) - 0.86 * k), toCam, tint, s > 0);
+    if (F < 80 || F >= 1897) for (const s of [-1, 1]) foreleg(g, kill, new V(s * 0.3 + 0.03, 1.6, 0.12), new V(s * (s < 0 ? 0.43 : 0.56), 2.14 + 0.12 * lift - 0.8 * k * k, 0.66 - 0.4 * k), new V(s * (s < 0 ? 0.235 : 0.43), 2.1 + 0.36 * lift - 0.9 * k * k, (s < 0 ? 1.27 : 1.22) - 0.97 * k), toCam, tint, s > 0);
     g.position.set(t.x, t.y, t.z); g.name = "tiger"; group.add(g); kill.push(q.dispose); done.add("tiger");
   }
   const m = new THREE.MeshStandardMaterial({ color: "#1f8c85" }); kill.push(() => m.dispose());
