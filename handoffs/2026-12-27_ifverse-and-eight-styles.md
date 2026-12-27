@@ -52,3 +52,6 @@
 ## Update 27 Dec, 23:00 Cairo
 - Owner APPROVED the Ifverse art. Skill updated here (art route, prompts, rules, faster renderer, gates W7 and C4) and sent to him as a .skill file to save.
 - Now: Monk Mode, pace test first, measured on their real channel the way Ifverse was.
+- Monk Mode sample chosen (their 4 most viewed, 27 Dec: 2.9M, 731K, 442K, 361K; whole videos, about 13 min). Download script for his Mac:
+  `playbooks/monk-mode-study-tools/monk-download.sh` (makes monk1-4.mp4 in Downloads/ricks-study/monk/small). Waiting for those files. The videos never go in this repo.
+- Measuring note: `ifverse-study-tools/cam.py` hides near-black figures. Monk Mode figures are light with dark outlines, so the mask must change and be calibrated again before any number is quoted.
