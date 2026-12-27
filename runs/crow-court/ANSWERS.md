@@ -46,3 +46,14 @@ Voice, script, music, shot lengths and the look stay as they are. Where the shot
 - In the park the net is over the crow before it is lifted.
 
 Still not approved here: any spending, the painted parts, the start of Part 2 or Part 3.
+
+---
+# Added Sun 27 Dec 2026, 12:21 Cairo time: painted parts on hold
+The owner's words: "Yes, I agree." to: "long videos first, the three psychology series dropped, and no paid crow pictures until the study is finished".
+This answers "PART 1 DONE, waiting for the painted parts" (your commit 41d8cc9, made before you had seen the 12:12 list above).
+
+1. **Do not wait for the painted parts.** They are on hold until the niche study is finished. No date yet. Buy and make no pictures.
+2. **Now do the 12:12 list above, free work only,** in the flat look: the crow-saves-him opening in both test versions, the small picture fixes, and the sack change in the shot plan. Run the shot check again.
+3. Push new stills of frames 0, 45, 72, 78, 84 and 91 (version 1) and 0 and 8 (version 2), write "PART 1 UPDATED, on hold" in work/C6-part1.md, and stop.
+
+Not approved: any spending, Part 2 (the moving test) and Part 3 (the film).
