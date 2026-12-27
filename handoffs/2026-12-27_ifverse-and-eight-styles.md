@@ -57,3 +57,9 @@
 - Measuring note: `ifverse-study-tools/cam.py` hides near-black figures. Monk Mode figures are light with dark outlines, so the mask must change and be calibrated again before any number is quoted.
 - 27 Dec, 23:00: Style and Spine Browser: Ifverse entry now has our approved art test as clip 2 (clip 1 stays the real channel, labelled reference).
 - Image model: owner switched painted places, objects, map scenes and thumbnail objects from Nano Banana Pro to Nano Banana 3 (kie: $0.02 1K, $0.03 2K, $0.045 4K). Cards sent for on-purpose-style, map-diorama-prompts, remotion-terrain-flyover, reference-board-and-stills (none of these has a copy in this repo). Realistic faces, real logos and the n8n workflows wait for tests (`pending-edits.md`, private repo).
+
+## Update, 28 Dec 2026 (Cairo): Monk Mode pace test ready
+- Measured results: `playbooks/monk-mode-study-tools/RESULTS.md`. Test code and small copies of both clips: `pace-test/` beside it.
+- Version A = Monk Mode pace (41.7 s), version B = Rick's Clips pace (24.0 s). Independent reviewer: round 1 FAIL (she smiled after the refusal; he stopped while the music went on), round 2 PASS for both. Four smaller points were fixed after round 2 and checked only by the builder.
+- WAITING: the owner's choice of pace. Then update `monk-mode-films-flat-story` (measured numbers, chosen pace, worked example), send it, update the repo copy the same turn, and go to the next style.
+- Lessons for the skill: check each face against the line just spoken; a cleaned or changed prop must stay changed in every later shot; the hand plays as long as the music does; the first colour to return is the object the story is about; hold a leaving character about 0.7 s before the first step.

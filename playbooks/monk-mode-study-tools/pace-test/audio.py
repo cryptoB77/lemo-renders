@@ -28,17 +28,18 @@ def play(t0,a,b,g=.55,stop=None):
 idx={};
 for i,s in enumerate(cut): idx.setdefault(s['scene'],[]).append(i)
 y1=[i for i in idx['y1']]; y6=idx['y6']; y14=[i for i in idx['y14'] if i<idx['wipe'][0]][:1]; w=idx['wipe'][0]; ag=idx['again'][0]; sp=lambda i:cut[i].get('speed',1)
-if 'card' in idx: put(pluck(55,3.4),.45,.4); put(pluck(74,3),1.5,.28); put(pad([43,55,62],3.9),0,.10)
-a=st[y1[0]]; stop=a+cut[y1[0]]['o']['stop']; play(a+.12,0,8,stop=stop); e=st[y6[0]]; put(pad([55,59,62],e-a,900),a,.10)
+if 'card' in idx: put(pluck(55,3.4),.45,.4); put(pluck(74,3),1.4,.28); put(pad([43,55,62],cut[0]['dur']+.3),0,.10)
+a=st[y1[0]]; stop=a+cut[y1[0]]['o']['stop']; play(a+.12,0,8,stop=stop); e=st[y6[0]]; ov=.9 if V=='B' else 0; put(pad([55,59,62],e-a+ov,900),a,.10)
 put(pluck(78,2.2),stop+.02,.30)            # the tune stops on an open note
-b=st[y14[0]]; put(pad([40,52,59],b-e+.3,520),e,.17); put(noise(b-e,900,5200,lambda x:np.minimum(1,np.minimum(x*9,(1-x)*9))),e,.035)
+b=st[y14[0]]; put(pad([40,52,59],b-e+.3+ov,520,.5 if V=='B' else 1.2),e-ov*.5,.17); put(noise(b-e,900,5200,lambda x:np.minimum(1,np.minimum(x*9,(1-x)*9))),e,.035)
 k=e+.2
 while k<b-.2: put(noise(.018,1800,6000,lambda x:np.exp(-x*7)),k,.07*rng.uniform(.5,1),.35); k+=rng.choice([.11,.14,.19,.34])
 for i in y6: put(pluck(rng.choice([64,67])),st[i]+.9/(1 if V=='A' else 1.6),.22)
-z=st[ag]; put(pad([36,48,51],z-b+.4,420),b,.2 if V=='A' else .17); dt=st[y14[0]]+2.7/sp(y14[0]); put(noise(.5,40,190,lambda x:np.exp(-x*9)),dt-.03,.5,-.4); put(noise(.06,700,2400,lambda x:np.exp(-x*6)),dt-.02,.12,-.4); put(pluck(51,3),dt+.5,.24)
+z=st[ag]; put(pad([36,48,51],z-b+.4,420),b,.2 if V=='A' else .17); dt=st[y14[0]]+(2.95-cut[y14[0]].get('t0',0))/sp(y14[0]); put(noise(.5,40,190,lambda x:np.exp(-x*9)),dt-.03,.5,-.4); put(noise(.06,700,2400,lambda x:np.exp(-x*6)),dt-.02,.12,-.4); put(pluck(51,3),dt+.5,.24)
 for o,d in((.5,.6),(1.05,.6),(1.6,.6)): put(noise(d/sp(w),1500,7000,lambda x:np.sin(np.pi*x)**2),st[w]+o/sp(w),.15,-.2)
 for m,o in((55,1.3),(62,1.5),(71,1.75)): put(pluck(m,3.2),st[w]+o/sp(w),.18,-.1)
-play(z+.15,0 if V=='A' else 4,99,g=.62); put(pad([43,55,62,67,71],t-z,1300,1.8,1.6),z,.2); do=st[ag]+cut[ag]['o']['door']/sp(ag); put(noise(.12,300,1500,lambda x:np.exp(-x*8)),do,.12,-.5)
+play(z+.15,2 if V=='A' else 4,99,g=.62); put(pad([43,55,62,67,71],t-z,1300,1.8,1.6),z,.2); do=st[ag]+cut[ag]['o']['door']/sp(ag); put(noise(.03,1200,5000,lambda x:np.exp(-x*6)),do-.05,.34,-.5); put(noise(.09,180,900,lambda x:np.exp(-x*7)),do-.03,.4,-.5)
+cn=int(sr*.55); cx=np.arange(cn)/sr; cf=330+190*(cx/.55)+18*np.sin(2*np.pi*11*cx); cr=np.sign(np.sin(2*np.pi*np.cumsum(cf)/sr))*np.sin(np.pi*cx/.55)**2; put(sosfilt(butter(2,[500,2200],'band',fs=sr,output='sos'),cr),do+.08,.07,-.5)
 for i,s in enumerate(cut):
     for l in s.get('say',[]): put(noise(.05,500,1700,lambda x:np.exp(-x*7)),st[i]+l[1],.14)
     if V=='B':
@@ -51,5 +52,5 @@ def verb(x):
     o=np.zeros_like(x)
     for d,g in((.031,.30),(.047,.26),(.071,.2),(.113,.15),(.167,.1),(.233,.07)): i=int(d*sr); o[i:]+=x[:-i]*g
     return sosfilt(butter(1,4200,fs=sr,output='sos'),o)
-l,r=L+verb(R),R+verb(L); y=np.stack([l,r],1); y[-int(.35*sr):]*=np.linspace(1,0,int(.35*sr))[:,None]; y/=np.abs(y).max()*1.05
+l,r=L+verb(R),R+verb(L); y=np.stack([l,r],1); y=sosfilt(butter(2,28,'high',fs=sr,output='sos'),y,axis=0); fe=int((1.3 if V=='A' else .8)*sr); fs0=int(.2*sr); y[-fs0:]=0; y[-fs0-fe:-fs0]*=(np.cos(np.linspace(0,np.pi,fe))*.5+.5)[:,None]; y/=np.abs(y).max()*1.05
 from scipy.io import wavfile; wavfile.write(f'a{V}.wav',sr,(y*32767).astype(np.int16)); print(V,'sound',round(t,1),'s')
