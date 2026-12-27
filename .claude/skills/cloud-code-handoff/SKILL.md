@@ -68,3 +68,6 @@ Whenever a skill is changed (new .skill file, proposal card or edit in any chat)
 
 ## Rule 4: the existing rules still win
 One stage per reply with the checklist table, independent reviewer at big gates, price every spend in dollars first, nothing published or uploaded automatically, never send a video before the last reviewer has finished.
+
+## Rule 7: fix your own picture before anyone reviews it (2026-12-27)
+For every code-built still, set, character or animation: render a few frames at the real output shape, LOOK at them beside the approved target or reference, write down the 3 weakest things, fix them, render again. At most 4 rounds; stop earlier when the next three are trivial. List each round's three in the report. Put this in every Claude Code prompt. It never replaces the independent reviewer, the owner gates or the render locks. Source of the idea: a public motion-graphics prompt page; not yet measured by us.
