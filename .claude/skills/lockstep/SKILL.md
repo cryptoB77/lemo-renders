@@ -16,6 +16,21 @@ Lockstep is how a skill that must be followed like a bible is actually followed.
 7. **Prompt chain (owner rule 2026-12-05).** The three system prompts run in order and hand results forward. Before each prompt, check its input list (`lockstep/promptN-inputs.steps.json`); a MISSING input stops the run until Bassem supplies it or explicitly skips it. After each prompt, check its handover list (`promptN-handover`). Full lists in `channel-system`, section PROMPT CHAIN.
 6. **Short numbered prompts with an output template.** Each stage runs as its skill's numbered prompt, produces the output the skill specifies, then the table. Never from memory, never a shortcut.
 
+## Every fix is rechecked by a separate reviewer (owner 2026-12-28)
+His words, 23:05: "make it a rule from now on that whenever you do a fix, that it has to be rechecked with a separate reviewer so that this doesn't happen again." Why: a story plan was fixed after its review and sent to him for a yes, and nobody but the maker had read the fixed version.
+How it is carried out (Claude's working rules, he can change them):
+- What counts as a fix: any change to work that will be used, sent, approved or saved (plan, script, voice, design, picture, video, subtitles, package, handoff, workflow, tool, skill, step list, rule file, application), made after a review, after a note from him, or because a fault was found. Not counted: the wording of a chat reply, and new lines in a log or diary.
+- A fix made before the first separate review needs no extra one: that review reads the fixed version.
+- The maker checks his own fix first. That check never counts as this one.
+- The separate reviewer opens the exact changed version, never a description of it. For each fixed point the report says FIXED or NOT FIXED, with the place and a quote or a frame, and it names any damage the fix did elsewhere.
+- The recheck judges only the listed points and new damage. A new MUST-FIX the first review could not have seen may be added; other new wishes are logged and start no new round.
+- NOT FIXED, or new damage: fix again, check again. All fixes of one batch go in one round. Still NOT FIXED after two rounds: stop and tell him in plain words what is open and what another round costs.
+- The reviewer may be the one who found the faults (it knows them already). It is never the maker.
+- Until that report is in, nothing changed goes to him, he is not asked for a yes, and the word "fixed" is not used. Exceptions: a draft he asks for in that message, labelled 'before review', and generated audio, which is still sent at once.
+- This wins over "one reviewer per deliverable" and over every older line that lets the maker recheck a fix alone.
+
+WHICH CHECK STANDS BEFORE HIS YES. Topic: `tools/topic_gate.py`. Story plan of a season, series or multi-part story: `tools/plan_gate.py sheet PLAN LOG`, a separate reviewer, then `check` prints PASS. Title and thumbnail: `virality_gate.py package` (in the virality skill, folder scripts) plus its reviewer. Script: `tools/release_narration.py`. Design: design-studio-lockstep. Anything else: step_guard sheet and step keeper. The PASS line goes into the message that asks him.
+
 ## Preflight, so no skill is ever skipped (owner rule 2026-12-14, after the trailer Shorts were built without the Shorts and QC step lists being run)
 - ROOT CAUSE: the gate only fires if someone runs it, and the step lists for shorts-retention, originality-opinion-procedure and music-beat-sync were stale DRAFTS with no trailer rules, so even a run would have passed what was missing.
 - FIRST ACTION of every video, Short, channel or workflow job, in any chat: load every skill the job touches, then `python3 -I tools/lockstep.py preflight JOB LOG` (JOB = trailer-short, short, long, new-channel or workflow from lockstep/jobs.json). It checks EVERY skill of the job at once and prints the open steps; show them in the first reply. The same command runs before every stage change, every Claude Code handoff, every package and every send.
@@ -32,6 +47,14 @@ Why: on the Double Take crow Short two steps were skipped although the lists exi
 5. STANDARD FOR EVERY SKILL THAT HAS STEPS (owner 2026-12-25, repeated 2026-12-28: "I want to make this step keeper a standard. For all of our skills that have steps in them"), whether or not the skill's own text mentions lockstep: films, workflows, packages, uploads, job applications, client work. One keeper per stage, sent before the result leaves the chat; plain questions and tool manuals need none. `step_guard.py loaded LOG SKILL` ties a skill to the job; if the skill is new or changed, its step list is built from its own words at that moment, and its steps must be done before the ticket. A job that is not a video (drama, n8n workflow, job application) opens with `step_guard.py start LOG SKILL...` and uses the action send or submit. `step_guard.py coverage` shows any skill still missing. Tool manuals that need no list are named in lockstep/reference-skills.json. No list means no ticket. Steps the keeper finds in no list are added the same turn. The keeper also reads the never and always lines of each skill and reports broken ones as BROKEN; that blocks the ticket too.
 6. Late steps cannot be made on time any more: do them now, and only the owner's own words accept the lateness. Tick a step when it is done, never a pile at the end, and never wait out the log's tick limit.
 
+KEEPER PASSES AND TIMES (28 Dec 2026). A keeper's pass is tied to the contents of its evidence files: any edit to one of them kills the pass. So finish every edit first (content list, channel profile, notes), then make one sheet, send one keeper, and leave the sheet alone afterwards. Commit guard/keeper-STAGE-files.json together with the report. The tools refuse a tick with no evidence, stamp a tick made after a later step as LATE, and refuse ticks at even pauses. Every time written in a note comes from the `date` command, in Cairo time, never from memory; tools/safe_push.sh warns about a time today that has not happened yet. Before a new stop point goes into lockstep/stops.json, try it on the log of a real film: a step asked for before the voice also holds back the script.
+
+JOBS THAT ARE NOT CHANNEL FILMS (opened with `start`; 28 Dec 2026). The first skill with steps is the lead, so name the main skill first. `send` = a copy for his approval, `submit` = delivery after it; both ask only for the kind of job that was started. Helper skills need no ticks of their own: write what was checked in a file while working, and the step keeper closes them as DONE or N/A with a reason. The lead skill, every film skill and every channel film keep all their ticks and gates.
+
+CHECKS MADE IN ONE SITTING. `lockstep.py ticks LOG SKILL REPORT.md` ticks them together, one line each: `- STEP | OK | proof file | what was seen`. Only for the steps named in lockstep/one-sitting.json (the picture and sound checks of video-qc-before-send). One line that is not OK or cannot be read = nothing is ticked. Varying the pause between single ticks is the same fault as a timer; the step keeper reads the times.
+
+CHANGING THESE SHARED TOOLS (28 Dec 2026, after a rule that fitted one kind of job blocked another). A rule for one skill goes into its own step list or lockstep/stops.json, never into step_guard.py or lockstep.py. A change to either tool needs the owner's yes, the three tests in tools/tests passing (test_send_ticket, test_ticks, test_step_guard_files), a comparison of old and new answers on real logs, and a separate agent that tries to break it. That day the agent failed the change twice, once because channel films had become easier to pass.
+
 ## Skill updates: never from an old copy (owner 2026-12-28)
 Why: on 27 Dec a chat updated two skills, he had not saved them yet, and the nightly backup put the old text back over the repo copy. The two sides then disagreed and a ticket was refused.
 1. `skills-backup/current` in the private repo mirrors his account and only the nightly backup writes it. An update he has not saved yet lives in `skills-backup/pending`, listed in `skills-backup/updates.json`.
@@ -39,6 +62,8 @@ Why: on 27 Dec a chat updated two skills, he had not saved them yet, and the nig
 3. Record it, then send: `skill_updates.py add SKILL OLDDIR NEWDIR --chat "THIS CHAT'S TITLE" [--merged ID]`, commit, push, send the card or file in the same turn.
 4. If `add` prints OUTDATED, tell the owner which chat holds the old card and that he must not press save there. No chat can write into another chat or remove its card; the Film Lock add-on repeats the warning in that chat the next time he writes there.
 5. If the private repo cannot be attached, say that the check was not possible and wait for his word before sending.
+
+WORDING AND STEP NUMBERS: most step lists are built from the skill's own numbered lines, and a step's id comes from the first 420 characters of its line. Rewording a numbered line therefore reopens that step in every film in progress, and a new numbered line adds a step to all of them. Put an explanation in an unnumbered line; change a numbered line only when a new or changed step is really meant.
 
 ## Locks on every video, every channel (owner 2026-12-24)
 These apply to all videos on all channels made with Claude (longs, Shorts, trailers). They are enforced in the repo cryptoB77/automated-channels (lockstep/gates.json).
@@ -52,7 +77,7 @@ These apply to all videos on all channels made with Claude (longs, Shorts, trail
 If the repo cannot be attached, say so and do not hand over a script file.
 
 ## Order rule (owner 2026-12-15)
-For every video the script gate is finished BEFORE any style pick or visual plan: all script-reverse-engineer steps R1-R6 marked with evidence, the independent reviewer's report read and its fixes applied, channel-system G5 passed. Preflight lists style work (lemo-opuscar, visual-production-system) as BLOCKED until then. Each independent reviewer's report is awaited before the next stage starts, never skipped or run in parallel with the next stage.
+For every video the script gate is finished BEFORE any style pick or visual plan: all script-reverse-engineer steps R1-R6 marked with evidence, the independent reviewer's report read, its fixes applied and rechecked, channel-system G5 passed. Preflight lists style work (lemo-opuscar, visual-production-system) as BLOCKED until then. Each independent reviewer's report is awaited before the next stage starts, never skipped or run in parallel with the next stage.
 
 ## Pattern to lesson: prompt at once (owner rule 2026-12-26, all work, any chat)
 Applies to every kind of work: renders, fix rounds, scripts, packaging, uploads, workflows, handoffs, job applications.
