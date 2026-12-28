@@ -68,3 +68,9 @@
 - Owner: B does not fit the style; A's pace approved; the test story is lame and the look is not Monk Mode. He asked for a full study before anything else.
 - Done: `playbooks/monk-mode-study-tools/FULL-STUDY.md` (story, drawing, movement, editing, music, sound effects).
 - NEXT: his yes on the look rules (gate W2), then the story through W1, W3 and W3R before any drawing. Do not build before that.
+
+## Update, 28 Dec 2026 (Cairo, about 03:15): process repaired, sample film restarted from step 1
+- Cause of the skipped steps: the locks live in the private repo, this repo never mentioned them, no log was opened, "tests" had no job type, and the test-clip ticket did not ask for a style skill's own gates. All fixed; see FILM LOCK in CLAUDE.md.
+- Topic card, premises and the separate checker's report: private repo, monk-mode/sample-film-2026-12-28/.
+- WAITING for the owner to type a key from the card, and his yes to the look. Then storytelling S0-S9, reviewer, then the character sheet. No drawing before that.
+- Owner still to decide later: which channel this style belongs to. The "one word | An Animated Short Film" habit format is crowded: use the look, not that format.
