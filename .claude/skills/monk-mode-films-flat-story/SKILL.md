@@ -14,8 +14,8 @@ description: "Use when the owner asks for a video in the Monk Mode Films (Flat S
 
 Full look description and the do-not-copy list: `references/look-spec.md`. Read it before W2.
 
-## A TEST IS A FILM (owner 2026-12-28)
-A pace test, sample or style upgrade that shows a story follows every gate below. The first film made with this skill was rejected as lame and slow: it was called a pace test, had no story card, no look approval and no log. The lock now asks for these steps and for the storytelling skill before a test clip, a render or a hand-off (`tools/step_guard.py ticket` in cryptoB77/automated-channels). If that repo cannot be attached, stop and say so.
+## TESTS: ONE EXCEPTION, HIS TO GIVE (owner 2026-12-28)
+A film for a channel follows every gate below. A film made only to test this style or a technique (for example for the Style and Spine Browser) may skip gates, but only the ones he approves: run `tools/step_guard.py ask LOG`, ask him ONCE in plain words what may be skipped, write his answer with `step_guard.py exception LOG "WHAT IS TESTED" "HIS WORDS"` (`--only` for some of them), then take the ticket. Never skip alone, never decide alone that something is a test. A test film never goes on a channel; for that it starts again at W1. Why: the first film made with this skill was rejected as lame and slow: it was called a pace test, had no story card, no look approval and no log. The lock now asks for these steps and for the storytelling skill before a test clip, a render or a hand-off (`tools/step_guard.py ticket` in cryptoB77/automated-channels). If that repo cannot be attached, stop and say so.
 
 ## How this skill works
 1. **Web chat, before (W1-W8):** channel and niche, topic, STORY CARD (storytelling skill), beat sheet, independent story reviewer, production sheet, claims, audio plan, budget, then ONE paste prompt for Claude Code, built and linted.

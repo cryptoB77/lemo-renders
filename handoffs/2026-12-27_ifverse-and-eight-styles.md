@@ -1,15 +1,74 @@
-# HANDOFF: Ifverse upgrade and the eight character styles (Sun 27 Dec 2026, Cairo)
+# HANDOFF: the eight character styles, now at Monk Mode (updated Mon 28 Dec 2026, 13:00 Cairo)
 
-## READ FIRST: state on 28 Dec 2026, morning (wins over older lines below, including every line that asks him to type a key)
-- He NEVER types a key. He answers in plain words (`topic_gate.py decide`). Rivals are read, never judged by title (`rivals.md`).
-- Monk Mode sample film: stopped BEFORE the story. No channel, niche or sub-niche is defined. The Poon Lim pick is ON HOLD; the topic card is not ready (no channel line, no rivals read). Look approval still open.
-- Story may be true or invented; let demand and proof decide. The first search tried only four invented ideas, all about habits, so invented stories were not searched fairly.
-- NEXT: (1) if the film-lock add-on is installed, test that it fires: a harmless `python3 render.py` that only prints a word must be STOPPED; record the result here and in the private repo's CLAUDE.md. If it is not stopped, tell him the add-on's stopping half does not work in web chats. (2) With his yes: niche study for this look (three directions: inner-battle fiction, true endurance stories, relationship fiction), channel question included, $0. (3) blind test of the story reviewer (tools/reviewers/calibrate.py), with his yes. (4) topic card, his yes, storytelling S0-S9, W2 look yes, then the rest of the skill in order.
-- Sent to him: monk-mode-films-flat-story.skill (storytelling gate W3S) and film-lock.plugin. Not known yet whether he saved them.
-- Same storytelling gap in the text of the other look skills (Ifverse, Bradikinin, Lockopia, GeoGlobeTales, Miko, DoomPerk, Zack D. Films, Zelva): the lock already asks for storytelling there; add gate W3S to each skill's text when it is upgraded.
-- Stop points still to set: see to_do in lockstep/stops.json (motion-design-studio and ai-timelapse first: they ask for 0 steps before a render).
+This page replaces everything older in this file. The old notes are kept under "History" at the bottom: use them only to look something up.
 
-## Start here (restore check, before anything else)
+## 1. First thing: restore check (tell him the result in the first reply)
+Load these skills first: channel-system, niche-flip, lockstep, virality, monk-mode-films-flat-story.
+1. `git pull` this repo and say the newest commit. Attach the private repo with add_repo (cryptoB77 / automated-channels, push access), then a small clone:
+   `git clone -q --depth 50 --filter=blob:none --sparse <address add_repo gives> automated-channels`, then inside it
+   `git sparse-checkout set tools lockstep channel-profiles monk-mode plugins handoffs double-take/niche-study-2026-12-27 skills-backup/pending`.
+2. These must exist. This repo: `playbooks/monk-mode-study-tools/FULL-STUDY.md`, `RESULTS.md`, `pace-test/film.html`, `playbooks/film-lock/film_lock.py`.
+   Private repo: `lockstep/stops.json`, `tools/reviewers/story_reviewer.md`, `monk-mode/sample-film-2026-12-28/topic-card.md`, `monk-mode/reference/SHA256SUMS` (run `sha256sum -c SHA256SUMS` inside `monk-mode/reference`: 50 files, all OK).
+3. `python3 -I tools/step_guard.py stops` must end with "41 film skills set, 0 still guessed".
+4. Say whether the note "FILM LOCK (automatic)" appeared at the start of the chat. It was seen working in the old chat: rules shown at the start, a render command stopped without a ticket, let through with one. No need to test it again.
+
+## 2. NEXT STEP, APPROVED: the niche study ("The free niche study is approved, yes", 28 Dec 12:40)
+Question to answer: which channel, niche and sub-niche does the Monk Mode look belong to, or should it stay a style in the library?
+- Cost: $0. Free searches first; only the free daily vidIQ credits, and say how many before using them. No paid step.
+- How: channel-system with niche-flip, step by step, log opened with `lockstep.py preflight new-channel LOG` (save under `monk-mode/niche-study-2026-12-28/` in the private repo). Use his exact outlier prompt (memory: standing-rules-detail), once per direction.
+- Compare three directions, true and invented stories treated equally:
+  A. inner battles, invented (habits, fear, regret, discipline); B. true endurance and survival; C. relationships, invented.
+- For each: search demand; hits of the last 90 days from small channels; how many copies already failed; whether it can be monetized; whether the same viewer would want part 2 to 8; how well the look carries it.
+- Films are opened and read, never judged by title. YouTube works through Claude in Chrome (new tab, paused and muted in the same step, closed afterwards). A separate checker opens the sources itself before reading our notes.
+- Then the channel question. Facts so far: he cannot create new channels; he wants at most three channels in the end; Gesmak is now Oddly True Stories (its series order is fixed), Hagat Betetkalem is Drawn to Tech, Body Notes is On Purpose; Double Take's study of 27 Dec dropped its psychology series (many small failures), so direction A needs strong proof before it goes near Double Take. "No channel, keep it as a library style" is an honest answer too.
+- Show him: one table, a clear recommendation, the biggest risk. He decides in plain words.
+
+## 3. After his decision
+1. Ask him ONCE whether the Monk Mode sample film is a style test for the Style and Spine Browser or a film for the chosen channel.
+   Style test: `tools/step_guard.py ask LOG`, ask what may be skipped, write his answer with `exception`. My advice to give him: keep the story card and the character sheet, because the rejected test failed exactly there; the niche, topic, title and package steps can go.
+   Channel film: every step, from W1.
+2. Still open from him: his yes to the look rules (gate W2). The do-not-copy list is in FULL-STUDY.md.
+3. Then story card (storytelling skill), story reviewer, character sheet for his yes, test clip, reviewer for story, look and faults.
+4. After Monk Mode: Bradikinin, Lockopia, Miko, DoomPerk, Zack D. Films, Zelva, one at a time. Each gets the storytelling gate (W3S) in its text when its turn comes; the lock already asks for it. Ifverse is approved and finished, but its text needs that gate too.
+
+## 4. His decisions (do not reopen)
+- He never types a key. Plain words are enough.
+- Style tests are the ONE exception to the full step list. HE gives it, each time; Claude never skips alone. Ask once, not step by step.
+- Monk Mode pace: version A, measured on the real channel (median shot about 3.25 s, opening card about 4 s). Version B is out.
+- The first test's story (lame, slow) and look are rejected. Stories may be true or invented.
+- Storytelling is a required step in every story film. Niche and sub-niche come before any story.
+- The Poon Lim pick is on hold. Its topic card is not ready: no channel line, no rivals read.
+- Reviewers judge story, look and faults. A reviewer's number counts only after the blind test (`tools/reviewers/calibrate.py`). That test has not been run; offer it, it is not approved yet.
+- Image model for painted places and objects: Nano Banana 3. Ifverse art approved.
+
+## 5. Sent to him on 28 Dec, check whether he saved them
+- Saved already: Monk Mode skill with the storytelling gate; Film Lock 0.1.0.
+- New, sent at the end of the old chat: Film Lock 0.2.1 (contains the other chat's 0.2.0), the lockstep skill (contains the waiting update from the chat "Oddly True Stories, Worst Jobs (28 Dec)", so that older card must not be saved), and small updates for monk-mode-films-flat-story and style-spine-sample-clips (the style-test exception).
+- `python3 -I tools/skill_updates.py list` shows what is still waiting.
+
+## 6. Where things are
+| What | Where |
+|---|---|
+| Full study and measured pace | this repo, `playbooks/monk-mode-study-tools/` |
+| Rejected test: code and small clips | same folder, `pace-test/` |
+| Their four films, contact sheets, comparison picture | PRIVATE repo, `monk-mode/reference/` (never in this public repo) |
+| Topic card, checker's report, 13 ideas | PRIVATE repo, `monk-mode/sample-film-2026-12-28/` |
+| Locks, stop points, reviewer briefs | PRIVATE repo, `lockstep/`, `tools/`, `tools/reviewers/` |
+| Film Lock add-on source | PRIVATE repo, `plugins/film-lock/` |
+| Zip of the notes, sheets and test code | sent in the old chat as `monk-mode-handoff-2026-12-28.zip` |
+
+- Scheduled tasks: none belong to the old chat, nothing to move (checked 28 Dec).
+- Browser: no tab was left under the old chat's control. He heard a video playing at 03:38; the source was not found.
+- Known limit of Film Lock: it reads the text of a command, so a note that only mentions a render command is stopped too. Put such text in a file.
+- Recommended model for the new chat: Opus 5.6 at High effort.
+
+---
+
+# History (older notes, superseded where they differ)
+
+## Old page of 27 Dec 2026
+
+### Old restore check (do not run, use the one at the top)
 1. `git pull` this repo; say the newest commit.
 2. Check these exist: `.claude/skills/ifverse-cinematic-stickman/tools/camera_check.py`, `references/measured.md`,
    `playbooks/ifverse-study.md`, `playbooks/ifverse-test/v3/film.html`, `playbooks/ifverse-study-tools/cam.py`.
