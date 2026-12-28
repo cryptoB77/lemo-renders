@@ -1,5 +1,14 @@
 # HANDOFF: Ifverse upgrade and the eight character styles (Sun 27 Dec 2026, Cairo)
 
+## READ FIRST: state on 28 Dec 2026, morning (wins over older lines below, including every line that asks him to type a key)
+- He NEVER types a key. He answers in plain words (`topic_gate.py decide`). Rivals are read, never judged by title (`rivals.md`).
+- Monk Mode sample film: stopped BEFORE the story. No channel, niche or sub-niche is defined. The Poon Lim pick is ON HOLD; the topic card is not ready (no channel line, no rivals read). Look approval still open.
+- Story may be true or invented; let demand and proof decide. The first search tried only four invented ideas, all about habits, so invented stories were not searched fairly.
+- NEXT: (1) if the film-lock add-on is installed, test that it fires: a harmless `python3 render.py` that only prints a word must be STOPPED; record the result here and in the private repo's CLAUDE.md. If it is not stopped, tell him the add-on's stopping half does not work in web chats. (2) With his yes: niche study for this look (three directions: inner-battle fiction, true endurance stories, relationship fiction), channel question included, $0. (3) blind test of the story reviewer (tools/reviewers/calibrate.py), with his yes. (4) topic card, his yes, storytelling S0-S9, W2 look yes, then the rest of the skill in order.
+- Sent to him: monk-mode-films-flat-story.skill (storytelling gate W3S) and film-lock.plugin. Not known yet whether he saved them.
+- Same storytelling gap in the text of the other look skills (Ifverse, Bradikinin, Lockopia, GeoGlobeTales, Miko, DoomPerk, Zack D. Films, Zelva): the lock already asks for storytelling there; add gate W3S to each skill's text when it is upgraded.
+- Stop points still to set: see to_do in lockstep/stops.json (motion-design-studio and ai-timelapse first: they ask for 0 steps before a render).
+
 ## Start here (restore check, before anything else)
 1. `git pull` this repo; say the newest commit.
 2. Check these exist: `.claude/skills/ifverse-cinematic-stickman/tools/camera_check.py`, `references/measured.md`,
