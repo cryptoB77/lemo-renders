@@ -63,6 +63,8 @@ Why: on 27 Dec a chat updated two skills, he had not saved them yet, and the nig
 4. If `add` prints OUTDATED, tell the owner which chat holds the old card and that he must not press save there. No chat can write into another chat or remove its card; the Film Lock add-on repeats the warning in that chat the next time he writes there.
 5. If the private repo cannot be attached, say that the check was not possible and wait for his word before sending.
 
+AN OLDER CARD MAY ALREADY BE SAVED (28 Dec 2026: he had saved the older lockstep card first, so the new card, sent as single edits, put two paragraphs in twice). When the new card replaces a waiting one, compare his account copy with the text you sent in the next reply, whether or not he mentions saving it. A card made of edits is laid over whatever text he has at that moment.
+
 WORDING AND STEP NUMBERS: most step lists are built from the skill's own numbered lines, and a step's id comes from the first 420 characters of its line. Rewording a numbered line therefore reopens that step in every film in progress, and a new numbered line adds a step to all of them. Put an explanation in an unnumbered line; change a numbered line only when a new or changed step is really meant.
 
 ## Locks on every video, every channel (owner 2026-12-24)
