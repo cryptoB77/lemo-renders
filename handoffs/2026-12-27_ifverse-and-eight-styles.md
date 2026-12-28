@@ -8,7 +8,7 @@ Load these skills first: channel-system, niche-flip, lockstep, virality, monk-mo
    `git clone -q --depth 50 --filter=blob:none --sparse <address add_repo gives> automated-channels`, then inside it
    `git sparse-checkout set tools lockstep channel-profiles monk-mode plugins handoffs double-take/niche-study-2026-12-27 skills-backup/pending`.
 2. These must exist. This repo: `playbooks/monk-mode-study-tools/FULL-STUDY.md`, `RESULTS.md`, `pace-test/film.html`, `playbooks/film-lock/film_lock.py`.
-   Private repo: `lockstep/stops.json`, `tools/reviewers/story_reviewer.md`, `monk-mode/sample-film-2026-12-28/topic-card.md`, `monk-mode/reference/SHA256SUMS` (run `sha256sum -c SHA256SUMS` inside `monk-mode/reference`: 50 files, all OK).
+   Private repo: `lockstep/stops.json`, `tools/reviewers/story_reviewer.md`, `monk-mode/sample-film-2026-12-28/topic-card.md`, `monk-mode/reference/SHA256SUMS` (run `sha256sum -c SHA256SUMS` inside `monk-mode/reference`: 51 files, all OK).
 3. `python3 -I tools/step_guard.py stops` must end with "41 film skills set, 0 still guessed".
 4. Say whether the note "FILM LOCK (automatic)" appeared at the start of the chat. It was seen working in the old chat: rules shown at the start, a render command stopped without a ticket, let through with one. No need to test it again.
 
