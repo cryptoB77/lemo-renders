@@ -1,4 +1,5 @@
 """render.py A|B stills t1 t2 ... | render.py A|B clip"""
+import film_lock; film_lock.require('test-clip')   # owner 2026-12-28: a test is a film
 import asyncio,base64,glob,json,subprocess,sys
 from playwright.async_api import async_playwright
 EXE=next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))[::-1]),None)

@@ -10,3 +10,18 @@
 - Never edit a skill under .claude/skills without an approved answer: skill updates are made by the web chat, so the
   account copy and this repo stay the same. Put the change you want in QUESTIONS.md.
 - A permission popup from the app itself cannot go through a file: say plainly what it will do and that it is one.
+
+## FILM LOCK: the first action of every film job here (owner, 2026-12-28)
+Why: the Monk Mode pace test was drawn and rendered with no story gate, no look approval and no log. The locks live in the
+private repo cryptoB77/automated-channels, and nothing in this repo said so.
+- A TEST IS A FILM. Any test, sample, pace test or style upgrade that shows a story follows every gate of its skill.
+- Before the first drawing: attach cryptoB77/automated-channels, run `tools/lockstep.py preflight style-test LOG` (or the video's
+  own job type), read the style skill and storytelling in this session, record them with `tools/step_guard.py loaded LOG SKILL`,
+  and show the owner the open steps in the first reply.
+- No drawing or render without a live ticket: `tools/step_guard.py ticket LOG test-clip` (or render). Every render script here starts with
+  `import film_lock; film_lock.require('test-clip')` (playbooks/film-lock/film_lock.py). Never write a second script to get round it.
+- The independent reviewer judges THREE things, never only mistakes: is the story worth watching, does the look match the reference,
+  are there faults. It writes the sha256 of the exact file it watched. `film_lock.py seal`, then `film_lock.py send`: a file changed
+  after its PASS goes back to the reviewer.
+- Proof for the owner: every reply that hands over a picture, clip or film shows the TICKET line and the checklist table. No table = he rejects it.
+- Limit, said honestly: automatic locks do not run by themselves in web chats, so that visible proof is the last safeguard.
