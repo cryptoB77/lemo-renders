@@ -52,6 +52,8 @@ Take at least 2 from each site (the number is OURS), from the item's own page. F
 
 **M3. Storyboard (P01).** Attach brief, brand guidelines, mood board. Key message in one sentence, then the template. Frames add up to the total. No code. Show it, wait for the owner. On a paid job the client approves it too: it is the first milestone.
 
+**Helper skills are opened before the work, not after.** At the start of M4, and again after every chat compaction, open each helper skill this film uses, then build. On 28 Dec 2026 six were opened again only after the render, and it cost a round.
+
 **M4 and later** follow the preset:
 - `launch`: six stills (one per scene, owner looks), then **P02** build, then the fix round. Expect the first render to be rough.
   **Stranger read before the build (OURS, owner's film of 28 Dec 2026; every preset).** The stills, in order, go to a separate agent that knows only the title. It writes what is offered, every moment that confuses or bores, and whether the ending makes the tagline true. Each MUST-FIX is fixed or accepted in the owner's words before P02. On that film this read came after the finished render: the skipped step was never completed, yet the tagline said "Done, with proof."
@@ -62,13 +64,13 @@ Take at least 2 from each site (the number is OURS), from the item's own page. F
 
 **Sound (P09b).** He uses this prompt on the trailer; we run it on every film (OURS). Music goes in first; scene borders move to its beats. One sound per visible event.
 
-**M9. Render checks.** Every line of "Render checks" in motion-rules.md and "Checks" in the preset, on frames taken from the finished file: every scene border and the middle of every scene. Write the results down, then mark M9 with two files: `--evidence checks.md --evidence final.mp4`. That film is the one that gets reviewed and delivered.
+**M9. Render checks.** Every line of "Render checks" in motion-rules.md and "Checks" in the preset, on frames taken from the finished file: every scene border and the middle of every scene, at the file's full size. Before running a check script, tell it about every element added since its last run, then run it once on the older film where the fault was visible: it must fail there (28 Dec 2026: a layout script passed two overlapping headlines because it did not know the new one). List every text on screen with the frames it stands, small table texts too. Write the results down, then mark M9 with two files: `--evidence checks.md --evidence final.mp4`. That film is the one that gets reviewed and delivered.
 
 **M10. Independent reviewer.** A separate agent that has not seen the work gets the finished file, brief, storyboard, `motion-log.json`, this file and the rules. Two jobs: is the film right, and was any step missed, late or half done. Its report names the film's fingerprint (`motion_gate.py film JOB FILE`) and ends with `VERDICT: PASS` or `VERDICT: FAIL`. The maker never writes or edits it. After a FAIL: fix, mark M9 again with the new film and new checks, and send it back to the reviewer. Nothing goes to the owner or the client before it.
 
 **M11. Approval and delivery.** Owner first, then the client. Export in maximum quality, in the sizes promised. Mark M11 with the reviewed film; the gate refuses any other. Cut-downs in other sizes come from that film and are watched before sending.
 
-**M12. Close.** Revisions use **P13** (`used JOB P13 --swap "[PASTE THE CLIENT'S MESSAGE]=>their message"`), which reopens M9 to M12 so the new film is checked and reviewed again: numbered list of changes, only those components, a still of each changed scene, then the render. Two rounds are included. Ask in writing for portfolio permission. Save references and lessons.
+**M12. Close.** Revisions use **P13** (`used JOB P13 --swap "[PASTE THE CLIENT'S MESSAGE]=>their message"`), which reopens M9 to M12 so the new film is checked and reviewed again: numbered list of changes, only those components, a still of EVERY scene changed since his last yes, all in one picture and one message, then the render. In that same message put every rule the change bends, so he is asked once (28 Dec 2026: he was asked three times). Two rounds are included. Ask in writing for portfolio permission. Save references and lessons.
 
 ## Money
 Before P08, P10, P10b, P11: read the Higgsfield balance, estimate the cost, say it in dollars, wait for the owner's yes. The video uses Higgsfield, so Higgsfield is the default here. If credits are short or a take fails twice, show the kie.ai price beside it and let him choose; note the change in the job log. Failed takes: `higgsfield-film-take-check`.
