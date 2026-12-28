@@ -63,3 +63,8 @@
 - Version A = Monk Mode pace (41.7 s), version B = Rick's Clips pace (24.0 s). Independent reviewer: round 1 FAIL (she smiled after the refusal; he stopped while the music went on), round 2 PASS for both. Four smaller points were fixed after round 2 and checked only by the builder.
 - WAITING: the owner's choice of pace. Then update `monk-mode-films-flat-story` (measured numbers, chosen pace, worked example), send it, update the repo copy the same turn, and go to the next style.
 - Lessons for the skill: check each face against the line just spoken; a cleaned or changed prop must stay changed in every later shot; the hand plays as long as the music does; the first colour to return is the object the story is about; hold a leaving character about 0.7 s before the first step.
+
+## Update, 28 Dec 2026: owner chose version A's pace; look and story of the test rejected
+- Owner: B does not fit the style; A's pace approved; the test story is lame and the look is not Monk Mode. He asked for a full study before anything else.
+- Done: `playbooks/monk-mode-study-tools/FULL-STUDY.md` (story, drawing, movement, editing, music, sound effects).
+- NEXT: his yes on the look rules (gate W2), then the story through W1, W3 and W3R before any drawing. Do not build before that.
