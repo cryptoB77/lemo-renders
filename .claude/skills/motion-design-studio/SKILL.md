@@ -32,7 +32,7 @@ P13 is every revision. P00 is his one-prompt version of a launch video: when the
 
 ## The steps
 
-Start: `python3 -I scripts/motion_gate.py start JOB PRESET "name"`. Show `status JOB` in every reply. A step is closed only with `python3 -I scripts/motion_gate.py mark JOB M3 --evidence storyboard.md --quote "his words"` (repeat `--evidence` for more files; `--quote` only where he decides). M3 to M10 need real files, a different one for each step, and a new video for every render. Marking a closed step again reopens everything after it. Full list per preset: the script and `lockstep.steps.json`.
+Start: `python3 -I scripts/motion_gate.py start JOB PRESET "name"`. Show `status JOB` in every reply. A step is closed only with `python3 -I scripts/motion_gate.py mark JOB M3 --evidence storyboard.md --quote "his words"` (repeat `--evidence` for more files; `--quote` only where he decides). M3 to M10 need real files, a different one for each step, and a new video for every render. Marking a closed step again reopens everything after it. Enter the same step in the step-guard log in the same minute, one by one; on 28 Dec 2026 three steps were entered late and the step keeper stopped the hand-over. Full list per preset: the script and `lockstep.steps.json`.
 
 **M0. Job card.** Goal, preset, length, size, fps (60 unless the client says otherwise), deadline, what is handed over, money cap, where it renders. OURS: ask now if they expect an After Effects file; we deliver MP4 plus code.
 
@@ -54,6 +54,7 @@ Take at least 2 from each site (the number is OURS), from the item's own page. F
 
 **M4 and later** follow the preset:
 - `launch`: six stills (one per scene, owner looks), then **P02** build, then the fix round. Expect the first render to be rough.
+  **Stranger read before the build (OURS, owner's film of 28 Dec 2026; every preset).** The stills, in order, go to a separate agent that knows only the title. It writes what is offered, every moment that confuses or bores, and whether the ending makes the tagline true. Each MUST-FIX is fixed or accepted in the owner's words before P02. On that film this read came after the finished render: the skipped step was never completed, yet the tagline said "Done, with proof."
 - `trailer`: **P07** makes this job's own preset, **P08** three cinematic shots, **P09** edit to the beat.
 - `3d`: **P10** night room, **P10b** morning room from that image, **P11** transition with the two as start and end frame, UI split into parts in Figma, **P12** plus **P02**.
 
