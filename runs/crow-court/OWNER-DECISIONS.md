@@ -10,3 +10,9 @@ Owner's words: "Painted target." (asked after the code-only test, branch claude/
 - Painted parts stay ON HOLD until the niche study is finished. Nothing is bought. Price in dollars and a new yes first.
 - The set stays built in code.
 - Unchanged: the two approved frame-0 versions (bored; glance).
+
+## Mon 28 Dec 2026, 21:43 Cairo: crow video discontinued
+Owner: the crow video is discontinued; the character test will be done in the Double Take web chat.
+- Do not build or test anything further on the crow film. The "same 3 seconds" plan above is dropped.
+- Still carries over unless the owner says otherwise there: painted target beats cast sheet; set built in code;
+  code-only figures failed the test (branch claude/happy-wright-bre78q, runs/crow-court-codelook/out/REPORT.md).
