@@ -43,7 +43,8 @@ Question to answer: which channel, niche and sub-niche does the Monk Mode look b
 
 ## 5. Sent to him on 28 Dec, check whether he saved them
 - Saved already: Monk Mode skill with the storytelling gate; Film Lock 0.1.0.
-- New, sent at the end of the old chat: Film Lock 0.2.1 (contains the other chat's 0.2.0), the lockstep skill (contains the waiting update from the chat "Oddly True Stories, Worst Jobs (28 Dec)", so that older card must not be saved), and small updates for monk-mode-films-flat-story and style-spine-sample-clips (the style-test exception).
+- Updates, status 28 Dec 13:00 (each has ONE place to save it): Film Lock 0.2.1 (newest, contains 0.2.0, which is what was installed at 12:55) in the old Monk Mode chat; monk-mode-films-flat-story and style-spine-sample-clips cards in the old Monk Mode chat; lockstep final card in the chat "Double Take #1" (the same text, byte for byte, as the Monk Mode chat's lockstep.skill; the older card in the Oddly True chat must not be saved). channel-system and lemo-opuscar are already in his account. First check in the new chat: is Film Lock 0.2.1 installed and does the lockstep skill contain "ONE EXCEPTION (owner 2026-12-28)"? If not, tell him where to save it.
+- Backup zip (two parts) is in his Downloads: monk-mode-handoff-2026-12-28-part1.zip and -part2-sheets.zip.
 - `python3 -I tools/skill_updates.py list` shows what is still waiting.
 
 ## 6. Where things are
