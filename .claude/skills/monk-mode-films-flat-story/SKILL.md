@@ -1,5 +1,5 @@
 ---
-name: monk-mode-films-flat-story
+name: "monk-mode-films-flat-story"
 description: "Use when the owner asks for a video in the Monk Mode Films (Flat Story Film) look or names the monk-mode-films-flat-story skill, or pastes a monk-mode-films-flat-story handoff or handback prompt (the look of Monk Mode Films) (for ordinary work in a similar look prefer ricks-clips). Web chat does the gates before and after; Claude Code makes only the video."
 ---
 
@@ -7,15 +7,18 @@ description: "Use when the owner asks for a video in the Monk Mode Films (Flat S
 
 **Look:** flat 2D cartoon with thick outlines and round simple heads, a life or habit story told with picture, short on-screen lines and age or day tags (the Monk Mode Films look).
 **Format:** 16:9, about 2.5-5 min. Final master 3840x2160; every test render half size. Trailer Shorts are NOT built by this skill yet: make them as a separate run with shorts-retention (1080x1920, 8-80 % safe area).
-**Script:** No narration plan: a beat sheet plus short on-screen lines (about 40-120 words in the whole film, provisional). Audio was NOT heard during the study (frames watched muted): confirm voice or no voice at W2.
+**Script:** No narration plan: a beat sheet plus short on-screen lines (about 40-120 words in the whole film, provisional). No speech was found in four of their films (Whisper, 28 Dec 2026): the story is carried by picture, on-screen words, music and effects.
 **Reference channel:** Monk Mode Films (youtube.com/@MonkModeFilms). 33.4K subscribers, 27 videos, 2:44-7:35. Biggest video 2.9M ("Lust vs Love", about two months old), then 730K, 442K, 360K; the latest uploads 11K-19K; the numbered series "Lust vs Love" (11 parts) holds most of the higher ones. (Checked 26 Dec 2026.) Study by measuring, never copy.
 **Source:** the owner's tutorial video (https://youtu.be/9AEl1WTpdJ8) named the channel; the look was studied from real frames.
 **Overlap with skills we already own:** Closest: ricks-clips and ai-story-shorts (both vertical, both different in look).
 
 Full look description and the do-not-copy list: `references/look-spec.md`. Read it before W2.
 
+## A TEST IS A FILM (owner 2026-12-28)
+A pace test, sample or style upgrade that shows a story follows every gate below. The first film made with this skill was rejected as lame and slow: it was called a pace test, had no story card, no look approval and no log. The lock now asks for these steps and for the storytelling skill before a test clip, a render or a hand-off (`tools/step_guard.py ticket` in cryptoB77/automated-channels). If that repo cannot be attached, stop and say so.
+
 ## How this skill works
-1. **Web chat, before (W1-W8):** idea, script or beat sheet, independent reviewer, production sheet, claims, audio plan, budget, then ONE paste prompt for Claude Code, built and linted.
+1. **Web chat, before (W1-W8):** channel and niche, topic, STORY CARD (storytelling skill), beat sheet, independent story reviewer, production sheet, claims, audio plan, budget, then ONE paste prompt for Claude Code, built and linted.
 2. **Claude Code, video only (C1-C13):** audio, art, tests, independent look review (C7R), render, checks, independent final reviewer, `HANDBACK.md`.
    Cloud-first on the public repo `cryptoB77/lemo-renders` (follow `cloud-code-handoff`); the Mac is the fallback. The repo copy has no `refs/` folder.
    **Inputs travel through the repo, never as attachments (owner 2026-12-26).** Before giving the hand-off prompt, the web chat pushes the script, voice audio, images and music of this video to `runs/<slug>/inputs/` on `main` of the public repo `cryptoB77/lemo-renders`, with `SHA256SUMS` (`rm -f SHA256SUMS; sha256sum * > SHA256SUMS`, run inside that folder), and names the folder on the prompt's INPUTS line. Claude Code runs `git pull`, then `sha256sum -c SHA256SUMS` inside it, and stops if anything is missing. Never ask the owner to attach or drag a file into the Claude Code chat. Keys, the refs/ study stills and other people's files never go to the public repo. A file whose licence forbids redistribution (for example Mixamo) is dragged into the WEB chat, which pushes it to the PRIVATE repo `cryptoB77/automated-channels` under `runs/<slug>/inputs/`; Claude Code adds that repo and fetches only that folder (sparse, blobless clone: the repo is about 7 GB). Not yet tried by us.
@@ -43,10 +46,11 @@ HTML + SVG + GSAP puppet rig: one character builder with parts (head, eyes, brow
 ## The gates (lockstep/monk-mode-films-flat-story.steps.json)
 | Gate | Where | What |
 |---|---|---|
-| W1 | web | Channel slot, ideal viewer, one-line promise; topic passes the owner's 4-point topic test and the originality/monetization check (originality-opinion-procedure, topic-selection-rules). New series from the start: name, part number, next part. |
+| W1 | web | Channel first, then niche, sub-niche, ideal viewer and one-line promise; only then stories. Topic card opened (tools/topic_gate.py in cryptoB77/automated-channels: channel line, 10+ searched ideas, rivals read, separate checker, the owner's yes in plain words). True and invented stories are judged on the same scale. Originality/monetization check (originality-opinion-procedure). New series from the start: name, part number, next part. |
 | W2 | web | Visual DNA confirmed: read references/look-spec.md, open refs/, watch at least one more current video of the reference with SOUND (voice, music, pacing, first 30 s), update the spec, then show the owner the DNA and the NOT-COPIED list and get his yes BEFORE any style bible. No style pick here. (owner’s own words) |
-| W3 | web | Beat sheet written with every on-screen line: hook image in the first 2 s, planted object, escalation by age or day tags, payoff that returns to the planted object; channel name at the end only. |
-| W3R | web | Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
+| W3S | web | STORY CARD, required (owner 2026-12-28): load the storytelling skill and run S0-S7 in order: techniques chosen with reasons, core word, question, ending line, hero's want, obstacle, the choice that costs him, loops, beats joined by BUT / THEREFORE, hook. This film has no narrator, so 'exact words' in the card are the on-screen line or the picture action. `story_gate.py card story-card.md` = PASS and the card shown to the owner. No card, no beat sheet. |
+| W3 | web | Beat sheet built FROM the story card (every beat names the card line it serves), with every on-screen line: hook image in the first 2 s, planted object, escalation by age or day tags or a score, payoff that returns to the planted object; channel name at the end only. A beat that serves no card line is cut. |
+| W3R | web | Independent story reviewer (tools/reviewers/story_reviewer.md in cryptoB77/automated-channels, plus storytelling S9): judges whether the story is worth watching, against one hit and one flop, not only mistakes; every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
 | W4 | web | Only after W3R: lemo-opuscar style pick per section (real clips, owner votes; a supporting style may not replace the look in look-spec.md). Then the production sheet: shots with time, action, camera, on-screen words, audio; model sheet and palette. |
 | W5 | web | Claims and sources list (fact-checked, weak sources fixed BEFORE the package); copyright and monetization-safety check (music licence, no third-party characters/songs, repetitive-content rule). |
 | W6 | web | Music and SFX cue plan (several short cues that follow the story, beat sync on real hits); voice only if W2 chose one (ElevenLabs eleven_v4); written, nothing generated yet. |
@@ -64,7 +68,7 @@ HTML + SVG + GSAP puppet rig: one character builder with parts (head, eyes, brow
 | C9 | code | tools/rulecheck.py video = no FAIL (size, loudness -14 LUFS / -1 dBTP, near-white, frozen stretches, alike-frame). |
 | C10 | code | Sound: music cues on the beat (hook cut, text pops, age and day cards), SFX hit the contact frame; voice balance only if W2 chose a voice; the .srt holds the on-screen lines. |
 | C11 | code | Whole video watched end to end (frames every 3 s plus the last 12) and a contact sheet viewed; notes written with mm:ss timestamps. |
-| C12 | code | Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
+| C12 | code | Independent reviewer (separate agent that has not seen the build) watches the finished file and writes three verdicts: STORY, LOOK, FAULTS, each ending PASS or FAIL, plus the sha256 of the file it watched; every finding fixed; a file changed after its PASS goes back. Report file saved. The report ends with the line VERDICT: PASS or VERDICT: FAIL. (reviewer report file) |
 | C13 | code | HANDBACK.md written by tools/handoff.py back; video, .srt and cover candidates ready; nothing published. |
 | A1 | web | QC in the new web chat: whole video watched; 8 of our frames placed side by side with refs/ (technique matches, nothing copied); owner's notes by mm:ss fixed (video-qc-before-send). |
 | A2 | web | Thumbnail (16:9, 3 words or fewer, crest top left). |
@@ -91,6 +95,8 @@ INPUTS: runs/<slug>/inputs/   (pushed with SHA256SUMS; write none if there are n
 ASSET LIST: <each asset: source, licence, who downloads it>
 OWNER GO: "<the owner's own words approving this build, in quotes>"
 LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/lockstep.py init RUN` and `python3 -I tools/lockstep.py carry RUN W8 prompt.txt`, then gates C1-C13 in order (C7R after C7); read references/look-spec.md first; the reviewers at C7R and C12 are separate agents; show the table after each gate.
+=== STORY CARD
+<the whole story-card.md that passed story_gate.py>
 === SCRIPT
 <beat sheet: one beat per line with its on-screen words>
 === PRODUCTION SHEET
@@ -101,7 +107,7 @@ LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/loc
 
 ## Honest limits
 - No film has been made with this skill yet: nothing here is proven. The C5-C7R tests decide whether the look holds.
-- The study covered frames from 2 videos, muted. Voice, music, writing quality and retention were not checked.
+- The first study covered frames from 2 videos, muted. The full study of 28 Dec (four films, with sound) is in lemo-renders `playbooks/monk-mode-study-tools/FULL-STUDY.md` and goes into look-spec.md once the owner approves the look. Retention is not known.
 - The reference channel is young; its view counts can fall, and other channels may copy the same look. Check the demand again at W1.
 - The alike-frame and frozen-stretch checks in rulecheck.py can WARN on calm or dark scenes; look before changing anything.
 - Copyright: original characters, art, music and stories only.
@@ -110,5 +116,5 @@ LOCKSTEP: first save this whole prompt as prompt.txt, then `python3 -I tools/loc
 `references/look-spec.md`; `refs/` (8 study stills, third-party, analysis only, never in a video or a public repo); `channels/_TEMPLATE.md`; `lockstep/`; `tools/`; `MANIFEST.json`.
 
 ## Lessons log
-(empty)
+- 2026-12-28: this skill never named the storytelling skill; its only story step was one line (W3). A test film was drawn without a story and the owner found it lame. Fix: gate W3S, a story reviewer at W3R, three verdicts at C12, and the lock asks for all of it.
 - 2026-12-26 (second review): an empty script, sheet or claims block and a missing owner go could pass the lint; any file could carry or pass a gate; reviewer reports now need VERDICT: PASS; a wrong-size final only warned; ffmpeg was off PATH; the carry command in the prompt did not run as printed.

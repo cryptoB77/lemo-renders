@@ -5,6 +5,8 @@ Why: the Monk Mode pace test was rendered with no story gate, no look approval a
   film_lock.py open LOG            tie this folder to its lockstep log (writes film-lock.json here)
   film_lock.py check ACTION        exit 0 only with a live ticket (test-clip | render) for that log
   film_lock.py seal VIDEO REVIEW   after an independent PASS: ties the PASS to this exact file
+                                   the review needs one line each: STORY: ... PASS, LOOK: ... PASS, FAULTS: ... PASS
+  film_lock.py waive VIDEO "WORDS" only when the owner asked to see it before review: his own words
   film_lock.py send VIDEO          exit 0 only if the file is still the one that passed
 
 Render scripts start with:  import film_lock; film_lock.require('test-clip')
@@ -33,9 +35,14 @@ def main(a):
     elif a[0] == 'seal':
         L = [l.strip() for l in open(a[2], encoding='utf-8') if l.strip()]
         if not L or L[-1] != 'VERDICT: PASS': stop('the review does not end with VERDICT: PASS.')
+        for k in ('STORY', 'LOOK', 'FAULTS'):
+            if not any(l.upper().startswith(k + ':') and l.upper().rstrip('. ').endswith('PASS') for l in L): stop('the review has no line "%s: ... PASS". The reviewer judges three things: is the story worth watching, is the look right, are there faults.' % k)
         s = sha(a[1])
         if s not in ' '.join(L): stop('the reviewer did not write the sha256 of this file in the report, so it may have checked another version. sha256: ' + s)
         json.dump({'sha256': s, 'review': os.path.abspath(a[2])}, open(a[1] + '.sealed.json', 'w')); print('SEALED', a[1])
+    elif a[0] == 'waive':
+        if len(a) < 3 or len(a[2].strip()) < 4: stop('his own words are needed.')
+        json.dump({'sha256': sha(a[1]), 'before_review': a[2]}, open(a[1] + '.sealed.json', 'w')); print('BEFORE REVIEW, on his words:', a[2])
     elif a[0] == 'send':
         p = a[1] + '.sealed.json'
         if not os.path.isfile(p): stop('no independent PASS for this file.')

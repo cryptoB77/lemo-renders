@@ -3,8 +3,8 @@
  "files": [
   {
    "path": "SKILL.md",
-   "bytes": 14992,
-   "sha256": "d590aa02bff6741ee34364f69005deb9ef4dd3b72f410692488c5aaba4a9b0a5"
+   "bytes": 17156,
+   "sha256": "0305d45ad8257821c87b0313dd63629dab4cf2276ea7400f55fed588f7e42df5"
   },
   {
    "path": "channels/_TEMPLATE.md",
@@ -13,8 +13,8 @@
   },
   {
    "path": "lockstep/monk-mode-films-flat-story.steps.json",
-   "bytes": 6638,
-   "sha256": "14032bcfa90fba5ff07744d197a4619b6794e97fc0cc857cf780ba291e2771c8"
+   "bytes": 7795,
+   "sha256": "82aecaa844159eef6b66f95515f8e7a3ffc0e00b376022793d20784ca1914b18"
   },
   {
    "path": "references/look-spec.md",
@@ -23,8 +23,8 @@
   },
   {
    "path": "tools/handoff.py",
-   "bytes": 8837,
-   "sha256": "82b52a342ab086689e43a39eea87ca8e92e85894cf438adbb3e7329a92b7d799"
+   "bytes": 9236,
+   "sha256": "b915436a298372b0edfc9c02890e31838074cef19583f9ba00475b2bdfc81cb6"
   },
   {
    "path": "tools/lockstep.py",

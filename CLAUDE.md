@@ -24,4 +24,6 @@ private repo cryptoB77/automated-channels, and nothing in this repo said so.
   are there faults. It writes the sha256 of the exact file it watched. `film_lock.py seal`, then `film_lock.py send`: a file changed
   after its PASS goes back to the reviewer.
 - Proof for the owner: every reply that hands over a picture, clip or film shows the TICKET line and the checklist table. No table = he rejects it.
-- Limit, said honestly: automatic locks do not run by themselves in web chats, so that visible proof is the last safeguard.
+- Limit, said honestly: this file is read by Claude, it does not stop anything by itself. The film-lock add-on (private repo, plugins/film-lock) is what stops a render or a send, once the owner has installed it and a new chat has shown that it fires.
+- NICHE, THEN TOPIC, THEN STORY CARD (owner, 2026-12-28): channel, niche and sub-niche are settled before any story is searched; the storytelling skill is required before the beat sheet or script. True and invented stories are equal.
+- He never types a key: he answers in plain words and the lock records them.

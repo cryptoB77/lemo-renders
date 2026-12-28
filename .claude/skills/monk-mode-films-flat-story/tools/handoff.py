@@ -81,6 +81,10 @@ def lint(path):
     go = re.search(r"(?m)^OWNER GO\s*:\s*[\"“](.{3,})[\"”]", t)
     if not go or re.search(r"(?i)same words as|owner's own words", go.group(1)):
         fails.append("OWNER GO line must quote the owner's own words")
+    card = re.search(r"^=== STORY CARD[^\n]*\n(.*?)(?=^===|\Z)", t, re.S | re.M)
+    lost = [k for k in ("Question", "Ending line", "Hero", "Desire", "Conflict", "Change", "Hook", "Beats", "Tech") if not card or not re.search(r"(?mi)^" + k + r"\s*:\s*\S.{2,}", card.group(1))]
+    if lost:
+        fails.append("no finished STORY CARD (storytelling skill, gate W3S); missing: %s" % ", ".join(lost))
     for head in ("PRODUCTION SHEET", "CLAIMS AND SOURCES"):
         b = re.search(r"^=== " + head + r"[^\n]*\n(.*?)(?=^===|^Your job|\Z)", t, re.S | re.M)
         if not b or len(b.group(1).strip()) < 10:

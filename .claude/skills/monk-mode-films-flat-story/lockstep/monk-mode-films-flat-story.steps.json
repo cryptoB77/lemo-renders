@@ -4,7 +4,7 @@
   {
    "id": "W1",
    "place": "web",
-   "what": "Channel slot, ideal viewer, one-line promise; topic passes the owner's 4-point topic test and the originality/monetization check (originality-opinion-procedure, topic-selection-rules). New series from the start: name, part number, next part."
+   "what": "Channel first, then niche, sub-niche, ideal viewer and one-line promise; only then stories. Topic card opened (tools/topic_gate.py in cryptoB77/automated-channels: channel line, 10+ searched ideas, rivals read, separate checker, the owner's yes in plain words). True and invented stories are judged on the same scale. Originality/monetization check (originality-opinion-procedure). New series from the start: name, part number, next part."
   },
   {
    "id": "W2",
@@ -13,14 +13,19 @@
    "owner": true
   },
   {
+   "id": "W3S",
+   "place": "web",
+   "what": "STORY CARD, required (owner 2026-12-28): load the storytelling skill and run S0-S7 in order: techniques chosen with reasons, core word, question, ending line, hero's want, obstacle, the choice that costs him, loops, beats joined by BUT / THEREFORE, hook. This film has no narrator, so 'exact words' in the card are the on-screen line or the picture action. `story_gate.py card story-card.md` = PASS and the card shown to the owner. No card, no beat sheet."
+  },
+  {
    "id": "W3",
    "place": "web",
-   "what": "Beat sheet written with every on-screen line: hook image in the first 2 s, planted object, escalation by age or day tags, payoff that returns to the planted object; channel name at the end only."
+   "what": "Beat sheet built FROM the story card (every beat names the card line it serves), with every on-screen line: hook image in the first 2 s, planted object, escalation by age or day tags or a score, payoff that returns to the planted object; channel name at the end only. A beat that serves no card line is cut."
   },
   {
    "id": "W3R",
    "place": "web",
-   "what": "Independent script reviewer report read and every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
+   "what": "Independent story reviewer (tools/reviewers/story_reviewer.md in cryptoB77/automated-channels, plus storytelling S9): judges whether the story is worth watching, against one hit and one flop, not only mistakes; every finding fixed or owner-approved (script gate before ANY visual plan). The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
    "reviewer": true
   },
   {
@@ -115,7 +120,7 @@
   {
    "id": "C12",
    "place": "code",
-   "what": "Independent reviewer (separate agent that has not seen the build) finished and every finding fixed; report file saved. The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
+   "what": "Independent reviewer (separate agent that has not seen the build) watches the finished file and writes three verdicts: STORY, LOOK, FAULTS, each ending PASS or FAIL, plus the sha256 of the file it watched; every finding fixed; a file changed after its PASS goes back. Report file saved. The report ends with the line VERDICT: PASS or VERDICT: FAIL.",
    "reviewer": true
   },
   {
