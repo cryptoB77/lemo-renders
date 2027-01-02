@@ -5,6 +5,8 @@ description: "Use for ANY client or portfolio motion design job: SaaS or app lau
 
 # Motion design studio
 
+**Route, over every Higgsfield line in this skill (owner 2 Jan 2027: "we only need higgsfield for soul model"):** Higgsfield is used for the Soul model only. Any other picture or video that a step or reference file here sends to Higgsfield is made on kie.ai: price the closest kie.ai model in dollars, say which one replaces which, and wait for his yes. A model that kie.ai does not have (Seedance, Genjutsu): say so and ask him; never send it to Higgsfield on your own. Prompt text stays as written; only the place it is run changes. Sounds and voices: ElevenLabs.
+
 The workflow from Sanji Nai-Chien, "How I Make $3800/Day with AI Motion Design" (youtu.be/YnTFCbDFQ5Y), his skill file and his 12 prompts, run in our lockstep. The owner asked for exactly his process (27 Dec 2026). Lines marked OURS are additions.
 
 **Nothing has to be attached.** Where a prompt says "SKILL.md", "the motion design skill" or "the provided skill", it means `references/motion-rules.md` in this folder: his file, unchanged. Read it in full at the start of every job, plus the preset file. Never ask the owner to attach the skill or paste a prompt.
