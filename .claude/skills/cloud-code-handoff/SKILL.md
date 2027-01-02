@@ -50,6 +50,8 @@ Read first: <lockstep log path>, <RULES.md path>.
 5. Owner gates carry his quoted words inside the handoff, so a fresh run never blocks on a gate he already passed.
 
 ## Rule 5: questions from the cloud session go through GitHub (proven 2026-12-23)
+Whenever the web chat has to read or answer a Claude Code chat, in the cloud or on his Mac, load `web-code-file-loop`: it holds the check/go cycle, what each file must contain and the set-up prompt.
+
 Put these points in the first prompt of every cloud session:
 1. No question cards. The session decides camera and framing choices itself (its recommended option) and lists each one in its report. It still asks about changes to closed/approved work, anything that costs money, and waiving or raising a rule.
 2. To ask, it writes question, options and recommendation to `<skill folder>/QUESTIONS.md`, commits and pushes it with the stills it refers to, stops and says "question waiting".
